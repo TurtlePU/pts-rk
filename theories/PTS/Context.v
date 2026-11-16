@@ -81,5 +81,5 @@ Proof. induction m.
   2: change (shift (insert Γ T !! wr i) =
              rename (@wr (S m) n) (Γ & t !! fsucc i));
      rewrite IHm.
-  all: syntax_simp.
+  all: syntax_simp; reflexivity.
 Qed.

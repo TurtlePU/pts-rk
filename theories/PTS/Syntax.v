@@ -78,140 +78,120 @@ Definition subst_at {L m n}
 Infix "◁ᵢ" :=
   subst_at (at level 45, left associativity).
 
-(* TODO: shorten proofs, improve syntax_simp. *)
-
 Create Rewrite HintDb syntax.
-
 Ltac syntax_simp :=
-  simpl; unfold shift, push, subst, subst_at; simpl;
-  autorewrite with syntax; auto.
+  repeat progress (
+  simpl; unfold shift, push, subst, subst_at;
+  autorewrite with syntax).
 
-Ltac proper_fin :=
-  intros;
+Create HintDb syntax.
+Hint Extern 1 => simpl: syntax.
+Hint Extern 2 => f_equal: syntax.
+Hint Extern 3 => congruence: syntax.
+Hint Extern 3 => syntax_simp: syntax.
+Hint Extern 5 =>
   match goal with
-  | [H: forall i, _ i = _ i |- _ ?i = _ ?i] =>
-    dependent elimination i; simpl; try rewrite H; auto
-  end.
+  | [i: Fin _ |- _] => dependent elimination i
+  end: syntax.
 
-Ltac proper_term H :=
-  intros;
-  match goal with
-  | [ m: nat, n: nat, t: Term _ ?m |- _ ?t = _ ?t] =>
-      generalize dependent n;
-      induction t; intros; simpl; f_equal;
-      auto using H
-  end.
+Ltac genind t :=
+  repeat match goal with
+  | [H: _ |- _] => revert H
+  end;
+  intros until t;
+  repeat match goal with
+  | [t: Term _ ?m, m: nat, n: nat |- _ ] =>
+      generalize dependent n
+  end;
+  induction t.
 
-Lemma weak_proper {m n} (f g: Fin m -> Fin n):
+Lemma weak_proper m n (f g: Fin m -> Fin n):
   (forall i, f i = g i) ->
   forall i, weak f i = weak g i.
-Proof. proper_fin. Qed.
-Hint Rewrite @weak_proper : syntax.
+Proof. auto with syntax. Qed.
+Hint Rewrite weak_proper: syntax.
+Hint Resolve weak_proper: syntax.
 
-Lemma rename_ext {L m n} (f g: Fin m -> Fin n):
+Lemma rename_ext L m n (f g: Fin m -> Fin n):
   (forall i, f i = g i) ->
   forall t: Term L m, rename f t = rename g t.
-Proof. proper_term @weak_proper. Qed.
-Hint Rewrite @rename_ext : syntax.
+Proof. genind t; auto with syntax. Qed.
+Hint Rewrite rename_ext: syntax.
+Hint Resolve rename_ext: syntax.
 
-Lemma transpose_proper {L m n} (f g: Fin m -> Term L n):
+Lemma transpose_proper L m n (f g: Fin m -> Term L n):
   (forall i, f i = g i) ->
   forall i, transpose f i = transpose g i.
-Proof. proper_fin. Qed.
+Proof. auto with syntax. Qed.
+Hint Rewrite transpose_proper: syntax.
+Hint Resolve transpose_proper: syntax.
 
-Lemma replace_ext {L m n} (f g: Fin m -> Term L n):
+Lemma replace_ext L m n (f g: Fin m -> Term L n):
   (forall i, f i = g i) ->
   forall t, replace f t = replace g t.
-Proof. proper_term @transpose_proper. Qed.
-Hint Rewrite @replace_ext : syntax.
+Proof. genind t; auto with syntax. Qed.
+Hint Rewrite replace_ext: syntax.
+Hint Resolve replace_ext: syntax.
 
-Lemma rename_id {L n} (t: Term L n):
+Tactic Notation
+  "relmonad" ident(t) "using" tactic(tac) :=
+  genind t; intros; simpl; f_equal; auto;
+  tac; auto with syntax.
+
+Lemma rename_id L n (t: Term L n):
   rename (fun i => i) t = t.
 Proof.
-induction t; simpl; f_equal; auto;
-transitivity (rename (fun i => i) t2); auto;
-apply rename_ext; intros; dependent elimination i; auto.
+  relmonad t using idtac;
+  transitivity (rename (fun i => i) t2).
 Qed.
-Hint Rewrite @rename_id: syntax.
+Hint Rewrite rename_id: syntax.
 
-Lemma rename_comp {L l m n}
+Lemma rename_comp L l m n
   (f: Fin m -> Fin n) (g: Fin l -> Fin m) (t: Term L l):
   rename f (rename g t) = rename (fun i => f (g i)) t.
-Proof.
-generalize dependent n. generalize dependent m.
-induction t; intros; simpl; f_equal; auto;
-rewrite IHt2; apply rename_ext; intros;
-dependent elimination i; auto.
-Qed.
-Hint Rewrite @rename_comp: syntax.
+Proof. relmonad t using rewrite IHt2. Qed.
+Hint Rewrite rename_comp: syntax.
 
-Lemma rename_replace {L l m n} (f: Fin m -> Fin n)
+Lemma rename_replace L l m n (f: Fin m -> Fin n)
   (g: Fin l -> Term L m) (t: Term L l):
   rename f (replace g t) =
   replace (fun i => rename f (g i)) t.
-Proof.
-generalize dependent n. generalize dependent m.
-induction t; intros; simpl; f_equal; auto;
-rewrite IHt2; apply replace_ext; intros;
-dependent elimination i; syntax_simp.
-Qed.
-Hint Rewrite @rename_replace: syntax.
+Proof. relmonad t using rewrite IHt2. Qed.
+Hint Rewrite rename_replace: syntax.
 
-Lemma replace_rename {L l m n} (f: Fin m -> Term L n)
+Lemma replace_rename L l m n (f: Fin m -> Term L n)
   (g: Fin l -> Fin m) (t: Term L l):
   replace f (rename g t) = replace (fun i => f (g i)) t.
-Proof.
-generalize dependent n. generalize dependent m.
-induction t; intros; simpl; f_equal; auto;
-rewrite IHt2; apply replace_ext; intros;
-dependent elimination i; auto.
-Qed.
-Hint Rewrite @replace_rename: syntax.
+Proof. relmonad t using rewrite IHt2. Qed.
+Hint Rewrite replace_rename: syntax.
 
-Lemma replace_var {L n} (t: Term L n):
+Lemma replace_var L n (t: Term L n):
   replace (fun x => var x) t = t.
 Proof.
-induction t; simpl; f_equal; auto;
-transitivity (replace (fun x => var x) t2); auto;
-apply replace_ext; intros;
-dependent elimination i; auto.
+  relmonad t using idtac;
+  transitivity (replace (fun x => var x) t2).
 Qed.
-Hint Rewrite @replace_var: syntax.
+Hint Rewrite replace_var: syntax.
 
-Lemma replace_replace {L l m n} (f: Fin m -> Term L n)
+Lemma replace_replace L l m n (f: Fin m -> Term L n)
   (g: Fin l -> Term L m) (t: Term L l):
   replace f (replace g t) =
   replace (fun i => replace f (g i)) t.
-Proof.
-generalize dependent n. generalize dependent m.
-induction t; intros; simpl; f_equal; auto;
-rewrite IHt2; apply replace_ext; intros;
-dependent elimination i; syntax_simp.
-Qed.
-Hint Rewrite @replace_replace: syntax.
+Proof. relmonad t using rewrite IHt2. Qed.
+Hint Rewrite replace_replace: syntax.
 
-Lemma rename_subst {L n} {t: Term L (S n)}:
+Lemma rename_subst L n (t: Term L (S n)):
   forall u m (f: Fin n -> Fin m),
   rename f (t ◁ u) = rename (weak f) t ◁ rename f u.
-Proof.
-unfold subst. intros.
-autorewrite with syntax.
-apply replace_ext. intros.
-dependent elimination i; reflexivity.
-Qed.
-Hint Rewrite @rename_subst: syntax.
+Proof. auto with syntax. Qed.
+Hint Rewrite rename_subst: syntax.
 
-Lemma replace_subst {L n} {t: Term L (S n)}:
+Lemma replace_subst L n (t: Term L (S n)):
   forall u m (f: Fin n -> Term L m),
   replace f (t ◁ u) =
   replace (transpose f) t ◁ replace f u.
-Proof.
-unfold subst. intros.
-autorewrite with syntax.
-apply replace_ext. intros.
-dependent elimination i; syntax_simp.
-Qed.
-Hint Rewrite @replace_subst: syntax.
+Proof. auto with syntax. Qed.
+Hint Rewrite replace_subst: syntax.
 
 Fixpoint up {m n}: Fin n -> Fin (m + n) :=
 match m with
@@ -221,7 +201,7 @@ end.
 
 Lemma shift_up {L m n} (t: Term L n):
   shift (rename (@up m n) t) = rename (@up (S m) n) t.
-Proof. syntax_simp. Qed.
+Proof. auto with syntax. Qed.
 
 Fixpoint division {m n}: Fin (S m + n) :=
 match m with
@@ -229,21 +209,15 @@ match m with
 | S m => fsucc division
 end.
 
-(* TODO: improve situation with names in subst_at_var *)
-
 Lemma subst_at_var {L m n}
   (f: Fin (S m + n)) (u: Term L n):
   (f = division /\ var f ◁ᵢ u = rename up u)
   \/ exists i, var f ◁ᵢ u = var i.
-Proof. unfold subst_at. induction m.
-- dependent elimination f; simpl.
-  + syntax_simp.
-  + right. eexists. auto.
-- dependent elimination f as [fzero | fsucc f]; simpl.
-  + right. eexists. auto.
-  + specialize IHm with (f := f). destruct IHm.
-    * unfold shift. simpl in H. destruct H.
-      rewrite H0, H. syntax_simp.
-    * simpl in H. destruct H. rewrite H.
-      right. eexists. reflexivity.
+Proof.
+  unfold subst_at. induction m;
+  dependent elimination f as [fzero | fsucc f];
+      try solve [syntax_simp; eauto].
+  destruct (IHm f) as [H | H]; unfold shift;
+  simpl in *; destruct H; try rewrite H0; rewrite H;
+  [left | right]; eauto 3 with syntax.
 Qed.

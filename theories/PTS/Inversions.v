@@ -2,8 +2,9 @@ From Stdlib.Relations Require Import Relations.
 From Equations Require Import Equations.
 From PTSrk.PTS Require Import Typing.
 
-Ltac simple_inversion H :=
-  depind H; match goal with
+Ltac simple_inversion :=
+  let H := fresh "H" in
+  intro H; depind H; match goal with
   | eq: _ =ᵝ _ |- _ => setoid_rewrite <- eq; eauto
   | _ => eauto 7 with red
   end.
@@ -11,7 +12,7 @@ Ltac simple_inversion H :=
 Lemma 𝓤_inversion {L n Γ} (sig: Sort_sig L)
   (ℓ: L) (T: Term L n):
   Γ ⊢ 𝓤 ℓ ⇐ T -> exists ℓ', axiom ℓ ℓ' /\ T =ᵝ 𝓤 ℓ'.
-Proof. intro H. simple_inversion H. Qed.
+Proof. simple_inversion. Qed.
 
 Lemma Π_inversion {L n Γ} (sig: Sort_sig L)
   (T V: Term L n) (U: Term L (S n)):
@@ -21,7 +22,7 @@ Lemma Π_inversion {L n Γ} (sig: Sort_sig L)
   /\ Γ ⊢ T ⇐ 𝓤 ℓₜ
   /\ Γ & T ⊢ U ⇐ 𝓤 ℓᵤ
   /\ V =ᵝ 𝓤 ℓ.
-Proof. intro H. simple_inversion H. Qed.
+Proof. simple_inversion. Qed.
 
 Lemma var_inversion {L n Γ} (sig: Sort_sig L)
   (i: Fin n) (T: Term L n):
@@ -41,7 +42,7 @@ Lemma λ_inversion {L n Γ} (sig: Sort_sig L)
   Γ ⊢ T ⇐ 𝓤 ℓ
   /\ Γ & T ⊢ t ⇐ U
   /\ V =ᵝ Π T U.
-Proof. intro H. simple_inversion H. Qed.
+Proof. simple_inversion. Qed.
 
 Lemma app_inversion {L n Γ} (sig: Sort_sig L)
   (t u V: Term L n):
@@ -50,7 +51,7 @@ Lemma app_inversion {L n Γ} (sig: Sort_sig L)
   Γ ⊢ t ⇐ Π U T
   /\ Γ ⊢ u ⇐ U
   /\ V =ᵝ T ◁ u.
-Proof. intro H. simple_inversion H. Qed.
+Proof. simple_inversion. Qed.
 
 (* TODO: improve situation with names *)
 
@@ -67,9 +68,9 @@ Ltac unpack H :=
 
 Ltac typ_inversion H :=
   match type of H with
-  _ ⊢ ?t ⇐ ?T =>
+  _ ⊢ ?t ⇐ _ =>
   lazymatch t with
-  | 𝓤 ?ℓ => apply 𝓤_inversion in H
+  | 𝓤 _ => apply 𝓤_inversion in H
   | Π _ _ => apply Π_inversion in H
   | var _ => apply var_inversion in H
   | [_] _ => apply λ_inversion in H

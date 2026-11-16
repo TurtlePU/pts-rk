@@ -119,14 +119,13 @@ Proof.
                       (T := 𝓤 ℓᵤ); auto.
   - auto.
   - induction m.
-    + dependent elimination i as [fzero | fsucc i];
-      syntax_simp. apply typ_var.
+    + auto using typ_var with syntax.
     + dependent elimination i as [fzero | fsucc i].
       * apply eq_rect with (shift (ctx_top Γ ◁ᵢ u)).
-        constructor. syntax_simp.
+        constructor. auto with syntax.
       * apply eq_rect with
-        (shift ((ctx_pred Γ !! i) ◁ᵢ u)).
-        apply weakening, IHm. all: syntax_simp.
+        (shift ((ctx_pred Γ !! i) ◁ᵢ u));
+        auto using weakening, IHm with syntax.
   - apply IHtyp2 with (m := S m) (Γ := Γ & _); auto.
   - symmetry. apply replace_subst.
   - apply replace_equiv. assumption.
