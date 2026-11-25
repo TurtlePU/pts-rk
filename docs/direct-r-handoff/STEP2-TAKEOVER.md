@@ -2,6 +2,8 @@
 
 ## Move and verify the checkout
 
+The proof sources are frozen at `ae3a0b124362d8c1884fadb74e208f001f2fef05`. The following evidence commit contains the passing integration receipt and 128 closed reports. Transfer the tip of `main` to include both. [Receipts](BUILD.md)
+
 On the sending computer, run the following from the repository and keep the printed commit hash.
 
 ```sh

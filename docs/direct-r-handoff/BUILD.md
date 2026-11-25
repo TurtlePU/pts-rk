@@ -2,6 +2,8 @@
 
 ## 25 November 2026 — portable selected-firing checkpoint
 
+The full incremental Dune alias passed on proof revision `ae3a0b12` in 271 seconds. Rocq then printed fresh assumption reports for all 128 declarations in the transfer manifest. Every report was closed. The first import overlapped the rebuild of an endpoint object. The successful run followed completion of the alias. The independent recursive audit of this revision had completed its pristine checks and was still running at 16:04 UTC. Replay with `python3 tools/check-step2-handoff.py --revision ae3a0b12 --jobs 4`. [Dune receipt](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone83/integration/registered-51.json) · [Declaration reports](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone83/integration/declarations.log.gz) · [First import](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone83/integration/first-import.json)
+
 The clean checkout of `9c3947c8` built 3,794 objects and recursively checked 4,029. All 92 selected declarations were closed and the recursive assumption footer matched pristine upstream. The later selected-firing theorem, independent component comparisons, callee readbacks and retained binder map have scoped incremental receipts. Run 47 encountered an in-progress callee proof; run 48 rechecked its final source successfully. [Fresh audit](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone80/fresh/result.json) · [Final checkpoint evidence](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone83/README.md)
 
 ## 25 November 2026 — closed head strip, physical exposure and typed clock separation
