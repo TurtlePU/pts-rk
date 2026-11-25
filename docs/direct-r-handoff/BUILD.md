@@ -1,5 +1,9 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — closed head strip, physical exposure and typed clock separation
+
+Runs 42–45 accepted both original weak handlers, unconditional counted transport, actual product exposure in greedy histories, the whole caller product interface, and the typed separating family. The rebuilt note states both timing results. The clean audit of `c81a612e` produced 3,736 objects, recursively checked 3,971, closed 79 selected declarations, and matched the pristine upstream footer. [Incremental checks](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone82/README.md) · [Fresh result and raw logs](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone79/fresh/result.json)
+
 ## 25 November 2026 — rigid and leaf endpoints, retained telescopes and head stripping
 
 Canonical incremental runs 34–41 check the original source specializations and the two bounded inductions. Run 35 met an existing Dune lock. Run 40 exposed a duplicate registry entry for StructuralCodes; removing that extra entry restored the original registration and run 41 passed. LuaTeX built and validated the revised note and Ghostscript extracted the descriptions of the added cases and the remaining deadline. [Commands, receipts and source hashes](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone81/README.md)

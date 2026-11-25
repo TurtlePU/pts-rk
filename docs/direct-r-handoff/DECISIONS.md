@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — measure delayed firings in physical rounds
+
+For the fixed original type $D=\Pi(\mathsf{Sort}_1).\mathsf{Sort}_1$, take the normal family $x^k P$ under $x:D$ and substitute the typed identity. The result has one fixed product endpoint; every head path to it has length $k$, and one bottom-up sweep suffices for every $k$. This rules out a uniform serial bound based on the type alone. Keep counted exposure as a sufficient test, compare the grades of actual component readings, and charge successive delays only when they survive a physical sweep. [Checked family](../../theories/self_consistency/WorkerTypedHeadClock.v) · [Counted sufficient test](../../theories/self_consistency/ArithmeticFusedSymbolicFiringExposure.v)
+
 ## 25 November 2026 — preserve the original weak certificate in one observer
 
 Strip one superdevelopment against the original weak table. A fired root may erase a head step. A surviving step keeps its original certificate, including the enclosing function-position tags. On the function spine recurse on the strictly smaller original certificate. Across an entire head path count only surviving steps. Keep one stable table whose price depends on the original head carrier, and recover new output bounds by restricting their developments from the bounded original source. The resulting path length is a bound on the residual head script. Comparing its exposed component grades and its time with the actual physical firing is a separate deduction. [Observer](../../theories/self_consistency/ArithmeticFusedSymbolicHeadStore.v) · [Weak induction](../../theories/self_consistency/ArithmeticGuardedWeakStripClock.v) · [Path induction](../../theories/self_consistency/ArithmeticGuardedHeadStripPath.v)
