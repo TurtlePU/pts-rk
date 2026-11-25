@@ -1,5 +1,9 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — portable selected-firing checkpoint
+
+The clean checkout of `9c3947c8` built 3,794 objects and recursively checked 4,029. All 92 selected declarations were closed and the recursive assumption footer matched pristine upstream. The later selected-firing theorem, independent component comparisons, callee readbacks and retained binder map have scoped incremental receipts. Run 47 encountered an in-progress callee proof; run 48 rechecked its final source successfully. [Fresh audit](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone80/fresh/result.json) · [Final checkpoint evidence](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone83/README.md)
+
 ## 25 November 2026 — closed head strip, physical exposure and typed clock separation
 
 Runs 42–45 accepted both original weak handlers, unconditional counted transport, actual product exposure in greedy histories, the whole caller product interface, and the typed separating family. The rebuilt note states both timing results. The clean audit of `c81a612e` produced 3,736 objects, recursively checked 3,971, closed 79 selected declarations, and matched the pristine upstream footer. [Incremental checks](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone82/README.md) · [Fresh result and raw logs](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone79/fresh/result.json)

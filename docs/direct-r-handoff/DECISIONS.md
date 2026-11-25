@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — use the stamped predecessor cap and independently terminating readings
+
+Compare histories at their actual reverse indices. When one has ended, normal rigidity or one greedy triangle pins the other suffix. This proves equality of the numerical grades without a common terminal digit or equal script lengths. Use the actual selected callee declaration to mark its normal classifier and identify the operand's grade before lowering the stamp. A ranked classifier row records safety. For a whole remaining physical history, preserve the binder and copy provenance needed by the uniform sweep induction. [Unequal histories](../../theories/self_consistency/ArithmeticGuardedDevelopedNormals.v) · [Selected marked classifier](../../theories/self_consistency/ArithmeticFusedSymbolicClassifierCall.v)
+
 ## 25 November 2026 — measure delayed firings in physical rounds
 
 For the fixed original type $D=\Pi(\mathsf{Sort}_1).\mathsf{Sort}_1$, take the normal family $x^k P$ under $x:D$ and substitute the typed identity. The result has one fixed product endpoint; every head path to it has length $k$, and one bottom-up sweep suffices for every $k$. This rules out a uniform serial bound based on the type alone. Keep counted exposure as a sufficient test, compare the grades of actual component readings, and charge successive delays only when they survive a physical sweep. [Checked family](../../theories/self_consistency/WorkerTypedHeadClock.v) · [Counted sufficient test](../../theories/self_consistency/ArithmeticFusedSymbolicFiringExposure.v)

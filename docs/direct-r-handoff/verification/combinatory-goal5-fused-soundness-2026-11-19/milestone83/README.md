@@ -1,0 +1,3 @@
+# Predecessor-cap classifier at the selected firing
+
+Runs 46–50 check the EA proof at the original selected firing, both independently normalizing components, the same-operand callee row and the retained binder declaration map. Run 47 checked an intermediate callee source and failed. Run 48 verified the frozen revision. Run 50 verified both integration roots. The PDF was rebuilt and validated with the established LuaTeX font cache, and its proof description was extracted with Ghostscript. The older clean-checkout recursive audit in milestone 80 is for 9c3947c8. [Incremental checks](incremental.json) · [Source hashes](sources.json) · [Note](note.json)
