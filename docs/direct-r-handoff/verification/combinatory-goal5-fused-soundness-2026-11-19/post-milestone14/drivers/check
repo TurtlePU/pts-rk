@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+d=/tmp/pts-rk-fused-ea
+p=$d/deps
+cp "theories/self_consistency/$1.v" "$d/modules/$1.v"
+exec "$HOME/.local/share/pts-rk-ci/opam/pts-rk-ci/bin/rocq" c -q -Q "$p" PTSrk -Q "$p/NormalizationComplexity" PTSrk.NormalizationComplexity -Q "$p/Interpretation_of_R" Interpretation_of_R -Q "$p/self_consistency" PTSrk.SelfConsistency -Q "$d/modules" PTSrk.SelfConsistency "$d/modules/$1.v"

@@ -1,0 +1,186 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,42 @@
+ # Live proof-development state — 2026-11-13
++
++## 13 November 2026 — bounded conversion and certificate inversion accepted
++
++Four new modules supply the conversion/inversion part of the stage-2
++feasibility test. `CertificateConversionBounds` joins arbitrary checked raw
++equalities by counted parallel paths, without normalizing their intermediate
++fields. `CertificateParallelTraces` supplies finite checked instruction lists
++and bounds their structural mass and intermediate literal ranks.
++`ExplicitConversionBounds.binary_source_join` uses the original equality
++derivation's binary length L: at most L parallel steps per side, common-reduct
++size at most `tower(L,L)`, and combined trace mass at most
++`6*L*tower(L,L)`. Renaming and raw substitution preserve the round count;
++pointwise equal substitution pays the proved subject-node factor.
++
++`CertificateInversion.peel` extracts the actual constructor and conversion
++link with joint mass at most the input certificate. Its product, variable,
++lambda and application corollaries retain checked literal premises; product
++formation recovers the exact grade `max(a+1,b)` through conversion wrappers.
++No native type-stability or normalization theorem supplies these results.
++
++Fresh acceptance passes: 72 explicit / 120 total closed reports, 37 canonical
++sources / 38 objects, complete recursive VM checking and exact fresh-pristine
++assumptions (inherited functional extensionality only). All four stage
++completions were retrieved. All 2,525 prior proof files and Git HEAD/index/
++staged bytes are preserved; four additions give 2,529. No commit or push.
++The note/PDF are unchanged. No active checker job.
++[Construction and evidence](verification/combinatory-goal5-bounded-conversion-2026-11-13/CHECKS.md).
++
++**Stage 2 and goal 5 remain open.** This is native bounded witness construction,
++not an EA deduction. Next construct bounded typed transport along these paths,
++reusing classifier packets, substitution and binder transport. Replace the
++three uses of `type_stability` in the selected-variable/application/lambda
++rank arguments with finite checked transformations and bounds in the original
++input. Numerical serialization of the new traces, their construction costs
++and the actual bounded EA deductions still require proofs. Do not use expanded
++compiler mass as a substitute for an original-input tower-height bound.
++Next exact command:
++`sed -n '65,165p' theories/Preservation.v; sed -n '75,130p' theories/self_consistency/CertificatePackets.v`.
+ 
+ ## 13 November 2026 — stage 1 complete: both requested obligations accepted
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,29 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-13 — count conversion paths before arithmetizing typed transport
++
++Use the original annotated parallel-reduction diamond to bound conversion
++witnesses. Each Reduce leaf contributes one parallel round. Rectangular
++composition adds the side lengths, and each parallel step has an exponential
++node bound. This handles arbitrary raw conversion intermediates without a
++normalization premise. The resulting finite instruction traces have an
++explicit structural mass bound.
++
++Keep the height tied to the original explicit equality derivation: its binary
++length bounds the conversion round count. Renaming and raw substitution keep
++that count; replacing equal arguments introduces the subject-node factor.
++These proved operation bounds do not yet bound every later typed-transport
++derivation in terms of the original input.
++
++For typing inversion, strip conversion wrappers once and retain their composed
++link. Use an optional link so a direct constructor needs no copied reflexivity
++term. The extracted constructor and link have joint mass at most the input;
++all four relevant syntactic inversions share this implementation.
++
++Keep the boundary explicit: native bounded conversion and exact inversion
++are accepted, while typed stability, numerical trace coding, operation costs
++and actual EA deductions remain open. Stage 2's exit criterion is unchanged.
++[Construction](verification/combinatory-goal5-bounded-conversion-2026-11-13/CONSTRUCTION.md).
+ 
+ ## 2026-11-13 — literal arithmetic program and independent EA trace deduction
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,25 @@
+ # Build, logs, and recovery
++
++## 13 November 2026 — bounded conversion/inversion fresh acceptance
++
++The four-module source-only gate passes: fresh build 51.295170 s; complete
++recursive VM kernel check 11.564822 s; fresh-pristine build 2.817727 s and
++kernel check 6.073616 s. All exit 0, all completions retrieved. Coverage is
++72 explicit / 120 total closed reports, 37 canonical sources / 38 objects;
++the kernel context matches pristine 723cf2e exactly. This is dependency-closure
++verification, not whole-repository CI.
++
++The incremental loop uses the unchanged pinned driver and a reusable
++source-built dependency cache, with Rocq `-time`. It retains 20 attempts:
++7 pass and 13 ordinary compiler failures; no timeout or lost completion.
++Source snapshots and commands are retained by version.
++[Exact evidence](verification/combinatory-goal5-bounded-conversion-2026-11-13/CHECKS.md).
++
++All 2,525 prior proof files are unchanged; four new modules and their Dune
++registration are uncommitted. Git HEAD/index/staged bytes are preserved.
++The note/PDF are unchanged and were not rebuilt. No active checker job.
++This acceptance covers native bounded conversion/inversion; EA typed transport
++and soundness remain open.
+ 
+ ## 13 November 2026 — both stage-1 obligations and streamlined PDF accepted
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,8 +2,8 @@
+ 
+ ## Current plan
+ 
+-Updated on 13 November 2026 after completing the exact arithmetic checker
+-and compiler bounds. **Stage 1 is complete; goal 5 remains open.** The primary route is to derive
++Updated on 13 November 2026 after the bounded conversion/inversion checkpoint.
++**Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+ a supported alternative. Its low-rank admission theorem and its comparison
+@@ -76,6 +76,18 @@
+    history, a normalization output or soundness of the source.
+    Audit this bounded type-transport argument before expanding arithmetic
+    infrastructure; the completed trace formula now fixes its exact source predicate and variables.
++
++   The [bounded conversion/inversion checkpoint](../../docs/direct-r-handoff/verification/combinatory-goal5-bounded-conversion-2026-11-13/CONSTRUCTION.md)
++   is now accepted. An original equality derivation of binary length L has
++   joining traces of at most L parallel rounds, a common reduct with at most
++   `tower(L,L)` nodes and combined trace mass at most `6*L*tower(L,L)`.
++   Exact certificate inversion extracts checked product, variable, lambda
++   and application premises with a joint input-mass bound; product formation
++   recovers `max(a+1,b)` through arbitrary conversion wrappers.
++   These are native finite-witness results. The next obligation is bounded
++   typed transport along those paths, with an original-input bound for the
++   new typing/classifier evidence. Numerical coding and construction costs
++   of these traces and the actual EA deductions remain open.
+ 
+    Then cover all checker and worker rules, conversion transport, resource
+    operations and terminal Bottom separation. Derive, with an explicit tower
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,21 @@
+ # Sources, theorem map and verification
++
++## 13 November: bounded conversion and exact typing inversion
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-bounded-conversion-2026-11-13/CHECKS.md)
++checks four new modules, 72 explicit / 120 total closed reports, 37 canonical
++sources / 38 objects, complete recursive VM checking and exact fresh-pristine
++assumptions. All 2,525 prior proofs and Git staging are preserved.
++
++`CertificateConversionBounds` and `CertificateParallelTraces` construct
++counted common-reduct witnesses with explicit structural trace bounds.
++`ExplicitConversionBounds.binary_source_join` controls their height by the
++original equality derivation's binary length. `CertificateInversion` shares
++one mass-bounded conversion-spine extractor across product, variable, lambda
++and application inversion and recovers the exact product grade.
++[Construction and limits](../../docs/direct-r-handoff/verification/combinatory-goal5-bounded-conversion-2026-11-13/CONSTRUCTION.md).
++Typed stability, numerical trace coding/costs and actual EA deductions remain
++open; this does not complete stage 2. The note/PDF are unchanged.
+ 
+ ## 13 November: exact arithmetic checker and translation bounds — stage 1 complete
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -85,6 +85,10 @@
+    ArithmeticTreeCodes
+    ElementaryArithmetic
+    ElementaryArithmeticSyntax
++   CertificateConversionBounds
++   CertificateParallelTraces
++   CertificateInversion
++   ExplicitConversionBounds
+    PositiveNormalizationCertificates
+    PositiveNormalizationStratified
+    PositiveNormalizationSourceCoverage
+@@ -641,3 +645,11 @@
+   PositiveNormalizationTraceGeneration.vo
+   PositiveNormalizationAdmissionBoundary.vo
+  ))
++
++(alias
++ (name bounded-conversion-audit)
++ (deps CertificateConversionBounds.vo CertificateParallelTraces.vo CertificateInversion.vo ExplicitConversionBounds.vo))
++
++(alias
++ (name audit)
++ (deps (alias bounded-conversion-audit)))

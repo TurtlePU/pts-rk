@@ -1,0 +1,92 @@
+--- accepted-template/alias-reproduction.py
++++ new-draft/alias-reproduction.py
+@@ -7,10 +7,10 @@
+ verify_baseline()
+ F=BASELINE/'alias-reproduction';S=F/'source';S.mkdir(parents=True,exist_ok=False)
+ D=BASE/'review/dune-alias';assert not D.exists()
+-(S/'dune-project').write_text('(lang dune 3.20)\n(name resource_failure_reentry_alias_fixture)\n')
++(S/'dune-project').write_text('(lang dune 3.20)\n(name resource_conditional_observation_alias_fixture)\n')
+ lines=['(rule (targets prior.marker) (action (write-file prior.marker prior)))','(alias (name audit) (deps prior.marker))']
+ lines += [f'(rule (targets {m}.marker) (action (write-file {m}.marker checked-alias-target)))'for m in modules()]
+-lines += ['(alias (name resource-failure-reentry-audit) (deps '+' '.join(m+'.marker'for m in modules())+'))','(alias (name audit) (deps (alias resource-failure-reentry-audit)))']
++lines += ['(alias (name resource-conditional-observation-audit) (deps '+' '.join(m+'.marker'for m in modules())+'))','(alias (name audit) (deps (alias resource-conditional-observation-audit)))']
+ (S/'dune').write_text('\n'.join(lines)+'\n')
+ cmd=['opam','exec','--','dune','rules','--root',str(S),'--build-dir',str(F/'build'),'@audit']
+ meta={'argv':cmd,'cwd':str(ROOT),'start':now(),'scope':'Proof-free actual pinned Dune rules; no Rocq action','runner_sha256':sha(Path(__file__))}
+--- accepted-template/common.py
++++ new-draft/common.py
+@@ -1,10 +1,10 @@
+ from pathlib import Path
+ import hashlib,json,subprocess,datetime,os
+ ROOT=Path('/Users/akuklev/air/pts-rk')
+-BASELINE=ROOT/'_build/resource-failure-reentry-20261107'
++BASELINE=ROOT/'_build/resource-conditional-observation-20261107'
+ RUNNER=BASELINE/'audit-runner'
+ OUT=BASELINE/'audit'
+-BASE=ROOT/'docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07'
++BASE=ROOT/'docs/direct-r-handoff/verification/combinatory-goal5-conditional-observation-2026-11-07'
+ DURABLE_RUNNER=BASE/'runner'
+ ARCHIVE=BASE/'acceptance'
+ PRISTINE='723cf2ec61c737ae82ba33d2e7db44f650122b0e'
+--- accepted-template/final.py
++++ new-draft/final.py
+@@ -22,7 +22,7 @@
+ assert objects==stages['kernel']['compiled_objects_before'],'compiled objects changed after complete kernel check'
+ for p in b.rglob('*.vo'):
+  src=p.with_suffix('.v');rel=str(src.relative_to(b))
+- if rel.startswith('resource_failure_reentry_audit/'):
++ if rel.startswith('resource_conditional_observation_audit/'):
+   assert sha(src)==sha(OUT/'snapshot'/rel);continue
+  assert rel in sources and sha(src)==sources[rel]==sha(ROOT/rel);compiled[rel]=sha(src)
+ assert set(candidates)<=set(compiled),'missing candidate compilation'
+--- accepted-template/policy-selftest.py
++++ new-draft/policy-selftest.py
+@@ -19,7 +19,7 @@
+ # Discovery cannot silently adopt edited bytes merely because a dependency's
+ # path existed in the task baseline.
+ actual_base,actual_runner=c.BASELINE,c.RUNNER
+-with tempfile.TemporaryDirectory(prefix='pts-failure-reentry-discovery-')as td:
++with tempfile.TemporaryDirectory(prefix='pts-conditional-observation-discovery-')as td:
+  c.BASELINE=Path(td);c.RUNNER=c.BASELINE/'runner';c.RUNNER.mkdir();(c.BASELINE/'baseline').mkdir()
+  rel='theories/self_consistency/Existing.v';baseline_hash='1'*64
+  c.dump(c.BASELINE/'baseline/proofs.json',{rel:baseline_hash})
+@@ -36,7 +36,7 @@
+  c.BASELINE,c.RUNNER=actual_base,actual_runner
+ # Simulate the previously outside file becoming an actual frozen dependency.
+ # verify() must now reject exactly the same changed bytes.
+-with tempfile.TemporaryDirectory(prefix='pts-failure-reentry-guard-')as td:
++with tempfile.TemporaryDirectory(prefix='pts-conditional-observation-guard-')as td:
+  c.OUT=Path(td)
+  for name,value in [('snapshot-hashes.json',{}),('pristine-hashes.json',{}),('frozen-sources.json',{str(outside.relative_to(c.ROOT)):original_sha(outside)})]:c.dump(c.OUT/name,value)
+  (c.OUT/'live-dune-at-preparation').write_bytes((c.ROOT/'theories/self_consistency/dune').read_bytes())
+--- accepted-template/prepare.py
++++ new-draft/prepare.py
+@@ -25,12 +25,12 @@
+ entries=[d for m in modules()for d in declarations(m,ROOT/'theories/self_consistency'/(m+'.v'))]
+ assert len({d['name']for d in entries})==len(entries)
+ assert entries==read(RUNNER/'expected-coverage.json'),'reviewed coverage changed'
+-audit=OUT/'snapshot/resource_failure_reentry_audit';audit.mkdir()
+-(audit/'dune').write_text('(rocq.theory (name PTSrk.ResourceFailureReentryVerification) (package pts-rk) (modules ResourceFailureReentryAudit) (theories Stdlib Equations PTSrk PTSrk.SelfConsistency))\n')
++audit=OUT/'snapshot/resource_conditional_observation_audit';audit.mkdir()
++(audit/'dune').write_text('(rocq.theory (name PTSrk.ResourceConditionalObservationVerification) (package pts-rk) (modules ResourceConditionalObservationAudit) (theories Stdlib Equations PTSrk PTSrk.SelfConsistency))\n')
+ lines=['From PTSrk.SelfConsistency Require Import '+' '.join(modules())+'.']
+ for d in entries:
+  n=d['name'];lines += [f'Goal True. idtac "AUDIT-BEGIN {n}". exact I. Qed.',f'Check {n}.',f'Print Assumptions {n}.',f'Goal True. idtac "AUDIT-END {n}". exact I. Qed.']
+-(audit/'ResourceFailureReentryAudit.v').write_text('\n'.join(lines)+'\n')
++(audit/'ResourceConditionalObservationAudit.v').write_text('\n'.join(lines)+'\n')
+ assert not any(p.suffix in('.vo','.vos','.vok','.vio','.glob')for p in(OUT/'snapshot').rglob('*'))
+ dump(OUT/'snapshot-hashes.json',{str(p.relative_to(OUT/'snapshot')):sha(p)for p in(OUT/'snapshot').rglob('*')if p.is_file()})
+ dump(OUT/'coverage.json',entries);dump(OUT/'frozen-sources.json',sources)
+--- accepted-template/run.py
++++ new-draft/run.py
+@@ -11,8 +11,8 @@
+ # Parent paths must precede child namespace overrides (previous kernel failure).
+ for row in sorted(libraries(),key=lambda x:len(Path(x['parent']).parts)):kernel_paths += ['-Q',str(b/'default'/row['parent']),row['library']]
+ commands={
+- 'fresh':['dune','build','--root',str(s),'--build-dir',str(b),'--display=short','--no-buffer','-j',str(config()['jobs']),'resource_failure_reentry_audit/ResourceFailureReentryAudit.vo'],
+- 'kernel':['rocq','check','-o','-bytecode-compiler','yes',*kernel_paths,'-Q',str(b/'default/resource_failure_reentry_audit'),'PTSrk.ResourceFailureReentryVerification','PTSrk.ResourceFailureReentryVerification.ResourceFailureReentryAudit'],
++ 'fresh':['dune','build','--root',str(s),'--build-dir',str(b),'--display=short','--no-buffer','-j',str(config()['jobs']),'resource_conditional_observation_audit/ResourceConditionalObservationAudit.vo'],
++ 'kernel':['rocq','check','-o','-bytecode-compiler','yes',*kernel_paths,'-Q',str(b/'default/resource_conditional_observation_audit'),'PTSrk.ResourceConditionalObservationVerification','PTSrk.ResourceConditionalObservationVerification.ResourceConditionalObservationAudit'],
+  'pristine-build':['dune','build','--root',str(p),'--display=short','--no-buffer','-j',str(config()['jobs']),'theories/Ranks.vo'],
+  'pristine-kernel':['rocq','check','-o','-bytecode-compiler','yes','-Q',str(p/'_build/default/theories'),'PTSrk','PTSrk.Ranks']}
+ assert stage in commands

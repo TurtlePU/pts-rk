@@ -1,0 +1,7 @@
+# Continue step 2
+
+Neutral images now have complete auxiliary-field bounds, including arbitrary raw subjects, hereditary substitution and actual beta witnesses. This is not the lambda-image case and not an original-L or EA result.
+
+Next test a lean auxiliary memory omitting repeated context-proof payloads. Retain all subject/type and premise memories. For normal subjects, prove complete fields bounded by the maximum of lean fields and the ambient context fields. The intended hereditary simulation compares NORMAL memory results under the existing sharing coverage; it must be proved, not inferred from unrestricted duplication/reduction simulation. Normalization of shared copies at a common pass count may reuse covers.rounds. Fresh binder images require their substituted type payload, so a bare variable memory is not alone a full image-memory witness. General raw substitution, scopes/code bounds and source composition remain after this normal-case lemma. Do not feed an expanded proof size into a tower height.
+
+The proposed lean-memory construction/simulation is unproved. Alternatives considered without a result: direct original coherence already has bounded local span witnesses, but its growing common-reduct transport recurrence is the archived difficulty; no shortcut around it was established. Full work/coded confluence/lifting, producer composition, and actual EA bounded soundness and literal C^(2S) remain the endpoint.

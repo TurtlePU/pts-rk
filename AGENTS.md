@@ -75,6 +75,27 @@ exit codes, versions, failures, and timeouts. Never weaken CI to obtain green.
 If compilation is unavailable, state the exact limitation without claiming
 kernel verification. Historical raw logs retain their original paths.
 
+### Keep the edit/check loop bounded
+
+Use `bash tools/check-rocq-dev.sh theories/path/Module.vo` for incremental
+feedback on changed modules; reuse its dependency cache. Run fresh acceptance
+once the candidate is stable, retaining all required kernel, coverage and
+pristine-assumption checks. Cached output is never fresh audit evidence.
+Before optimizing a slow proof, use Rocq `-time`: nested exported `Module`
+aliases can duplicate large dependency structures even when tactics are fast.
+Prefer qualified references for implementation-only dependencies; preserve
+public definitions/theorems and check users before removing helper reexports.
+
+Keep long-running commands attached to an actively polled tool session;
+retrieve completed results before further planning or archiving. Record launch,
+process completion and retrieval separately when diagnosing a gap. Do not
+attribute unexplained scheduling delays to the compiler or claim to fix them.
+Use scoped status/diffs: the verification archive can contain thousands of
+files. Keep one script/source snapshot per version, plus per-stage commands,
+timestamps, exits and hashes; do not copy every script into every stage.
+Keep handoff entries concise and link to evidence rather than duplicating it.
+Do not rebuild unchanged PDFs for code-only performance refactors.
+
 ## Durable continuity and Git
 
 Update docs/direct-r-handoff/STATE.md after meaningful milestones and before

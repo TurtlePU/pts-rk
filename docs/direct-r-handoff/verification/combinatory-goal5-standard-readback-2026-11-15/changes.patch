@@ -1,0 +1,153 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,28 @@
+ # Live proof-development state — 2026-11-15
++
++## 15 November 2026 — bounded forward readback transport accepted
++
++Step 2 remains active and unfinished. The proposed readback test now passes:
++a reduct has the same full readback with no larger expansion budget K, and an
++actual weak script of size at most `(8*nodes(reduct))^(3^K)`. Annotated
++standardization, a bounded normal-order pullback and exact readback/step counts
++supply the result. [Construction and limits](verification/combinatory-goal5-standard-readback-2026-11-15/CONSTRUCTION.md).
++
++Fresh acceptance: 90 explicit / 131 closed reports, 36 sources / 37 objects,
++recursive VM checking and exact fresh-pristine assumptions. All completions
++retrieved; all 2,582 earlier proofs and Git HEAD/index/staged bytes preserved;
++eight additions give 2,590. No active checker at this checkpoint, no commit/push.
++[Evidence](verification/combinatory-goal5-standard-readback-2026-11-15/CHECKS.md).
++
++Next prove existence in the dependent substitution naturality square using
++`NormalizationScriptWorkers.replacement_value` for the common raw expression
++and `ReadbackTransport.forward` for its reduct. Exact next inspection:
++`sed -n '130,160p' theories/self_consistency/NormalFormAlgebra.v`.
++Only then revise the auxiliary application's stage-indexed computation field;
++no original rule or strong acceptance condition may change. Auxiliary typing
++preservation, strong admission, all-source coverage, original-source bounds,
++bounded intermediate witnesses and actual EA deductions remain open. Continue
++to the step-2 endpoint.
+ 
+ ## 15 November 2026 — normal-type structural transport accepted
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,16 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-15 — use bounded forward readback at the substitution-success gate
++
++The annotated standardization experiment passes. Forward beta transport
++preserves the old normal-order expansion budget and supplies a weak script
++with elementary serialized size. [Construction](verification/combinatory-goal5-standard-readback-2026-11-15/CONSTRUCTION.md).
++Next prove a successful weak readback at the reordered dependent substitution,
++using the existing replacement worker and the common raw expression. This
++would justify revising the newly introduced auxiliary application's computation
++field without a circular appeal to a higher grade. Keep the original source,
++PTS, checker, strong worker and A/C/J unchanged. The new bound does not itself
++complete typed preservation, source coverage or EA internalization.
+ 
+ ## 2026-11-15 — isolate substitution success from conditional algebra
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,20 @@
+ # Build, logs, and recovery
++
++## 15 November 2026 — annotated standardization and bounded readback transport
++
++[Fresh acceptance](verification/combinatory-goal5-standard-readback-2026-11-15/CHECKS.md): 90 explicit / 131 closed reports,
++36 sources / 37 objects. Compilation 13.693890s; recursive VM check 11.483219s;
++pristine compilation 3.353286s; pristine VM check 6.319757s. All exits zero,
++all completions retrieved, exact fresh-pristine assumption match. Focused
++source-only dependency closure, not complete repository CI.
++
++Forty-five warm checks: eight passes, 37 ordinary failures, no timeout.
++All per-version sources, commands, logs and raw completion receipts are saved.
++Launch, process completion and retrieval remain distinct; reasoning between
++stages is not compiler runtime. All 2,582 prior proofs and Git staging are
++unchanged. Dune adds eight registrations and `standard-readback-audit`.
++No PDF rebuild or commit/push. Scripts: `_build/consistency-standard-readback-20261115/`.
++No active check at this checkpoint; the step-2 EA endpoint remains open.
+ 
+ ## 15 November 2026 — normal-type structural transport
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Current plan
+ 
+-Updated on 15 November 2026 after normal-type structural-transport acceptance.
++Updated on 15 November 2026 after bounded forward-readback acceptance.
+ **Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+@@ -131,8 +131,13 @@
+    [classifier extraction](NormalizedTypeClassifier.v), including selected
+    variables through enclosing binders, now pass
+    [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-preservation-2026-11-15/CHECKS.md).
+-   Next establish success of recomputed application result types under
+-   substitution; success-conditional algebra alone does not do this.
++   [Forward readback transport](ReadbackTransport.v) now passes
++   [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-standard-readback-2026-11-15/CHECKS.md).
++   It preserves expansion fuel K after original beta reduction and returns a
++   weak script of size at most `(8*nodes(reduct))^(3^K)`. Next use it to establish
++   success in the dependent substitution naturality square, before revising
++   the auxiliary application's computation field. Success-conditional algebra
++   alone did not establish that obligation.
+    Then prove preservation and strong admission, construct every field from all sixteen
+    source rules and bound the construction in L. Weaker readback success is not
+    original acceptance; source coverage and type normalization remain to prove.
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,21 @@
+ # Sources, theorem map and verification
++
++## 15 November: bounded forward readback transport
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-standard-readback-2026-11-15/CHECKS.md)
++covers eight modules, 90 explicit / 131 closed reports, 36 sources / 37 objects,
++recursive VM checking and exact fresh-pristine assumptions. All 2,582 prior
++proofs and Git staging are preserved.
++
++`StandardReduction`, `StandardReductionSteps`, `StandardReductionNormal`,
++`StandardReductionPullback` and `StandardReductionForward` supply finite
++annotated standardization, count bounds and preservation of normal-order fuel.
++`StandardReadback`, `ReadbackScriptBounds` and `ReadbackTransport` return actual
++weak readback scripts after arbitrary original reduction, with no larger
++expansion count and size bounded by `(8*nodes(reduct))^(3^old_expansions)`.
++[Construction and next use](../../docs/direct-r-handoff/verification/combinatory-goal5-standard-readback-2026-11-15/CONSTRUCTION.md).
++Strong acceptance, typed substitution, all-source coverage, source-wide bounds
++and actual EA deductions are separate remaining obligations.
+ 
+ ## 15 November: normal-type renaming and classifier extraction
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -142,6 +142,14 @@
+    NormalFormAlgebra
+    NormalizedTypeJudgments
+    NormalizedTypeViews
++   StandardReduction
++   StandardReductionSteps
++   StandardReductionNormal
++   StandardReductionPullback
++   StandardReductionForward
++   StandardReadback
++   ReadbackScriptBounds
++   ReadbackTransport
+    NormalFormRenaming
+    NormalizedTypeStructure
+    NormalizedTypeRenaming
+@@ -778,3 +786,11 @@
+ (alias
+  (name audit)
+  (deps (alias normal-type-preservation-audit)))
++
++(alias
++ (name standard-readback-audit)
++ (deps StandardReduction.vo StandardReductionSteps.vo StandardReductionNormal.vo StandardReductionPullback.vo StandardReductionForward.vo StandardReadback.vo ReadbackScriptBounds.vo ReadbackTransport.vo))
++
++(alias
++ (name audit)
++ (deps (alias standard-readback-audit)))

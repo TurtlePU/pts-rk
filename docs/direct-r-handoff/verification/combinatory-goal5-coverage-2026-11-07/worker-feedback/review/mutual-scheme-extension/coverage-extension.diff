@@ -1,0 +1,32 @@
+--- _build/resource-roadmap-20261107/audit-runner/coverage.py
++++ _build/resource-coverage-20261107/audit-runner/coverage.py
+@@ -51,7 +51,7 @@
+         if m:
+             kind=' '.join(m[1].split());add(m[2],kind,lineno)
+             if kind!='with':
+-                mutual=kind in('Fixpoint','CoFixpoint','Inductive','CoInductive','Variant')
++                mutual=kind in('Fixpoint','CoFixpoint','Inductive','CoInductive','Variant','Scheme')
+                 match_depth=0
+             if kind=='Record':
+                 raise AssertionError(('record projections require explicit coverage extension',module,lineno))
+--- _build/resource-roadmap-20261107/audit-runner/coverage-selftest.py
++++ _build/resource-coverage-20261107/audit-runner/coverage-selftest.py
+@@ -13,7 +13,8 @@
+ with third : Type := third' : third.
+ Fixpoint worker (n:nat) := n
+ with worker' (n:nat) := n.
+-Scheme first_ind' := Induction for first Sort Prop.
++Scheme first_ind' := Induction for first Sort Prop
++with second_ind' := Induction for second Sort Prop.
+ Combined Scheme combined' from first_ind'.
+ Example example' : True. Proof. exact I. Qed.
+ Definition text := "with hidden and Lemma phantom".
+@@ -31,7 +32,7 @@
+  with O => O | S n => matched' n end.
+ End Probe.
+ '''
+-expected=[('first','Inductive'),("first'",'constructor'),('first_two','constructor'),('second','Inductive'),("second'",'constructor'),('second_two','constructor'),('third','with'),("third'",'constructor'),('worker','Fixpoint'),("worker'",'with'),("first_ind'",'Scheme'),("combined'",'Combined Scheme'),("example'",'Example'),('text','Definition'),('proof_match','Lemma'),('matched','Fixpoint'),("matched'",'with')]
++expected=[('first','Inductive'),("first'",'constructor'),('first_two','constructor'),('second','Inductive'),("second'",'constructor'),('second_two','constructor'),('third','with'),("third'",'constructor'),('worker','Fixpoint'),("worker'",'with'),("first_ind'",'Scheme'),("second_ind'",'with'),("combined'",'Combined Scheme'),("example'",'Example'),('text','Definition'),('proof_match','Lemma'),('matched','Fixpoint'),("matched'",'with')]
+ with tempfile.TemporaryDirectory(prefix='pts-transform-inventory-')as td:
+  p=Path(td)/'Fixture.v';p.write_text(sample)
+  got=[(d['short_name'],d['kind'])for d in declarations('Fixture',p)]

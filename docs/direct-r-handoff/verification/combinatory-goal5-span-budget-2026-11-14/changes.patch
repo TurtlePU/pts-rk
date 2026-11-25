@@ -1,0 +1,197 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,37 @@
+ # Live proof-development state — 2026-11-14
++
++## 14 November 2026 — support-only stage-2 invariant refuted
++
++Four new modules retain parallel evidence through original certificates,
++substitution and conversion peeling, and prove type uniqueness at height R+S
++without re-counting erased equality trees. A raw classifier worker agrees
++exactly with the existing reconstruction's grade and certificate.
++
++**Stage 2 is unfinished; the proposed closing invariant has a concrete
++blocker.** `CertificateBudgetObstruction.no_uniform_classifier_budget` proves
++that accepted closed certificates with literal rank zero and support one can
++have actual reconstructed classifiers requiring arbitrarily large support.
++The theorem holds for every proposed fixed radius. The examples also have
++constant classifiers supported at zero; this refutes the support-only
++invariant for the current reconstruction, not the EA route or a bound depending
++on original source depth. No EA deduction was added. A, C, J and the producer
++are unchanged. [Construction and exact scope](verification/combinatory-goal5-span-budget-2026-11-14/CONSTRUCTION.md).
++
++Fresh acceptance passes: 61 explicit / 113 total closed reports, 37 canonical
++sources / 38 objects, complete recursive VM checking and exact fresh-pristine
++assumptions (inherited functional extensionality only). All four completions
++retrieved. All 2,537 prior proofs and Git HEAD/index/staged bytes are preserved;
++four additions give 2,541. No commit/push. Note/PDF unchanged. No active job.
++[Commands, failures, timeout and evidence](verification/combinatory-goal5-span-budget-2026-11-14/CHECKS.md).
++
++Next prove a joint original-source bound on span and classifier/substitution
++depth, or change the classifier construction and prove its bound. The present
++span-only invariant cannot supply the required EA bounded induction. Whole
++transport/coding/work bounds and the actual bounded-soundness and `C^(2S)`
++deductions remain open. Inspect the exact worker and counterexample before
++choosing the repair:
++`sed -n '32,47p' theories/self_consistency/CertificateClassifierErasure.v`
++and `sed -n '140,250p' theories/self_consistency/CertificateBudgetObstruction.v`.
+ 
+ ## 14 November 2026 — certificate rank transport constructed; stage 2 open
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,26 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-14 — retain spans, but reject support-only classifier closure
++
++Use the additive support predicate on original raw certificates and the
++R+S uniqueness theorem: they preserve useful parallel evidence through
++substitution and projection without expanding and re-counting equality trees.
++They do not by themselves close typed transport.
++
++The actual classifier reconstruction has an unbounded family of rank-zero,
++support-one inputs whose outputs require growing support. No larger fixed
++radius repairs this candidate invariant. The proved raw erasure returns the
++literal old classifier and grade, so this is not a failure of a surrogate
++implementation. Pointwise environment agreement keeps its proof closed.
++
++Track source depth/provenance as well, or change the classifier construction
++and prove a source-sensitive bound. Do not describe the counterexample as a
++lower bound on all classifier algorithms: the same development constructs a
++constant alternative classifier for every example. Do not claim it disproves
++the supplied-tower estimate or the EA route. Stage 2 still exits only with
++actual EA bounded-soundness and exact cut deductions; generic coding cannot
++repair this failed mathematical invariant.
++[Construction and scope](verification/combinatory-goal5-span-budget-2026-11-14/CONSTRUCTION.md).
+ 
+ ## 2026-11-14 — retain parallel heights when reifying typed transport
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,26 @@
+ # Build, logs, and recovery
++
++## 14 November 2026 — retained-span and classifier-obstruction acceptance
++
++Four modules pass the source-only dependency-closure gate: fresh build
++51.355390 s, recursive VM kernel check 12.272721 s, fresh-pristine build
++2.862855 s and kernel check 6.404925 s. All exit 0; all completions retrieved.
++Coverage: 61 explicit / 113 total closed reports, 37 canonical sources /
++38 objects. Kernel context equals pristine 723cf2e exactly. This is not full CI.
++[Exact commands, snapshots and logs](verification/combinatory-goal5-span-budget-2026-11-14/CHECKS.md).
++
++The 28 sequential feedback attempts comprise 6 passes, 21 ordinary compiler
++failures and one 120-second timeout. `-time` localizes the timeout to direct
++VM evaluation through dependent classifier proof fields. A proved raw-data
++erasure makes that evaluation unnecessary; the final lower bound is an
++all-depth induction, not a finite computation. Every completion was retrieved
++before another edit/check. No dependency changed during a check.
++
++All 2,537 prior proof files, Git HEAD/index/staged bytes, core/ZFC, toolchain
++configuration and the note/PDF are unchanged. Four new modules and their
++`certificate-span-budget-audit` registration are uncommitted. No active job.
++Stage 2 remains open at the source-sensitive classifier/transport bound; the
++support-only candidate is refuted. No EA deduction was added.
+ 
+ ## 14 November 2026 — certificate transport fresh acceptance
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Current plan
+ 
+-Updated on 14 November 2026 after the certificate-transport checkpoint.
++Updated on 14 November 2026 after the span-budget experiment.
+ **Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+@@ -88,12 +88,27 @@
+    The [certificate-transport checkpoint](../../docs/direct-r-handoff/verification/combinatory-goal5-certificate-transport-2026-11-14/CONSTRUCTION.md)
+    additionally constructs typed transport and bounds sequential erasure of
+    parallel diagrams. Congruence and substitution use maximum parallel height;
+-   projection preserves it. The remaining gap is the complete original-input
+-   bound: later projections can receive large generated equality trees, and
+-   recounting their Reduce leaves loses the short span. Retain parallel evidence
+-   through the entire construction before expanding arithmetic infrastructure.
+-   Numerical coding/work and actual EA deductions remain open. None of these
+-   native results completes stage 2.
++   projection preserves it. [CertificateSpanBudget](CertificateSpanBudget.v)
++   now retains spans through the original certificate and substitution, and
++   [CertificateBoundedUniqueness](CertificateBoundedUniqueness.v) compares types
++   at height R+S without re-counting erased equality trees.
++
++   **The proposed support-only closing invariant fails.**
++   [CertificateBudgetObstruction](CertificateBudgetObstruction.v) proves an
++   unbounded family of accepted closed certificates with literal rank zero and
++   support one whose actual reconstructed classifiers require arbitrarily
++   large support. [CertificateClassifierErasure](CertificateClassifierErasure.v)
++   proves that its raw worker returns exactly the existing reconstruction's
++   grade and certificate. This is a lower bound on those outputs, not merely
++   an oversized upper estimate. Every example also has a constant alternative
++   classifier: the result does not refute source-size-sensitive bounds or the
++   EA route. [Construction, scope and fresh verification](../../docs/direct-r-handoff/verification/combinatory-goal5-span-budget-2026-11-14/CONSTRUCTION.md).
++
++   The next mathematical gate is a joint bound on retained spans and
++   classifier/substitution depth tied to the original source, or a different
++   classifier construction with a proved such bound. Establish its closure
++   through subject reduction and the producer before expanding EA coding.
++   Numerical coding/work and actual EA deductions remain open.
+ 
+    Then cover all checker and worker rules, conversion transport, resource
+    operations and terminal Bottom separation. Derive, with an explicit tower
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,26 @@
+ # Sources, theorem map and verification
++
++## 14 November: retained spans and an unbounded classifier obstruction
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-span-budget-2026-11-14/CHECKS.md)
++covers four modules, 61 explicit / 113 total closed reports, 37 canonical
++sources / 38 objects, recursive VM checking and exact fresh-pristine
++assumptions. All 2,537 prior proofs and Git staging are preserved.
++
++`CertificateSpanBudget.replaced_supported` gives additive substitution support;
++`peel_supported` accounts for conversion spines. `CertificateBoundedUniqueness`
++compares types at height R+S using retained spans directly.
++`CertificateClassifierErasure.reconstruct_erases` identifies the raw worker's
++grade and certificate with the existing reconstruction on every accepted
++input. `CertificateBudgetObstruction.no_uniform_classifier_budget` proves
++unbounded classifier support despite input support one and literal rank zero.
++`short_classifier_checked` supplies constant alternative witnesses, limiting
++the obstruction to this construction and invariant.
++
++**Stage 2 remains open.** The next gate needs source depth/provenance in the
++bound or a different classifier construction. This result does not refute a
++source-sensitive tower bound or the EA route. Actual EA bounded-soundness and
++cut deductions are absent. [Construction and scope](../../docs/direct-r-handoff/verification/combinatory-goal5-span-budget-2026-11-14/CONSTRUCTION.md).
+ 
+ ## 14 November: certificate rank transport and bounded parallel erasure
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -97,6 +97,10 @@
+    CertificateSubjectReduction
+    CertificateTypeStability
+    CertificateRankTransport
++   CertificateSpanBudget
++   CertificateBoundedUniqueness
++   CertificateClassifierErasure
++   CertificateBudgetObstruction
+    PositiveNormalizationCertificates
+    PositiveNormalizationStratified
+    PositiveNormalizationSourceCoverage
+@@ -669,3 +673,11 @@
+ (alias
+  (name audit)
+  (deps (alias certificate-transport-audit)))
++
++(alias
++ (name certificate-span-budget-audit)
++ (deps CertificateSpanBudget.vo CertificateBoundedUniqueness.vo CertificateClassifierErasure.vo CertificateBudgetObstruction.vo))
++
++(alias
++ (name audit)
++ (deps (alias certificate-span-budget-audit)))

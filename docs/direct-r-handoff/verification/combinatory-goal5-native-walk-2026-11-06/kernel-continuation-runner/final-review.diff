@@ -1,0 +1,39 @@
+--- sealed-original/final.py
++++ kernel-continuation/final.py
+@@ -1,14 +1,14 @@
+-from common import *
++from continuation_common import *
+ from coverage import declarations
+ from registration import registration
+ import re,difflib
+-verify();reg=registration();authorization=read(OUT/'freeze-confirmation.json')
++verify_continuation();reg=registration();authorization=read(OUT/'freeze-confirmation.json')
+ assert authorization['root_confirmed'] and authorization['snapshot_manifest_sha256']==sha(OUT/'snapshot-hashes.json')
+ assert authorization['runner_manifest_sha256']==sha(OUT/'runner-hashes.json')
+ assert authorization['candidate_manifest_sha256']==sha(RUNNER/'candidate-sources.json')
+ assert authorization['registration']==reg
+ stages={}
+-for stage in ['fresh','kernel','pristine-build','pristine-kernel']:
++for stage in ['fresh',STAGE,'pristine-build','pristine-kernel']:
+  r=read(OUT/(stage+'.result.json'));q=read(OUT/(stage+'.retrieved.json'))
+  assert r['exit']==q['exit']==0 and r['post_stage_verification']=='pass';stages[stage]=r|{'retrieved':q['at']}
+ prior=read(BASELINE/'baseline/proofs.json');sources=read(OUT/'frozen-sources.json');candidates=read(RUNNER/'candidate-sources.json')
+@@ -41,7 +41,7 @@
+ def inventory(stage):
+  s=(OUT/(stage+'.log')).read_text();assert len(re.findall(r'^CONTEXT SUMMARY$',s,re.M))==1
+  return s[s.index('CONTEXT SUMMARY'):]
+-inv=inventory('kernel');pinv=inventory('pristine-kernel')
++inv=inventory(STAGE);pinv=inventory('pristine-kernel')
+ (OUT/'inventory.txt').write_text(inv);(OUT/'pristine-inventory.txt').write_text(pinv)
+ assert inv==pinv,'transitive inventory differs from fresh pristine'
+ before=(OUT/'live-dune-at-preparation').read_text();after=(ROOT/'theories/self_consistency/dune').read_text()
+@@ -55,5 +55,8 @@
+  'recursive_vm_kernel':True,'pristine_inventory_exact':True,'pristine_commit':PRISTINE,
+  'registration':reg,'additional_live_proofs_not_in_this_audit':additional,
+  'scope':config()['scope']+'; complete recursive kernel checking of actual dependencies',
+- 'authorization':authorization,'stages':stages}
++ 'authorization':authorization,'stages':stages,
++ 'supplemental_kernel_authorization':read(OUT/'kernel-continuation-authorization.json'),
++ 'original_failed_attempts':{'kernel':read(OUT/'kernel.result.json')|{'retrieved':read(OUT/'kernel.retrieved.json')['at']}},
++ 'successful_kernel_stage':STAGE,'original_runner_unchanged':True}
+ dump(OUT/'final.json',r);print(json.dumps(r,indent=2))

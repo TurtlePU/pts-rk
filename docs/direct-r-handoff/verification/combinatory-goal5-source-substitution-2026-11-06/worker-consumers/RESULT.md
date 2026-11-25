@@ -1,0 +1,7 @@
+# Annotated source substitution — generation and extraction
+
+Focused stage02 passed in41.946552s, exit0 with completion and retrieval recorded. All four explicit assumption reports are closed. The original PTS typing and exact full type rank15 are checked for both source/target generation and the output-extraction program. Generation opens the existing Gen4 algebra; extraction folds actual constructor payloads and recursively rebuilds products, annotated lambdas and applications. Its exact-rank U4 motive is C1→C1, applied to the existing NZero atom. It does not return the graph's displayed output index or assume output generation, scope, Analysis or Valid.
+
+Stage01 failed immediately on an unannotated Boolean parameter. Stage02 adds only explicit bool annotations; both source versions and the exact compiler diagnostic remain. The bounded unchanged pinned driver ran with -time/default180s and164 exact source/object dependencies. This is focused feedback, not fresh acceptance. No pending checker remains.
+
+Source/configuration snapshots are stored once per hash; stage-artifacts.json maps all commands, versions, logs, results and separate retrieval records to retained bytes. Prior proof sources and the shared helper/unchanged driver use canonical references. Compiled objects are excluded. All1808 protected pre-existing proofs passed the helper's before/after preservation check; unrelated additions remain outside this worker's scope.

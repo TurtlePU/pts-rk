@@ -1,0 +1,95 @@
+Minimal actual MM0 correspondence route
+=====================================
+
+The literal .mm0 is a many-sorted Horn system. Its judgment variables are
+metasyntactic; it has no induction over its own derivations. An axiom-only
+compile, or any finite collection of checked examples, cannot establish
+the requested general original-PTS correspondence. MM1 metaprograms are
+untrusted certificate producers. A Python/Rocq compiler whose output is
+checked proves each output judgment, not its universal correctness or
+totality as an MM0 theorem.
+
+The pinned upstream peano.mm1 supplies proved arithmetic pairing, lists,
+strong recursion and induction. The new DerivationTrace files use that
+foundation without adding PTS correctness, completeness, induction or
+consistency axioms. proofDerivableInterpretation is an actual theorem in
+this foundation. Its premise is LOCAL rule simulation given already
+translated earlier premises; it is deliberately not the desired theorem
+for arbitrary source derivations. PTSUniverseFragment discharges its first
+concrete case without any supplied interpretation premise, and proves the
+whole one-rule-fragment equivalence.
+
+To instantiate all literal 55/52 rules, the next exact modules are:
+
+1. ScopedSyntax: complete tagged arithmetic syntax with arity/scope checks,
+   scoped context lists, indexed lookup, annotated lift/substitution.
+   Prove the operations agree with their relational certificates and preserve
+   scope. Existing ptsU/ptsV/ptsPi/ptsLam/ptsApp are the actual chosen tags;
+   lambda annotations are retained and injective already.
+
+2. OriginalDerivations: an INDEPENDENT six-case original Typing.typ rule
+   checker over these codes, with witness-coded beta conversion. Context
+   scoping is a data-validity condition; do not silently require original
+   context well-formedness, which typ_U/typ_var do not require. A decoding
+   theorem must distinguish intrinsic context syntax from typing validity.
+   U_i:U_0 and product rank max(a+1,b) are literal, no cumulativity/eta.
+
+3. LiteralHorn: encode the fixed 55/52 rows and their sorted substitutions;
+   define finite trace validity by actual row membership, precise premise
+   lookup and syntactic substitution. Prove correspondence to the literal
+   publicly audited specification, including ground-sort no-junk and the
+   difference between 65/61 shapes and 55/52 Horn rows. An arithmetic natural
+   number used as a code is not automatically a well-sorted object term.
+
+4. LocalSoundness: supply actual proofs for all row cases to the trace
+   interpretation theorem. Numerical/lift/sub/red/stel/prefix/form cases
+   need their precise syntactic meanings; fixed ax rows need actual original
+   typed catalogue derivations, including all rank parameters. The semantic
+   invariant may be many-component to retain reconstruction and typing.
+   The h_universe case is now instantiated. h_apply is the original app
+   rule plus the proved substitution graph. h_convert needs the exact
+   common-reduct/beta-conversion bridge and its supplied type formation.
+   h_subject needs ORIGINAL subject reduction; h_type also needs the actual
+   formation/type-correctness argument. These are derived metatheorems to
+   prove in MM0, not six new correctness axioms or a checker relation silently
+   substituted for Typing.typ.
+
+5. LocalCompleteness: independently prove translations of each ORIGINAL
+   typing constructor into literal Hilbert derivations. The product/lambda
+   cases contain the substantive deduction/exposure/shortness obligations.
+   The parent's proposed normalization plus recursively Headed derivation
+   strategy is a possible proof organization. If used, its normalization,
+   preservation and head-classification results must themselves be represented
+   and proved in the MM0 metatheory. Supplying their Rocq conclusions as
+   arithmetic axioms would not meet the goal.
+
+6. Compose the two instantiated derivability translations, with exact syntax
+   encode/decode and closed-context interfaces. Generate and independently
+   verify the complete .mmb against a public theorem specification. Only
+   then call the general original/MM0 correspondence completed.
+
+This approach CAN put semantic soundness in a module importing the encoded
+original six-rule checker and prove only local simulations at that layer.
+It does not eliminate the prerequisite substitution, preservation, conversion
+and catalogue derivations. The checked trace theorem handles arbitrary
+derivation length once those local facts are genuinely discharged.
+
+Existing Rocq MM0HilbertAdequacy.source_original_typing and source_hilbert_exact
+establish the corresponding external facts but do not furnish an MM0 proof.
+The planned native Typ -> Catalogue.Derives result currently has Prop ->
+inhabited(Type-valued proof) form: it is not directly an extractable proof
+translator. One can separately expose a computational translation on an
+explicit source certificate language, prove its original-rule adequacy,
+and connect its output to the literal exporter. The checked exporter accepts
+the latter explicit proof DAG, not an opaque proposition or theorem name.
+
+Upstream sources inspected:
+  https://github.com/digama0/mm0/tree/0d414c0bfdaaeb7fea571895127abc1fa5a3d956
+  examples/peano.mm0/.mm1, examples/mm0.mm0/.mm1,
+  examples/hol.mm0, mm0-hs/mm1.md and README.md.
+The existing arithmetic VerifyProof in examples/mm0.mm1 is potentially
+reusable for the final reification bridge, but it imports hex/string syntax
+axioms through peano_hex. Those extra foundations are not imported here.
+The compiler/verifier development is explicitly incomplete upstream and
+must not be imported as a proved PTS translation. The current slice imports
+only the complete Peano proof file and checks it again.

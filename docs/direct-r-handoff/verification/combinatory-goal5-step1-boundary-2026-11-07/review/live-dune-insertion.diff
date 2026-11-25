@@ -1,0 +1,28 @@
+--- task-baseline/theories/self_consistency/dune
++++ live/theories/self_consistency/dune
+@@ -94,6 +94,11 @@
+    ResourceSubstitutionWalkEndpoints
+    ResourceSubstitutionWalkResidual
+    ResourceSubstitutionWalkValidity
++   LowValidityNormalForms
++   LowValidityBoundary
++   ResourceAnalysisIndexSeparation
++   ResourceSubstitutionLowValidityExample
++   ResourceSubstitutionReentryBoundary
+    FiniteFragmentAudit FiniteDictionaryAudit ComparisonExecutionAudit Audit)
+  (theories Stdlib Equations PTSrk PTSrk.NormalizationComplexity
+    PTSrk.Combinatory Interpretation_of_R))
+@@ -276,3 +281,13 @@
+ (alias
+  (name audit)
+  (deps (alias resource-native-walk-audit)))
++
++(alias
++ (name resource-step1-boundary-audit)
++ (deps LowValidityNormalForms.vo LowValidityBoundary.vo
++   ResourceAnalysisIndexSeparation.vo ResourceSubstitutionLowValidityExample.vo
++   ResourceSubstitutionReentryBoundary.vo))
++
++(alias
++ (name audit)
++ (deps (alias resource-step1-boundary-audit)))

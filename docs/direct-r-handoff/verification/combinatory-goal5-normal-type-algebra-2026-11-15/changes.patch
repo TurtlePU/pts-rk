@@ -1,0 +1,157 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,29 @@
+ # Live proof-development state — 2026-11-15
++
++## 15 November 2026 — normal-form algebra and auxiliary typing views accepted
++
++Step 2 remains active and unfinished. Five modules now prove untyped readback
++script realization, successful normal-form substitution algebra, and type/
++grade uniqueness in finite auxiliary typing data with raw annotated subjects
++and normal types. Product, lambda and application views avoid general joins;
++the variable view currently uses a classifier in the same context.
++[Construction and limits](verification/combinatory-goal5-normal-type-algebra-2026-11-15/CONSTRUCTION.md).
++
++Fresh acceptance: 97 explicit / 163 total closed reports, 33 canonical sources /
++34 objects; recursive VM checking and exact fresh-pristine assumptions. All
++four completions retrieved. All 2,573 previous proofs and Git HEAD/index/staged
++bytes preserved; five additions give 2,578. No active check at this checkpoint,
++no staging/commit/push. [Evidence](verification/combinatory-goal5-normal-type-algebra-2026-11-15/CHECKS.md).
++
++Next prove renaming/weakening, then simultaneous substitution, preservation and
++strong-worker admission for the auxiliary data. Construct all its fields from
++all sixteen original source rules, especially the application's result-type
++classifier; do not assume source coverage or normalization of types. Weaker
++readback-script success is only algebraic evidence, not original acceptance.
++Original-source tower bounds and actual EA deductions remain open. Next exact
++inspection: `sed -n '84,100p' theories/self_consistency/CertificateRenaming.v`;
++reuse its context-renaming lemmas for the auxiliary proof. Continue to step 2's
++actual EA endpoint; this is another intermediate checkpoint.
+ 
+ ## 15 November 2026 — canonical full readback and worker coherence accepted
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,20 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-15 — separate algebraic readbacks from strong admission
++
++Successful normal-form substitution now has composition, application and
++binder/argument compatibility laws. Explicit weaker readback scripts prove
++those equalities without confluence. They omit discarded-field checks and
++must never be passed off as accepted original normalization certificates.
++[Construction](verification/combinatory-goal5-normal-type-algebra-2026-11-15/CONSTRUCTION.md).
++
++Test finite auxiliary typing with raw annotated subjects and normal types.
++Literal uniqueness and local product/lambda/application grade views pass.
++The representation retains domain/codomain and result-type classifier data;
++its source compiler must construct all of it. Next prove renaming and the
++mutual preservation/admission construction, then all-sixteen-rule coverage
++and original-source bounds. No original PTS rule, checker or A/C/J changes,
++and no assumed normalization of types, are authorized by this experiment.
+ 
+ ## 2026-11-15 — use canonical readback to test simultaneous source normalization
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,20 @@
+ # Build, logs, and recovery
++
++## 15 November 2026 — normal-form algebra and auxiliary typing views
++
++[Fresh acceptance](verification/combinatory-goal5-normal-type-algebra-2026-11-15/CHECKS.md):
++97 explicit / 163 closed reports, 33 sources / 34 objects. Fresh compilation
++12.572975s; recursive VM check 11.382069s; pristine compilation 3.170607s;
++pristine VM check 6.310350s. All exits zero, all completions retrieved, exact
++fresh-pristine assumption match. This is focused dependency-closure acceptance.
++
++Sixteen warm checks: six passes, ten ordinary failures, no timeout. Logs include
++intermediate proof states used to finish the dependent
++inversion proofs. All commands, sources and raw completion receipts are retained.
++All 2,573 previous proofs and Git staging are unchanged. Dune adds five modules
++and `normal-type-algebra-audit`; no note/PDF rebuild or commit/push.
++Work scripts: `_build/consistency-normal-type-algebra-20261115/`. No active checker
++at this checkpoint. Preservation, source coverage, bounds and EA remain open.
+ 
+ ## 15 November 2026 — canonical readback and successful-worker coherence
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Current plan
+ 
+-Updated on 15 November 2026 after canonical-readback acceptance.
++Updated on 15 November 2026 after normal-form-algebra acceptance.
+ **Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+@@ -121,9 +121,15 @@
+    and [cross-input partial-worker coherence](PositiveNormalizationReadbackWorkers.v)
+    now pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-canonical-readback-2026-11-15/CHECKS.md).
+    Successful original workers factor through explicit normal-form operations,
+-   without confluence or type stability. Next construct simultaneous term/type/
+-   typed-equality evidence from all sixteen source rules and bound it in L.
+-   Type normalization and original-worker admission must be proved, not assumed.
++   without confluence or type stability. [Normal-form algebra](NormalFormAlgebra.v)
++   now proves success-conditional substitution/application laws using weaker
++   readback scripts. [Auxiliary typing data](NormalizedTypeJudgments.v) and
++   [local grade views](NormalizedTypeViews.v) pass
++   [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-algebra-2026-11-15/CHECKS.md).
++   They retain raw annotations, normal types and explicit classifiers. Next prove
++   preservation and strong admission, construct every field from all sixteen
++   source rules and bound the construction in L. Weaker readback success is not
++   original acceptance; source coverage and type normalization remain to prove.
+    These local results do not bound the whole computation. Retain the compiler's
+    existing classifier/equality packets and short spans where possible. A quantitative
+    invariant on compiler outputs and reachable states suffices if initialization
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,20 @@
+ # Sources, theorem map and verification
++
++## 15 November: normal-form algebra and auxiliary typing views
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-algebra-2026-11-15/CHECKS.md)
++covers five modules, 97 explicit / 163 closed reports, 33 sources / 34 objects,
++recursive VM checking and exact fresh-pristine assumptions. All 2,573 previous
++proof files and Git HEAD/index/staged bytes are unchanged.
++
++`NormalizationReadbackScripts` and `NormalizationScriptWorkers` provide exact
++weak readback realization for normal-form operations. `NormalFormAlgebra`
++proves their success-conditional substitution/application laws without confluence.
++`NormalizedTypeJudgments` and `NormalizedTypeViews` prove uniqueness and local
++grade extraction in auxiliary finite typing data. This is not original-source
++coverage; constructing its stored classifiers and strong certificates remains
++mandatory. [Construction and next obligations](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-algebra-2026-11-15/CONSTRUCTION.md).
++No original acceptance condition or actual EA theorem is changed.
+ 
+ ## 15 November: canonical readback and partial-worker coherence
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -137,6 +137,11 @@
+    PositiveNormalizationEvaluation
+    PositiveNormalizationReadback
+    PositiveNormalizationReadbackWorkers
++   NormalizationReadbackScripts
++   NormalizationScriptWorkers
++   NormalFormAlgebra
++   NormalizedTypeJudgments
++   NormalizedTypeViews
+    PositiveNormalizationSerialization
+    PositiveNormalizationSourceInterface
+    PositiveNormalizationPartialSoundness
+@@ -753,3 +758,11 @@
+ (alias
+  (name audit)
+  (deps (alias positive-normalization-readback-audit)))
++
++(alias
++ (name normal-type-algebra-audit)
++ (deps NormalizationReadbackScripts.vo NormalizationScriptWorkers.vo NormalFormAlgebra.vo NormalizedTypeJudgments.vo NormalizedTypeViews.vo))
++
++(alias
++ (name audit)
++ (deps (alias normal-type-algebra-audit)))

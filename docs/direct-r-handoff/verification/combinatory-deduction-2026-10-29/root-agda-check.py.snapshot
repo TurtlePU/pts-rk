@@ -1,0 +1,32 @@
+from pathlib import Path
+import hashlib,json,shutil,subprocess,os,time,datetime,re,sys
+repo=Path('/Users/akuklev/air/pts-rk');work=Path('/tmp/pts-rk-literal-catalogue');name=sys.argv[1]
+out=repo/'docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29'/sys.argv[2];out.mkdir(exist_ok=True)
+source=work/'source';live=repo/'theories/CombinatoryLogic-rk/agda'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+for p in live.glob('*.agda'):
+ q=source/p.name
+ if p.stem!=name and (not q.exists() or sha(q)!=sha(p)):shutil.copy2(p,q)
+seen={}
+def visit(n):
+ if n in seen:return
+ p=source/(n+'.agda')
+ if not p.exists():return
+ seen[n]={'sha256':sha(p),'live_match':(live/p.name).exists() and sha(live/p.name)==sha(p)}
+ for d in re.findall(r'\bimport\s+([\w.]+)',p.read_text()):visit(d)
+visit(name);assert all(v['live_match'] for k,v in seen.items() if k!=name)
+(source/(name+'.agdai')).unlink(missing_ok=True)
+args=[str(repo/'_build/pinned-toolchains/agda-2.8.0'),'+RTS','-M3G','-RTS','--safe','--no-default-libraries','-i',str(repo/'_build/pinned-toolchains/cubical-v0.9'),'-i',str(source),str(source/(name+'.agda'))]
+env=os.environ.copy();env['AGDA_DIR']='/tmp/pts-rk-combinatory-agda.e1uZHA/config';env['XDG_DATA_HOME']='/tmp/pts-rk-combinatory-agda.e1uZHA/data'
+r={'command':args,'launch':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':'incremental safe check with target interface removed and matching accepted dependencies'};start=time.monotonic()
+with (out/'check.log').open('w') as log:
+ try:rc=subprocess.run(args,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=180).returncode
+ except subprocess.TimeoutExpired:rc=124
+r.update(exit=rc,seconds=time.monotonic()-start,completed=datetime.datetime.now(datetime.timezone.utc).isoformat())
+(out/'check.json').write_text(json.dumps(r,indent=2)+'\n');print(r);print((out/'check.log').read_text()[-2000:]);assert rc==0 and 'warning' not in (out/'check.log').read_text().lower()
+assert all(sha(source/(n+'.agda'))==d['sha256'] for n,d in seen.items())
+(out/'dependencies.json').write_text(json.dumps(seen,indent=2)+'\n');shutil.copy2(source/(name+'.agda'),out/(name+'.agda.snapshot'));shutil.copy2(__file__,out/'check-new.py.snapshot')
+p=live/(name+'.agda');assert not p.exists() or sha(p)==sha(source/p.name);shutil.copy2(source/p.name,p)
+e=live/'Everything.agda';s=e.read_text();line='import '+name+'\n'
+if line not in s:e.write_text(s+'\n'+line)
+(out/'installed.json').write_text(json.dumps({'sha256':sha(p),'dependencies':len(seen),'installed':datetime.datetime.now(datetime.timezone.utc).isoformat()},indent=2)+'\n')

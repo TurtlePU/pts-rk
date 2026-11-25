@@ -1,0 +1,150 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,28 @@
+ # Live proof-development state — 2026-11-15
++
++## 15 November 2026 — canonical full readback and worker coherence accepted
++
++Step 2 remains active and unfinished. Two modules now compute unique full
++annotated readbacks from accepted positive certificates and factor every
++successful original application/substitution run through normal-form operations.
++Different raw inputs with equal readbacks have equal returned readbacks.
++The proofs use no confluence, type stability or source-admission theorem.
++[Construction and exact limits](verification/combinatory-goal5-canonical-readback-2026-11-15/CONSTRUCTION.md).
++
++Fresh acceptance: 33 explicit / 71 total closed reports, 28 canonical sources /
++29 objects, recursive VM checking and exact fresh-pristine assumptions. All
++four completions retrieved; all 2,571 earlier proof files and Git HEAD/index/
++staged bytes preserved; two additions give 2,573. No active check at this
++checkpoint and no staging/commit/push. [Evidence](verification/combinatory-goal5-canonical-readback-2026-11-15/CHECKS.md).
++
++Next construct simultaneous term/type/typed-equality evidence from all sixteen
++source rules. A normal-form typing invariant can make product components
++literal, but its complete source coverage and supplied-tower bound must be
++proved. Successful normal-form computation alone does not admit the original
++worker, whose certificates retain discarded-argument/annotation checks. The
++actual EA bounded-soundness and fully relativized C deductions remain absent.
++Exact next inspection: `sed -n '20,75p' theories/self_consistency/ExplicitJudgments.v`.
++Continue through the step-2 endpoint; this is an intermediate checkpoint.
+ 
+ ## 15 November 2026 — cached parallel transport and local grade counterparts accepted
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,20 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-15 — use canonical readback to test simultaneous source normalization
++
++Both readback tests passed: same-input uniqueness and cross-input coherence
++of successful application/substitution workers. Factorization through explicit
++normal-form operations avoids general joins for those comparisons. It does
++not establish success from the source rules or from normalized inputs alone.
++[Construction](verification/combinatory-goal5-canonical-readback-2026-11-15/CONSTRUCTION.md).
++
++Next test simultaneous normal evidence for terms, types and typed equalities.
++An auxiliary invariant must retain all original source obligations and derive
++its own coverage; normalization of types may not be assumed. Keep the original
++six-rule target typing judgment and all sixteen source rules unchanged. The
++source-dependent supplied-tower estimate and actual EA deductions remain the
++step-2 exit. Do not repeat generic parallel-transport recurrence work without
++a new source-bound argument.
+ 
+ ## 2026-11-15 — bound parallel transport; test canonical certificate readback next
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,19 @@
+ # Build, logs, and recovery
++
++## 15 November 2026 — canonical readback and successful-worker coherence
++
++[Fresh acceptance](verification/combinatory-goal5-canonical-readback-2026-11-15/CHECKS.md):
++33 explicit / 71 closed reports, 28 sources / 29 objects. Fresh compilation
++8.891728s; recursive VM check 11.323072s; pristine compilation 3.481764s;
++pristine VM check 6.285849s. Every exit is zero; all completions retrieved and
++assumptions match fresh pristine upstream. Focused closure acceptance only.
++
++Seven warm checks: four passes and three ordinary compiler failures, no timeout.
++Exact commands, source snapshots, logs, and raw completion receipts are retained.
++All 2,571 previous proofs and Git staging are unchanged. Dune adds two modules
++and `positive-normalization-readback-audit`; no note/PDF rebuild or commit/push.
++Work scripts: `_build/consistency-canonical-readback-20261115/`. The candidate is
++stable; do not rerun its acceptance without a new change. Step 2 remains open.
+ 
+ ## 15 November 2026 — cached parallel transport and local grade counterparts
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Current plan
+ 
+-Updated on 15 November 2026 after cached parallel-transport acceptance.
++Updated on 15 November 2026 after canonical-readback acceptance.
+ **Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+@@ -117,10 +117,13 @@
+    [Fresh verification and limits](../../docs/direct-r-handoff/verification/combinatory-goal5-parallel-transport-2026-11-15/CHECKS.md).
+    Their recurrence does not yet fit the supplied tower in original source
+    length: intermediate comparison witnesses can be much larger than the
+-   returned classifier. Next test canonical readback from accepted positive
+-   certificates and coherence of the existing partial workers, before adopting
+-   any simultaneous normalized-type construction. Type normalization must be
+-   proved as part of that construction, not assumed.
++   returned classifier. [Canonical readback](PositiveNormalizationReadback.v)
++   and [cross-input partial-worker coherence](PositiveNormalizationReadbackWorkers.v)
++   now pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-canonical-readback-2026-11-15/CHECKS.md).
++   Successful original workers factor through explicit normal-form operations,
++   without confluence or type stability. Next construct simultaneous term/type/
++   typed-equality evidence from all sixteen source rules and bound it in L.
++   Type normalization and original-worker admission must be proved, not assumed.
+    These local results do not bound the whole computation. Retain the compiler's
+    existing classifier/equality packets and short spans where possible. A quantitative
+    invariant on compiler outputs and reachable states suffices if initialization
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,19 @@
+ # Sources, theorem map and verification
++
++## 15 November: canonical readback and partial-worker coherence
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-canonical-readback-2026-11-15/CHECKS.md)
++covers two modules, 33 explicit / 71 closed reports, 28 sources / 29 objects,
++recursive VM checking and exact fresh-pristine assumptions. All 2,571 earlier
++proof files and Git HEAD/index/staged bytes are preserved.
++
++`PositiveNormalizationReadback` proves accepted full readback, normality,
++serialized-size bounds, uniqueness and renaming. `PositiveNormalizationReadbackWorkers`
++factors successful original workers through deterministic normal-form operations;
++its final two corollaries compare different raw inputs with equal readbacks.
++This does not prove success from normalized inputs, all-source admission,
++the original-source supplied-tower bound or an EA deduction.
++[Construction and next test](../../docs/direct-r-handoff/verification/combinatory-goal5-canonical-readback-2026-11-15/CONSTRUCTION.md).
+ 
+ ## 15 November: cached parallel transport and local grade counterparts
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -135,6 +135,8 @@
+    PositiveNormalizationStratified
+    PositiveNormalizationSourceCoverage
+    PositiveNormalizationEvaluation
++   PositiveNormalizationReadback
++   PositiveNormalizationReadbackWorkers
+    PositiveNormalizationSerialization
+    PositiveNormalizationSourceInterface
+    PositiveNormalizationPartialSoundness
+@@ -743,3 +745,11 @@
+ (alias
+  (name audit)
+  (deps (alias certificate-parallel-transport-audit)))
++
++(alias
++ (name positive-normalization-readback-audit)
++ (deps PositiveNormalizationReadback.vo PositiveNormalizationReadbackWorkers.vo))
++
++(alias
++ (name audit)
++ (deps (alias positive-normalization-readback-audit)))

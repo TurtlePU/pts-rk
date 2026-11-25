@@ -1,0 +1,78 @@
+Independent arithmetic/native transcription review, 30 October 2026
+
+Reviewed the exact versions hashed in transcription-inspected.json. This review
+is read-only and does not confer kernel acceptance on still-changing adapters.
+
+MATCHED DEFINITIONS
+1. MM0ArithmeticSyntax.v:23–32,90–110 interprets upstream Cantor pairing and
+successor-of-pair cons; literal tags0/1/2/3/4 are U/V/Pi/Lam/App. Exact list
+lengths and lambda annotations remain. term_decode_exact reconstructs arbitrary
+accepted codes, not just forwards examples. list_code_decode proves every Nat
+is a finite list, removing a hidden list-wellformedness premise.
+2. Syntax.v:190ff numerical_trace/numerical_derives use newest-first lists:
+rule(head,strictly-earlier-tail), exactly DerivationTrace.mm1:6–16,56–57.
+Scope.v:128ff edges pairs each declaration with its earlier tail. Declaration
+scope is tail LENGTH, not whole context length; context validity is scoping,
+not original WF typing. Pair/judgment nesting is G,(M,T).
+3. ScopeRule (Scope.v:18–32) matches all five scoped syntax cases. Pi/Lam body
+scope increments and application does not; accepted code shape guards prevent
+arbitrary projection aliases. Context reconstruction is arbitrary-code coverage.
+4. Operations.v:52–64 retains domain annotations and performs body substitution
+at suc cutoff with actual lift0 replacement. OperationTraces.v:10–34 records
+[0;k;0;M;N] for lift and [1;k;X;M;N] for substitution. Binder substitution uses
+THREE genuine prior entries, including replacement lift. Variables above the
+cutoff decrement for substitution. These match PTSOperations.mm1. The current
+inductive OperationRule is an unpacked view; its literal projection-guard iff
+is a separate pending OperationGuards proof, not automatic by inspection.
+5. Lookup.v:19–31 is the literal original numeric rule. Newest declaration is
+lifted once; each traversal of an older declaration contributes another lift.
+SuccCase's i=S(i-1) and G=cons(headG)(tailG) exclude zero/empty anomalies.
+lookup_code_exact/reconstruct cover arbitrary accepted lookup certificates.
+6. Conversion.v:140–173 matches the literal seven reduction + four conversion
+rules. Each joint step checks BOTH actual endpoints at its own scope; binder
+congruence increments scope and conversion transitivity passes through an
+accepted same-scope intermediate. BetaRoot uses actual SubAccepted at cutoff0.
+No raw unscoped equality, eta, annotation erasure, or backward typing rule is
+substituted. The native Red/Equal view is intermediate; joint numeric trace
+soundness AND completeness remain required for the exact public bridge.
+7. Typing.v:118–143 matches PTSOriginal.mm1: U_i:U0; original lookup; product
+max(suc a,b); lambda has domain sorting plus body typing, with exact domain
+annotation equality; application carries actual Sub0; conversion has actual
+sorted target and scoped equality. Scoped G M T checks context/subject/type;
+it does NOT add original context WF. The intermediate tree Typing theorem
+cannot substitute for the numeric OriginalTyped trace correspondence.
+
+NO NEW MATHEMATICAL MISMATCH FOUND. At this review's snapshot the remaining
+proof obligations are precisely the already owned OperationGuards exact rule
+view, Conversion joint-trace reverse direction, and Typing joint-trace/native
+iff. Those must pass before the final fresh audit. The final arithmetic PA
+closed Original iff literal55/52 result is independently accepted in slice44;
+this review does not identify a PA proof with a native PTS inhabitant or claim
+Rocq has checked the MM0 binary. The source/formula transcription is explicit
+and still part of the cross-language trusted presentation boundary.
+
+Fresh acceptance script prepared in /tmp/pts-rk-mm0-arithmetic-acceptance-20261030
+with new absolute source/build roots, exhaustive declaration assumptions,
+recursive VM kernel check, and pristine723cf2e inventory comparison. No build
+or snapshot launch before root confirms all nine final source candidates.
+
+FINAL SNAPSHOT ADDENDUM (after all owners froze their files)
+The three identified proof boundaries are now CLOSED in the reviewed sources.
+OperationGuards.operation_rule_exact and derives_exact cover arbitrary record
+codes and numerical traces; named literal Lifted/Substituted equivalences are
+proved. Lookup.ZeroCase/TailCase directly use that literal Lifted. Conversion
+BetaRoot and Typing.ApplicationRule directly use literal Substituted. Thus no
+unproved identification of normalized operation rules remains in consumers.
+Conversion.equal_trace_exact, equivalent_exact and equivalent_reconstruct now
+close both trace directions and arbitrary scoped-code recovery. Typing's
+literal_normal is an iff for arbitrary rule parameters and prior list;
+arithmetic_tree_exact, original_typing_exact and original_typing_reconstruct
+compose it with arbitrary finite traces and the ORIGINAL native six rules.
+
+The redundant expression-level MM0OriginalCode scaffold has been archived and
+removed from the final interface. Eight modules suffice; their exact hashes
+are in transcription-final.json. I find no remaining source-rule transcription
+or adequacy blocker in this final snapshot. Recursive kernel and pristine
+assumption acceptance is separately recorded in final.json once completed.
+This remains a standard-N interpretation of explicitly transcribed formulas,
+not a formally verified parser or a Rocq import of the MM0 theorem proof.

@@ -1,0 +1,43 @@
+--- original-sealed/final.py
++++ additive/final-recovery.py
+@@ -1,15 +1,20 @@
++from recovery_common import verify_recovery,recovery_reference
+ from common import *
+ from coverage import declarations
+ from registration import registration
+ import re,difflib
+-verify();reg=registration();authorization=read(OUT/'freeze-confirmation.json')
++verify_recovery();verify();reg=registration();authorization=read(OUT/'freeze-confirmation.json')
++for name in ['final.json','inventory.txt','pristine-inventory.txt','live-dune-delta.diff','compiled-sources.json','pristine-compiled-sources.json','public-reports.json','additional-live-proofs.json']:
++ assert not(OUT/name).exists(),('refuse to overwrite existing final output',name)
+ assert authorization['root_confirmed'] and authorization['snapshot_manifest_sha256']==sha(OUT/'snapshot-hashes.json')
+ assert authorization['runner_manifest_sha256']==sha(OUT/'runner-hashes.json')
+ assert authorization['candidate_manifest_sha256']==sha(RUNNER/'candidate-sources.json')
+ assert authorization['registration']==reg
+ stages={}
+ for stage in ['fresh','kernel','pristine-build','pristine-kernel']:
+- r=read(OUT/(stage+'.result.json'));q=read(OUT/(stage+'.retrieved.json'))
++ actual_stage='kernel-corrected'if stage=='kernel'else stage
++ r=read(OUT/(actual_stage+'.result.json'));q=read(OUT/(actual_stage+'.retrieved.json'))
++ assert r['stage']==actual_stage
+  assert r['exit']==q['exit']==0 and r['post_stage_verification']=='pass';stages[stage]=r|{'retrieved':q['at']}
+ prior=read(BASELINE/'prior-proofs.json');sources=read(OUT/'frozen-sources.json');candidates=read(RUNNER/'candidate-sources.json')
+ assert len(prior)==1783
+@@ -40,7 +45,7 @@
+ def inventory(stage):
+  s=(OUT/(stage+'.log')).read_text();assert len(re.findall(r'^CONTEXT SUMMARY$',s,re.M))==1
+  return s[s.index('CONTEXT SUMMARY'):]
+-inv=inventory('kernel');pinv=inventory('pristine-kernel')
++inv=inventory('kernel-corrected');pinv=inventory('pristine-kernel')
+ (OUT/'inventory.txt').write_text(inv);(OUT/'pristine-inventory.txt').write_text(pinv)
+ assert inv==pinv,'transitive inventory differs from fresh pristine'
+ before=(OUT/'live-dune-at-preparation').read_text();after=(ROOT/'theories/self_consistency/dune').read_text()
+@@ -54,5 +59,7 @@
+  'recursive_vm_kernel':True,'pristine_inventory_exact':True,'pristine_commit':PRISTINE,
+  'registration':reg,'additional_live_proofs_not_in_this_audit':additional,
+  'scope':config()['scope']+'; complete recursive kernel checking of actual dependencies',
+- 'authorization':authorization,'stages':stages}
++ 'authorization':authorization,'stages':stages,'kernel_recovery':recovery_reference(),
++ 'original_failed_kernel':read(OUT/'kernel.result.json')}
++assert verify_recovery()==reg
+ dump(OUT/'final.json',r);print(json.dumps(r,indent=2))

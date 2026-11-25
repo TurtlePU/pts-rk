@@ -1,0 +1,99 @@
+--- _build/resource-step1-20261107/feedback/check.py
++++ _build/resource-reentry-revision-20261107/feedback/check.py
+@@ -5,16 +5,14 @@
+ from pathlib import Path
+ import argparse, datetime, hashlib, json, os, re, shlex, shutil, subprocess, time, sys, traceback
+ ROOT = Path('/Users/akuklev/air/pts-rk')
+-BASE = ROOT / '_build/resource-step1-20261107'
++BASE = ROOT / '_build/resource-reentry-revision-20261107'
+ BASELINE = BASE / 'baseline'
+ LIBRARIES = [('theories', 'PTSrk'), ('theories/Interpretation_of_R', 'Interpretation_of_R'),
+              ('theories/NormalizationComplexity', 'PTSrk.NormalizationComplexity'),
+              ('theories/CombinatoryLogic-rk', 'PTSrk.Combinatory'),
+              ('theories/self_consistency', 'PTSrk.SelfConsistency')]
+-DEFAULT_CACHES = [ROOT / '_build/resource-native-walk-20261106/audit/fresh-build/default',
+-                  ROOT / '_build/resource-source-subst-20261106/audit/fresh-build/default',
+-                  ROOT / '_build/resource-source-subst-20261106/coverage/seed',
+-                  ROOT / '_build/resource-transform-20261105/audit/fresh-build/default']
++ACCEPTED_CACHES = json.loads((BASELINE/'cache-inventory.json').read_text())
++DEFAULT_CACHES = [ROOT/p for p in ACCEPTED_CACHES]
+ sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+ now = lambda: datetime.datetime.now(datetime.timezone.utc).isoformat()
+ def dump(p, x): p.write_text(json.dumps(x, indent=2, sort_keys=True) + '\n')
+@@ -28,7 +26,7 @@
+ p = argparse.ArgumentParser(description=__doc__)
+ p.add_argument('worker'); p.add_argument('label'); p.add_argument('module')
+ p.add_argument('--cache', action='append', default=[])
+-p.add_argument('--seconds', type=int, default=180)
++p.add_argument('--seconds', type=int, default=60)
+ p.add_argument('--prepare-only', action='store_true')
+ a = p.parse_args()
+ assert all(re.fullmatch(r'[A-Za-z0-9_-]+', x) for x in (a.worker, a.label, a.module))
+@@ -52,13 +50,17 @@
+ strict_files = {p: h for p, h in baseproofs.items()
+                 if (p.count('/') == 1 and p.endswith('.v')) or p.startswith('theories/ZFC_model/')}
+ baseconfig = json.loads((BASELINE/'configs.json').read_text())
+-for pth in ['tools/check-rocq-dev.sh', 'dune-project']:
+-    assert sha(ROOT/pth) == baseconfig[pth], ('pinned configuration changed', pth)
++for pth, h in baseconfig.items():
++    assert sha(ROOT/pth) == h, ('pinned configuration changed', pth)
++strict_files.update(baseconfig)
+ for pth in ['tools/check-rocq-dev.sh', 'dune-project', *[x+'/dune' for x, _ in LIBRARIES]]:
+-    strict_files[pth] = sha(ROOT/pth)
++    strict_files[pth] = baseconfig[pth]
+ for pth, h in strict_files.items(): assert sha(ROOT/pth) == h, ('protected source changed', pth)
+ git_before = {'head': git('rev-parse', 'HEAD').decode().strip(),
+               'index': sha(ROOT/'.git/index'), 'staged': hashlib.sha256(git('diff', '--cached', '--binary')).hexdigest()}
++baseline_git = json.loads((BASELINE/'baseline.json').read_text())['git']
++assert git_before == {'head': baseline_git['head'], 'index': baseline_git['index_sha256'],
++                      'staged': baseline_git['staged_sha256']}, 'baseline Git state changed'
+ dump(stage/'protected-inputs.json', {'files': strict_files, 'git': git_before})
+ env = os.environ.copy()
+ env.update(PATH='/Users/akuklev/.local/share/pts-rk-ci/bin:'+env['PATH'],
+@@ -76,6 +78,23 @@
+ if (B/'default/theories').exists(): caches.append(B/'default')
+ if E.exists(): caches.append(E)
+ caches += DEFAULT_CACHES
++# Every object must be tied either to a full accepted audit or to an explicitly
++# supplied successful peer/current-worker focused check. Matching source bytes
++# alone are insufficient provenance for an old object.
++allowed = {}
++for rows in ACCEPTED_CACHES.values():
++    for name, row in rows.items():
++        allowed[(name,row['source_sha256'],row['vo_sha256'])] = {'accepted_gate':row['accepted_gate']}
++for cache in caches:
++    owner = cache.parent.parent if cache.name == 'default' and cache.parent.name == 'build' else cache.parent if cache.name == 'seed' else None
++    if owner is None: continue
++    for result_path in sorted((owner/'checks').glob('*/result.json')):
++        result = json.loads(result_path.read_text())
++        if result.get('exit') != 0 or result.get('postcheck') != 'pass' or not result.get('proof_compiler_launched'): continue
++        if not result.get('compiled_vo_sha256') or not result.get('compiler_argv'): continue
++        name = 'theories/self_consistency/'+result['compiler_argv'][-1]
++        allowed[(name,result['candidate_sha256'],result['compiled_vo_sha256'])] = {
++            'focused_result':str(result_path), 'result_sha256':sha(result_path)}
+ pool = {}; skipped = []
+ for cache in caches:
+     for vo in sorted((cache/'theories').rglob('*.vo')):
+@@ -84,8 +103,12 @@
+         if not src.exists() or not live.exists() or sha(src) != sha(live):
+             skipped.append({'source': str(src), 'vo': str(vo), 'reason': 'missing or stale source pair'})
+             continue
+-        pool[name] = {'source_sha256': sha(src), 'vo_sha256': sha(vo),
+-                      'source': str(src), 'vo': str(vo)}
++        pair = (name,sha(src),sha(vo))
++        if pair not in allowed:
++            skipped.append({'source':str(src),'vo':str(vo),'reason':'object lacks an exact accepted/explicit successful focused provenance'})
++            continue
++        pool[name] = {'source_sha256':pair[1],'vo_sha256':pair[2],
++                      'source':str(src),'vo':str(vo),'provenance':allowed[pair]}
+ dump(stage/'skipped-cache-observations.json', skipped)
+ # coqdep/rocq dep reads only. Dependencies are discovered from actual live source
+ # bytes, not guessed from filename prefixes or the old global preservation map.
+@@ -202,6 +225,6 @@
+ observed = delta(proofs_before, proof_map())
+ dump(stage/'outside-after-observation.json', {p: x for p, x in observed.items() if p not in closure and p not in strict_files})
+ meta['outside_delta_count'] = len([p for p in observed if p not in closure and p not in strict_files])
+-meta['retrieved_at'] = now(); dump(stage/'result.json', meta)
++meta['postcheck_completed_at'] = now(); dump(stage/'result.json', meta)
+ print(json.dumps(meta, indent=2)); print((stage/'output.log').read_text()[-5000:])
+ raise SystemExit(result.returncode or (0 if meta['postcheck'] == 'pass' else 1))

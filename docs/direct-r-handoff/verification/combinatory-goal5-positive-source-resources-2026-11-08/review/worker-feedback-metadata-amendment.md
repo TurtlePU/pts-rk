@@ -1,0 +1,9 @@
+# Feedback metadata correction
+
+The `tool_observation_note` in [the sealed feedback summary](../worker-feedback/summary.json) is copied boilerplate from the preceding gate. Its references to Trace02, Trace03 and Runtime prepare01 **do not describe this gate**. The original summary and its manifest remain unchanged; this amendment supersedes that field only.
+
+All **27 current attempts have actual retrieved tool-result receipts and recorded original session identifiers**. There are **no receipt gaps, persisted-result-only recoveries or cached-confirmation-only attempts** in this gate. The totals are 13 successes, 11 other failures and three timeouts. Those totals include two successful dependency preparations and two failures before a proof compiler launched. The successful preparations are `warm-context/prepare01` and `warm-serialization-bounds/prepare01`; each retains its no-compiler result schema and matching actual exit-0 receipt.
+
+The authoritative finalized records are [all attempts](../worker-feedback/attempts.json), [the actual receipt inventory](../worker-feedback/tool-retrieval-inventory.json), and their per-worker receipts/results. The retained incremental summary describes an earlier 21-attempt draft. The sealed runner's “fresh acceptance pending” statement records its status before execution; [final acceptance](../acceptance/final.json) records the later success. These historical entries do not replace the final inventory.
+
+The inherited historical-recovery code branch concerns an absent worker and was unused. Every current attempt passed the actual-retrieval path; all four fresh/pristine acceptance stage results were also actually retrieved. A [read-only recheck](worker-feedback-metadata-amendment.json) verifies the 27 receipt/result pairs, final worker labels, source-version references, unchanged manifests and the accepted final/release records. No original proof, source evidence, sealed runner or archive artifact was modified.

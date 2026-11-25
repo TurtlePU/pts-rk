@@ -1,0 +1,152 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,35 @@
+ # Live proof-development state — 2026-11-15
++
++## 15 November 2026 — recursive cache and weak-step checkpoint accepted
++
++The user request remains active: continue until step 2, including actual EA
++deductions, is finished. Eight further modules now pass fresh acceptance:
++recursive cache initialization, original checker/producer-output preservation,
++actual cached inversion views, dependent beta and function-position weak
++transport. [Construction and precise limits](verification/combinatory-goal5-hereditary-cache-2026-11-15/CONSTRUCTION.md).
++
++Fresh coverage: 62 explicit / 231 total closed reports, 78 canonical sources /
++79 objects, recursive VM kernel check, exact fresh-pristine assumptions
++(inherited dependent functional extensionality only). All four completions
++retrieved; all 2,549 prior proofs and Git HEAD/index/staged bytes preserved;
++eight additions give 2,557. No staging/commit/push or active check at this
++checkpoint. [Evidence](verification/combinatory-goal5-hereditary-cache-2026-11-15/CHECKS.md).
++
++Every accepted closed full source gets the recursive main-premise cache
++without normalization: support `2*L^2*(3*L+1)`, depth `9*L^2+9*L+1`, mass
++`tower(3*L+5,7*L+64)`. `weak_cached` preserves it through any actual producer
++weak step with support `3*R`, depth `3*h+3`, and the documented mass bound.
++Classifier payloads remain ordinary raw certificates. Output preservation
++does not assert identical execution histories.
++
++Whole-run composition and the three quantitative grade obligations remain
++open. Iterating the radius into a new tower height does not close this gate.
++Next inspect the source's existing formation premises and settle the local
++grade comparisons before expansion; then prove the required reachable-state
++closure. No source-restricted impossibility or general EA-route blocker has
++been proved. No actual EA deduction was added. Next exact inspection:
++`sed -n '25,60p' theories/self_consistency/ExplicitCertificateCompiler.v`
++and `sed -n '20,120p' theories/self_consistency/CertificateBoundedUniqueness.v`.
+ 
+ ## 15 November 2026 — source initialization and dependent beta bounded
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,17 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-15 — cache main premises with original reflexive conversions
++
++The recursive cache uses only existing Conversion rules. It preserves the
++original checker, fields and producer output; it does not preserve the
++recorded execution history or recursively annotate classifier payloads.
++Renaming/substitution and actual weak-step transport preserve this invariant.
++[Construction and limits](verification/combinatory-goal5-hereditary-cache-2026-11-15/CONSTRUCTION.md).
++The initialization and local-step bounds are freshly checked. They do not
++justify feeding a repeatedly enlarged support radius into a tower-height
++estimate. Use the full source's formation/equality premises for grade
++comparisons where possible; source-local facts still require a whole-run
++closure argument. Keep the actual EA deduction as step 2's endpoint.
+ 
+ ## 2026-11-15 — separate source depth, retained spans and erased mass
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,20 @@
+ # Build, logs, and recovery
++
++## 15 November 2026 — recursive cache and weak-step acceptance
++
++[Fresh evidence](verification/combinatory-goal5-hereditary-cache-2026-11-15/CHECKS.md)
++covers eight modules, 62 explicit / 231 total closed reports, 78 canonical
++sources / 79 objects. Fresh compilation 97.095277s; recursive VM kernel check
++14.521619s; pristine compilation 2.969516s; pristine kernel check 6.063862s.
++Every exit is zero and every completion was retrieved. Contexts match exactly;
++this is focused closure acceptance, not whole-repository CI. The 24 incremental
++checks have 11 passes and 13 ordinary failures, with complete saved receipts.
++
++All 2,549 prior proofs, Git HEAD/index/staged bytes, driver and note/PDF are
++preserved. Dune adds only eight module registrations and
++`certificate-hereditary-cache-audit`. No commit/push. The continuing step-2
++request remains open: complete transport bounds and actual EA deductions are
++not supplied by this checkpoint.
+ 
+ ## 15 November 2026 — classifier depth, initialization and beta acceptance
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -94,6 +94,14 @@
+    [Dependent beta transport](CertificateBetaMass.v) includes actual bounded
+    equality witnesses and returns the supplied classifier on its next literal
+    reconstruction. [Fresh acceptance and exact scope](../../docs/direct-r-handoff/verification/combinatory-goal5-transport-depth-2026-11-15/CHECKS.md).
++   [Recursive caches](CertificateHereditaryCache.v) now preserve original checker
++   acceptance and producer output. [Binary initialization](ExplicitCompilerCache.v)
++   bounds support by `2*L^2*(3*L+1)`, depth by `9*L^2+9*L+1` and mass by
++   `tower(3*L+5,7*L+64)`. [Cached weak transport](CertificateCachedWeakReduction.v)
++   covers dependent beta at arbitrary function-position depth, with support
++   `3*R` and depth `3*h+3` on the same checked output. Classifier payloads
++   remain ordinary raw certificates, and execution histories need not be
++   identical. [Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-hereditary-cache-2026-11-15/CHECKS.md).
+    These local results do not bound the whole computation. Retain the compiler's
+    existing classifier/equality packets and short spans where possible. A quantitative
+    invariant on compiler outputs and reachable states suffices if initialization
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,22 @@
+ # Sources, theorem map and verification
++
++## 15 November: recursive cache initialization and cached weak reduction
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-hereditary-cache-2026-11-15/CHECKS.md)
++covers eight modules, 62 explicit / 231 total closed reports, 78 canonical
++sources / 79 objects, recursive VM checking and exact fresh-pristine
++assumptions. All 2,549 prior proof files and Git staging are preserved.
++
++`CertificateHereditaryCache` defines original-rule caches preserved by
++renaming/substitution. `CertificateCacheCorrectness` proves original checker
++and producer-output agreement and extracts the retained classifier.
++`CertificateCacheBounds` and `CertificateCacheMass` bound initialization;
++`ExplicitCompilerCache` relates it to the original binary source.
++`CertificateCacheViews` supplies actual cached premises with joint bounds;
++`CertificateCachedBeta` and `CertificateCachedWeakReduction.weak_cached`
++return bounded checked output after dependent beta and function-position
++weak reduction. [Exact scope](../../docs/direct-r-handoff/verification/combinatory-goal5-hereditary-cache-2026-11-15/CONSTRUCTION.md).
++Whole-run bounds and actual EA bounded-soundness/cut deductions remain open.
+ 
+ ## 15 November: source initialization and bounded dependent beta transport
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -109,6 +109,14 @@
+    ExplicitCompilerDepth
+    CertificateBetaMass
+    ExplicitCompilerInitialization
++   CertificateHereditaryCache
++   CertificateCacheCorrectness
++   CertificateCacheBounds
++   CertificateCacheMass
++   ExplicitCompilerCache
++   CertificateCacheViews
++   CertificateCachedBeta
++   CertificateCachedWeakReduction
+    PositiveNormalizationCertificates
+    PositiveNormalizationStratified
+    PositiveNormalizationSourceCoverage
+@@ -697,3 +705,11 @@
+ (alias
+  (name audit)
+  (deps (alias certificate-transport-depth-audit)))
++
++(alias
++ (name certificate-hereditary-cache-audit)
++ (deps CertificateHereditaryCache.vo CertificateCacheCorrectness.vo CertificateCacheBounds.vo CertificateCacheMass.vo ExplicitCompilerCache.vo CertificateCacheViews.vo CertificateCachedBeta.vo CertificateCachedWeakReduction.vo))
++
++(alias
++ (name audit)
++ (deps (alias certificate-hereditary-cache-audit)))

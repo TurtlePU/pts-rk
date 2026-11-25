@@ -1,0 +1,91 @@
+--- accepted-milestone63/theories/self_consistency/ArithmeticFusedRankOneReplaceBound.v
++++ theories/self_consistency/ArithmeticFusedRankOneReplaceBound.v
+@@ -31,6 +31,48 @@
+  (rename_term f H) (rename_term f w) (rename_term f n) (rename_term f k) (rename_term f E) (rename_term f t) (rename_term f v).
+ Proof. unfold input;cbn [rename_formula];rewrite ArithmeticCheckerFacts.model_rename,ArithmeticHereditaryFacts.model_rename,!ArithmeticCheckerFacts.fact_rename,
+  !ArithmeticHereditaryFacts.fact_rename;reflexivity. Qed.
++Definition shape_from_models G S R W H w n k E t v D C N A V T F X
++ (start:derives G (input S R W H w n k E t v))
++ (raw:derives G (ArithmeticRawReplacementProgram.model W R (Succ S) D (Succ W)))
++ (node:derives G (ArithmeticTermNodesProgram.model C N))
++ (list:derives G (ArithmeticEnvironmentNodesProgram.model (count_lists W w) C N A))
++ (sup:derives G (ArithmeticWorkerBodySortSupport.model V T))
++ (entries:derives G (ArithmeticEnvironmentInvariantProgram.model Context V T (Succ V) F (Succ V)))
++ (scope_list:derives G (ArithmeticEnvironmentInvariantProgram.model Scope W R (Succ S) X (Succ W)))
++ (node_room:derives G (Le (nodes S W w) C))
++ (support_room:derives G (Le (supports W w) V)) :
++ derives G (And (ArithmeticWorkerBodySortSupport.fact V T (ceiling w) v)
++   (ArithmeticBoundedTermNodes.entry C N (mass w) v)).
++Proof.
++ pose (P:=EnvironmentNodeParameters S R W D C N (count_lists W w) A (mass w)).
++ pose (Q:=ArithmeticWorkerBodySortSetup.SupportParameters S R W V T V F (ceiling w)).
++ assert (CM:derives G (conditions P)).
++ { apply and_intro;[select_from start|apply and_intro;[exact raw|apply and_intro;[exact node|apply and_intro;[exact list|]]]].
++   apply and_intro;[apply reflexive|apply and_intro;[eapply transitive;[apply ArithmeticDigitBounds.extend_left|exact node_room]|apply ArithmeticWorkerBodyRankOneWeight.positive]]. }
++ assert (sortroom:derives G (Le (ArithmeticWorkerBodySortSupport.query (ceiling w) W) V)).
++ { eapply transitive;[|exact support_room];apply ArithmeticShiftNodesSyntax.query_monotone;[apply reflexive|apply ArithmeticAdditionCancellation.extend_right]. }
++ assert (SM:derives G (ArithmeticWorkerBodySortSetup.conditions Q)).
++ { apply and_intro;[select_from start|apply and_intro;[exact sup|apply and_intro;[exact entries|apply and_intro;exact sortroom]]]. }
++ assert (seedroom:derives G (Le (ArithmeticWorkerBodySortSupport.query (ceiling w) (ceiling w)) V)).
++ { eapply transitive;[|exact support_room];apply ArithmeticShiftNodesSyntax.query_monotone;[apply reflexive|apply ArithmeticDigitBounds.extend_left]. }
++ assert (small:derives G (Le w (ceiling w))) by (eapply transitive;[apply successor_right,reflexive|apply ArithmeticAdditionCancellation.extend_right]).
++ pose (Z:=EnvironmentNodeParameters S R W H C N (count_lists W w) A (Succ w)).
++ assert (LM:derives G (ArithmeticScopedEnvironmentListSyntax.models Z X)) by (apply and_intro;[select_from start|exact scope_list]).
++ assert (IM:derives G (ArithmeticInitialEnvironmentNodesSyntax.models (ArithmeticReplacementCodeSetup.worker Z X))).
++ { apply and_intro;[select_from start|apply and_intro;[exact node|apply and_intro;[exact scope_list|apply and_intro;[exact list|]]]].
++   apply and_intro;[eapply transitive;[apply ArithmeticAdditionCancellation.extend_right|exact node_room]|apply ArithmeticShiftNodesSyntax.query_monotone;[apply image_mass|apply reflexive]]. }
++ pose proof (ArithmeticScopedEnvironmentList.forget_length G Z X E n k LM ltac:(select_from start)) as ES.
++ pose proof (ArithmeticScopedEnvironmentList.initialize G Z X E n k LM IM ltac:(select_from start) ltac:(apply successor_right;select_from start)) as EC.
++ assert (SM0:derives G (ArithmeticFusedRankOneSortEntries.models Q X)) by (apply and_intro;[exact SM|apply and_intro;assumption]).
++ pose proof (ArithmeticFusedRankOneSortEntries.initial G Q X n E SM0 ES ltac:(eapply transitive;[select_from start|exact small])) as EL.
++ apply and_intro.
++ - apply (ArithmeticWorkerBodySortPreservation.replace _ Q H (Succ Zero) n E t v);[exact SM|select_from start|select_from start| |exact EL].
++   eapply (ArithmeticWorkerBodySortSeed.seed _ S R _ _ _ t k);[select_from start|exact sup|exact seedroom|eapply transitive;[select_from start|exact small]|select_from start].
++ - assert (WB:derives G (Le (ArithmeticWorkerBodyRankOneWeight.weight (Succ w) t) (mass w))) by
++   (apply ArithmeticWorkerBodyRankOneWeight.monotone,successor_right;select_from start).
++   eapply ArithmeticBoundedTermNodes.enlarge;[exact WB|].
++   eapply (ArithmeticWorkerBodyRankOne.bound G P H (Succ w) n E t v);[exact CM|select_from start|apply ArithmeticRawExponentBudget.successor_positive|apply image_mass|exact EC|exact WB|select_from start].
++Defined.
+ Definition from_models G S R W H w n k E t v D N A T F X
+  (start:derives G (input S R W H w n k E t v))
+  (raw:derives G (ArithmeticRawReplacementProgram.model W R (Succ S) D (Succ W)))
+@@ -41,34 +83,11 @@
+  (scope_list:derives G (ArithmeticEnvironmentInvariantProgram.model Scope W R (Succ S) X (Succ W))) :
+  derives G (Le v (code w)).
+ Proof.
+- pose (P:=EnvironmentNodeParameters S R W D (nodes S W w) N (count_lists W w) A (mass w)).
+- pose (Q:=ArithmeticWorkerBodySortSetup.SupportParameters S R W (supports W w) T (supports W w) F (ceiling w)).
+- assert (CM:derives G (conditions P)).
+- { apply and_intro;[select_from start|apply and_intro;[exact raw|apply and_intro;[exact node|apply and_intro;[exact list|]]]].
+-   apply and_intro;[apply reflexive|apply and_intro;[apply ArithmeticDigitBounds.extend_left|apply ArithmeticWorkerBodyRankOneWeight.positive]]. }
+- assert (sortroom:derives G (Le (ArithmeticWorkerBodySortSupport.query (ceiling w) W) (supports W w))).
+- { apply ArithmeticShiftNodesSyntax.query_monotone;[apply reflexive|apply ArithmeticAdditionCancellation.extend_right]. }
+- assert (SM:derives G (ArithmeticWorkerBodySortSetup.conditions Q)).
+- { apply and_intro;[select_from start|apply and_intro;[exact sup|apply and_intro;[exact entries|apply and_intro;exact sortroom]]]. }
+- assert (seedroom:derives G (Le (ArithmeticWorkerBodySortSupport.query (ceiling w) (ceiling w)) (supports W w))).
+- { apply ArithmeticShiftNodesSyntax.query_monotone;[apply reflexive|apply ArithmeticDigitBounds.extend_left]. }
+- assert (small:derives G (Le w (ceiling w))) by (eapply transitive;[apply successor_right,reflexive|apply ArithmeticAdditionCancellation.extend_right]).
+- pose (Z:=EnvironmentNodeParameters S R W H (nodes S W w) N (count_lists W w) A (Succ w)).
+- assert (LM:derives G (ArithmeticScopedEnvironmentListSyntax.models Z X)) by (apply and_intro;[select_from start|exact scope_list]).
+- assert (IM:derives G (ArithmeticInitialEnvironmentNodesSyntax.models (ArithmeticReplacementCodeSetup.worker Z X))).
+- { apply and_intro;[select_from start|apply and_intro;[exact node|apply and_intro;[exact scope_list|apply and_intro;[exact list|]]]].
+-   apply and_intro;[apply ArithmeticAdditionCancellation.extend_right|apply ArithmeticShiftNodesSyntax.query_monotone;[apply image_mass|apply reflexive]]. }
+- pose proof (ArithmeticScopedEnvironmentList.forget_length G Z X E n k LM ltac:(select_from start)) as ES.
+- pose proof (ArithmeticScopedEnvironmentList.initialize G Z X E n k LM IM ltac:(select_from start) ltac:(apply successor_right;select_from start)) as EC.
+- assert (SM0:derives G (ArithmeticFusedRankOneSortEntries.models Q X)) by (apply and_intro;[exact SM|apply and_intro;assumption]).
+- pose proof (ArithmeticFusedRankOneSortEntries.initial G Q X n E SM0 ES ltac:(eapply transitive;[select_from start|exact small])) as EL.
+- eapply (price G S R (nodes S W w) N (supports W w) T);[apply and_intro;[select_from start|apply and_intro;assumption]|select_from start| | |select_from start].
+- - apply (ArithmeticWorkerBodySortPreservation.replace _ Q H (Succ Zero) n E t v);[exact SM|select_from start|select_from start| |exact EL].
+-   eapply (ArithmeticWorkerBodySortSeed.seed _ S R _ _ _ t k);[select_from start|exact sup|exact seedroom|eapply transitive;[select_from start|exact small]|select_from start].
+- - assert (WB:derives G (Le (ArithmeticWorkerBodyRankOneWeight.weight (Succ w) t) (mass w))) by
+-   (apply ArithmeticWorkerBodyRankOneWeight.monotone,successor_right;select_from start).
+-   eapply ArithmeticBoundedTermNodes.enlarge;[exact WB|].
+-   eapply (ArithmeticWorkerBodyRankOne.bound G P H (Succ w) n E t v);[exact CM|select_from start|apply ArithmeticRawExponentBudget.successor_positive|apply image_mass|exact EC|exact WB|select_from start].
++ pose proof (shape_from_models G S R W H w n k E t v D (nodes S W w) N A (supports W w) T F X
++   start raw node list sup entries scope_list (reflexive _ _) (reflexive _ _)) as shape.
++ eapply (price G S R (nodes S W w) N (supports W w) T);
++ [apply and_intro;[select_from start|apply and_intro;assumption]|select_from start
++ |exact (and_left _ _ _ shape)|exact (and_right _ _ _ shape)|select_from start].
+ Defined.
+ Definition with_entries G S R W H w n k E t v D N A T F
+  (start:derives G (input S R W H w n k E t v))
