@@ -1,6 +1,6 @@
 (** Initialize the permanent family and its funded window on an original single substitution. *)
 From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
-From PTSrk.SelfConsistency Require Import ArithmeticFusedOuterGrade ArithmeticFusedOuterSetup ArithmeticFusedMemoryHorizon ArithmeticFusedFutureSingleRoot ArithmeticFusedApplicationRange ArithmeticFusedFutureWindow ArithmeticFusedFutureFamilyContext ArithmeticFusedFutureFamilyBinder ArithmeticFusedFutureFamilyInstance ArithmeticFusedFutureBinderReturn ArithmeticFusedFutureGuardedFrame ArithmeticOrderDeductions StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions
+From PTSrk.SelfConsistency Require Import ArithmeticFusedOuterRun ArithmeticFusedOuterPhysicalDispatch ArithmeticFusedOuterApplicationFamily ArithmeticFusedOuterBinderInputs ArithmeticFusedFutureFamilySetup ArithmeticFusedFutureSourceNormality ArithmeticFusedFutureFamilyInstance ArithmeticFusedPrepaidBudgetScale ArithmeticFusedFramedFunding ArithmeticFusedIndexedMemoryDispatch ArithmeticFusedMemorySource ArithmeticFusedBetaReset ArithmeticHereditaryNormalSyntax ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticFusedSourceRange ArithmeticTypingRowDescent ArithmeticFusedZeroFrameWitnesses ArithmeticFusedOuterGrade ArithmeticFusedOuterSetup ArithmeticFusedMemoryHorizon ArithmeticFusedFutureSingleRoot ArithmeticFusedApplicationRange ArithmeticFusedFutureWindow ArithmeticFusedFutureFamilyContext ArithmeticFusedFutureFamilyBinder ArithmeticFusedFutureBinderReturn ArithmeticFusedFutureGuardedFrame ArithmeticOrderDeductions StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions
  ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticNormalizedProgram ArithmeticNormalizedFacts ArithmeticHereditaryNormalSetup ArithmeticTypedEnvironmentSyntax ArithmeticRelativeModelCarrier ArithmeticTypingContext
  ArithmeticTypedLiftSetup ArithmeticTypedSingleSetup ArithmeticTypedSingleFrame ArithmeticTypedSingleOperations ArithmeticTypingShiftSetup ArithmeticTypedInsertion
  ArithmeticWorkerConstructionSetup ArithmeticOffsetEnvironmentSetup ArithmeticTypingOffsetParameters ArithmeticTypingOffsetSetup ArithmeticTypingOffsetReamount ArithmeticJointEnvironment ArithmeticFusedFutureSourceMemory
@@ -38,9 +38,10 @@ Let basebox:=ArithmeticFusedOuterSetup.box s v w.
 Let start0:=ArithmeticFusedFutureSingleRoot.memory_root G H n D A u g i en h W maps a R0 Nc Rw Iw q mh input si ms fund chosen.
 Definition select_window:derives G (ArithmeticFusedFutureWindow.result s v cash).
 Proof. apply ArithmeticFusedMemoryHorizon.physical;[reflexivity|reflexivity|field start0]. Defined.
-Definition entry I (fit:derives G (Le I (ArithmeticFusedApplicationRange.capacity s)))
- (selected:derives G (ArithmeticFusedFutureWindow.point s v cash I)):
- ArithmeticFusedFutureFamilyContext.ready G s (ArithmeticFusedFutureWindow.narrow v cash I) w basebox.
+Definition entry_at R I (within:derives G (Le (Add (ArithmeticFusedFutureBinderChoice.source O) R) h))
+ (fit:derives G (Le I (ArithmeticFusedApplicationRange.capacity s)))
+ (selected:derives G (ArithmeticFusedFutureWindow.point s v R I)):
+ ArithmeticFusedFutureFamilyContext.ready G s (ArithmeticFusedFutureWindow.narrow v R I) w basebox.
 Proof.
  constructor;try reflexivity.
  - intro guard;destruct guard;cbn [ArithmeticFusedFutureFamilyContext.law].
@@ -53,17 +54,60 @@ Proof.
    + exact (and_left _ _ _ selected).
    + eapply (ArithmeticFusedFuturePhysicalRoot.target_wf G O T T W maps a R0 Nc Rw Iw q k X n D Z h);
      first [eassumption|exact (ArithmeticFusedFutureSingleRoot.target_wf G H n D A u g i en mh input)].
-   + apply reflexive.
+   + exact within.
    + apply ArithmeticFusedOuterSetup.capacities.
  - intros m0 small;destruct (Nat.eq_dec m0 15) as [->|diff].
    + eapply transitive;[exact fit|apply ArithmeticFusedOuterSetup.insertion_room].
    + replace (ArithmeticFusedFutureFamilyInstance.coordinates (ArithmeticFusedFutureFrameEntries.physical s)
-       (ArithmeticFusedFutureWindow.narrow v cash I) m0) with
+       (ArithmeticFusedFutureWindow.narrow v R I) m0) with
        (ArithmeticFusedFutureFamilyInstance.coordinates (ArithmeticFusedFutureFrameEntries.physical s) v m0).
      * apply ArithmeticFusedOuterSetup.coordinates;exact small.
      * destruct m0 as [|m0];[reflexivity|];do 14 (destruct m0 as [|m0];[reflexivity|]);lia.
+Defined.
+Definition entry I (fit:derives G (Le I (ArithmeticFusedApplicationRange.capacity s)))
+ (selected:derives G (ArithmeticFusedFutureWindow.point s v cash I)):
+ ArithmeticFusedFutureFamilyContext.ready G s (ArithmeticFusedFutureWindow.narrow v cash I) w basebox.
+Proof. exact (entry_at cash I (reflexive _ _) fit selected). Defined.
+
+(** The cash bound pays for the complete row induction. The actual observer
+    queries only its requested suffix e; the two amounts occupy distinct fields. *)
+Definition room : derives G (Le (ArithmeticFusedSourceRange.reserve e (ArithmeticFusedMemoryHorizon.step T)
+ (ArithmeticTypingRowDescent.carrier O)) cash).
+Proof.
+ unfold cash,ArithmeticFusedMemoryHorizon.reach,ArithmeticFusedSourceRange.reserve.
+ apply ArithmeticAdditionOrder.left_monotone,ArithmeticDigitBounds.extend_left.
+Defined.
+Definition within : derives G (Le (Add (ArithmeticFusedFutureBinderChoice.source O) e) h).
+Proof.
+ apply ArithmeticAdditionOrder.right_monotone.
+ eapply transitive;[apply ArithmeticAdditionCancellation.extend_right|exact room].
+Defined.
+Definition requested : derives G (ArithmeticFusedFutureWindow.result s v e).
+Proof.
+ apply ArithmeticFusedFutureWindow.construct;[exact (and_left _ _ _ start0)|].
+ eapply left_equality;[apply symmetry,ArithmeticAdditionOrder.left_zero|].
+ eapply transitive;[apply ArithmeticDigitBounds.extend_left|exact within].
+Defined.
+Definition evaluate I t B (fit:derives G (Le I (ArithmeticFusedApplicationRange.capacity s)))
+ (selected:derives G (ArithmeticFusedFutureWindow.point s v e I))
+ (nf:derives G (ArithmeticHereditaryNormalSyntax.normal (ArithmeticTypedSingleSetup.source H) k t))
+ (ty:derives G (typing (ArithmeticTypedSingleSetup.source H) k X t B))
+ (method:ArithmeticFusedOuterApplicationFamily.physical):
+ derives G (ArithmeticFusedOuterBinderInputs.result T s (ArithmeticFusedFutureWindow.narrow v e I) Zero t B).
+Proof.
+ pose (r:=entry_at e I within fit selected).
+ pose (base:=ArithmeticFusedOuterSetup.at_frame G s (ArithmeticFusedFutureWindow.narrow v e I) w basebox cash r (reflexive _ _)).
+ assert (target_credit:derives G (Le (ArithmeticOffsetIdentityBudget.reserve T) width)) by (field start0).
+ eapply (ArithmeticFusedOuterRun.run G s (ArithmeticFusedFutureWindow.narrow v e I) w cash basebox T t B r mt target_credit (reflexive _ _) room).
+ - change (derives G (ArithmeticFusedFutureSourceMemory.memory T s v));field start0.
+ - exact (ArithmeticFusedFutureSourceNormality.original G s v ArithmeticNormalizedProgram.Normal [k;t] mo
+    (and_left _ _ _ start0) (ArithmeticFusedBetaReset.source_fact G H ArithmeticNormalizedProgram.Normal [k;t] mh nf)).
+ - exact (ArithmeticFusedBetaReset.source_fact G H ArithmeticNormalizedProgram.Typing [k;X;t;B] mh ty).
+ - exact (ArithmeticFusedOuterPhysicalDispatch.rules method G T s k n w cash basebox base mt target_credit
+   ltac:(field start0) (ArithmeticFusedOuterSetup.insertion_room G s v w)).
 Defined.
 End Single.
 End ArithmeticFusedOuterSingle.
 Print Assumptions ArithmeticFusedOuterSingle.entry.
 Print Assumptions ArithmeticFusedOuterSingle.select_window.
+Print Assumptions ArithmeticFusedOuterSingle.evaluate.

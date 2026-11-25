@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — pay for the source induction and select the observation separately
+
+The singleton initially carries enough cash for every smaller source row. Query the required suffix of length `e` while retaining the original total budget for induction. Selecting the full cash as the queried suffix would charge the induction twice. The application scene uses both reserves already present in the initial memory root, including the older observer’s width needed at a contracted head. The compact worker’s actual carrier fields travel through the choices so they can be compared with the prescribed destination. [Root](../../theories/self_consistency/ArithmeticFusedOuterSingle.v) · [Worker prices](../../theories/self_consistency/ArithmeticFusedOuterRootPriceChoice.v)
+
 ## 25 November 2026 — pay for application readback at the captured prefix
 
 Reserve `tower 558 (ReentryCarrier.target x)` before choosing the physical observer. EA derives room there for replay of the original application substitution and proves a strict obstruction for the previous observer input. The captured induction now follows the same five actual earlier source premises through its insertion path. Use the computed classifier at the terminal insertion and retain the source lambda and environment when the head is itself computed. The outer positive-grade proof must charge this reserve and both histories to its original checker bound. [Physical choice](../../theories/self_consistency/ArithmeticFusedFutureObserverChoice.v) · [Replay comparison](../../theories/self_consistency/ArithmeticFusedIndexedApplicationPhysical.v) · [Old bound](../../theories/self_consistency/ArithmeticFusedIndexedApplicationLegacy.v) · [Takeover](STEP2-TAKEOVER.md)

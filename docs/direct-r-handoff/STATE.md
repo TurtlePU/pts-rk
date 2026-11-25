@@ -1,5 +1,13 @@
 # Live proof-development state — 2026-11-25
 
+## 25 November 2026 — the outer rank-one substitution runs
+
+The original fifteen-variable application case now produces the bounded subject and classifier on the caller’s own observation window. The proof takes all five earlier typings from the actual application matrix. Its neutral branch reconstructs both compact replacements, and its contracted branch follows the saved lambda, proves agreement of the returned classifier, and returns the result to the original window. With the two existing binder cases this completes the outer induction. [Application](../../theories/self_consistency/ArithmeticFusedOuterApplication.v)
+
+For a normalized term and classifier over an actual singleton extension whose argument grade is at most one, the root now chooses the identity, observer, worker, insertion maps and range internally. It returns both compact replacements, their normalized typing and formation at the selected interpretation, and the actual worker’s carrier prices. [Rank-one theorem](../../theories/self_consistency/ArithmeticFusedOuterRankOne.v)
+
+Step 2 remains open with 13 of 16 original source rules unconditional. The next source obligation is to identify the selected results with the two named outputs of each original positive-lambda rule and transport their typing into its fixed destination. In particular, the outermost rules supply greedy parallel traces. A separate comparison with a supplied normal readback proves equality when that readback is available. The general successor-grade return and its coded chain remain open. [Readback comparison](../../theories/self_consistency/ArithmeticFusedOuterReadback.v) · [Verification](BUILD.md)
+
 ## Transfer checkpoint — 25 November 2026
 
 **Step 2 remains at 13 of 16 unconditional original source rules.** The remembered source matrix now has all three structural branches, including dependent application and its terminal readback. The enlarged physical observer pays for that replay. The outer rank-one matrix has checked product and lambda branches. Its application callback still needs to construct the caller’s joint observation in both head cases from actual source rows. Both unrestricted endpoint deductions, the symbolic-grade resource bound, the closed EA consistency deduction and its H/PTS/MM0 realization remain open. [Takeover and exact next obligation](STEP2-TAKEOVER.md) · [Source assembly](../../theories/self_consistency/ArithmeticGuardedSourceCut.v)

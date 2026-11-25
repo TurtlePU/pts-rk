@@ -1,5 +1,13 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — outer application and rank-one root
+
+The canonical incremental builds verified the unconditional `ArithmeticFusedOuterApplication.physical` and its consumer `ArithmeticFusedOuterRankOne.run`. Both printed closed assumption reports. The first canonical attempt caught a missing explicit leaf dependency and the corrected builds passed. The reports, commands and source hashes for this milestone are in [milestone 76](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone76/README.md). The manifest for the fresh checkout also names the new frontier. The next exact incremental command is
+
+```sh
+DIRECT_R_JOBS=4 DIRECT_R_STAGE_SECONDS=3600 bash tools/check-rocq-dev.sh theories/self_consistency/ArithmeticFusedOuterRankOne.vo
+```
+
 ## Portable Step 2 verification — 25 November 2026
 
 From a full checkout in the pinned switch, run `python3 tools/check-step2-handoff.py --revision HEAD --jobs 4`. The driver uses Git archives for the requested revision and the pinned upstream ancestor. It validates the named assumption reports, the recursively checked roots and object locations, the actual source digests and the complete pristine assumption context. The evidence directory it prints contains the exact commands, exits and raw logs. The target-specific Dune alias is `@theories/self_consistency/fused-consistency-audit`. [Takeover commands](STEP2-TAKEOVER.md) · [Driver](../../tools/check-step2-handoff.py) · [Audit selectors](STEP2-AUDIT-ROOTS.txt)

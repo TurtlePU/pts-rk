@@ -186,20 +186,14 @@ residuals are unchanged; Step2 still has 13/16 unconditional original rules.
 
 1. **Finish the outer application and export rank one.** The remembered
    source induction is complete at the selected physical prefix. In the
-   outer sixteen-coordinate frame, product and lambda already recurse at
-   the two required grades. For the actual application view, recover the
-   five smaller original rows and their computed observations. In the
-   neutral case construct the caller's compact subject/classifier joint and
-   apply the dependent-square point. In the contracted case use the captured
-   body output and equality of its classifier with the original readback to
-   construct the joint and its validity in the caller's table. Combine the
-   two cases with the binder rules for `ArithmeticFusedOuterRun.run`.
-   Instantiate both original positive-lambda endpoint deductions at grades
-   zero and one. Check the new replay costs against the original cut.
-   [Computed return](ArithmeticFusedIndexedNestedApplication.v) ·
-   [Neutral point](ArithmeticFusedIndexedNestedNeutralApplication.v) ·
-   [Classifier equality](ArithmeticFusedIndexedNestedClassifierPhysical.v) ·
-   [Outer induction](ArithmeticFusedOuterRun.v)
+   outer sixteen-coordinate frame, product, lambda and application now produce
+   the computed observations. All five original application premises have been
+   used at their actual contexts and grades. A single substitution with an
+   argument of grade at most one now returns its subject and classifier
+   together, with normalized typing in the selected interpretation. Identify
+   these outputs with the two original rule traces, prove that the fixed
+   destination can pay their typing costs, and instantiate the two
+   positive-lambda endpoints at this grade. [Outer application](ArithmeticFusedOuterApplication.v) · [Rank-one substitution](ArithmeticFusedOuterRankOne.v)
 2. **Construct the sequence that the grade theorem consumes.** From the
    original typing, produce the source occurrence, declaration context,
    substitution environment, term and classifier histories for each return.

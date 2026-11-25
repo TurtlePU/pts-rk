@@ -13,7 +13,7 @@ From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSy
  ArithmeticFusedFutureLiftedReplay ArithmeticFusedFutureEntry ArithmeticFusedFutureWorldEnvironment
  ArithmeticFusedFutureGuardedResult ArithmeticFusedFutureFamilyLeaves ArithmeticFusedFutureFamilyInstance ArithmeticFusedFutureSourceNormality ArithmeticFusedFutureTypingDepth ArithmeticFusedFutureLiftedBudget ArithmeticFusedFutureCompactChoice ArithmeticFusedFutureMapChoice ArithmeticFusedFuturePhysicalChild ArithmeticFusedEnvironmentWidth ArithmeticFusedFutureFrameFamily ArithmeticFusedFutureComputedEntry ArithmeticFusedFutureLeaves ArithmeticFusedPathSort ArithmeticFusedInsertionPaths
  ArithmeticFusedScopedPaths ArithmeticFusedGradedPaths ArithmeticFusedGradedResult ArithmeticFusedFutureGuardedWorld
- ArithmeticDomainDeductions ArithmeticAdditionOrder ArithmeticBoundedBlockMapping.
+ ArithmeticFusedOuterNeutralScope ArithmeticDomainDeductions ArithmeticAdditionOrder ArithmeticBoundedBlockMapping.
 Module ArithmeticFusedGradedLeaves.
 Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic
  ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions
@@ -88,21 +88,8 @@ Definition node_bound G s v t A u V (h:derives G (start s v))
  (out:derives G (joined (local s v) t A u V)):
  derives G (Le (Result.root (local s v) u V) (Raw.limit (worlds s v))).
 Proof.
- pose proof (ArithmeticFusedFutureGuardedLeaves.context_scope G s v h) as cx.
- assert (m:derives G (ArithmeticTypingOffsetSetup.conditions (target s)))
-   by (field (and_left _ _ _ (and_right _ _ _ (and_right _ _ _ (and_left _ _ _ h))))).
- assert (fit:forall x,derives G (ArithmeticTypingOffsetOrigin.type_scope (target s) (depth v) x)->
-   derives G (Le x (Raw.box (worlds s v)))).
- { intros x sc;eapply transitive;[apply ArithmeticDiscreteOrder.reflects;exact (field_bound _ _ _ Scope [depth v;x] 1 sc)|].
-   eapply transitive;[exact (ArithmeticOffsetSubstitutionCarrier.source_to_offset _ _ (ArithmeticTypingOffsetModels.substitution_conditions _ _ m))|].
-   eapply transitive;[|apply ArithmeticDigitBounds.extend_left];unfold ArithmeticFusedFutureInsertions.box;ArithmeticFusedZeroSelection.pick. }
- assert (fit_context:forall i,derives G (Le (nth i [depth v;context v] Zero) (Raw.box (worlds s v)))).
- { intro i;eapply transitive;[apply ArithmeticDiscreteOrder.reflects;exact (field_bound _ _ _ Context [depth v;context v] i cx)|].
-   eapply transitive;[exact (ArithmeticTypingOffsetModels.scope_context_bound _ _ m)|].
-   eapply transitive;[|apply ArithmeticDigitBounds.extend_left];unfold ArithmeticFusedFutureInsertions.box;ArithmeticFusedZeroSelection.pick. }
- apply Raw.node_bound;[apply zero|eapply transitive;[exact (fit_context 0)|apply ArithmeticAdditionCancellation.extend_right]|
-   exact (fit_context 1)|apply fit;field (and_left _ _ _ (and_right _ _ _ out))|
-   apply fit;field (and_left _ _ _ (and_right _ _ _ (and_right _ _ _ out)))].
+ eapply ArithmeticFusedOuterNeutralScope.node_bound_scoped;[exact h|field (and_left _ _ _ (and_right _ _ _ out))|
+   field (and_left _ _ _ (and_right _ _ _ (and_right _ _ _ out)))].
 Defined.
 
 Definition sort_at G s v seed g a i A u V (h:derives G (start s v))
