@@ -2106,24 +2106,26 @@ The remaining stages are:
    %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedProducer.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedFramedRetarget.v}
 
-   For the remembered body, each stored value is typed at the image of the
-   declaration found by the original lookup. A single worker is chosen
-   before opening any binders. Under a product or lambda, EA transports the
-   declaration and the open body through the same insertion at successive
-   cutoffs. This also covers a terminal context larger than every funded
-   lookup bound. The product and abstraction clauses of this induction
-   have been checked.
+   The rank-zero induction on the remembered body is complete. It types
+   each stored value at the image of its original declaration. Products
+   and lambdas use the same insertion under the binder at the next cutoff,
+   even when the terminal context exceeds the lookup bound. For dependent
+   application, the selected worker pays for the substituted codomain's
+   readback along the whole sequence of insertions.
    %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedTerminal.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedProductBranch.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedLambdaBranch.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedPaid.v}
 
-   The dependent application clause requires a readback of the substituted
-   codomain at every reached context. EA transports its reduction count
-   across a single insertion. The proof must still fund the whole path,
-   assemble rank one at both original endpoints, and iterate the
-   construction at symbolic successor grade.
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedApplicationCost.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedGradedReset.v}
+   In the outer rank-one induction, the original product and lambda clauses
+   now use the earlier domain row and the body or codomain rows in the
+   extended environment. Application still requires combining the neutral
+   and contracting cases on the same computed subject and classifier.
+   The resulting rank-one judgment must then supply both original endpoint
+   deductions. At symbolic successor grades the proof still has to
+   construct and bound the substitution histories and their final readbacks.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterBinderBranches.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedApplication.v}
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceCut.v}
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedBetaCases.v}
 2. **Transfer and the literal target.** Check the resulting first-order
    $\mathsf H$ deduction and its translation through the specified $J$,
    constructing $c:J(\mathcal{NAT}(C))$. Published transfer and interpretation

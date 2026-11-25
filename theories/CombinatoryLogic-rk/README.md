@@ -1,5 +1,9 @@
 # Combinatory formulations of PTS-rk
 
+The [November 25 takeover guide](../../docs/direct-r-handoff/STEP2-TAKEOVER.md)
+records the remaining consistency proof, its next Rocq obligation and the
+commands for reproducing the checked frontier from a clean clone.
+
 The [consistency-route and redundancy review](CONSISTENCY-ROUTES.md) records
 why `TyExact` is optional, which finite-fragment components already share an
 implementation, and the remaining safe consolidation points. The note now
