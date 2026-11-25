@@ -4,7 +4,15 @@
 
 **Step 2 remains at 13 of 16 unconditional original source rules.** The remembered source matrix now has all three structural branches, including dependent application and its terminal readback. The enlarged physical observer pays for that replay. The outer rank-one matrix has checked product and lambda branches. Its application callback still needs to construct the caller’s joint observation in both head cases from actual source rows. Both unrestricted endpoint deductions, the symbolic-grade resource bound, the closed EA consistency deduction and its H/PTS/MM0 realization remain open. [Takeover and exact next obligation](STEP2-TAKEOVER.md) · [Source assembly](../../theories/self_consistency/ArithmeticGuardedSourceCut.v)
 
-Run the focused command in the takeover guide on the incoming checkout. The portable driver and its audit selectors are committed alongside the proof sources. The build record gives the exact scope of the independent checks. Historical entries below describe earlier snapshots. [Build record](BUILD.md) · [Audit declarations](STEP2-AUDIT-ROOTS.txt)
+The proof is committed on `main` at `799cc787b17c59556fbad22893b037be10df041f`. A clean full clone built 3,243 canonical project sources and its generated audit in 1,442.974 s. All 34 named declarations across 25 frontier modules reported closed assumptions. Recursive VM checking passed in 1,073.650 s for 3,244 project objects and 235 external libraries. The complete assumption context matched a fresh build and kernel check of pristine upstream Ranks. The canonical fused alias also passed. Independent Agda checking covered all 876 project modules. The handover adds documentation and evidence after the verified code commit. Other local research changes and scratch outputs were outside these commits. [Git-only result](verification/combinatory-goal5-fused-soundness-2026-11-19/portable-checkout/result.json) · [Recursive coverage](verification/combinatory-goal5-fused-soundness-2026-11-19/portable-checkout/coverage.json) · [Agda](verification/combinatory-goal5-fused-soundness-2026-11-19/handover-presentation/agda.json)
+
+Start here on the receiving checkout. The next edit should assemble the outer application callback from the actual earlier rows, beginning with the subject/classifier joint in the caller's compact table. [Takeover](STEP2-TAKEOVER.md) · [Build record](BUILD.md)
+
+```sh
+DIRECT_R_JOBS=4 DIRECT_R_STAGE_SECONDS=3600 bash tools/check-rocq-dev.sh theories/self_consistency/ArithmeticFusedIndexedNestedApplication.vo theories/self_consistency/ArithmeticFusedIndexedNestedNeutralApplication.vo
+```
+
+Historical entries below describe earlier snapshots.
 
 ## 25 November 2026 — indexed declarations, frozen binders and computed applications
 
