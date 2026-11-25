@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — charge a joint substitution at its actual digit
+
+Induct backwards over the remaining sweeps. At each pair of digits construct their ordinary substitution, build the shorter greedy history, and use the greedy triangle with the induction result to identify the endpoint. After d elapsed and i remaining rounds with d+i=k, both operands fit in the digit at start+26d. Raw substitution and the depth/size sum cost 155 rows there. The final budget is start+26k+155 for every split. An independent pass table for the original subject suffices by functionality and equal-length lockstep. The funding theorem assumes only scope, size, models, histories and tower conditions. The comparison additionally requires normality of the terminal ordinary substitution. [Budget](../../theories/self_consistency/ArithmeticGuardedJointHistoryBudget.v) · [Comparison](../../theories/self_consistency/ArithmeticGuardedJointHistoryInstance.v)
+
 ## 25 November 2026 — compare the ordinary substitution at the end of a captured return
 
 Use the two real operand transitions and both original substitution judgments to produce one optional parallel development of the raw contractum. If the terminal substitution is normal, the greedy triangle forces the same named output. For a neutral terminal argument the original lambda typing constructs the normal substitution witness. This admits non-normal operands at firing and removes the extra terminal normality premise at the original grade-two beta digit. A genuine lambda argument and a late firing require their own origin and timing analysis. [Substitution and absorption](../../theories/self_consistency/ArithmeticGuardedSubstitutionSweep.v) · [Original rule instance](../../theories/self_consistency/ArithmeticGuardedCapturedNeutralDigit.v)

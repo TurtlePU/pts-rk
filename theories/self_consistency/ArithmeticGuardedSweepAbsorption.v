@@ -14,9 +14,11 @@ Local Abbreviation rn:=rename_term. Local Abbreviation sc:=ArithmeticProjectedRa
 Local Abbreviation super:=ArithmeticSuperdevelopment.model. Local Abbreviation pass:=ArithmeticWorkerBodyParallelProgram.pass.
 Local Abbreviation fr:=ArithmeticParallelPassObservation.frame. Local Abbreviation obs:=ArithmeticParallelPassObservation.obs.
 Local Abbreviation nf:=ArithmeticHereditaryNormalSyntax.normal.
-Theorem one G N p V C R H n t u v (M:derives G (conditions N))(m:derives G (model C R (Succ C)))(s:derives G (super V R (Succ C) H))
- (frame:derives G (fr p))(source:sc G n t)(selected:derives G (pass V H n t u))(greedy:derives G (obs p n t v))(normal:derives G (nf N n u)):
- derives G (Eq u v).
+Local Abbreviation mv:=ArithmeticFusedZeroFrameWitnesses.move.
+Theorem triangle G p V C R H n t u v Z (m:derives G (model C R (Succ C)))(s:derives G (super V R (Succ C) H))
+ (frame:derives G (fr p))(source:sc G n t)(selected:derives G (pass V H n t u))(greedy:derives G (obs p n t v))
+ (use:forall J f,mv G J f->forall A T D,derives J (model A T (Succ A))->derives J (super A T (Succ A) D)->
+ derives J (pass A D (rn f n)(rn f u)(rn f v))->derives J (rename_formula f Z)):derives G Z.
 Proof.
  destruct source as [J [T [MJ scope]]]. eapply (ArithmeticSuperdevelopmentComparisonSupply.supply G (Add n t)).
  intros K f A S H1 B F move MS MH MF raw width scopes square.
@@ -27,9 +29,17 @@ Proof.
  pose proof (move _ greedy) as o;rewrite ArithmeticParallelPassObservation.obs_rename in o.
  pose proof (ArithmeticTypedSourceLocalTriangle.triangle K (rn f (Add n t)) (ArithmeticParallelPassObservation.ren f p) _ _ _ _ A A S H1 B F _ _ _ _ _ _
  m0 s0 MS MH MF mj p0 raw width scopes square (reflexive _ _) sc0 e o) as residual.
+ exact (use K f move A S H1 MS MH residual).
+Qed.
+Theorem one G N p V C R H n t u v (M:derives G (conditions N))(m:derives G (model C R (Succ C)))(s:derives G (super V R (Succ C) H))
+ (frame:derives G (fr p))(source:sc G n t)(selected:derives G (pass V H n t u))(greedy:derives G (obs p n t v))(normal:derives G (nf N n u)):
+ derives G (Eq u v).
+Proof.
+ eapply (triangle G p V C R H n t u v _ m s frame source selected greedy);intros K f move A S H1 MS MH residual.
  pose proof (move _ M) as mm;rewrite conditions_rename in mm. pose proof (move _ normal) as nu;rewrite ArithmeticHereditaryNormalSyntax.normal_rename in nu.
  exact (ArithmeticNormalReductionRigidity.normal_fixed K ArithmeticNormalReductionRigidity.Single A S (Succ A) Zero Zero _ _ _ _ _ H1 _ _ _
  (normal_model _ _ mm) MH residual (or_left _ _ _ nu)).
 Qed.
 End ArithmeticGuardedSweepAbsorption.
+Print Assumptions ArithmeticGuardedSweepAbsorption.triangle.
 Print Assumptions ArithmeticGuardedSweepAbsorption.one.

@@ -1,5 +1,11 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — arbitrary-length joint histories
+
+The immutable grade-one checkpoint `975a9c2f` built 3,340 project/audit objects in 2,090.740 seconds. Recursive kernel checking visited 3,575 objects in 1,176.060 seconds. All 57 declaration reports were closed, and the complete assumption footer matched the pristine upstream run. [Audit result and raw logs](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone77/fresh/result.json)
+
+Incremental runs 22–26 passed on the newer sources. The first note build failed in LuaTeX font-cache initialization. The retry produced the PDF, passed validation, and the extracted text contains the 26k+155 charge and the selected grade-two case. [Commands, exits, timings and source hashes](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone79/README.md)
+
 ## 25 November 2026 — short captured returns and symbolic history comparison
 
 A clean checkout of `a8be1992` built 3,282 project/audit objects in 1,925.147 seconds. Recursive kernel checking visited 3,517 objects including libraries in 1,148.623 seconds. All 42 declaration reports were closed and the complete recursive footer matched pristine upstream. The archive retains the compressed logs, command and time receipts, and both source maps. [Clean results](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone76/fresh/result.json)
