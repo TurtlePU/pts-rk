@@ -8,7 +8,7 @@ From PTSrk Require Import Context Typing Ranks.
 From Interpretation_of_R Require Import DirectRCommonCodes DirectRKernel
   DirectRCheck DirectRStructural.
 From PTSrk.SelfConsistency Require Import StructuralCodes InternalCarrier
-  InternalResources InternalBinary InternalScope InternalRenamingLookup.
+  InternalResources InternalBinary InternalScope InternalRenamingLookup HeadConversionCheck.
 Import ListNotations.
 
 Module InternalRenaming.
@@ -99,7 +99,8 @@ Definition rename_binder (product : bool) := close
 Theorem rename_binder_type_sorted product : Typed ε (rename_binder_type product) (𝓤 17).
 Proof. destruct product; RkCheck.certify_with 4096. Qed.
 Theorem rename_binder_typed product : Typed ε (rename_binder product) (rename_binder_type product).
-Proof. destruct product; RkCheck.certify_with 65536. Qed.
+Proof. destruct product; (eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 65536);
+  [constructor|apply rename_binder_type_sorted|vm_compute;reflexivity]). Qed.
 
 Definition rename_app_arguments := [(0, FType); (1, C)] ++ app_codes ++
   [(17, Rename (NVar 0) (NVar 1) (NVar 10) (NVar 11) (NVar 12) (NVar 13) (NVar 14));
@@ -113,7 +114,8 @@ Definition rename_app := close (nlams (rename_app_arguments ++ rename_fields)
 Theorem rename_app_type_sorted : Typed ε rename_app_type (𝓤 17).
 Proof. RkCheck.certify_with 4096. Qed.
 Theorem rename_app_typed : Typed ε rename_app rename_app_type.
-Proof. RkCheck.certify_with 65536. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 65536);
+  [constructor|exact rename_app_type_sorted|vm_compute;reflexivity]. Qed.
 
 (** Fold the independent graph into the literal output-scope predicate.
     FBound is a theorem premise, not a graph constructor. RenAt's proved
@@ -145,6 +147,7 @@ Definition renaming_scope := close (nlams preservation_arguments
 Theorem renaming_scope_type_sorted : Typed ε renaming_scope_type (𝓤 17).
 Proof. RkCheck.certify_with 16384. Qed.
 Theorem renaming_scope_typed : Typed ε renaming_scope renaming_scope_type.
-Proof. RkCheck.certify_with 262144. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 262144);
+  [constructor|exact renaming_scope_type_sorted|vm_compute;reflexivity]. Qed.
 
 End InternalRenaming.

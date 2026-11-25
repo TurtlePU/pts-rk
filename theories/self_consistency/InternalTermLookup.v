@@ -9,7 +9,7 @@ From Interpretation_of_R Require Import DirectRCommonCodes DirectRKernel
   DirectRCheck DirectRStructural.
 From PTSrk.SelfConsistency Require Import StructuralCodes InternalCarrier
   InternalResources InternalBinary InternalScope InternalRenamingLookup
-  InternalRenaming InternalSubstitutionEnvironment.
+  InternalRenaming InternalSubstitutionEnvironment HeadConversionCheck.
 Import ListNotations.
 
 Module InternalTermLookup.
@@ -83,7 +83,12 @@ Definition term_at_step := close (nlams (term_at_step_arguments ++ term_at_field
 Theorem term_at_step_type_sorted : Typed ε term_at_step_type (𝓤 19).
 Proof. RkCheck.certify_with 16384. Qed.
 Theorem term_at_step_typed : Typed ε term_at_step term_at_step_type.
-Proof. RkCheck.certify_with 131072. Qed.
+Proof.
+  eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 131072).
+  - constructor.
+  - exact term_at_step_type_sorted.
+  - vm_compute; reflexivity.
+Qed.
 
 (** Exact rank-12 motive. The step derives the independent shift bound
     from its own target-successor edge, then applies renaming_scope to the
@@ -112,6 +117,11 @@ Definition term_at_bound := close (nlams bound_arguments
 Theorem term_at_bound_type_sorted : Typed ε term_at_bound_type (𝓤 19).
 Proof. RkCheck.certify_with 16384. Qed.
 Theorem term_at_bound_typed : Typed ε term_at_bound term_at_bound_type.
-Proof. RkCheck.certify_with 524288. Qed.
+Proof.
+  eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 524288).
+  - constructor.
+  - exact term_at_bound_type_sorted.
+  - vm_compute; reflexivity.
+Qed.
 
 End InternalTermLookup.

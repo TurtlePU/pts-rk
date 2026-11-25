@@ -2,6 +2,7 @@
     Every original annotated term is covered, whether typable or not.
     These are original-PTS inhabitants at the literal encoded endpoints;
     no reflection of arbitrary internal inhabitants is claimed. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat.
 From PTSrk Require Import -(notations) Syntax.
 From PTSrk Require Import Context Typing Ranks.
 From Interpretation_of_R Require Import DirectRCommonCodes DirectRKernel DirectRStructural.
@@ -29,6 +30,40 @@ Proof. unfold ReplaceTerm; cbn [replace]; rewrite replace_lift_closed; reflexivi
 
 Definition w10 {n} : Term nat (S (S (S (S (S (S (S (S (S (S (S (n)))))))))))) := var (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fzero))))))))))).
 Definition w11 {n} : Term nat (S (S (S (S (S (S (S (S (S (S (S (S (n))))))))))))) := var (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fsucc (fzero)))))))))))).
+
+(** Compute only the named binder/renaming envelope; closed operation
+    programs remain symbolic throughout the shape proof. *)
+Import ListNotations InternalResources.InternalResources
+  InternalSubstitutionEnvironment.InternalSubstitutionEnvironment.
+Local Ltac replacement_type_shape :=
+  match goal with |- ?T = _ =>
+    let ty := eval unfold replace_sort_type, replace_var_type,
+      replace_binder_type, replace_app_type, replacement_scope_type in T in
+    lazymatch ty with close ?template ?ok =>
+      let E := fresh "assembled" in
+      let H := fresh "shape" in
+      pose proof (NamedTemplates.NamedTemplates.close_evaluate template ok) as E;
+      fold T in E;
+      cbn [npis sort_arguments var_arguments replace_binder_arguments binder_codes
+        binder_edges replace_app_arguments app_codes preservation_arguments
+        replacement_arguments Replace TermFType TermFBound C Num Succ Index
+        TermAt Scope sort_code var_code binary_code node napps nArrow
+        List.fold_right List.fold_left fst snd List.app
+        NamedTemplates.NamedTemplates.evaluate NamedTemplates.NamedTemplates.extend
+        NamedTemplates.NamedTemplates.names lookup PeanoNat.Nat.eqb option_map] in E;
+      pose proof (f_equal (fun z : option closed_term =>
+        match z with Some v => v | None => 𝓤 0 end) E) as H;
+      cbn beta iota zeta in H;
+      symmetry in H;
+      eapply eq_trans; [exact H|];
+      unfold TermFTypeTerm, TermFBoundTerm, NumTerm, SuccTerm, IndexTerm,
+        TermAtTerm, ScopeTerm, Rel, BinaryTerm, UnaryTerm, PairTerm, ReplaceTerm,
+        Arrow, shift;
+      repeat first [rewrite rename_lift_closed | rewrite rename_application |
+        rewrite rename_product];
+      reflexivity
+    end
+  end.
 
 Ltac replacement_substitution H :=
   unfold subst in H;
@@ -60,7 +95,8 @@ Lemma replace_sort_application f b s t d r hs ht hr :
     (ReplaceTerm f b s t d (UnaryTerm TSort r) (UnaryTerm TSort r)).
 Proof.
   intros H0 H1 H2 H3 H4 H5 P0 P1 P2; pose proof (replace_sort_typed) as H.
-  change (Typed ε replace_sort (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (NumTerm v3) (Arrow (NumTerm v2) (Arrow (NumTerm V0) (ReplaceTerm w5 w4 v3 v2 v1 (UnaryTerm TSort V0) (UnaryTerm TSort V0)))))))))))) in H.
+  assert (E : replace_sort_type = (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (NumTerm v3) (Arrow (NumTerm v2) (Arrow (NumTerm V0) (ReplaceTerm w5 w4 v3 v2 v1 (UnaryTerm TSort V0) (UnaryTerm TSort V0)))))))))))) by replacement_type_shape.
+  rewrite E in H.
   pose proof (tApp H H0) as T1; replacement_substitution T1.
   pose proof (tApp T1 H1) as T2; replacement_substitution T2.
   pose proof (tApp T2 H2) as T3; replacement_substitution T3.
@@ -89,7 +125,8 @@ Lemma replace_var_application f b s t d i j hi ha :
     (ReplaceTerm f b s t d (UnaryTerm TVar i) j).
 Proof.
   intros H0 H1 H2 H3 H4 H5 H6 P0 P1; pose proof (replace_var_typed) as H.
-  change (Typed ε replace_var (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (IndexTerm w4 v1) (Arrow (TermAtTerm w6 w5 v3 v2 v1 V0) (ReplaceTerm w6 w5 w4 v3 v2 (UnaryTerm TVar v1) V0))))))))))) in H.
+  assert (E : replace_var_type = (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (IndexTerm w4 v1) (Arrow (TermAtTerm w6 w5 v3 v2 v1 V0) (ReplaceTerm w6 w5 w4 v3 v2 (UnaryTerm TVar v1) V0))))))))))) by replacement_type_shape.
+  rewrite E in H.
   pose proof (tApp H H0) as T1; replacement_substitution T1.
   pose proof (tApp T1 H1) as T2; replacement_substitution T2.
   pose proof (tApp T2 H2) as T3; replacement_substitution T3.
@@ -127,7 +164,7 @@ Lemma replace_binder_application product f b s t d s' t' d' a a' z z' hs ht hd h
 Proof.
   intros H0 H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 P0 P1 P2 P3 P4; pose proof (replace_binder_typed product) as H.
   assert (E : replace_binder_type product =
-    (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (SuccTerm w9 w6) (Arrow (SuccTerm w8 w5) (Arrow (SuccTerm w7 w4) (Arrow (ReplaceTerm w11 w10 w9 w8 w7 v3 v2) (Arrow (ReplaceTerm w11 w10 w6 w5 w4 v1 V0) (ReplaceTerm w11 w10 w9 w8 w7 (BinaryTerm (if product then TPi else TLam) v3 v1) (BinaryTerm (if product then TPi else TLam) v2 V0)))))))))))))))))))) by (destruct product; reflexivity).
+    (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (SuccTerm w9 w6) (Arrow (SuccTerm w8 w5) (Arrow (SuccTerm w7 w4) (Arrow (ReplaceTerm w11 w10 w9 w8 w7 v3 v2) (Arrow (ReplaceTerm w11 w10 w6 w5 w4 v1 V0) (ReplaceTerm w11 w10 w9 w8 w7 (BinaryTerm (if product then TPi else TLam) v3 v1) (BinaryTerm (if product then TPi else TLam) v2 V0)))))))))))))))))))) by (destruct product; replacement_type_shape).
   rewrite E in H.
   pose proof (tApp H H0) as T1; replacement_substitution T1.
   pose proof (tApp T1 H1) as T2; replacement_substitution T2.
@@ -167,7 +204,8 @@ Lemma replace_app_application f b s t d a a' z z' ha hz :
     (ReplaceTerm f b s t d (BinaryTerm TApp a z) (BinaryTerm TApp a' z')).
 Proof.
   intros H0 H1 H2 H3 H4 H5 H6 H7 H8 P0 P1; pose proof (replace_app_typed) as H.
-  change (Typed ε replace_app (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (ReplaceTerm w8 w7 w6 w5 w4 v3 v2) (Arrow (ReplaceTerm w8 w7 w6 w5 w4 v1 V0) (ReplaceTerm w8 w7 w6 w5 w4 (BinaryTerm TApp v3 v1) (BinaryTerm TApp v2 V0)))))))))))))) in H.
+  assert (E : replace_app_type = (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (ReplaceTerm w8 w7 w6 w5 w4 v3 v2) (Arrow (ReplaceTerm w8 w7 w6 w5 w4 v1 V0) (ReplaceTerm w8 w7 w6 w5 w4 (BinaryTerm TApp v3 v1) (BinaryTerm TApp v2 V0)))))))))))))) by replacement_type_shape.
+  rewrite E in H.
   pose proof (tApp H H0) as T1; replacement_substitution T1.
   pose proof (tApp T1 H1) as T2; replacement_substitution T2.
   pose proof (tApp T2 H2) as T3; replacement_substitution T3.
@@ -198,7 +236,8 @@ Lemma replacement_scope_application f b s t d x y hb hr :
     (ScopeTerm t y).
 Proof.
   intros H0 H1 H2 H3 H4 H5 H6 P0 P1; pose proof (replacement_scope_typed) as H.
-  change (Typed ε replacement_scope (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (TermFBoundTerm w5 w6) (Arrow (ReplaceTerm w6 w5 w4 v3 v2 v1 V0) (ScopeTerm v3 V0))))))))))) in H.
+  assert (E : replacement_scope_type = (Π TermFTypeTerm (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Π (lift_closed carrier) (Arrow (TermFBoundTerm w5 w6) (Arrow (ReplaceTerm w6 w5 w4 v3 v2 v1 V0) (ScopeTerm v3 V0))))))))))) by replacement_type_shape.
+  rewrite E in H.
   pose proof (tApp H H0) as T1; replacement_substitution T1.
   pose proof (tApp T1 H1) as T2; replacement_substitution T2.
   pose proof (tApp T2 H2) as T3; replacement_substitution T3.

@@ -1,0 +1,28 @@
+(** Exact constructor pruning for the deterministic graph. Its syntactic non-lambda guard rejects every lambda code; source step views retain the existing weak-head alternative. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticHeadPathProgram ArithmeticHeadPathZero ArithmeticNormalizedProgram ArithmeticNormalizedFacts ArithmeticNormalizedInversion ArithmeticRelativeHornCases ArithmeticRelativeHornArguments ArithmeticRelativeHornActions ArithmeticNormalStepProgram ArithmeticRelativeArgumentPruning.
+Module ArithmeticNormalStepShapes.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticRelativeHornCases.ArithmeticRelativeHornCases ArithmeticRelativeHornArguments.ArithmeticRelativeHornArguments ArithmeticRelativeHornActions.ArithmeticRelativeHornActions ArithmeticNormalStepProgram.ArithmeticNormalStepProgram ArithmeticRelativeArgumentPruning.ArithmeticRelativeArgumentPruning.
+
+Definition nonlambda_cases tag:=match tag with
+|TSort=>[nonlambda_leaf false]|TVar=>[nonlambda_leaf true]|TPi=>[nonlambda_node false]|TApp=>[nonlambda_node true]|_=>[] end.
+Definition nonlambda_plan tag : plan (slot NonLambda) 0 tag (selected NonLambda) (nonlambda_cases tag).
+Proof. destruct tag;unfold selected,nonlambda_cases;ArithmeticNormalizedInversion.build_plan. Defined.
+Definition nonlambda_invert G tag V N m T a (HM:derives G (model V N m T))
+ (HF:derives G (fact V T NonLambda [unary tag a])) :
+ derives G (program_at (nonlambda_cases tag) V N m T (Succ V) (query NonLambda [unary tag a])).
+Proof. eapply prune;[apply nonlambda_plan|reflexivity|exact (invert G V N m T NonLambda [unary tag a] HM HF)]. Defined.
+Definition no_lambda G V N m T a b (HM:derives G (model V N m T))
+ (HF:derives G (fact V T NonLambda [binary TLam a b])) : derives G Bot.
+Proof. exact (nonlambda_invert G TLam V N m T _ HM HF). Defined.
+Definition step_cases tag:=weak_rule::(match tag with
+|TPi=>[left_rule PiNode;right_rule PiNode]|TLam=>[left_rule LamNode;right_rule LamNode]
+|TApp=>[left_rule AppNode;right_rule AppNode]|_=>[] end).
+Definition step_plan tag : plan (slot Step) 1 tag (selected Step) (step_cases tag).
+Proof. destruct tag;unfold selected,step_cases;ArithmeticNormalizedInversion.build_plan. Defined.
+Definition step_invert G tag V N m T n a u (HM:derives G (model V N m T))
+ (HF:derives G (fact V T Step [n;unary tag a;u])) :
+ derives G (program_at (step_cases tag) V N m T (Succ V) (query Step [n;unary tag a;u])).
+Proof. eapply prune;[apply step_plan|reflexivity|exact (invert G V N m T Step [n;unary tag a;u] HM HF)]. Defined.
+
+End ArithmeticNormalStepShapes.

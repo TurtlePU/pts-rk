@@ -1,0 +1,10 @@
+(** Public interface of the three independently checked comparison constructors. *)
+From PTSrk.SelfConsistency Require Import ResourceComparisonAtomConstructors ResourceComparisonPairAtomConstructors ResourceComparisonPairConstructors.
+Module ResourceComparisonConstructors.
+Include ResourceComparisonAtomConstructors.ResourceComparisonAtomConstructors.
+Include ResourceComparisonPairAtomConstructors.ResourceComparisonPairAtomConstructors.
+Include ResourceComparisonPairConstructors.ResourceComparisonPairConstructors.
+End ResourceComparisonConstructors.
+Print Assumptions ResourceComparisonConstructors.atom_trace_typed.
+Print Assumptions ResourceComparisonConstructors.pair_atom_trace_typed.
+Print Assumptions ResourceComparisonConstructors.pair_trace_typed.

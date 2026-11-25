@@ -9,7 +9,7 @@ From Interpretation_of_R Require Import DirectRCommonCodes DirectRKernel
   DirectRCheck DirectRStructural.
 From PTSrk.SelfConsistency Require Import StructuralCodes InternalCarrier
   InternalResources InternalBinary InternalScope InternalSubstitutionEnvironment
-  InternalTermLookup NamedTemplates.
+  InternalTermLookup NamedTemplates HeadConversionCheck.
 Import ListNotations.
 
 Module InternalReplacement.
@@ -69,7 +69,8 @@ Definition replace_sort := close
 Theorem replace_sort_type_sorted : Typed ε replace_sort_type (𝓤 20).
 Proof. RkCheck.certify_with 4096. Qed.
 Theorem replace_sort_typed : Typed ε replace_sort replace_sort_type.
-Proof. RkCheck.certify_with 16384. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 16384);
+  [constructor|exact replace_sort_type_sorted|vm_compute; reflexivity]. Qed.
 
 Definition replace_var_type := close
   (npis ([(0, TermFType); (1, C)] ++ var_arguments)
@@ -81,7 +82,8 @@ Definition replace_var := close
 Theorem replace_var_type_sorted : Typed ε replace_var_type (𝓤 20).
 Proof. RkCheck.certify_with 4096. Qed.
 Theorem replace_var_typed : Typed ε replace_var replace_var_type.
-Proof. RkCheck.certify_with 65536. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 65536);
+  [constructor|exact replace_var_type_sorted|vm_compute; reflexivity]. Qed.
 
 Definition replace_use h := napps h [NVar 80; NVar 81; NVar 82; NVar 83; NVar 84; NVar 85].
 Definition replace_binder_arguments := [(0, TermFType); (1, C)] ++ binder_codes ++ binder_edges ++
@@ -135,9 +137,14 @@ Local Definition generic_binder (product : bool) := close
   (NLam 98 (NClosed term_at_sort_type) (generic_binder_named (NVar 98) product))
   (ltac:(destruct product; reflexivity)).
 
+Local Lemma generic_binder_type_sorted product :
+  Typed ε (generic_binder_type product) (𝓤 21).
+Proof. destruct product; (eapply HeadConversionCheck.HeadConversionCheck.infer_sound with (fuel := 4096);
+  [constructor|vm_compute; reflexivity]). Qed.
 Local Theorem generic_binder_typed product :
   Typed ε (generic_binder product) (generic_binder_type product).
-Proof. destruct product; RkCheck.certify_with 131072. Qed.
+Proof. destruct product; (eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 131072);
+  [constructor|apply generic_binder_type_sorted|vm_compute; reflexivity]). Qed.
 
 Local Definition product_body (t : closed_term) : Term nat 1 :=
   match t with Π _ b => b | _ => var fzero end.
@@ -268,8 +275,12 @@ Local Definition generic_app_type := close
   (NPi 98 (NClosed term_at_sort_type) (generic_app_type_named (NVar 98))) eq_refl.
 Local Definition generic_app := close
   (NLam 98 (NClosed term_at_sort_type) (generic_app_named (NVar 98))) eq_refl.
+Local Lemma generic_app_type_sorted : Typed ε generic_app_type (𝓤 21).
+Proof. eapply HeadConversionCheck.HeadConversionCheck.infer_sound with (fuel := 4096);
+  [constructor|vm_compute; reflexivity]. Qed.
 Local Lemma generic_app_typed : Typed ε generic_app generic_app_type.
-Proof. RkCheck.certify_with 131072. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 131072);
+  [constructor|exact generic_app_type_sorted|vm_compute; reflexivity]. Qed.
 Local Lemma generic_app_type_shape :
   generic_app_type = Π term_at_sort_type (product_body generic_app_type).
 Proof. reflexivity. Qed.
@@ -368,9 +379,14 @@ Definition replacement_scope_template := close
     scope_binder_case true; scope_binder_case false; scope_app_case])) eq_refl.
 Theorem replacement_scope_type_sorted : Typed ε replacement_scope_type (𝓤 21).
 Proof. RkCheck.certify_with 16384. Qed.
+Local Lemma replacement_scope_template_type_sorted : Typed ε
+  (Arrow term_at_bound_type replacement_scope_type) (𝓤 21).
+Proof. eapply HeadConversionCheck.HeadConversionCheck.infer_sound with (fuel := 16384);
+  [constructor|vm_compute; reflexivity]. Qed.
 Theorem replacement_scope_template_typed : Typed ε replacement_scope_template
   (Arrow term_at_bound_type replacement_scope_type).
-Proof. RkCheck.certify_with 131072. Qed.
+Proof. eapply (HeadConversionCheck.HeadConversionCheck.infer_from_sorted 131072);
+  [constructor|exact replacement_scope_template_type_sorted|vm_compute; reflexivity]. Qed.
 (** Reuse the checked lookup theorem through original application.  The
     template parameter is discharged here, not retained as a hypothesis. *)
 Definition replacement_scope := app replacement_scope_template term_at_bound.

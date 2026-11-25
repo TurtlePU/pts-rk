@@ -1,0 +1,51 @@
+(** A bounded stopping-or-transition package. The positive branch retains one common chain, both actual normal steps, both Standard continuations, target scope and an exact one-unit decrease. No node-count uniqueness premise is needed. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticForwardTransitionBounds ArithmeticForwardState ArithmeticNormalStepProgram ArithmeticWitnessAssignments ArithmeticStandardProgram.
+Module ArithmeticForwardTransitionSyntax.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticForwardTransitionBounds.ArithmeticForwardTransitionBounds.
+Definition point B n t i c u R N H S Q s v a b:=And (ArithmeticForwardState.state (target B) R N H S n s a c b v) (And (ArithmeticNormalStepProgram.model (target B) N (Succ (target B)) Q) (And (ArithmeticNormalStepProgram.fact (target B) Q ArithmeticNormalStepProgram.Step [n;t;s]) (And (ArithmeticNormalStepProgram.fact (target B) Q ArithmeticNormalStepProgram.Step [n;u;v]) (Eq i (Succ a))))).
+Definition state G B n t i c u R N H S Q s v a b (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (ArithmeticForwardState.state (target B) R N H S n s a c b v).
+Proof. eapply and_left;exact HP. Defined.
+Definition step_model G B n t i c u R N H S Q s v a b (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (ArithmeticNormalStepProgram.model (target B) N (Succ (target B)) Q).
+Proof. eapply and_left;eapply and_right;exact HP. Defined.
+Definition source_step G B n t i c u R N H S Q s v a b (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (ArithmeticNormalStepProgram.fact (target B) Q ArithmeticNormalStepProgram.Step [n;t;s]).
+Proof. eapply and_left;eapply and_right;eapply and_right;exact HP. Defined.
+Definition target_step G B n t i c u R N H S Q s v a b (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (ArithmeticNormalStepProgram.fact (target B) Q ArithmeticNormalStepProgram.Step [n;u;v]).
+Proof. eapply and_left;eapply and_right;eapply and_right;eapply and_right;exact HP. Defined.
+Definition decrease G B n t i c u R N H S Q s v a b (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (Eq i (Succ a)).
+Proof. eapply and_right;eapply and_right;eapply and_right;eapply and_right;exact HP. Defined.
+Lemma point_rename B n t i c u R N H S Q s v a b f : rename_formula f (point B n t i c u R N H S Q s v a b)=point (rename_term f B) (rename_term f n) (rename_term f t) (rename_term f i) (rename_term f c) (rename_term f u) (rename_term f R) (rename_term f N) (rename_term f H) (rename_term f S) (rename_term f Q) (rename_term f s) (rename_term f v) (rename_term f a) (rename_term f b).
+Proof. unfold point;cbn [rename_formula rename_term];rewrite ArithmeticForwardState.state_rename,ArithmeticNormalStepProgram.model_rename,!ArithmeticNormalStepProgram.fact_rename;cbn [rename_term];rewrite !target_rename;reflexivity. Qed.
+Lemma point_subst B n t i c u R N H S Q s v a b f : subst_formula f (point B n t i c u R N H S Q s v a b)=point (subst_term f B) (subst_term f n) (subst_term f t) (subst_term f i) (subst_term f c) (subst_term f u) (subst_term f R) (subst_term f N) (subst_term f H) (subst_term f S) (subst_term f Q) (subst_term f s) (subst_term f v) (subst_term f a) (subst_term f b).
+Proof. unfold point;cbn [subst_formula subst_term];rewrite ArithmeticForwardState.state_subst,ArithmeticNormalStepProgram.model_subst,!ArithmeticNormalStepProgram.fact_subst;cbn [subst_term];rewrite !target_subst;reflexivity. Qed.
+Lemma point_bounded B n t i c u R N H S Q s v a b : bounded (point B n t i c u R N H S Q s v a b).
+Proof. unfold point;apply bounded_and;[apply ArithmeticForwardState.state_bounded|];apply bounded_and;[apply ArithmeticNormalStepProgram.model_bounded|];do 2 (apply bounded_and;[apply ArithmeticNormalStepProgram.fact_bounded|]);constructor. Qed.
+Definition package B n t i c u:=exists_block 9 (storage B) (point (up 9 B) (up 9 n) (up 9 t) (up 9 i) (up 9 c) (up 9 u) (Var 8) (Var 7) (Var 6) (Var 5) (Var 4) (Var 3) (Var 2) (Var 1) (Var 0)).
+Definition result B n t i c u:=Or (Eq u c) (package B n t i c u).
+Lemma package_rename B n t i c u f : rename_formula f (package B n t i c u)=package (rename_term f B) (rename_term f n) (rename_term f t) (rename_term f i) (rename_term f c) (rename_term f u).
+Proof. unfold package;rewrite ArithmeticBoundedClauseSyntax.block_rename,point_rename,storage_rename,!up_rename;cbn [rename_term lift_many lift_rename lifts lift_subst];reflexivity. Qed.
+Lemma result_rename B n t i c u f : rename_formula f (result B n t i c u)=result (rename_term f B) (rename_term f n) (rename_term f t) (rename_term f i) (rename_term f c) (rename_term f u).
+Proof. unfold result;cbn [rename_formula];rewrite package_rename;reflexivity. Qed.
+Lemma package_subst B n t i c u f : subst_formula f (package B n t i c u)=package (subst_term f B) (subst_term f n) (subst_term f t) (subst_term f i) (subst_term f c) (subst_term f u).
+Proof. unfold package;rewrite ArithmeticGroundHornSyntax.block_subst,point_subst,storage_subst,!lifted_up;cbn [subst_term lift_many lift_rename lifts lift_subst];reflexivity. Qed.
+Lemma result_subst B n t i c u f : subst_formula f (result B n t i c u)=result (subst_term f B) (subst_term f n) (subst_term f t) (subst_term f i) (subst_term f c) (subst_term f u).
+Proof. unfold result;cbn [subst_formula];rewrite package_subst;reflexivity. Qed.
+Lemma package_bounded B n t i c u : bounded (package B n t i c u).
+Proof. apply exists_bounded,point_bounded. Qed.
+Lemma result_bounded B n t i c u : bounded (result B n t i c u).
+Proof. apply bounded_or;[constructor|apply package_bounded]. Qed.
+Definition introduce G B n t i c u R N H S Q s v a b (BR:derives G (Le R (storage B))) (BN:derives G (Le N (storage B))) (BH:derives G (Le H (storage B))) (BS:derives G (Le S (storage B))) (BQ:derives G (Le Q (storage B))) (HP:derives G (point B n t i c u R N H S Q s v a b)) : derives G (package B n t i c u).
+Proof.
+ pose proof (state G B n t i c u R N H S Q s v a b HP) as HS.
+ pose proof (ArithmeticForwardState.normal_path G (target B) R N H S n s a c b v HS) as HC.
+ pose proof (ArithmeticForwardState.other_path G (target B) R N H S n s a c b v HS) as HU.
+ assert (Bs:derives G (Le s (storage B))) by (eapply transitive;[apply reflects;exact (field_bound G S (Succ (target B)) Context [n;s;a;c] 1 HC)|apply extend_right]).
+ assert (Bv:derives G (Le v (storage B))) by (eapply transitive;[apply reflects;exact (field_bound G S (Succ (target B)) Context [n;s;b;v] 3 HU)|apply extend_right]).
+ assert (Ba:derives G (Le a (storage B))) by (eapply transitive;[apply reflects;exact (field_bound G S (Succ (target B)) Context [n;s;a;c] 2 HC)|apply extend_right]).
+ assert (Bb:derives G (Le b (storage B))) by (eapply transitive;[apply reflects;exact (field_bound G S (Succ (target B)) Context [n;s;b;v] 2 HU)|apply extend_right]).
+ unfold package;eapply (ArithmeticWitnessAssignments.witnesses _ 9 _ _ (fun k=>match k with 0=>b|1=>a|2=>v|3=>s|4=>Q|5=>S|6=>H|7=>N|_=>R end)).
+ - intros [|[|[|[|[|[|[|[|[|k]]]]]]]]] HK;try lia;assumption.
+ - rewrite point_subst,!assign_up;exact HP.
+Defined.
+
+End ArithmeticForwardTransitionSyntax.

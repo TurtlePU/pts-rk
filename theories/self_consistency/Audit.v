@@ -7,6 +7,14 @@ From PTSrk.SelfConsistency Require Import JointResourceAudit.
 From PTSrk.SelfConsistency Require Import SourceProvenanceAudit.
 From PTSrk.SelfConsistency Require Import OperationProvenanceAudit.
 From PTSrk.SelfConsistency Require Import UniformHornAudit.
+From PTSrk.SelfConsistency Require Import ConcreteHornAudit.
+From PTSrk.SelfConsistency Require Import NegativeBridgeAudit.
+From PTSrk.SelfConsistency Require Import UniformConstructionAudit.
+From PTSrk.SelfConsistency Require Import ClauseAlgebraAudit.
+From PTSrk.SelfConsistency Require Import ComparisonTraceAudit.
+From PTSrk.SelfConsistency Require Import CombinatoryBridgeAudit.
+From PTSrk.SelfConsistency Require Import GuardedHeadComparisonAudit.
+From PTSrk.SelfConsistency Require Import SemanticInvariantPilotAudit.
 From PTSrk.SelfConsistency Require Import StructuralCodes CertificateSerialization SerializationBounds.
 From PTSrk.SelfConsistency Require Import InternalCarrier GuardedTables FiniteRejection.
 From PTSrk.SelfConsistency Require Import ResourcePaths InternalResources ResourceRealization.
