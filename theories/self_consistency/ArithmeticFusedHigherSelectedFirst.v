@@ -1,6 +1,7 @@
 (** At a literal selected-variable callee, the substituted normal lambda
     fires on the first greedy sweep. Retain the exact predecessor length
     and the three scoped digits from the original histories. *)
+From PTSrk.SelfConsistency Require Import ArithmeticBoundedDigits.
 From Stdlib Require Import Lists.List.
 From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticOrderDeductions
  ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticBinaryConstructors ArithmeticFactTransport ArithmeticTypedEnvironmentSyntax ArithmeticTypedShiftLambda ArithmeticHereditaryNormalSetup
@@ -20,10 +21,13 @@ Local Abbreviation whole:=ArithmeticReadbackParallelHistorySyntax.whole. Local A
 Local Ltac get H:=first [exact H|exact (and_left _ _ _ H)|let t:=constr:(and_right _ _ _ H) in get t].
 Definition exposed G p q n r u F V U k goal:=forall J g z f a,mv G J g->sc J (rn g n)f->sc J (rn g n)a->sc J (rn g n)z->
  derives J (Eq f (rn g U))->derives J (cap (ren g p)(ren g q)(ren g q)(rn g n)(rn g r)(rn g u)(rn g F)(rn g V)(rn g k) z f a)->derives J (rename_formula g goal).
-Theorem from_rows G e mid v W R p q s y I a J b K k X (fund:paid G e mid (s 5)v)(mp:derives G (conditions (mdl mid)))(st:derives G (inputs mid v W R p q s))
+Definition digits G p q n r u F V U k J K goal:=forall C g z f a,mv G C g->sc C (rn g n)f->sc C (rn g n)a->sc C (rn g n)z->
+ derives C (Eq f (rn g U))->derives C (cap (ren g p)(ren g q)(ren g q)(rn g n)(rn g r)(rn g u)(rn g F)(rn g V)(rn g k) z f a)->
+ derives C (ArithmeticBoundedDigits.digitF (rn g J)(Succ(rn g(q 0)))(rn g k) f)->derives C (ArithmeticBoundedDigits.digitF (rn g K)(Succ(rn g(q 0)))(rn g k) a)->derives C (rename_formula g goal).
+Definition with_digits G e mid v W R p q s y I a J b K k X (fund:paid G e mid (s 5)v)(mp:derives G (conditions (mdl mid)))(st:derives G (inputs mid v W R p q s))
  (yw:derives G (row p (s 0)(s 2)(s 1)(s 5)(s 6)y I))(af:derives G (row q (s 0)(s 3)(s 1)(s 5)(s 7)a J))(ba:derives G (row q (s 0)(s 4)(s 1)(s 5)(s 8)b K))
  (enough:derives G (Eq (s 5)(Succ k)))(selected:derives G (Eq (s 3)(var Zero)))(functional:derives G (lam (s 1)))
- (use:exposed G p q (s 0)(s 5)(s 6)(s 7)(s 8)(s 1)k X):derives G X.
+ (use:digits G p q (s 0)(s 5)(s 6)(s 7)(s 8)(s 1)k J K X):derives G X.
 Proof.
  pose (shape:=ArithmeticApplicationResidualCases.raw G p q q _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ltac:(get st) ltac:(get st) ltac:(get st) ltac:(get st) yw af ba).
  assert (fr:derives G (frame q)) by (get st).
@@ -51,11 +55,19 @@ Proof.
  pose proof (move _ ba) as jb;rewrite ArithmeticNeutralApplicationResiduals.row_ren in jb.
  pose (w0:=ArithmeticProjectedNormalSweeps.window_up _ _ _ _ _ _ _ move fund);pose (k0:=ArithmeticCallBounds.forget_successor _ _ _ (move _ limit)).
  Local Ltac scope_row row0 digit0 frame0 W1 R1 st1 w1 k1:=exists W1,R1;split;[get st1|eapply (ArithmeticCapturedSourceScopes.in_table _ _ _ _ _ frame0 _ _ _ _ _ _ _ _ _ _ w1);[ | |exact row0| | |exact k1|exact digit0| | ];get st1].
- eapply (use L g (nxt whole)(nxt left)(nxt right)move);[scope_row ja (digs left) (ren g q)(rn g W)(rn g R) jt w0 k0|scope_row jb (digs right)(ren g q)(rn g W)(rn g R) jt w0 k0|scope_row jy (digs whole)(ren g p)(rn g W)(rn g R) jt w0 k0|apply symmetry;exact pin|].
+ eapply (use L g (nxt whole)(nxt left)(nxt right)move);[scope_row ja (digs left) (ren g q)(rn g W)(rn g R) jt w0 k0|scope_row jb (digs right)(ren g q)(rn g W)(rn g R) jt w0 k0|scope_row jy (digs whole)(ren g p)(rn g W)(rn g R) jt w0 k0|apply symmetry;exact pin| |exact (digs left)|exact (digs right)].
  apply and_intro;[exact (move _ limit)|apply and_intro;[exact fired|apply and_intro;[|apply and_intro]]].
  - eapply (ArithmeticApplicationHistoryCases.suffix _ (ren g p));[exact (and_right _ _ _ jy)|exact (move _ limit)|exact (digs whole)].
  - eapply (ArithmeticApplicationHistoryCases.suffix _ (ren g q));[exact (and_right _ _ _ ja)|exact (move _ limit)|exact (digs left)].
  - eapply (ArithmeticApplicationHistoryCases.suffix _ (ren g q));[exact (and_right _ _ _ jb)|exact (move _ limit)|exact (digs right)].
+Qed.
+Theorem from_rows G e mid v W R p q s y I a J b K k X (fund:paid G e mid (s 5)v)(mp:derives G (conditions (mdl mid)))(st:derives G (inputs mid v W R p q s))
+ (yw:derives G (row p (s 0)(s 2)(s 1)(s 5)(s 6)y I))(af:derives G (row q (s 0)(s 3)(s 1)(s 5)(s 7)a J))(ba:derives G (row q (s 0)(s 4)(s 1)(s 5)(s 8)b K))
+ (enough:derives G (Eq (s 5)(Succ k)))(selected:derives G (Eq (s 3)(var Zero)))(functional:derives G (lam (s 1)))
+ (use:exposed G p q (s 0)(s 5)(s 6)(s 7)(s 8)(s 1)k X):derives G X.
+Proof.
+ eapply (with_digits G e mid v W R p q s y I a J b K k X fund mp st yw af ba enough selected functional).
+ intros C g z f arg m sf sa sz pin run _ _;exact (use C g z f arg m sf sa sz pin run).
 Qed.
 End ArithmeticFusedHigherSelectedFirst.
 Print Assumptions ArithmeticFusedHigherSelectedFirst.from_rows.

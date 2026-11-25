@@ -26,10 +26,11 @@ Local Abbreviation ext:=ArithmeticSourceModelWitnesses.extends.
 Local Abbreviation join:=ArithmeticSourceStageSelection.compose.
 Local Ltac reduce_moves H:=unfold ArithmeticSourcePremiseInduction.acted,ArithmeticParallelPassObservation.ren in H;
  repeat first [rewrite ArithmeticCapturedApplicationOrigin.moved_comp in H|rewrite ArithmeticEquality.rename_term_comp in H].
-Theorem select (children:ArithmeticCapturedSourceApplication.child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K X
+Definition select_full (children:ArithmeticCapturedSourceApplication.child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K X
  (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
  (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
- (go:forall J g Q aa bb ca cb,ext G J g->ArithmeticCapturedIntermediate.room J (at_model(moved g w))Q(at_model(moved g b))(rn g v)->
+ (go:forall J g Q R q1 xl ar br0 aa bb L H prod A B ca av cb bv t dc du,ext G J g->ArithmeticCapturedIntermediate.room J (at_model(moved g w))Q(at_model(moved g b))(rn g v)->
+ ArithmeticCapturedApplicationOrigin.selected w (p 2)(p 3)(wa 7)(wc 7)f arg(wx 7)(p 12)(p 13)v J g R q1 xl ar br0 aa bb L H prod A B ca av cb bv t dc du->
  derives J (ArithmeticNeutralLiteralEndpoint.smaller Q (rn g(p 2))(rn g(p 3))(rn g F)(rn g V)aa bb(rn g z)ca cb)->derives J (rename_formula g X)):derives G X.
 Proof.
  eapply (ArithmeticCapturedApplicationOrigin.original G e a b c r d i k w p wa wc wt wx v q j h u z f arg X O E).
@@ -54,7 +55,17 @@ Proof.
  pose proof (ml _ up) as bound2;cbn [rename_formula] in bound2;rewrite ArithmeticTermTowerBounds.iterate_rename in bound2;reduce_moves bound2.
  pose proof (ml _ branches) as tr2;rewrite ArithmeticProductResidualHistories.branches_ren,ArithmeticNeutralProductHistory.raw_ren in tr2;reduce_moves tr2.
  pose proof (children _ Q _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (rn gl f)(rn gl arg)(act gl q0)(rn gl F)(rn gl V)(rn gl I)(rn gl K)(rn l A)(rn l B)(rn l ca)(rn l av)(rn l cb)(rn l bv)(rn l t)(rn l dc)(rn l du)(rn l R)(act l q1)(rn l xl)(rn l ar)(rn l br0)(rn l aa)(rn l bb)(rn l L)(rn l H)(rn l prod) o2 eq2 p2 hf ha room src2 grade2 rw2 fr2 price2 sc2 bound2 tr2) as kids.
- exact (go K0 gl Q (rn l aa)(rn l bb)(rn l ca)(rn l cb) mg room kids).
+ exact (go K0 gl Q (rn l R)(act l q1)(rn l xl)(rn l ar)(rn l br0)(rn l aa)(rn l bb)(rn l L)(rn l H)(rn l prod)
+ (rn l A)(rn l B)(rn l ca)(rn l av)(rn l cb)(rn l bv)(rn l t)(rn l dc)(rn l du) mg room (((((((src2,grade2),rw2),fr2),price2),sc2),bound2),tr2) kids).
+Qed.
+Theorem select (children:ArithmeticCapturedSourceApplication.child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K X
+ (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
+ (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
+ (go:forall J g Q aa bb ca cb,ext G J g->ArithmeticCapturedIntermediate.room J (at_model(moved g w))Q(at_model(moved g b))(rn g v)->
+ derives J (ArithmeticNeutralLiteralEndpoint.smaller Q (rn g(p 2))(rn g(p 3))(rn g F)(rn g V)aa bb(rn g z)ca cb)->derives J (rename_formula g X)):derives G X.
+Proof.
+ eapply (select_full children G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K X O E P0 HF HA).
+ intros J g Q R q1 xl ar br0 aa bb L H prod A B ca av cb bv t dc du m pl _ kids;exact (go J g Q aa bb ca cb m pl kids).
 Qed.
 End ArithmeticGuardedSourceChildTyping.
 Print Assumptions ArithmeticGuardedSourceChildTyping.select.

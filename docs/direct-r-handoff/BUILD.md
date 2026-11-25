@@ -1,5 +1,11 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — rigid and leaf endpoints, retained telescopes and head stripping
+
+Canonical incremental runs 34–41 check the original source specializations and the two bounded inductions. Run 35 met an existing Dune lock. Run 40 exposed a duplicate registry entry for StructuralCodes; removing that extra entry restored the original registration and run 41 passed. LuaTeX built and validated the revised note and Ghostscript extracted the descriptions of the added cases and the remaining deadline. [Commands, receipts and source hashes](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone81/README.md)
+
+A clean audit of `8aea65a7` built 3,672 objects and recursively checked 3,907. All 66 frontier reports were closed and the complete recursive footer matched the pristine upstream run. [Exact revision, logs and counts](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone78/fresh/result.json)
+
 ## 25 November 2026 — funded physical firings at positive grade
 
 Canonical incremental runs 27–33 accepted the selected-variable generalization, the named classifier reduction, and the timed beta, application and congruence deductions. A focused attempt encountered a stale object for the previous child-typing interface. Rebuilding its canonical consumers cleared the mismatch. The revised note built and validated using the installed LuaTeX font cache. The independent recursive audits of earlier snapshots have separate receipts. [Commands, source hashes and document checks](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone80/README.md)

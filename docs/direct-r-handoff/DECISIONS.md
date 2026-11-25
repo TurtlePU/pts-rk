@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — preserve the original weak certificate in one observer
+
+Strip one superdevelopment against the original weak table. A fired root may erase a head step. A surviving step keeps its original certificate, including the enclosing function-position tags. On the function spine recurse on the strictly smaller original certificate. Across an entire head path count only surviving steps. Keep one stable table whose price depends on the original head carrier, and recover new output bounds by restricting their developments from the bounded original source. The resulting path length is a bound on the residual head script. Comparing its exposed component grades and its time with the actual physical firing is a separate deduction. [Observer](../../theories/self_consistency/ArithmeticFusedSymbolicHeadStore.v) · [Weak induction](../../theories/self_consistency/ArithmeticGuardedWeakStripClock.v) · [Path induction](../../theories/self_consistency/ArithmeticGuardedHeadStripPath.v)
+
 ## 25 November 2026 — split at the original firing before asking for normality
 
 Compare the raw body and operand at their actual firing index. The original reservation supplies row 432, the 155-row auxiliary construction, and the remaining 26 rows per sweep. This leaves the fixed source rule unchanged. If no firing occurs in a positive history, inspect the last greedy application step to infer a neutral terminal operator. If the argument ends neutral, the earlier child typings and the comparison establish subject normality before invoking dependent application. When the argument returns a lambda, use its own earlier typing, the counted classifier path and the remaining clock. [Source proof](../../theories/self_consistency/ArithmeticGuardedJointNeutralRule.v) · [Classifier fork](../../theories/self_consistency/ArithmeticFusedSymbolicFiringProduct.v)

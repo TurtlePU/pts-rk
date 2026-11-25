@@ -62,20 +62,32 @@ Proof.
  [exact (ArithmeticProjectedNormalSweeps.window_up _ _ _ _ _ _ _ m P)|exact mm|carry m T ArithmeticScopedApplicationCases.inputs_ren|exact y0|exact a0|exact b0|exact (m _ enough)|exact sel|exact fn|exact (up _ _ _ _ _ _ _ _ _ _ _ _ _ m hit)].
 Qed.
 
-Theorem literal G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K k0 X
+Definition slots n U t f arg r u F V l:=nth l [n;U;t;f;arg;r;u;F;V] Zero.
+Record basis G e mid v W R p q s j:=Basis {
+ model:derives G (conditions (at_model mid)); funding:paid G e mid (s 5)v;
+ operations:derives G (inputs mid v W R p q s); subject:derives G (next0 p (s 0)(s 2)(s 1)j(s 5)(s 6)) }.
+Definition prepare G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V
  (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
- (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
- (enough:derives G (Eq (p 12)(Succ k0)))(selected:derives G (Eq f(unary TVar Zero)))(functional:derives G (lambda (wx 7)))
- (hit:exposed G (shr v q)(shr v q0)(p 2)(p 12) u F V (wx 7) k0 X):derives G X.
+ :basis G e w v (syntax_bound(at_model b))(syntax_table(at_model b))(shr v q)(shr v q0)(slots (p 2)(wx 7)(wt 7)f arg(p 12)u F V)j.
 Proof.
  pose proof (ArithmeticSourceBetaCommonRoom.available _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O) as room;destruct room as [MP MQ inc sx nx pay aux depth context].
  pose proof (ArithmeticProjectedSweepWindow.beta _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O) as funded.
  destruct O as [[tr orig bg rw da db dt dx] gr D0 frm0 wh ch];pose (s:=fun ii=>nth ii [p 2;wx 7;wt 7;f;arg;p 12;u;F;V] Zero).
  assert (nt:derives G (nf (at_model w)(Succ(p 2))(wt 7))) by (eapply ArithmeticTypedSourceImages.normal_value;eapply ArithmeticTypedSourceImages.subject;exact dt).
  pose proof (ArithmeticSourceBetaApplicationParts.children _ _ _ _ _ _ MP nt E) as kids.
- eapply (analyze G e w v (syntax_bound(at_model b))(syntax_table(at_model b))(shr v q)(shr v q0) s j I K k0);
-   [exact MP|exact funded| |get wh|get HF|get HA|exact enough|exact selected|exact functional|exact hit].
- unfold inputs,ArithmeticScopedApplicationCases.inputs,s;cbn [nth];apply and_intro;[apply ArithmeticTypedSourceTransfer.joint;exact MP|apply and_intro;[apply ArithmeticTypedSourceParallelContractum.shared_model;exact frm0|apply and_intro;[apply ArithmeticTypedSourceParallelContractum.shared_model;exact P0|apply and_intro;[exact (original_model _ _ MQ)|apply and_intro;[eapply transitive;[apply (ArithmeticTermTowerBounds.height_monotone 201 1100);lia|exact pay]|apply and_intro;[eapply ArithmeticTypedSourceImages.normal_value;eapply ArithmeticTypedSourceImages.subject;exact dx|apply and_intro;[exact nt|apply and_intro;[get kids|apply and_intro;[get kids|exact E]]]]]]]]].
+ constructor;[exact MP|exact funded| |get wh].
+ unfold inputs,ArithmeticScopedApplicationCases.inputs,slots;cbn [nth];apply and_intro;[apply ArithmeticTypedSourceTransfer.joint;exact MP|apply and_intro;[apply ArithmeticTypedSourceParallelContractum.shared_model;exact frm0|apply and_intro;[apply ArithmeticTypedSourceParallelContractum.shared_model;exact P0|apply and_intro;[exact (original_model _ _ MQ)|apply and_intro;[eapply transitive;[apply (ArithmeticTermTowerBounds.height_monotone 201 1100);lia|exact pay]|apply and_intro;[eapply ArithmeticTypedSourceImages.normal_value;eapply ArithmeticTypedSourceImages.subject;exact dx|apply and_intro;[exact nt|apply and_intro;[get kids|apply and_intro;[get kids|exact E]]]]]]]]].
+Defined.
+Theorem literal G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K k0 X
+ (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
+ (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
+ (enough:derives G (Eq (p 12)(Succ k0)))(selected:derives G (Eq f(unary TVar Zero)))(functional:derives G (lambda (wx 7)))
+ (hit:exposed G (shr v q)(shr v q0)(p 2)(p 12) u F V (wx 7) k0 X):derives G X.
+Proof.
+ pose (basis0:=prepare G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V O E P0).
+ destruct basis0 as [mp funded data term0].
+ eapply (analyze G e w v (syntax_bound(at_model b))(syntax_table(at_model b))(shr v q)(shr v q0)
+ (slots (p 2)(wx 7)(wt 7)f arg(p 12)u F V) j I K k0);[exact mp|exact funded|exact data|exact term0|get HF|get HA|exact enough|exact selected|exact functional|exact hit].
 Qed.
 End ArithmeticFusedHigherSelectedSource.
 Print Assumptions ArithmeticFusedHigherSelectedSource.literal.

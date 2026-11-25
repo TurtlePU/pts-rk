@@ -2117,19 +2117,29 @@ The remaining stages are:
    %proof{rocq-local:../self_consistency/ArithmeticGuardedJointNeutralRule.v}
    %proof{rocq-local:../self_consistency/ArithmeticGuardedJointHistoryInstance.v}
 
-   A functional terminal argument can introduce another redex. At grade
-   two, if the original operator is the selected variable, every
-   annotated lambda substituent gives the required endpoint. At higher
-   grades the time of the new redex matters. Along retained binders the
-   original typing supplies a strictly earlier body or codomain premise.
-   The captured typing induction now handles consecutive lambdas and
-   product subtrees. Its remaining terminal cases concern variables and
-   applications. For an application the original classifier readback
-   already transports to a counted path ending in a product. Recovering
-   the two component grades at the physical firing remains open.
+   Two further cases can be read from the original syntax. A product,
+   sort, or unselected variable in either child suffices at every
+   positive grade. If the operator is the selected variable and the
+   substituent is a lambda, grade two suffices for every body and every
+   argument. Two families extend to all higher grades: a body that is a
+   sort or variable, and an annotation of the form
+   $\Pi(\mathsf{Sort}_\alpha).\mathsf{Sort}_\beta$ with arbitrary body.
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedRigidSource.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedHigherSelectedRule.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedHigherLeafRule.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedHigherJointVisibleRule.v}
+
+   In the general functional case the time of the new redex matters.
+   The original classifier readback supplies a counted head path to a
+   product, followed by separate reductions in its domain and codomain.
+   In native syntax a superdevelopment preserves such a head path with
+   at most its original length. The arithmetic comparison must also
+   identify the two component grades and meet the deadline at the
+   actual firing. Under retained binders it can use the strictly
+   earlier typing of the body or codomain.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicClassifierHead.v}
+   %proof{rocq-local:../self_consistency/WorkerBodySuperdevelopmentHead.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicCapturedTyping.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicFiringProduct.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedOuterSourceHigh.v}
 2. **Transfer and the literal target.** Check the resulting first-order
    $\mathsf H$ deduction and its translation through the specified $J$,
