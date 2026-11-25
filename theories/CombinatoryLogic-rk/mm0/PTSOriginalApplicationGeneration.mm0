@@ -1,0 +1,32 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalAbstractionGeneration.mm0";
+
+def ptsAppGeneratedBody (G f x A D B C: nat): wff =
+ $ (ptsOriginalTyped G f (ptsPi D B) /\ ptsOriginalTyped G x D) /\
+   (ptsSubstituted 0 x B C /\ ptsEquivalentAt (len G) C A) $;
+
+def ptsAppGeneratedResult (G f x A D B .C: nat): wff = $ E. C ptsAppGeneratedBody G f x A D B C $;
+
+def ptsAppGeneratedTail (G f x A D .B: nat): wff = $ E. B ptsAppGeneratedResult G f x A D B $;
+
+def ptsAppGenerated (G f x A .D: nat): wff = $ E. D ptsAppGeneratedTail G f x A D $;
+
+theorem ptsOriginalApplicationGenerated (G f x D B A: nat):
+ $ ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D -> ptsSubstituted 0 x B A ->
+   ptsAppGenerated G f x A $;
+
+theorem ptsAppGeneratedConversion (G f x A T: nat):
+ $ ptsAppGenerated G f x T -> ptsEquivalentAt (len G) T A -> ptsAppGenerated G f x A $;
+
+def ptsAppGeneration (G M A: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) -> ptsAppGenerated G (ptsFirst M) (ptsSecond M) A $;
+
+def ptsAppGenerationCodes (.j: nat): set =
+ $ {j | ptsAppGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalApplicationGenerationInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsAppGeneration G M A $;
+
+theorem ptsOriginalApplicationGeneration (G f x A: nat):
+ $ ptsOriginalTyped G (ptsApp f x) A -> ptsAppGenerated G f x A $;

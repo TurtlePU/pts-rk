@@ -1,0 +1,35 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0FormInversion.mm0";
+
+theorem mm0FormPiOne (A a D b M T: nat):
+ $ mm0Form 0 (mm0TelCons A a 0) D (ptsU b) M T ->
+   M = ptsPi A D /\ T = ptsU (max (suc a) b) $;
+
+theorem mm0FormLamOne (e A a D E M T: nat):
+ $ mm0Form (suc e) (mm0TelCons A a 0) D E M T ->
+   M = ptsLam A D /\ T = ptsPi A E $;
+
+theorem mm0FormPiTwo (A a B b D c M T: nat):
+ $ mm0Form 0 (mm0TelCons A a (mm0TelCons B b 0)) D (ptsU c) M T ->
+   M = ptsPi A (ptsPi B D) /\ T = ptsU (max (suc a) (max (suc b) c)) $;
+
+theorem mm0FormLamTwo (e A a B b D E M T: nat):
+ $ mm0Form (suc (suc e)) (mm0TelCons A a (mm0TelCons B b 0)) D E M T ->
+   M = ptsLam A (ptsLam B D) /\ T = ptsPi A (ptsPi B E) $;
+
+theorem mm0PrefixZeroInverse (L R: nat):
+ $ mm0Prefix 0 L R -> R = 0 $;
+
+def mm0PrefixSuccView (k A a L R: nat): wff =
+ $ R = mm0TelCons A a (ptsTail R) /\ mm0Prefix k L (ptsTail R) $;
+
+theorem mm0PrefixSuccInverse (k A a L R: nat):
+ $ mm0Prefix (suc k) (mm0TelCons A a L) R -> mm0PrefixSuccView k A a L R $;
+
+theorem mm0PrefixOneInverse (A a L R: nat):
+ $ mm0Prefix 1 (mm0TelCons A a L) R -> R = mm0TelCons A a 0 $;
+
+theorem mm0PrefixTwoInverse (A a B b L R: nat):
+ $ mm0Prefix 2 (mm0TelCons A a (mm0TelCons B b L)) R ->
+   R = mm0TelCons A a (mm0TelCons B b 0) $;

@@ -1,0 +1,162 @@
+-- Interpret the independent coherent represented calculus in the original rules.
+-- A scoped ambient context suffices; no native typing is a coherence field.
+import "MM0RepresentedCoherence.mm1";
+import "PTSLookupScope.mm1";
+import "PTSSubFunction.mm1";
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtCohRule) 'rtCohRuleeqd);
+do ((register-eqd 'rtCohPiBody) 'rtCohPiBodyeqd);
+do ((register-eqd 'rtCohLamBody) 'rtCohLamBodyeqd);
+do ((register-eqd 'rtCohAppBody) 'rtCohAppBodyeqd);
+do ((register-eqd 'ptsOriginalTyped) 'ptsOriginalTypedeqd);
+@_ def rtNativeSound (G r T: nat): wff =
+ $ ptsContext G -> ptsOriginalTyped G (rtRaw r) T $;
+@_ def rtNativeSoundCodes (.j: nat): set =
+ $ {j | rtNativeSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtNSMember (j: nat) {.k: nat}:
+ $ j e. rtNativeSoundCodes <-> rtNativeSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe k @ rtNativeSoundeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtNSJudgment (G r T: nat):
+ $ rtCohJ G r T e. rtNativeSoundCodes <-> rtNativeSound G r T $ =
+ '(bitr rtNSMember (rtNativeSoundeq ptsContextProjection ptsSubjectProjection ptsTypeProjection));
+theorem rtNSPrefix (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohJ G r T IN l -> rtNativeSound G r T $ =
+ '(syl6ib rtNSJudgment elall);
+theorem rtNSUniverse (G r T: nat):
+ $ rtCohU r T -> rtNativeSound G r T $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (eqtrd (rtRaweqd anll) (a1i rtRawNode)) anlr)
+   (syl ptsOriginalUniverseTyped anr));
+theorem rtNSVariable (G r T: nat):
+ $ rtCohV G r T -> rtNativeSound G r T $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (eqtrd (rtRaweqd anll) (a1i rtRawNode)) eqidd)
+   (sylc ptsOriginalVariableConstructor anr anlr));
+theorem rtNSToUniverse (G M T a: nat):
+ $ ptsOriginalTyped G M T -> ptsEquivalentAt (len G) T (ptsU a) -> ptsOriginalTyped G M (ptsU a) $ =
+ '(exp @ mpd anr @ sylc ptsOriginalConversionConstructor anl
+   (syl ptsOriginalUniverseTyped @ syl ptsOriginalContext anl));
+@_ def rtNSPiFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohPiBody G r l q) /\ ptsContext G $;
+theorem rtNSPiDomain (G r l q: nat):
+ $ rtNSPiFrame G r l q -> ptsOriginalTyped G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(sylc rtNSToUniverse
+   (mpd anr @ sylc rtNSPrefix anll (syl anll anlr)) (syl anrl anlr));
+theorem rtNSPiContext (G r l q: nat):
+ $ rtNSPiFrame G r l q -> ptsContext (rtRaw (rtD r) : G) $ =
+ '(sylc ptsContextExtend (syl ptsOriginalSubject rtNSPiDomain) anr);
+theorem rtNSPiBody (G r l q: nat):
+ $ rtNSPiFrame G r l q -> ptsOriginalTyped (rtRaw (rtD r) : G) (rtRaw (rtE r)) (ptsU (rtB r)) $ =
+ '(sylc rtNSToUniverse
+   (mpd rtNSPiContext @ sylc rtNSPrefix anll (syl anlr anlr)) (syl anrr anlr));
+theorem rtNSPiForm (G r l q: nat):
+ $ rtNSPiFrame G r l q ->
+   ptsOriginalTyped G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(sylc ptsOriginalProductConstructor rtNSPiDomain rtNSPiBody);
+theorem rtNSPiPremiseBody (G r l q: nat):
+ $ all rtNativeSoundCodes l -> rtCohPiBody G r l q -> ptsContext G ->
+   ptsOriginalTyped G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(exp @ exp rtNSPiForm);
+theorem rtNSPiPremises (G r l: nat) {.q: nat}:
+ $ all rtNativeSoundCodes l -> rtCohPiPremises G r l -> ptsContext G ->
+   ptsOriginalTyped G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(!! eexd q rtNSPiPremiseBody);
+theorem rtNSPi (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohPi G r T l -> rtNativeSound G r T $ =
+ '(exp @ exp @ mpbird (ptsOriginalTypedeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) (syl anrl anlr)) @
+   mpd anr @ sylc rtNSPiPremises anll (syl anrr anlr));
+@_ def rtNSLamFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohLamBody G r l q) /\ ptsContext G $;
+theorem rtNSLamPiFrame (G r l q: nat):
+ $ rtNSLamFrame G r l q -> rtNSPiFrame G r l q $ =
+ '(iand (iand anll @ iand
+   (iand (syl anll anlr) (syl anrl @ syl anl anlr)) (syl anrl anlr)) anr);
+theorem rtNSLamDomain (G r l q: nat):
+ $ rtNSLamFrame G r l q -> ptsOriginalTyped G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(syl rtNSPiDomain rtNSLamPiFrame);
+theorem rtNSLamContext (G r l q: nat):
+ $ rtNSLamFrame G r l q -> ptsContext (rtRaw (rtD r) : G) $ =
+ '(syl rtNSPiContext rtNSLamPiFrame);
+theorem rtNSLamClassifier (G r l q: nat):
+ $ rtNSLamFrame G r l q -> ptsOriginalTyped (rtRaw (rtD r) : G) (rtRaw (rtE r)) (ptsU (rtB r)) $ =
+ '(syl rtNSPiBody rtNSLamPiFrame);
+theorem rtNSLamBodyRaw (G r l q: nat):
+ $ rtNSLamFrame G r l q -> ptsOriginalTyped (rtRaw (rtD r) : G) (rtRaw (rtF r)) (rtClassF q) $ =
+ '(mpd rtNSLamContext @ sylc rtNSPrefix anll (syl anrr @ syl anl anlr));
+theorem rtNSLamBody (G r l q: nat):
+ $ rtNSLamFrame G r l q -> ptsOriginalTyped (rtRaw (rtD r) : G) (rtRaw (rtF r)) (rtRaw (rtE r)) $ =
+ '(mpd (syl anrr anlr) @ sylc ptsOriginalConversionConstructor rtNSLamBodyRaw rtNSLamClassifier);
+theorem rtNSLamForm (G r l q: nat):
+ $ rtNSLamFrame G r l q ->
+   ptsOriginalTyped G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(sylc ptsOriginalAbstractionConstructor rtNSLamDomain rtNSLamBody);
+theorem rtNSLamPremiseBody (G r l q: nat):
+ $ all rtNativeSoundCodes l -> rtCohLamBody G r l q -> ptsContext G ->
+   ptsOriginalTyped G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(exp @ exp rtNSLamForm);
+theorem rtNSLamPremises (G r l: nat) {.q: nat}:
+ $ all rtNativeSoundCodes l -> rtCohLamPremises G r l -> ptsContext G ->
+   ptsOriginalTyped G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(!! eexd q rtNSLamPremiseBody);
+theorem rtNSLam (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohLam G r T l -> rtNativeSound G r T $ =
+ '(exp @ exp @ mpbird (ptsOriginalTypedeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) (syl anrl anlr)) @
+   mpd anr @ sylc rtNSLamPremises anll (syl anrr anlr));
+@_ def rtNSAppFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohAppBody G r l q) /\ ptsContext G $;
+theorem rtNSAppPiFrame (G r l q: nat):
+ $ rtNSAppFrame G r l q -> rtNSPiFrame G r l q $ =
+ '(iand (iand anll @ iand
+   (iand (syl anll anlr) (syl anrl @ syl anl anlr)) (syl anrl anlr)) anr);
+theorem rtNSAppDomain (G r l q: nat):
+ $ rtNSAppFrame G r l q -> ptsOriginalTyped G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(syl rtNSPiDomain rtNSAppPiFrame);
+theorem rtNSAppFunctionRaw (G r l q: nat):
+ $ rtNSAppFrame G r l q -> ptsOriginalTyped G (rtRaw (rtF r)) (rtClassF q) $ =
+ '(mpd anr @ sylc rtNSPrefix anll (syl anrl @ syl anlr anlr));
+theorem rtNSAppArgumentRaw (G r l q: nat):
+ $ rtNSAppFrame G r l q -> ptsOriginalTyped G (rtRaw (rtX r)) (rtClassX q) $ =
+ '(mpd anr @ sylc rtNSPrefix anll (syl anrr @ syl anlr anlr));
+theorem rtNSAppFunction (G r l q: nat):
+ $ rtNSAppFrame G r l q -> ptsOriginalTyped G (rtRaw (rtF r)) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(mpd (syl anrl @ syl anr anlr) @
+   sylc ptsOriginalConversionConstructor rtNSAppFunctionRaw (syl rtNSPiForm rtNSAppPiFrame));
+theorem rtNSAppArgument (G r l q: nat):
+ $ rtNSAppFrame G r l q -> ptsOriginalTyped G (rtRaw (rtX r)) (rtRaw (rtD r)) $ =
+ '(mpd (syl anrr @ syl anr anlr) @
+   sylc ptsOriginalConversionConstructor rtNSAppArgumentRaw rtNSAppDomain);
+theorem rtNSAppForm (G r l q T: nat):
+ $ rtNSAppFrame G r l q -> ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   ptsOriginalTyped G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(sylc ptsOriginalApplicationConstructor rtNSAppFunction rtNSAppArgument);
+theorem rtNSAppPremiseBody (G r l q T: nat):
+ $ all rtNativeSoundCodes l -> rtCohAppBody G r l q -> ptsContext G ->
+   ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   ptsOriginalTyped G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(exp @ exp rtNSAppForm);
+theorem rtNSAppPremises (G r l T: nat) {.q: nat}:
+ $ all rtNativeSoundCodes l -> rtCohAppPremises G r l -> ptsContext G ->
+   ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   ptsOriginalTyped G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(!! eexd q rtNSAppPremiseBody);
+theorem rtNSApp (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohApp G r T l -> rtNativeSound G r T $ =
+ '(exp @ exp @ mpbird (ptsOriginalTypedeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) eqidd) @
+   mpd (syl anrl anlr) @ mpd anr @ sylc rtNSAppPremises anll (syl anrr anlr));
+theorem rtNSRules (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohRules G r T l -> rtNativeSound G r T $ =
+ '(eord (a1i rtNSUniverse) @ eord (a1i rtNSVariable) @ eord rtNSPi @ eord rtNSLam rtNSApp);
+theorem rtNSRule (G r T l: nat):
+ $ all rtNativeSoundCodes l -> rtCohRule G r T l -> rtNativeSound G r T $ =
+ '(syl5 anr rtNSRules);
+theorem rtNSRawStep (j l: nat) {.k: nat}:
+ $ (j, l) e. rtCohSteps <-> rtCohRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe k @ rtCohRuleeqd (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (rtCohRuleeq (ptsContextOfeq fstpr) (ptsSubjectOfeq fstpr) (ptsTypeOfeq fstpr) sndpr));
+theorem rtNSStep (j l: nat):
+ $ all rtNativeSoundCodes l -> (j, l) e. rtCohSteps -> j e. rtNativeSoundCodes $ =
+ '(syl6ibr rtNSMember @ syl5bi rtNSRawStep rtNSRule);
+pub theorem rtCoherentOriginal (G r T: nat) {.j .l: nat}:
+ $ rtCoherent G r T -> ptsContext G -> ptsOriginalTyped G (rtRaw r) T $ =
+ '(syl (bi1i rtNSJudgment) @ !! proofDerivableInvariant j l rtNSStep);

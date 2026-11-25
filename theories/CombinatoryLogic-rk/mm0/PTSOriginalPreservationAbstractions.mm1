@@ -1,0 +1,55 @@
+-- Preservation beneath lambda annotations and lambda bodies.
+import "PTSOriginalPreservationProducts.mm1";
+pub theorem ptsPreservationSorted (G D E: nat) {.a: nat}:
+ $ ptsPreservesTyping D E -> ptsOriginalSorted G D -> ptsWellFormed G -> ptsOriginalSorted G E $ =
+ '(!! eexd a @ exp @ exp @ syl ptsOriginalSortedWitness @ preservationAt anll anlr anr);
+pub theorem ptsOriginalAbstractionSorted (G D t B: nat) {.a: nat}:
+ $ ptsOriginalSorted G D -> ptsOriginalTyped (D : G) t B -> ptsOriginalTyped G (ptsLam D t) (ptsPi D B) $ =
+ '(!! eex a ptsOriginalAbstractionConstructor);
+theorem preservationLamLeftAt (G D E t A B: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping D E $) (de: $ P -> ptsReduces D E $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsLamGeneratedBody G D t A B $): $ P -> ptsOriginalTyped G (ptsLam E t) A $ =
+ '(mpd (sylc ptsEquivalentAtTrans
+     (syl ptsEquivalentAtSym @ sylc (syl6 ptsEquivalentAtReduction ptsRawReductionAt)
+       (syl anl @ syl ptsEquivalentAtScoped @ syl anrr gen) (syl ptsReducesPiLeft de))
+     (syl anrr gen)) @ sylc ptsOriginalConvertSorted
+   (sylc ptsOriginalAbstractionSorted
+     (mpd wf @ sylc ptsPreservationSorted ih (syl anl gen))
+     (mpd (syl anrl gen) @ sylc ptsOriginalContextConvertSorted (syl anl gen)
+       (sylc (syl6 ptsEquivalentAtReduction ptsRawReductionAt)
+         (syl ptsOriginalSortedScope @ syl anl gen) de))) sorted);
+theorem preservationLamLeftGenerated (G D E t A B: nat):
+ $ ((ptsPreservesTyping D E /\ ptsReduces D E) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsLamGeneratedBody G D t A B -> ptsOriginalTyped G (ptsLam E t) A $ =
+ '(exp @ preservationLamLeftAt (syl anll anl) (syl anlr anl)
+   (syl anrl anl) (syl anrr anl) anr);
+theorem preservationLamLeftOutput (G D E t A: nat) {.B: nat}:
+ $ ((ptsPreservesTyping D E /\ ptsReduces D E) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsLamGenerated G D t A -> ptsOriginalTyped G (ptsLam E t) A $ =
+ '(!! eexd B preservationLamLeftGenerated);
+pub theorem ptsPreservesAbstractionLeft (D E t: nat) {.G .A: nat}:
+ $ ptsPreservesTyping D E -> ptsReduces D E -> ptsPreservesTyping (ptsLam D t) (ptsLam E t) $ =
+ '(exp @ !! iald G @ !! iald A @ exp @ sylc preservationLamLeftOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalAbstractionGeneration anrl));
+theorem preservationLamRightAt (G D t u A B: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping t u $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsLamGeneratedBody G D t A B $): $ P -> ptsOriginalTyped G (ptsLam D u) A $ =
+ '(mpd (syl anrr gen) @ sylc ptsOriginalConvertSorted
+   (sylc ptsOriginalAbstractionSorted (syl anl gen)
+     (preservationAt ih (syl anrl gen) (sylc ptsWellFormedExtend wf (syl anl gen)))) sorted);
+theorem preservationLamRightGenerated (G D t u A B: nat):
+ $ (ptsPreservesTyping t u /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsLamGeneratedBody G D t A B -> ptsOriginalTyped G (ptsLam D u) A $ =
+ '(exp @ preservationLamRightAt anll (syl anrl anl) (syl anrr anl) anr);
+theorem preservationLamRightOutput (G D t u A: nat) {.B: nat}:
+ $ (ptsPreservesTyping t u /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsLamGenerated G D t A -> ptsOriginalTyped G (ptsLam D u) A $ =
+ '(!! eexd B preservationLamRightGenerated);
+pub theorem ptsPreservesAbstractionRight (D t u: nat) {.G .A: nat}:
+ $ ptsPreservesTyping t u -> ptsPreservesTyping (ptsLam D t) (ptsLam D u) $ =
+ '(!! iald G @ !! iald A @ exp @ sylc preservationLamRightOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalAbstractionGeneration anrl));

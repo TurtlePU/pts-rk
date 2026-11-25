@@ -1,0 +1,25 @@
+-- Constructs the actual substitution certificate for cancellation of a lift.
+-- Existence comes from the scoped operation algorithm, then proved uniqueness.
+import "MM0ContextualIdentityAbstraction.mm1";
+@_ def ptsCancelCertificateFrame (n k X M L: nat): wff =
+ $ (ptsScoped n M /\ ptsLifted k M L) /\ (k <= n /\ ptsScoped n X) $;
+theorem cancelCertificateResult (n k X M L N: nat):
+ $ ptsCancelCertificateFrame n k X M L -> ptsSubScopedResult n k X L N -> ptsSubstituted k X L M $ =
+ '(exp @ mpbid
+   (ptsSubstitutedeqd eqidd eqidd eqidd
+    (mpd anrr @ sylc ptsLiftSubCancellation (syl anll anl) (syl anlr anl))) anrr);
+theorem cancelCertificateOutput (n k X M L: nat):
+ $ ptsCancelCertificateFrame n k X M L -> ptsSubScopedOutput n k X L $ =
+ '(mpd anrr @ mpd anrl @ syl ptsScopedSubScopedOutput @ sylc ptsLiftPreservesScope anll anlr);
+theorem cancelCertificateComplete (n k X M L: nat) {.N: nat}:
+ $ ptsCancelCertificateFrame n k X M L -> ptsSubstituted k X L M $ =
+ '(mpd cancelCertificateOutput @ !! eexd N cancelCertificateResult);
+pub theorem ptsSubstituteLiftCertified (n k X M L: nat):
+ $ ptsScoped n M -> ptsScoped n X -> k <= n -> ptsLifted k M L -> ptsSubstituted k X L M $ =
+ '(exp @ exp @ exp @ syl cancelCertificateComplete @
+   iand (iand (syl anll anl) anr) (iand anlr (syl anlr anl)));
+theorem substituteLiftAt (n k X M L: nat) (P: wff)
+ (m: $ P -> ptsScoped n M $) (x: $ P -> ptsScoped n X $)
+ (bound: $ P -> k <= n $) (l: $ P -> ptsLifted k M L $):
+ $ P -> ptsSubstituted k X L M $ =
+ '(mpd l @ mpd bound @ sylc ptsSubstituteLiftCertified m x);

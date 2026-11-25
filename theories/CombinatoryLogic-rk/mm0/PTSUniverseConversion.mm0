@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalSoundness.mm0";
+
+def ptsPathUniverseShape (M N: nat): wff =
+ $ M = ptsU (ptsFirst M) -> M = N $;
+
+def ptsPathUniverseCodes (.j: nat): set = $ {j | ptsPathUniverseShape (fst j) (snd j)} $;
+
+theorem ptsPathUniverseInvariant (M N: nat):
+ $ ptsPath M N -> ptsPathUniverseShape M N $;
+
+theorem ptsPathUniverseExact (a N: nat):
+ $ ptsPath (ptsU a) N <-> ptsU a = N $;
+
+theorem ptsUniverseConversionInjective (n a b: nat):
+ $ ptsEquivalentAt n (ptsU a) (ptsU b) -> a = b $;

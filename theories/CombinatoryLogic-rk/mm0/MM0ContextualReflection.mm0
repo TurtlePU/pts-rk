@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualEmbedding.mm0";
+
+def mm0EmptyReflect (c G M A: nat): wff = $ G = 0 -> mm0Hilbert c M A $;
+
+def mm0EmptyReflectCodes (c .j: nat): set =
+ $ {j | mm0EmptyReflect c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem mm0ContextualEmptyReflection (c G M A: nat):
+ $ mm0Contextual c G M A -> mm0EmptyReflect c G M A $;
+
+theorem mm0ContextualToLiteral (c M A: nat):
+ $ mm0Contextual c 0 M A -> mm0Hilbert c M A $;
+
+theorem mm0ContextualClosedExact (c M A: nat):
+ $ mm0Contextual c 0 M A <-> mm0Hilbert c M A $;

@@ -1,0 +1,126 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0LiteralAxioms.mm0";
+
+def mm0Catalogue (c M A: nat): wff =
+ $ (c = 0 /\ mm0Ax M A) \/ (c = 1 /\ mm0CompactAx M A) $;
+
+theorem mm0CatalogueReference (M A: nat):
+ $ mm0Ax M A -> mm0Catalogue 0 M A $;
+
+theorem mm0CatalogueCompact (M A: nat):
+ $ mm0CompactAx M A -> mm0Catalogue 1 M A $;
+
+def mm0HUniverse (M A: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ A = ptsU 0 $;
+
+def mm0HApplyBody (f x A l D B: nat): wff =
+ $ (f, ptsPi D B) IN l /\ ((x, D) IN l /\ ptsSubstituted 0 x B A) $;
+
+def mm0HApply1 (f x A l D .B: nat): wff =
+ $ E. B mm0HApplyBody f x A l D B $;
+
+def mm0HApply0 (f x A l .D: nat): wff =
+ $ E. D mm0HApply1 f x A l D $;
+
+def mm0HApplication (M A l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\ mm0HApply0 (ptsFirst M) (ptsSecond M) A l $;
+
+def mm0HConvertBody (M A l T C r: nat): wff =
+ $ (M, T) IN l /\ ((A, ptsU r) IN l /\ (mm0Red T C /\ mm0Red A C)) $;
+
+def mm0HConvert2 (M A l T C .r: nat): wff =
+ $ E. r mm0HConvertBody M A l T C r $;
+
+def mm0HConvert1 (M A l T .C: nat): wff =
+ $ E. C mm0HConvert2 M A l T C $;
+
+def mm0HConvert0 (M A l .T: nat): wff =
+ $ E. T mm0HConvert1 M A l T $;
+
+def mm0HSubjectBody (M A l N: nat): wff =
+ $ (N, A) IN l /\ mm0Red N M $;
+
+def mm0HSubject0 (M A l .N: nat): wff =
+ $ E. N mm0HSubjectBody M A l N $;
+
+def mm0HTypeBody (M A l B: nat): wff =
+ $ (M, B) IN l /\ mm0Red B A $;
+
+def mm0HType0 (M A l .B: nat): wff =
+ $ E. B mm0HTypeBody M A l B $;
+
+def mm0HRule (c M A l: nat): wff =
+ $ mm0HUniverse M A \/ (mm0Catalogue c M A \/
+  (mm0HApplication M A l \/ (mm0HConvert0 M A l \/
+   (mm0HSubject0 M A l \/ mm0HType0 M A l)))) $;
+
+def mm0HSteps (c .e: nat): set =
+ $ {e | mm0HRule c (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def mm0Hilbert (c M A: nat): wff = $ proofDerivable (mm0HSteps c) (M, A) $;
+
+theorem mm0HUniverseRule (c i l: nat):
+ $ mm0HRule c (ptsU i) (ptsU 0) l $;
+
+theorem mm0HSchemeRule (c M A l: nat):
+ $ mm0Catalogue c M A -> mm0HRule c M A l $;
+
+theorem mm0HApplyRule (c f x D B A l: nat):
+ $ (f, ptsPi D B) IN l /\ ((x, D) IN l /\ ptsSubstituted 0 x B A) ->
+   mm0HRule c (ptsApp f x) A l $;
+
+theorem mm0HConvertRule (c M A T C r l: nat):
+ $ (M, T) IN l /\ ((A, ptsU r) IN l /\ (mm0Red T C /\ mm0Red A C)) ->
+   mm0HRule c M A l $;
+
+theorem mm0HSubjectRule (c M N A l: nat):
+ $ (M, A) IN l /\ mm0Red M N -> mm0HRule c N A l $;
+
+theorem mm0HTypeRule (c M A B l: nat):
+ $ (M, A) IN l /\ mm0Red A B -> mm0HRule c M B l $;
+
+theorem mm0HStep (c M A l: nat):
+ $ ((M, A), l) e. mm0HSteps c <-> mm0HRule c M A l $;
+
+theorem mm0HExtend (c M A l: nat):
+ $ mm0HRule c M A l -> proofTrace (mm0HSteps c) l ->
+   proofTrace (mm0HSteps c) ((M, A) : l) $;
+
+theorem mm0HAccept (c M A l: nat):
+ $ proofTrace (mm0HSteps c) l -> (M, A) IN l -> mm0Hilbert c M A $;
+
+theorem mm0HUniverseConstructor (c i: nat):
+ $ mm0Hilbert c (ptsU i) (ptsU 0) $;
+
+theorem mm0HSchemeConstructor (c M A: nat):
+ $ mm0Catalogue c M A -> mm0Hilbert c M A $;
+
+theorem mm0HReferenceScheme (M A: nat):
+ $ mm0Ax M A -> mm0Hilbert 0 M A $;
+
+theorem mm0HCompactScheme (M A: nat):
+ $ mm0CompactAx M A -> mm0Hilbert 1 M A $;
+
+theorem mm0HRuleMonotone (c M A l t: nat):
+ $ lmems l C_ lmems t -> mm0HRule c M A l -> mm0HRule c M A t $;
+
+theorem mm0HTraceAppend (c l t: nat):
+ $ proofTrace (mm0HSteps c) l -> proofTrace (mm0HSteps c) t -> proofTrace (mm0HSteps c) (l ++ t) $;
+
+theorem mm0HApplyConstructor (c f x D B A: nat):
+ $ mm0Hilbert c f (ptsPi D B) -> mm0Hilbert c x D ->
+   ptsSubstituted 0 x B A -> mm0Hilbert c (ptsApp f x) A $;
+
+theorem mm0HConvertConstructor (c M A B C r: nat):
+ $ mm0Hilbert c M A -> mm0Hilbert c B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> mm0Hilbert c M B $;
+
+theorem mm0HSubjectConstructor (c M N A: nat):
+ $ mm0Hilbert c M A -> mm0Red M N -> mm0Hilbert c N A $;
+
+theorem mm0HTypeConstructor (c M A B: nat):
+ $ mm0Hilbert c M A -> mm0Red A B -> mm0Hilbert c M B $;
+
+theorem mm0HLastRule (c M A: nat) {l: nat}:
+ $ mm0Hilbert c M A <-> E. l (proofTrace (mm0HSteps c) l /\ mm0HRule c M A l) $;

@@ -1,0 +1,118 @@
+-- Actual dependent S construction with only the shifts appearing in its result.
+-- All remaining finite shift witnesses are generated from actual code scope.
+import "MM0ApplicativeSRealization.mm1";
+import "MM0SOperationClosure.mm1";
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0SNativeInputs) 'mm0SNativeInputseqd);
+do ((register-eqd 'mm0ACRealized) 'mm0ACRealizedeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+@_ def mm0ACSReady (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat): wff =
+ $ mm0ACContext H /\ (mm0SNativeInputs H a b c A0 B0 B1 C0 C2 F0 G0 /\ (mm0ACRealized H A0 /\ (mm0ACRealized H B0 /\ (mm0ACRealized H C0 /\ (mm0ACRealized H F0 /\ (mm0ACRealized H G0 /\ (ptsLifted 0 B0 B1 /\ (ptsLifted 0 C0 C1 /\ (ptsLifted 0 C1 C2 /\ (ptsLifted 0 F0 F1 /\ (ptsLifted 0 G0 G1))))))))))) $;
+theorem acSReadyContext (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACContext H $ = 'anl;
+theorem acSReadyInputs (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SNativeInputs H a b c A0 B0 B1 C0 C2 F0 G0 $ = '(syl anl anr);
+theorem acSReadyA (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACRealized H A0 $ = '(syl (syl anl anr) anr);
+theorem acSReadyB (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACRealized H B0 $ = '(syl (syl (syl anl anr) anr) anr);
+theorem acSReadyC (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACRealized H C0 $ = '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acSReadyF (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACRealized H F0 $ = '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acSReadyG (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACRealized H G0 $ = '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acSReadyB1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> ptsLifted 0 B0 B1 $ = '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+theorem acSReadyC1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> ptsLifted 0 C0 C1 $ = '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acSReadyC2 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> ptsLifted 0 C1 C2 $ = '(syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acSReadyF1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> ptsLifted 0 F0 F1 $ = '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acSReadyG1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> ptsLifted 0 G0 G1 $ = '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+pub theorem mm0ACSReadyOperations (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput0 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1  $ =
+ '(syl mm0SShiftComplete0 (iand (syl mm0ACRealizedScoped acSReadyA) (iand (syl mm0ACRealizedScoped acSReadyB) (iand (syl mm0ACRealizedScoped acSReadyC) (iand (syl mm0ACRealizedScoped acSReadyF) (iand (syl mm0ACRealizedScoped acSReadyG) (iand acSReadyB1 (iand acSReadyC1 (iand acSReadyC2 (iand acSReadyF1 acSReadyG1))))))))));
+theorem acSReadyFull (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 G6: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput25 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 G6 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(exp @ syl mm0ACSFullForward (iand (iand (syl acSReadyContext anl) (iand (syl acSReadyInputs anl) anr)) (iand (syl acSReadyA anl) (iand (syl acSReadyB anl) (iand (syl acSReadyC anl) (iand (syl acSReadyF anl) (syl acSReadyG anl)))))));
+theorem acSReadyPartial24 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5: nat) {.G6: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput24 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd G6 acSReadyFull);
+theorem acSReadyPartial23 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4: nat) {.G5: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput23 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd G5 acSReadyPartial24);
+theorem acSReadyPartial22 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3: nat) {.G4: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput22 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd G4 acSReadyPartial23);
+theorem acSReadyPartial21 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2: nat) {.G3: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput21 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd G3 acSReadyPartial22);
+theorem acSReadyPartial20 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6: nat) {.G2: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput20 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd G2 acSReadyPartial21);
+theorem acSReadyPartial19 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5: nat) {.F6: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput19 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd F6 acSReadyPartial20);
+theorem acSReadyPartial18 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4: nat) {.F5: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput18 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd F5 acSReadyPartial19);
+theorem acSReadyPartial17 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3: nat) {.F4: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput17 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd F4 acSReadyPartial18);
+theorem acSReadyPartial16 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2: nat) {.F3: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput16 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd F3 acSReadyPartial17);
+theorem acSReadyPartial15 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6: nat) {.F2: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput15 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd F2 acSReadyPartial16);
+theorem acSReadyPartial14 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5: nat) {.C6: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput14 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd C6 acSReadyPartial15);
+theorem acSReadyPartial13 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4: nat) {.C5: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput13 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd C5 acSReadyPartial14);
+theorem acSReadyPartial12 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3: nat) {.C4: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput12 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd C4 acSReadyPartial13);
+theorem acSReadyPartial11 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6: nat) {.C3: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput11 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd C3 acSReadyPartial12);
+theorem acSReadyPartial10 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5: nat) {.B6: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput10 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd B6 acSReadyPartial11);
+theorem acSReadyPartial9 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4: nat) {.B5: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput9 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd B5 acSReadyPartial10);
+theorem acSReadyPartial8 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3: nat) {.B4: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput8 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd B4 acSReadyPartial9);
+theorem acSReadyPartial7 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2: nat) {.B3: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput7 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd B3 acSReadyPartial8);
+theorem acSReadyPartial6 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6: nat) {.B2: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput6 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd B2 acSReadyPartial7);
+theorem acSReadyPartial5 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5: nat) {.A6: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput5 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A6 acSReadyPartial6);
+theorem acSReadyPartial4 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4: nat) {.A5: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput4 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A5 acSReadyPartial5);
+theorem acSReadyPartial3 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3: nat) {.A4: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput3 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A4 acSReadyPartial4);
+theorem acSReadyPartial2 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2: nat) {.A3: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput2 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A3 acSReadyPartial3);
+theorem acSReadyPartial1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1: nat) {.A2: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput1 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A2 acSReadyPartial2);
+theorem acSReadyPartial0 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 : nat) {.A1: nat}:
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0SShiftOutput0 (len H) A0 B0 B1 C0 C1 C2 F0 F1 G0 G1  -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(!! eexd A1 acSReadyPartial1);
+pub theorem mm0ACSApplicationClosed (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0ACSReady H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0ACForwardRealized H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd mm0ACSReadyOperations acSReadyPartial0);

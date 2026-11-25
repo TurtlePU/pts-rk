@@ -2,6 +2,10 @@
 module Combinatory where
 
 open import PTSPrelude
+import CatalogueBasis as Basis
+open import Cubical.Data.Unit.Base using (Unit)
+open import FiniteSyntax using (Fin; fzero; fsuc)
+import CatalogueStages as St
 
 -- Natural-model syntax: types are indexed by rank, terms compute their type.
 -- Forward declarations allow constructors and their recursive clauses to
@@ -79,6 +83,27 @@ module _ where
            → tyOf (sndS {A = U {Γ = Γ} r} id) ≡ (zero , U r)
   varEl : (r : Nat) → Ty (ext Γ (U r)) r
   varEl r = El r (sndS id) (varUType r)
+
+  -- Fixed retained Hilbert families. These extend only the SOURCE basis;
+  -- every atom has a closed annotated realization in the original PTS.
+  iRank : Nat → Nat
+  iRank a = max 1 (max (suc a) a)
+
+  I1Type : (a : Nat) → Ty empty (iRank a)
+  I1Type a = Pi (U a) (Pi (varEl a) (subTy (varEl a) (fstS id)))
+
+  I6Type : (a : Nat) → Ty empty 1
+  I6Type a = Pi (U a) (U (suc a))
+
+  I7Type : (a : Nat) → Ty empty (suc a)
+  I7Type a = Pi (U a) (Pi (varEl a) (U zero))
+
+  P3Type : (a : Nat) → Ty empty 1
+  P3Type a = Pi (U a) (U (suc (suc a)))
+
+  I1 : Nat → Tm empty
+  I6 I7 : Nat → Nat → Tm empty
+  P3 : Nat → Nat → Nat → Tm empty
 
   kRank : Nat → Nat → Nat
   kRank a b = max (suc zero)
@@ -268,6 +293,215 @@ module _ where
     typeOfS : Guards → Ty empty (sRank a b c)
     typeOfS (pB , pC , pCx , pCw , pG , pD , pDx) = Six.theType pB pC pCx pCw pG pD pDx
 
+  -- S alone carries the existing finite coherence guards. Their
+  -- irrelevance is proved externally; they are not hidden quoteTy inputs.
+  ClassifierGuard : Basis.Atom → Set
+  ClassifierGuard (Basis.S a b c) = Template.Guards a b c
+  ClassifierGuard _ = Unit
+
+  classifierType : (h : Basis.Atom) → ClassifierGuard h → Ty empty (Basis.rank h)
+  classifierType (Basis.K a b) g = KType a b
+  classifierType (Basis.P a b) g = PType a b
+  classifierType (Basis.S a b c) g = Template.typeOfS a b c g
+  classifierType (Basis.I1 a) g = I1Type a
+  classifierType (Basis.I6 a b) g = I6Type a
+  classifierType (Basis.I7 a b) g = I7Type a
+  classifierType (Basis.P3 a b c) g = P3Type a
+
+  classifier : (h : Basis.Atom) → ClassifierGuard h → Tm empty
+
+  module Catalogue where
+    open St using (Ranks; []; _∷_; product-rank; take-ranks; index)
+
+    data Telescope (Γ : Con) : ∀ {n} → Ranks n → Set where
+      done : Telescope Γ []
+      step : ∀ {n a} {rs : Ranks n} (A : Ty Γ a)
+        → Telescope (ext Γ A) rs → Telescope Γ (a ∷ rs)
+
+    end : ∀ {Γ n} {rs : Ranks n} → Telescope Γ rs → Con
+    end {Γ} done = Γ
+    end (step A T) = end T
+
+    fold : ∀ {Γ n r} {rs : Ranks n} (T : Telescope Γ rs)
+      → Ty (end T) r → Ty Γ (product-rank rs r)
+    fold done D = D
+    fold (step A T) D = Pi A (fold T D)
+
+    prefix : ∀ {Γ n} {rs : Ranks n} (T : Telescope Γ rs)
+      (k : Fin (suc n)) → Telescope Γ (take-ranks rs k)
+    prefix done k = St.fin-cases (λ k → Telescope _ (take-ranks [] k)) k
+      done (λ ())
+    prefix (step {rs = rs} A T) k = St.fin-cases
+      (λ k → Telescope _ (take-ranks (_ ∷ rs) k)) k done
+      (λ j → step A (prefix T j))
+
+    fixed : (h : Basis.Atom) → ClassifierGuard h → Telescope empty (St.domain-ranks h)
+    fixed (Basis.K a b) g = step (U a) (step (U b) (step A₁ (step B₂ done)))
+      where
+      A₁ = subTy (varEl a) (wk (U b))
+      B₂ = subTy (varEl b) (wk A₁)
+    fixed (Basis.P a b) g = step (U a) (step (Pi (varEl a) (U b)) done)
+    fixed (Basis.S a b c) (pB , pC , pCx , pCw , pG , pD , pDx) =
+      step (U a) (step (Template.BCode a b c)
+        (step T.CCode (step T.F (step T.G (step T.A₇ done)))))
+      where module T = Template.Six a b c pB pC pCx pCw pG pD pDx
+    fixed (Basis.I1 a) g = step (U a) (step (varEl a) done)
+    fixed (Basis.I6 a b) g = step (U a) done
+    fixed (Basis.I7 a b) g = step (U a) (step (varEl a) done)
+    fixed (Basis.P3 a b c) g = step (U a) done
+
+    tail : (h : Basis.Atom) (g : ClassifierGuard h)
+      → Ty (end (fixed h g)) (St.tail-rank h)
+    tail (Basis.K a b) g = subTy (subTy (subTy (varEl a) (wk (U b))) (fstS id)) (fstS id)
+    tail (Basis.P a b) g = U (max (suc a) b)
+    tail (Basis.S a b c) (pB , pC , pCx , pCw , pG , pD , pDx) =
+      Template.Six.body a b c pB pC pCx pCw pG pD pDx
+    tail (Basis.I1 a) g = subTy (varEl a) (fstS id)
+    tail (Basis.I6 a b) g = U (suc a)
+    tail (Basis.I7 a b) g = U zero
+    tail (Basis.P3 a b c) g = U (suc (suc a))
+
+    domain-telescope : ∀ {Γ n} {rs : Ranks n} (T : Telescope Γ rs)
+      (j : Fin n) → Telescope Γ (St.domain-prefix-ranks rs j)
+    domain-telescope done ()
+    domain-telescope (step {a = a} {rs = rs} A T) j = St.fin-cases
+      (λ j → Telescope _ (St.domain-prefix-ranks (a ∷ rs) j)) j done
+      (λ q → step A (domain-telescope T q))
+
+    domain-type : ∀ {Γ n} {rs : Ranks n} (T : Telescope Γ rs) (j : Fin n)
+      → Ty (end (domain-telescope T j)) (St.domain-rank rs j)
+    domain-type done ()
+    domain-type (step {a = a} {rs = rs} A T) j = St.fin-cases
+      (λ j → Ty (end (domain-telescope (step A T) j)) (St.domain-rank (a ∷ rs) j)) j A
+      (domain-type T)
+
+    head : St.Scheme → Basis.Atom
+    head (St.full h e) = h
+    head (St.sort-tail h k e d) = h
+    head (St.domain-prefix h j e) = h
+
+    Guard : St.Scheme → Set
+    Guard s = ClassifierGuard (head s)
+
+    scheme-rank : St.Scheme → Nat
+    scheme-rank (St.full h e) = St.prefix-rank (St.domain-ranks h) e
+    scheme-rank (St.sort-tail h k e d) = St.prefix-rank (St.take-ranks (St.domain-ranks h) k) e
+    scheme-rank (St.domain-prefix h j e) = St.prefix-rank (St.domain-prefix-ranks (St.domain-ranks h) j) e
+
+    scheme-type : (s : St.Scheme) → Guard s → Ty empty (scheme-rank s)
+    scheme-type (St.full h e) g = fold (prefix (fixed h g) e)
+      (U (St.suffix-rank (St.domain-ranks h) (St.tail-rank h) e))
+    scheme-type (St.sort-tail h k e d) g = fold (prefix (prefix (fixed h g) k) e)
+      (U (St.suffix-rank (St.take-ranks (St.domain-ranks h) k) zero e))
+
+    scheme-type (St.domain-prefix h j e) g = fold (prefix (domain-telescope (fixed h g) j) e)
+      (U (St.suffix-rank (St.domain-prefix-ranks (St.domain-ranks h) j)
+        (St.domain-rank (St.domain-ranks h) j) e))
+
+    -- The classifier is another member of the same finite shape table. The
+    -- numeric tail is just the universe label of the remaining original Pi.
+    classifier-scheme : St.Scheme → St.Scheme
+    classifier-scheme (St.full h e) = St.sort-tail h e fzero
+      (St.suffix-rank (St.domain-ranks h) (St.tail-rank h) e)
+    classifier-scheme (St.sort-tail h k e d) = St.sort-tail h (St.prefix-index k e) fzero
+      (St.suffix-rank (St.take-ranks (St.domain-ranks h) k) zero e)
+
+    classifier-scheme (St.domain-prefix h j e) = St.sort-tail h (St.domain-prefix-index j e) fzero
+      (St.suffix-rank (St.domain-prefix-ranks (St.domain-ranks h) j)
+        (St.domain-rank (St.domain-ranks h) j) e)
+
+    fixed-classifier : (h : Basis.Atom) (g : ClassifierGuard h)
+      → PathP (λ _ → RankedTy empty)
+          (St.product-rank (St.domain-ranks h) (St.tail-rank h) , fold (fixed h g) (tail h g))
+          (Basis.rank h , classifierType h g)
+    fixed-classifier (Basis.K a b) g = refl
+    fixed-classifier (Basis.P a b) g = refl
+    fixed-classifier (Basis.S a b c) (pB , pC , pCx , pCw , pG , pD , pDx) = refl
+    fixed-classifier (Basis.I1 a) g = refl
+    fixed-classifier (Basis.I6 a b) g = refl
+    fixed-classifier (Basis.I7 a b) g = refl
+    fixed-classifier (Basis.P3 a b c) g = refl
+
+    remaining : ∀ {Γ n r} {rs : Ranks n} (T : Telescope Γ rs)
+      (D : Ty (end T) r) (e : Fin (suc n))
+      → Ty (end (prefix T e)) (St.suffix-rank rs r e)
+    remaining {r = r} done D e = St.fin-cases
+      (λ e → Ty (end (prefix done e)) (St.suffix-rank [] r e)) e D (λ ())
+    remaining {r = r} {rs = a ∷ rs} (step A T) D e = St.fin-cases
+      (λ e → Ty (end (prefix (step A T) e)) (St.suffix-rank (a ∷ rs) r e)) e
+      (Pi A (fold T D)) (remaining T D)
+
+    base-sub : ∀ {Γ Δ n} {rs : Ranks n} (T : Telescope Δ rs) → Sub Γ (end T) → Sub Γ Δ
+    base-sub done σ = σ
+    base-sub (step A T) σ = fstS (base-sub T σ)
+
+    -- A tuple application sequence records only ordinary source application
+    -- certificates. Its arguments are the actual projections of σ, so no
+    -- arbitrary equation can silently substitute a different tuple.
+    TupleSpine : ∀ {Γ Δ n} {rs : Ranks n} (T : Telescope Δ rs)
+      → Sub Γ (end T) → Tm Γ → Set
+    TupleSpine done σ h = Unit
+    TupleSpine (step A T) σ h = Σ (Ap h (sndS (base-sub T σ)))
+      (λ d → TupleSpine T σ (runAp d))
+
+    runTuple : ∀ {Γ Δ n} {rs : Ranks n} (T : Telescope Δ rs)
+      (σ : Sub Γ (end T)) (h : Tm Γ) → TupleSpine T σ h → Tm Γ
+    runTuple done σ h ds = h
+    runTuple (step A T) σ h (d , ds) = runTuple T σ (runAp d) ds
+
+  exposure : (s : St.Scheme) → Catalogue.Guard s → Tm empty
+
+  FullTuple : (h : Basis.Atom) (g : ClassifierGuard h)
+    (e : Fin (suc (St.arity h))) → Con → Set
+  FullTuple h g e Γ = Sub Γ (Catalogue.end (Catalogue.prefix (Catalogue.fixed h g) e))
+
+  FullArgs : (h : Basis.Atom) (g : ClassifierGuard h)
+    (e : Fin (suc (St.arity h))) → FullTuple h g e Γ → Set
+  FullArgs h g e σ = Catalogue.TupleSpine (Catalogue.prefix (Catalogue.fixed h g) e) σ
+    (subTm (exposure (St.full h e) g) eps)
+
+  fullRun : (h : Basis.Atom) (g : ClassifierGuard h)
+    (e : Fin (suc (St.arity h))) (σ : FullTuple h g e Γ) → FullArgs h g e σ → Tm Γ
+  fullRun h g e σ ds = Catalogue.runTuple (Catalogue.prefix (Catalogue.fixed h g) e) σ
+    (subTm (exposure (St.full h e) g) eps) ds
+
+  SortTuple : (h : Basis.Atom) (g : ClassifierGuard h)
+    (k : Fin (suc (St.arity h))) (e : Fin (suc (St.index k))) → Con → Set
+  SortTuple h g k e Γ = Sub Γ
+    (Catalogue.end (Catalogue.prefix (Catalogue.prefix (Catalogue.fixed h g) k) e))
+
+  SortArgs : (h : Basis.Atom) (g : ClassifierGuard h)
+    (k : Fin (suc (St.arity h))) (e : Fin (suc (St.index k))) (d : Nat)
+    → SortTuple h g k e Γ → Set
+  SortArgs h g k e d σ = Catalogue.TupleSpine
+    (Catalogue.prefix (Catalogue.prefix (Catalogue.fixed h g) k) e) σ
+    (subTm (exposure (St.sort-tail h k e d) g) eps)
+
+  sortRun : (h : Basis.Atom) (g : ClassifierGuard h)
+    (k : Fin (suc (St.arity h))) (e : Fin (suc (St.index k))) (d : Nat)
+    (σ : SortTuple h g k e Γ) → SortArgs h g k e d σ → Tm Γ
+  sortRun h g k e d σ ds = Catalogue.runTuple
+    (Catalogue.prefix (Catalogue.prefix (Catalogue.fixed h g) k) e) σ
+    (subTm (exposure (St.sort-tail h k e d) g) eps) ds
+
+  DomainTuple : (h : Basis.Atom) (g : ClassifierGuard h)
+    (j : Fin (St.arity h)) (e : Fin (suc (St.index j))) → Con → Set
+  DomainTuple h g j e Γ = Sub Γ
+    (Catalogue.end (Catalogue.prefix (Catalogue.domain-telescope (Catalogue.fixed h g) j) e))
+
+  DomainArgs : (h : Basis.Atom) (g : ClassifierGuard h)
+    (j : Fin (St.arity h)) (e : Fin (suc (St.index j))) → DomainTuple h g j e Γ → Set
+  DomainArgs h g j e σ = Catalogue.TupleSpine
+    (Catalogue.prefix (Catalogue.domain-telescope (Catalogue.fixed h g) j) e) σ
+    (subTm (exposure (St.domain-prefix h j e) g) eps)
+
+  domainRun : (h : Basis.Atom) (g : ClassifierGuard h)
+    (j : Fin (St.arity h)) (e : Fin (suc (St.index j)))
+    (σ : DomainTuple h g j e Γ) → DomainArgs h g j e σ → Tm Γ
+  domainRun h g j e σ ds = Catalogue.runTuple
+    (Catalogue.prefix (Catalogue.domain-telescope (Catalogue.fixed h g) j) e) σ
+    (subTm (exposure (St.domain-prefix h j e) g) eps) ds
+
   data Con where
     empty' : Con
     ext' : (Γ : Con) → Ty Γ r → Con
@@ -318,6 +552,43 @@ module _ where
              (pP : apTy dB ≡ (zero , U (max (suc a) b)))
            → ElApp dB (max (suc a) b) pP
              ≡ Pi (El a A pA) (ElApp dBx b pBx)
+    beta-I6 : (a b : Nat) (A : Tm Γ)
+      (dA : Ap (subTm (I6 a b) eps) A)
+      (pA : tyOf A ≡ (zero , U a))
+      (pI : apTy dA ≡ (zero , U (suc a)))
+      → ElApp dA (suc a) pI ≡ Pi (El a A pA) (U b)
+    beta-P3 : (a b c : Nat) (A : Tm Γ)
+      (dA : Ap (subTm (P3 a b c) eps) A)
+      (pA : tyOf A ≡ (zero , U a))
+      (pP : apTy dA ≡ (zero , U (suc (suc a))))
+      → ElApp dA (suc (suc a)) pP ≡ Pi (Pi (El a A pA) (U b)) (U c)
+    decode-exposure-full : (h : Basis.Atom) (g : ClassifierGuard h)
+      (e : Fin (suc (St.arity h))) (σ : FullTuple h g e Γ) (ds : FullArgs h g e σ)
+      (p : tyOf (fullRun h g e σ ds) ≡
+        (zero , U (St.suffix-rank (St.domain-ranks h) (St.tail-rank h) e)))
+      → El (St.suffix-rank (St.domain-ranks h) (St.tail-rank h) e) (fullRun h g e σ ds) p
+        ≡ subTy (Catalogue.remaining (Catalogue.fixed h g) (Catalogue.tail h g) e) σ
+    decode-exposure-sort : (h : Basis.Atom) (g : ClassifierGuard h)
+      (k : Fin (suc (St.arity h))) (e : Fin (suc (St.index k))) (d : Nat)
+      (σ : SortTuple h g k e Γ) (ds : SortArgs h g k e d σ)
+      (p : tyOf (sortRun h g k e d σ ds) ≡
+        (zero , U (St.suffix-rank (St.take-ranks (St.domain-ranks h) k) zero e)))
+      → El (St.suffix-rank (St.take-ranks (St.domain-ranks h) k) zero e)
+          (sortRun h g k e d σ ds) p
+        ≡ subTy (Catalogue.remaining (Catalogue.prefix (Catalogue.fixed h g) k) (U d) e) σ
+    decode-exposure-domain : (h : Basis.Atom) (g : ClassifierGuard h)
+      (j : Fin (St.arity h)) (e : Fin (suc (St.index j)))
+      (σ : DomainTuple h g j e Γ) (ds : DomainArgs h g j e σ)
+      (p : tyOf (domainRun h g j e σ ds) ≡ (zero ,
+        U (St.suffix-rank (St.domain-prefix-ranks (St.domain-ranks h) j)
+          (St.domain-rank (St.domain-ranks h) j) e)))
+      → El (St.suffix-rank (St.domain-prefix-ranks (St.domain-ranks h) j)
+          (St.domain-rank (St.domain-ranks h) j) e) (domainRun h g j e σ ds) p
+        ≡ subTy (Catalogue.remaining (Catalogue.domain-telescope (Catalogue.fixed h g) j)
+          (Catalogue.domain-type (Catalogue.fixed h g) j) e) σ
+    decode-classifier : (h : Basis.Atom) (g : ClassifierGuard h)
+      (p : tyOf (classifier h g) ≡ (zero , U (Basis.rank h)))
+      → El (Basis.rank h) (classifier h g) p ≡ classifierType h g
     setTy : isSet (Ty Γ r)
 
   data Tm where
@@ -335,6 +606,11 @@ module _ where
     app' : (A : Ty Γ a) (B : Ty (ext Γ A) b) (f x : Tm Γ)
          → tyOf f ≡ (max (suc a) b , Pi A B)
          → (px : tyOf x ≡ (a , subTy A id)) → Tm Γ
+    exposure-atom : (s : St.Scheme) → Catalogue.Guard s → Tm empty
+    classifier-atom : (h : Basis.Atom) → ClassifierGuard h → Tm empty
+    I1-atom : Nat → Tm empty
+    I6-atom I7-atom : Nat → Nat → Tm empty
+    P3-atom : Nat → Nat → Nat → Tm empty
     K-atom P-atom : Nat → Nat → Tm empty
     S-guarded : (a b c : Nat) → Template.Guards a b c → Tm empty
     -- These laws have fixed heads and fixed saturation arities.
@@ -349,6 +625,12 @@ module _ where
              (fx : Ap f x) (gx : Ap g x)
              (fxgx : Ap (runAp fx) (runAp gx))
            → apTy dx ≡ apTy fxgx → runAp dx ≡ runAp fxgx
+    beta-I1 : (a : Nat) (sp : Spine (subTm (I1 a) (eps {Γ = Γ})) 1)
+      (x : Tm Γ) (dx : Ap (run sp) x)
+      → apTy dx ≡ tyOf x → runAp dx ≡ x
+    beta-I7 : (a b : Nat) (sp : Spine (subTm (I7 a b) (eps {Γ = Γ})) 1)
+      (x : Tm Γ) (dx : Ap (run sp) x)
+      → apTy dx ≡ tyOf (univ b) → runAp dx ≡ univ b
     app-sub : {f x : Tm Δ} (d : Ap f x) (σ : Sub Γ Δ)
               (e : Ap (subTm f σ) (subTm x σ))
             → subRanked (apTy d) σ ≡ apTy e
@@ -399,6 +681,12 @@ module _ where
   Pi = Pi'
   app-guarded = app'
   P = P-atom
+  I1 = I1-atom
+  I6 = I6-atom
+  I7 = I7-atom
+  P3 = P3-atom
+  classifier = classifier-atom
+  exposure = exposure-atom
 
   tyOf (subTm' t σ) = subRanked (tyOf t) σ
   tyOf (sndS' {r = r} {A = A} σ) = r , subTy A (fstS σ)
@@ -408,11 +696,19 @@ module _ where
   tyOf (univ' i) = zero , U zero
   tyOf (univ-sub i σ j) = zero , U-sub zero σ j
   tyOf (app' {b = b} A B f x pf px) = b , subTy B (single A x px)
+  tyOf (exposure-atom s g) = Catalogue.scheme-rank s , Catalogue.scheme-type s g
+  tyOf (classifier-atom h g) = zero , U (Basis.rank h)
+  tyOf (I1-atom a) = iRank a , I1Type a
+  tyOf (I6-atom a b) = 1 , I6Type a
+  tyOf (I7-atom a b) = suc a , I7Type a
+  tyOf (P3-atom a b c) = 1 , P3Type a
   tyOf (K-atom a b) = kRank a b , KType a b
   tyOf (P-atom a b) = suc (suc a) , PType a b
   tyOf (S-guarded a b c guards) = sRank a b c , Template.typeOfS a b c guards
   tyOf (beta-K a b sp x y dx dy e i) = e i
   tyOf (beta-S a b c guards sp f g x df dg dx fx gx fxgx e i) = e i
+  tyOf (beta-I1 a sp x dx e i) = e i
+  tyOf (beta-I7 a b sp x dx e i) = e i
   tyOf (app-sub d σ e p i) = p i
   tyOf (setTm-guarded t u p q e i j) = e i j
 

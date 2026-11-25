@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0TypedTelescopes.mm0";
+
+def mm0FormOriginalAt (L D E M T G H: nat): wff =
+ $ mm0TypedTel G L H -> ptsOriginalTyped H D E -> ptsOriginalTyped G M T $;
+
+def mm0FormOriginal (L D E M T .G .H: nat): wff =
+ $ A. G A. H mm0FormOriginalAt L D E M T G H $;
+
+def mm0FormOriginalCodes (.j: nat): set =
+ $ {j | mm0FormOriginal (ptsFirst j) (ptsSecond j) (ptsField3 j) (ptsField4 j) (mm0Field5 j)} $;
+
+theorem mm0FormOriginalSound (e L D E M T: nat):
+ $ mm0Form e L D E M T -> mm0FormOriginal L D E M T $;
+
+theorem mm0FormOriginalTyping (e L D E M T G H: nat):
+ $ mm0Form e L D E M T -> mm0TypedTel G L H ->
+   ptsOriginalTyped H D E -> ptsOriginalTyped G M T $;

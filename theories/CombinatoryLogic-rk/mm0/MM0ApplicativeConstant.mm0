@@ -1,0 +1,39 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeConstantCode.mm0";
+
+def mm0ACKResult (G a b d e t D1 M1: nat): wff =
+ $ mm0ACFormed G (mm0ACKApply3 a b d e t) /\ (mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) /\ mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1)) $;
+
+def mm0ACKClose0 (G a b d e t D1 M1: nat): wff =
+ $ mm0ACKInputs G a b d e t /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ ptsLifted 0 (mm0ACSubject t) M1) $;
+
+def mm0ACKClose1 (G a b d e t D1 M1 D2: nat): wff =
+ $ mm0ACKClose0 G a b d e t D1 M1 /\ ptsLifted 0 D1 D2 $;
+
+def mm0ACKClose2 (G a b d e t D1 M1 D2 D3: nat): wff =
+ $ mm0ACKClose1 G a b d e t D1 M1 D2 /\ ptsLifted 0 D2 D3 $;
+
+def mm0ACKClose3 (G a b d e t D1 M1 D2 D3 E1: nat): wff =
+ $ mm0ACKClose2 G a b d e t D1 M1 D2 D3 /\ ptsLifted 0 (mm0ACSubject e) E1 $;
+
+def mm0ACKClose4 (G a b d e t D1 M1 D2 D3 E1 E2: nat): wff =
+ $ mm0ACKClose3 G a b d e t D1 M1 D2 D3 E1 /\ ptsLifted 0 E1 E2 $;
+
+theorem mm0ACKConstructed (G a b d e t D1 M1: nat):
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject d) D1 -> ptsLifted 0 (mm0ACSubject t) M1 -> mm0ACKResult G a b d e t D1 M1 $;
+
+theorem mm0ACKFormed (G a b d e t: nat):
+ $ mm0ACKInputs G a b d e t -> mm0ACFormed G (mm0ACKApply3 a b d e t) $;
+
+theorem mm0ACKSubject (a b d e t: nat):
+ $ mm0ACSubject (mm0ACKApply3 a b d e t) =
+   ptsApp (ptsApp (ptsApp (mm0OriginalK a b) (mm0ACSubject d)) (mm0ACSubject e)) (mm0ACSubject t) $;
+
+theorem mm0ACKClassifierForward (G a b d e t D1: nat):
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $;
+
+theorem mm0ACKSubjectForward (G a b d e t M1: nat):
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject t) M1 ->
+   mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $;

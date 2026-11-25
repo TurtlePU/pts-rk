@@ -1,0 +1,53 @@
+-- Actual constructors for the independent local coherence calculus.
+import "MM0RepresentedCoherence.mm1";
+pub theorem rtCoherenceRuleMonotone (G t T l r: nat) {.q: nat}:
+ $ lmems l C_ lmems r -> rtCohRule G t T l -> rtCohRule G t T r $ =
+ '(anim2d @ orim2d @ orim2d @ orimd
+   (anim2d @ anim2d @ !! eximd q @ anim1d @ animd ssel ssel) @ orimd
+   (anim2d @ anim2d @ !! eximd q @ anim1d @ animd ssel @ animd ssel ssel)
+   (anim2d @ anim2d @ !! eximd q @ anim1d @ animd ssel @ animd ssel @ animd ssel ssel));
+theorem rtCoherenceRawStep (j l: nat):
+ $ (j, l) e. rtCohSteps <-> rtCohRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq2 fstsnd) fstsnd) rtCoherenceStep);
+theorem rtCoherenceStepAppend (j l r: nat):
+ $ (j, l) e. rtCohSteps -> (j, l ++ r) e. rtCohSteps $ =
+ '(sylibr rtCoherenceRawStep @ syl (rtCoherenceRuleMonotone rtAppendSubset) @ bi1i rtCoherenceRawStep);
+theorem rtCoherenceTraceAppendStep (a l r: nat):
+ $ (proofTrace rtCohSteps l -> proofTrace rtCohSteps r -> proofTrace rtCohSteps (l ++ r)) ->
+   proofTrace rtCohSteps (a : l) -> proofTrace rtCohSteps r -> proofTrace rtCohSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl rtCoherenceStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem rtCoherenceTraceAppend (l r: nat) {.w .a .b: nat}:
+ $ proofTrace rtCohSteps l -> proofTrace rtCohSteps r -> proofTrace rtCohSteps (l ++ r) $ =
+ (induct '(!! listind w a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'rtCoherenceTraceAppendStep);
+@_ def rtCohPiData (G r T q: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (T = ptsU (max (suc (rtA r)) (rtB r)) /\ rtCohSortGuards G r q) $;
+theorem rtCoherencePiTraces (G r T q l0 l1: nat):
+ $ (((rtFormed (len G) r /\ rtCohPiData G r T q) /\ (proofTrace rtCohSteps l0 /\ rtCohJ G (rtD r) (rtClassD q) IN l0)) /\ (proofTrace rtCohSteps l1 /\ rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l1)) -> rtCoherent G r T $ =
+ '(mpd (a1i lmemconsid) @ syl rtCoherenceAccept @ sylc rtCoherenceExtend
+   (iand (syl (syl (syl id anl) anl) anl) (syl orr (syl orr (syl orl (iand (syl anl (syl (syl anr anl) anl)) @ iand (syl anrl (syl (syl anr anl) anl)) (syl rtCohPiWitness (iand (iand (syl scopeMemberAppend (syl anr (syl anr anl))) (syl scopeMemberAppendRight (syl anr anr))) (syl anrr (syl (syl anr anl) anl)))))))))
+   (sylc rtCoherenceTraceAppend (syl anl (syl anr anl)) (syl anl anr)));
+pub theorem rtCoherencePiConstructor (G r T q: nat) {.l0 .l1: nat}:
+ $ rtFormed (len G) r -> rtCohPiData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent G r T $ =
+ '(exp @ !! eexd l0 @ exp @ !! eexd l1 @ exp @ rtCoherencePiTraces);
+@_ def rtCohLamData (G r T q: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (T = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) /\ rtCohLamGuards G r q) $;
+theorem rtCoherenceLamTraces (G r T q l0 l1 l2: nat):
+ $ ((((rtFormed (len G) r /\ rtCohLamData G r T q) /\ (proofTrace rtCohSteps l0 /\ rtCohJ G (rtD r) (rtClassD q) IN l0)) /\ (proofTrace rtCohSteps l1 /\ rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l1)) /\ (proofTrace rtCohSteps l2 /\ rtCohJ (rtRaw (rtD r) : G) (rtF r) (rtClassF q) IN l2)) -> rtCoherent G r T $ =
+ '(mpd (a1i lmemconsid) @ syl rtCoherenceAccept @ sylc rtCoherenceExtend
+   (iand (syl (syl (syl (syl id anl) anl) anl) anl) (syl orr (syl orr (syl orr (syl orl (iand (syl anl (syl (syl (syl anr anl) anl) anl)) @ iand (syl anrl (syl (syl (syl anr anl) anl) anl)) (syl rtCohLamWitness (iand (iand (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl)))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))) (syl anrr (syl (syl (syl anr anl) anl) anl))))))))))
+   (sylc rtCoherenceTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtCoherenceTraceAppend (syl anl (syl anr anl)) (syl anl anr))));
+pub theorem rtCoherenceLamConstructor (G r T q: nat) {.l0 .l1 .l2: nat}:
+ $ rtFormed (len G) r -> rtCohLamData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent (rtRaw (rtD r) : G) (rtF r) (rtClassF q) -> rtCoherent G r T $ =
+ '(exp @ !! eexd l0 @ exp @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ rtCoherenceLamTraces);
+@_ def rtCohAppData (G r T q: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T /\ rtCohAppGuards G r q) $;
+theorem rtCoherenceAppTraces (G r T q l0 l1 l2 l3: nat):
+ $ (((((rtFormed (len G) r /\ rtCohAppData G r T q) /\ (proofTrace rtCohSteps l0 /\ rtCohJ G (rtD r) (rtClassD q) IN l0)) /\ (proofTrace rtCohSteps l1 /\ rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l1)) /\ (proofTrace rtCohSteps l2 /\ rtCohJ G (rtF r) (rtClassF q) IN l2)) /\ (proofTrace rtCohSteps l3 /\ rtCohJ G (rtX r) (rtClassX q) IN l3)) -> rtCoherent G r T $ =
+ '(mpd (a1i lmemconsid) @ syl rtCoherenceAccept @ sylc rtCoherenceExtend
+   (iand (syl (syl (syl (syl (syl id anl) anl) anl) anl) anl) (syl orr (syl orr (syl orr (syl orr (iand (syl anl (syl (syl (syl (syl anr anl) anl) anl) anl)) @ iand (syl anrl (syl (syl (syl (syl anr anl) anl) anl) anl)) (syl rtCohAppWitness (iand (iand (syl scopeMemberAppend (syl anr (syl (syl (syl anr anl) anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl)))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl))))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))))) (syl anrr (syl (syl (syl (syl anr anl) anl) anl) anl))))))))))
+   (sylc rtCoherenceTraceAppend (syl anl (syl (syl (syl anr anl) anl) anl)) (sylc rtCoherenceTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtCoherenceTraceAppend (syl anl (syl anr anl)) (syl anl anr)))));
+pub theorem rtCoherenceAppConstructor (G r T q: nat) {.l0 .l1 .l2 .l3: nat}:
+ $ rtFormed (len G) r -> rtCohAppData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent G (rtF r) (rtClassF q) -> rtCoherent G (rtX r) (rtClassX q) -> rtCoherent G r T $ =
+ '(exp @ !! eexd l0 @ exp @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ !! eexd l3 @ exp @ rtCoherenceAppTraces);

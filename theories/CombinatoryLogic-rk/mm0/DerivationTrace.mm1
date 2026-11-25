@@ -1,0 +1,78 @@
+-- Generic finite derivation traces, checked over pinned upstream Peano arithmetic.
+-- No project axioms. This is not yet a PTS/Hilbert correspondence instance.
+import "upstream/peano.mm1";
+
+-- A trace is stored newest first. A step sees only its strictly earlier tail.
+@_ abstract def proofEdges (L: nat): nat =
+  $ lrec 0 (\\ a, \\ z, \ ih, (a, z) : ih) L $;
+pub theorem proofEdges0: $ proofEdges 0 = 0 $ = (named 'lrec0);
+pub theorem proofEdgesS (a l: nat):
+  $ proofEdges (a : l) = (a, l) : proofEdges l $ =
+  (named '(! eqtr _ $ _ @ (_, _, proofEdges l) $ _ lrecS @
+    appslame @ appslamed @ applamed @ conseqd (preqd anll anlr) anr));
+
+@_ def proofTrace (R: set) (l: nat): wff = $ all R (proofEdges l) $;
+pub theorem proofTrace0 (R: set): $ proofTrace R 0 $ =
+  '(mpbir (alleq2 proofEdges0) all0);
+pub theorem proofTraceS (R: set) (a l: nat):
+  $ proofTrace R (a : l) <-> a, l e. R /\ proofTrace R l $ =
+  '(bitr (alleq2 proofEdgesS) allS);
+
+-- The premise is local preservation for a single rule and arbitrary earlier
+-- trace; it is not the conclusion for an arbitrary derivation.
+pub theorem proofTraceInvariant (R P: set) (n: nat) {a l: nat} {.x: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofTrace R n -> all P n $ =
+  (induct '(!! listind x a l) 'n '(a1i all0)
+    '(syl6ibr allS @ syl5bi proofTraceS @ exp @
+      iand (sylc step (mpd anrr anl) anrl) (mpd anrr anl)));
+
+pub theorem proofTraceMember (R P: set) (n b: nat) {a l: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofTrace R n -> b IN n -> b e. P $ =
+  '(syl elall (!! proofTraceInvariant a l step));
+
+-- Pointwise rule inclusion transports the whole trace; no enumeration bound.
+pub theorem proofTraceMonotone (R S: set) (n: nat):
+  $ R C_ S -> proofTrace R n -> proofTrace S n $ = 'ssall;
+
+pub theorem proofTraceMapS (F R: set) (a l: nat):
+  $ proofTrace R (map F (a : l)) <->
+    F @ a, map F l e. R /\ proofTrace R (map F l) $ =
+  '(bitr (proofTraceeq2 mapS) proofTraceS);
+
+-- Checked proof translation for a local rule simulation. The simulation may
+-- use the complete translated prefix; neither checker nor its correctness is
+-- added as an axiom. Instantiate `step` with an actual proof for each rule.
+pub theorem proofTraceMap (F R S: set) (n: nat) {a l: nat} {.x: nat}
+  (step: $ proofTrace S (map F l) ->
+    a, l e. R -> F @ a, map F l e. S $):
+  $ proofTrace R n -> proofTrace S (map F n) $ =
+  (induct '(!! listind x a l) 'n
+    '(a1i @ mpbir (proofTraceeq2 map0) proofTrace0)
+    '(syl6ibr proofTraceMapS @ syl5bi proofTraceS @ exp @
+      iand (sylc step (mpd anrr anl) anrl) (mpd anrr anl)));
+
+@_ def proofDerivable (R: set) (a .l: nat): wff =
+  $ E. l (proofTrace R l /\ a IN l) $;
+
+pub theorem proofDerivableInvariant (R P: set) (b: nat) {a l: nat} {.n: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofDerivable R b -> b e. P $ =
+  '(!! eex n @ imp @ !! proofTraceMember a l step);
+
+-- The invariant can itself be derivability in a second, independently given
+-- calculus. Local simulations may use arbitrarily long target derivations;
+-- they are not restricted to mapping one source step to one target step.
+@_ def proofImage (F S: set) (.b: nat): set =
+  $ {b | proofDerivable S (F @ b)} $;
+pub theorem elProofImage (F S: set) (b: nat) {.x: nat}:
+  $ b e. proofImage F S <-> proofDerivable S (F @ b) $ =
+  '(!! elabe x @ proofDerivableeq2d appeq2);
+
+pub theorem proofDerivableInterpretation (F R S: set) (b: nat) {a l: nat}
+  (step: $ all (proofImage F S) l -> a, l e. R ->
+    proofDerivable S (F @ a) $):
+  $ proofDerivable R b -> proofDerivable S (F @ b) $ =
+  '(sylib elProofImage @ !! proofDerivableInvariant a l @
+    syl6ibr elProofImage step);

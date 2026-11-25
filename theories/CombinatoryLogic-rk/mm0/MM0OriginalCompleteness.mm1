@@ -1,0 +1,47 @@
+-- Closed original six-rule typing and the literal 55/52 arithmetic relations.
+-- Every code and bracket is constructed by the preceding independent traces.
+import "MM0RepresentedCompilation.mm1";
+do ((register-eqd 'mm0ACCompiled) 'mm0ACCompiledeqd);
+do ((register-eqd 'mm0ACTypeRepresented) 'mm0ACTypeRepresentedeqd);
+theorem rtCompileSupportBody (G r T C: nat):
+ $ rtSupportBody G r T C -> mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $ =
+ '(exp @ sylc mm0ACCompiledConversion (sylc rtCoherentCompiled anll anr) anlr);
+pub theorem rtSupportedCompiled (G r T: nat) {.C: nat}:
+ $ rtSupported G r T -> mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $ =
+ '(!! eex C rtCompileSupportBody);
+theorem rtCompileSortedRank (G r a: nat):
+ $ rtSupported G r (ptsU a) -> mm0ACContext G -> mm0ACTypeRepresented G (rtRaw r) $ =
+ '(syl6 (syl mm0ACTypeRepresentationRank mm0ACCompiledType) rtSupportedCompiled);
+pub theorem rtSortedCompiled (G r: nat) {.a: nat}:
+ $ rtSorted G r -> mm0ACContext G -> mm0ACTypeRepresented G (rtRaw r) $ =
+ '(!! eex a rtCompileSortedRank);
+theorem rtCompileTermBody (G M T r: nat):
+ $ rtTermBody G M T r -> mm0ACContext G -> mm0ACCompiled G M T $ =
+ '(exp @ mpbid (mm0ACCompiledeqd eqidd anlr eqidd) (sylc rtSupportedCompiled anll anr));
+pub theorem rtTermCompiled (G M T: nat) {.r: nat}:
+ $ rtTermRepresentation G M T -> mm0ACContext G -> mm0ACCompiled G M T $ =
+ '(!! eex r rtCompileTermBody);
+theorem rtCompileTypeBody (G T r: nat):
+ $ rtTypeBody G T r -> mm0ACContext G -> mm0ACTypeRepresented G T $ =
+ '(exp @ mpbid (mm0ACTypeRepresentedeqd eqidd anlr) (sylc rtSortedCompiled anll anr));
+pub theorem rtTypeCompiled (G T: nat) {.r: nat}:
+ $ rtTypeRepresentation G T -> mm0ACContext G -> mm0ACTypeRepresented G T $ =
+ '(!! eex r rtCompileTypeBody);
+pub theorem mm0OriginalClosedCompiled (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0ACCompiled 0 M A $ =
+ '(mpd (a1i mm0ACContextEmpty) @ syl rtTermCompiled @ syl anl rtClosedOriginalRepresented);
+pub theorem mm0OriginalClosedClassifierCompiled (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0ACTypeRepresented 0 A $ =
+ '(mpd (a1i mm0ACContextEmpty) @ syl rtTypeCompiled @ syl anr rtClosedOriginalRepresented);
+pub theorem mm0OriginalCompactCompleteness (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Hilbert 1 M A $ =
+ '(sylc mm0ACClosedCompiledReflection mm0OriginalClosedCompiled mm0OriginalClosedClassifierCompiled);
+pub theorem mm0OriginalReferenceCompleteness (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Hilbert 0 M A $ =
+ '(syl mm0CompactToReference mm0OriginalCompactCompleteness);
+pub theorem mm0OriginalCompactExact (M A: nat):
+ $ ptsOriginalTyped 0 M A <-> mm0Hilbert 1 M A $ =
+ '(ibii mm0OriginalCompactCompleteness mm0CompactOriginalSoundness);
+pub theorem mm0OriginalReferenceExact (M A: nat):
+ $ ptsOriginalTyped 0 M A <-> mm0Hilbert 0 M A $ =
+ '(ibii mm0OriginalReferenceCompleteness mm0ReferenceOriginalSoundness);

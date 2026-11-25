@@ -1,0 +1,33 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCompilation.mm0";
+
+theorem rtSupportedCompiled (G r T: nat):
+ $ rtSupported G r T -> mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $;
+
+theorem rtSortedCompiled (G r: nat):
+ $ rtSorted G r -> mm0ACContext G -> mm0ACTypeRepresented G (rtRaw r) $;
+
+theorem rtTermCompiled (G M T: nat):
+ $ rtTermRepresentation G M T -> mm0ACContext G -> mm0ACCompiled G M T $;
+
+theorem rtTypeCompiled (G T: nat):
+ $ rtTypeRepresentation G T -> mm0ACContext G -> mm0ACTypeRepresented G T $;
+
+theorem mm0OriginalClosedCompiled (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0ACCompiled 0 M A $;
+
+theorem mm0OriginalClosedClassifierCompiled (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0ACTypeRepresented 0 A $;
+
+theorem mm0OriginalCompactCompleteness (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Hilbert 1 M A $;
+
+theorem mm0OriginalReferenceCompleteness (M A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Hilbert 0 M A $;
+
+theorem mm0OriginalCompactExact (M A: nat):
+ $ ptsOriginalTyped 0 M A <-> mm0Hilbert 1 M A $;
+
+theorem mm0OriginalReferenceExact (M A: nat):
+ $ ptsOriginalTyped 0 M A <-> mm0Hilbert 0 M A $;

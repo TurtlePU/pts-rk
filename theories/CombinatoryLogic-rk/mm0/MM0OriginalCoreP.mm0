@@ -1,0 +1,41 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalCoreIK.mm0";
+
+def mm0PFamily (b: nat): nat = $ ptsPi (ptsV 0) (ptsU b) $;
+
+def mm0OriginalP (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (mm0PFamily b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0)))) $;
+
+def mm0OriginalPType (a b r: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (mm0PFamily b) (ptsU r)) $;
+
+def mm0OriginalExposeP (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (mm0PFamily b) (ptsLam (ptsV 1) (ptsApp (ptsV 1) (ptsV 0)))) $;
+
+def mm0OriginalExposePType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (mm0PFamily b) (ptsPi (ptsV 1) (ptsU b))) $;
+
+theorem mm0OriginalPFamilyTyped (a b: nat):
+ $ ptsOriginalTyped (ptsU a : 0) (mm0PFamily b) (ptsU (suc a)) $;
+
+theorem mm0OriginalPTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $;
+
+theorem mm0OriginalExposePTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalExposeP a b) (mm0OriginalExposePType a b) $;
+
+theorem mm0CorePOriginal (a b r M T: nat):
+ $ max (suc a) b = r ->
+   mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T ->
+   ptsOriginalTyped 0 M T $;
+
+theorem mm0CorePRowOriginal (M T: nat):
+ $ mm0AxCoreP0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0ExposePOriginal (a b M T: nat):
+ $ mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T ->
+   ptsOriginalTyped 0 M T $;
+
+theorem mm0ExposePRowOriginal (M T: nat):
+ $ mm0AxExposeP0 M T -> ptsOriginalTyped 0 M T $;

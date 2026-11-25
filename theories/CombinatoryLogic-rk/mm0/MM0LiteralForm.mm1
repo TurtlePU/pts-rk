@@ -1,0 +1,105 @@
+-- Exact finite form graph of the three literal MM0 rows f0,fp,fl.
+-- It folds annotated ranked telescopes; it is syntax, NOT a typing premise.
+import "MM0LiteralTelescopes.mm1";
+
+@_ def mm0Field5 (j: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (ptsTail (ptsTail j))))) $;
+@_ def mm0FormRecord (e L D E M T: nat): nat = $ e : L : D : E : M : T : 0 $;
+pub theorem mm0FormField0 (e L D E M T: nat):
+ $ ptsHead (mm0FormRecord e L D E M T) = e $ = 'ptsHeadCons;
+pub theorem mm0FormField1 (e L D E M T: nat):
+ $ ptsFirst (mm0FormRecord e L D E M T) = L $ = '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem mm0FormField2 (e L D E M T: nat):
+ $ ptsSecond (mm0FormRecord e L D E M T) = D $ = '(eqtr (ptsHeadeq (eqtr (ptsTaileq ptsTailCons) ptsTailCons)) ptsHeadCons);
+pub theorem mm0FormField3 (e L D E M T: nat):
+ $ ptsField3 (mm0FormRecord e L D E M T) = E $ = '(eqtr (ptsHeadeq (eqtr (ptsTaileq (eqtr (ptsTaileq ptsTailCons) ptsTailCons)) ptsTailCons)) ptsHeadCons);
+pub theorem mm0FormField4 (e L D E M T: nat):
+ $ ptsField4 (mm0FormRecord e L D E M T) = M $ = '(eqtr (ptsHeadeq (eqtr (ptsTaileq (eqtr (ptsTaileq (eqtr (ptsTaileq ptsTailCons) ptsTailCons)) ptsTailCons)) ptsTailCons)) ptsHeadCons);
+pub theorem mm0FormField5 (e L D E M T: nat):
+ $ mm0Field5 (mm0FormRecord e L D E M T) = T $ = '(eqtr (ptsHeadeq (eqtr (ptsTaileq (eqtr (ptsTaileq (eqtr (ptsTaileq (eqtr (ptsTaileq ptsTailCons) ptsTailCons)) ptsTailCons)) ptsTailCons)) ptsTailCons)) ptsHeadCons);
+@_ def mm0FormEmpty (e L D E M T: nat): wff =
+ $ e = 0 /\ (L = 0 /\ (M = D /\ T = E)) $;
+@_ def mm0FormPiBody (L D E M T l b: nat): wff =
+ $ max (suc (mm0TelRank L)) b = ptsFirst T /\
+   mm0FormRecord 0 (ptsTail L) D E (ptsSecond M) (ptsU b) IN l $;
+@_ def mm0FormPiPremises (L D E M T l .b: nat): wff =
+ $ E. b mm0FormPiBody L D E M T l b $;
+@_ def mm0FormPiCase (e L D E M T l: nat): wff =
+ $ e = 0 /\ (L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (M = ptsPi (mm0TelType L) (ptsSecond M) /\
+   (T = ptsU (ptsFirst T) /\ mm0FormPiPremises L D E M T l))) $;
+@_ def mm0FormLamCase (e L D E M T l: nat): wff =
+ $ e = suc (e - 1) /\ (L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (M = ptsLam (mm0TelType L) (ptsSecond M) /\
+   (T = ptsPi (mm0TelType L) (ptsSecond T) /\
+    mm0FormRecord (e - 1) (ptsTail L) D E (ptsSecond M) (ptsSecond T) IN l))) $;
+@_ def mm0FormRule (e L D E M T l: nat): wff =
+ $ mm0FormEmpty e L D E M T \/ (mm0FormPiCase e L D E M T l \/ mm0FormLamCase e L D E M T l) $;
+@_ def mm0FormSteps (.p: nat): set =
+ $ {p | mm0FormRule (ptsHead (fst p)) (ptsFirst (fst p)) (ptsSecond (fst p))
+   (ptsField3 (fst p)) (ptsField4 (fst p)) (mm0Field5 (fst p)) (snd p)} $;
+@_ def mm0Form (e L D E M T: nat): wff =
+ $ proofDerivable mm0FormSteps (mm0FormRecord e L D E M T) $;
+pub theorem mm0FormF0 (D E l: nat): $ mm0FormRule 0 0 D E D E l $ =
+ '(orl @ iani eqid @ iani eqid @ iani eqid eqid);
+theorem formPiBodyWitness (L D E M T l b: nat) {.r: nat}:
+ $ mm0FormPiBody L D E M T l b -> mm0FormPiPremises L D E M T l $ =
+ '(!! iexe r @ mm0FormPiBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id);
+theorem formPiLiteralPremises (a b c A D E M L l: nat):
+ $ mm0FormRecord 0 L D E M (ptsU b) IN l /\ max (suc a) b = c ->
+   mm0FormPiPremises (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) l $ =
+ '(syl formPiBodyWitness @ iand
+   (sylibr (eqeq (maxeq (suceq mm0TelRankCons) eqid) ptsFirstU) anr)
+   (sylibr (lmemeq1 @ mm0FormRecordeq eqid mm0TelTailCons eqid eqid ptsSecondPi eqid) anl));
+pub theorem mm0FormFP (a b c A D E M L l: nat):
+ $ mm0FormRecord 0 L D E M (ptsU b) IN l -> max (suc a) b = c ->
+   mm0FormRule 0 (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) l $ =
+ '(exp @ syl orr @ syl orl @ iand (a1i eqid) @
+   iand (a1i @ eqcom @ mm0TelConseq mm0TelTypeCons mm0TelRankCons mm0TelTailCons) @
+   iand (a1i @ eqcom @ ptsPieq mm0TelTypeCons ptsSecondPi) @
+   iand (a1i @ eqcom @ ptsUeq ptsFirstU) formPiLiteralPremises);
+pub theorem mm0FormFL (e a A D E M T L l: nat):
+ $ mm0FormRecord e L D E M T IN l ->
+   mm0FormRule (suc e) (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) l $ =
+ '(syl orr @ syl orr @ iand (a1i @ eqcom @ suceq sucsub1) @
+   iand (a1i @ eqcom @ mm0TelConseq mm0TelTypeCons mm0TelRankCons mm0TelTailCons) @
+   iand (a1i @ eqcom @ ptsLameq mm0TelTypeCons ptsSecondLam) @
+   iand (a1i @ eqcom @ ptsPieq mm0TelTypeCons ptsSecondPi)
+   (bi2i @ lmemeq1 @ mm0FormRecordeq sucsub1 mm0TelTailCons eqid eqid ptsSecondLam ptsSecondPi));
+pub theorem mm0FormStep (e L D E M T l: nat) {.p: nat}:
+ $ (mm0FormRecord e L D E M T, l) e. mm0FormSteps <-> mm0FormRule e L D E M T l $ =
+ '(bitr (!! elabe p @ mm0FormRuleeqd (ptsHeadeqd fsteq) (ptsFirsteqd fsteq)
+   (ptsSecondeqd fsteq) (ptsField3eqd fsteq) (ptsField4eqd fsteq) (mm0Field5eqd fsteq) sndeq)
+   (mm0FormRuleeq (eqtr (ptsHeadeq fstpr) mm0FormField0)
+     (eqtr (ptsFirsteq fstpr) mm0FormField1) (eqtr (ptsSecondeq fstpr) mm0FormField2)
+     (eqtr (ptsField3eq fstpr) mm0FormField3) (eqtr (ptsField4eq fstpr) mm0FormField4)
+     (eqtr (mm0Field5eq fstpr) mm0FormField5) sndpr));
+pub theorem mm0FormExtend (e L D E M T l: nat):
+ $ mm0FormRule e L D E M T l -> proofTrace mm0FormSteps l ->
+   proofTrace mm0FormSteps (mm0FormRecord e L D E M T : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0FormStep) anr);
+pub theorem mm0FormAccept (e L D E M T l: nat) {.k: nat}:
+ $ proofTrace mm0FormSteps l -> mm0FormRecord e L D E M T IN l -> mm0Form e L D E M T $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem mm0FormEmptyConstructor (D E: nat): $ mm0Form 0 0 D E D E $ =
+ '(mm0FormAccept (mm0FormExtend mm0FormF0 proofTrace0) lmemconsid);
+theorem formPiTrace (a b c A D E M L l: nat):
+ $ (proofTrace mm0FormSteps l /\ mm0FormRecord 0 L D E M (ptsU b) IN l) ->
+   max (suc a) b = c -> mm0Form 0 (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0FormAccept @
+   sylc mm0FormExtend (sylc mm0FormFP anlr anr) anll);
+pub theorem mm0FormPiConstructor (a b c A D E M L: nat) {.l: nat}:
+ $ mm0Form 0 L D E M (ptsU b) -> max (suc a) b = c ->
+   mm0Form 0 (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) $ =
+ '(!! eex l formPiTrace);
+theorem formLamTrace (e a A D E M T L l: nat):
+ $ proofTrace mm0FormSteps l /\ mm0FormRecord e L D E M T IN l ->
+   mm0Form (suc e) (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0FormAccept @
+   sylc mm0FormExtend (syl mm0FormFL anr) anl);
+pub theorem mm0FormLamConstructor (e a A D E M T L: nat) {.l: nat}:
+ $ mm0Form e L D E M T ->
+   mm0Form (suc e) (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) $ =
+ '(!! eex l formLamTrace);
+pub theorem mm0FormLastRule (e L D E M T: nat) {l: nat}:
+ $ mm0Form e L D E M T <-> E. l (proofTrace mm0FormSteps l /\ mm0FormRule e L D E M T l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i mm0FormStep);

@@ -1,0 +1,24 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationBracketPrerequisites.mm0";
+
+theorem ptsScopedPiConversion (n A D B E: nat):
+ $ ptsEquivalentAt n A D -> ptsEquivalentAt (suc n) B E ->
+   ptsEquivalentAt n (ptsPi A B) (ptsPi D E) $;
+
+def ptsFamilyDoubleForwardInput (n E A B E1 E2 B1: nat): wff =
+ $ ptsFamilyForwardInput n E A B E1 /\ (ptsLifted 0 E1 E2 /\ ptsLifted 0 B B1) $;
+
+theorem ptsForwardFamilyDoubleOpening (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 -> ptsPath (ptsApp E2 (ptsV 1)) B1 $;
+
+theorem ptsForwardFamilyDoubleApplied (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 ->
+   ptsPath (ptsApp (ptsApp E2 (ptsV 1)) (ptsV 0)) (ptsApp B1 (ptsV 0)) $;
+
+theorem ptsForwardFamilyOpeningConversion (n E A B E1: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsEquivalentAt (suc n) (ptsApp E1 (ptsV 0)) B $;
+
+theorem ptsForwardFamilyDoubleAppliedConversion (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 ->
+   ptsEquivalentAt (suc (suc n)) (ptsApp (ptsApp E2 (ptsV 1)) (ptsV 0)) (ptsApp B1 (ptsV 0)) $;

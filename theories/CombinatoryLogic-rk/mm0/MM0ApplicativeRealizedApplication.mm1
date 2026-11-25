@@ -1,0 +1,88 @@
+-- Finite template compilation uses actual code witnesses at every node.
+-- Independent native typings align guards only after those codes exist.
+import "MM0ApplicativeFlexibleApplication.mm1";
+import "MM0ApplicativeTypeRepresentation.mm1";
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+@_ def mm0ACRealization (G M c: nat): wff = $ mm0ACFormed G c /\ mm0ACSubject c = M $;
+@_ def mm0ACRealized (G M .c: nat): wff = $ E. c mm0ACRealization G M c $;
+pub theorem mm0ACRealizationWitness (G M c: nat) {.d: nat}:
+ $ mm0ACRealization G M c -> mm0ACRealized G M $ =
+ '(!! iexe d @ mm0ACRealizationeqd eqidd eqidd id);
+pub theorem mm0ACRealizationSelf (G c: nat):
+ $ mm0ACFormed G c -> mm0ACRealization G (mm0ACSubject c) c $ = '(iand id (a1i eqid));
+pub theorem mm0ACCompilerLeafRealized (G M T: nat):
+ $ mm0CompilerAx M T -> mm0ACRealized G M $ =
+ '(syl mm0ACRealizationWitness @ iand mm0ACCompilerAtomConstructor (a1i mm0ACAtomSubject));
+pub theorem mm0ACRealizationClassifier (G M c T: nat):
+ $ mm0ACRealization G M c -> mm0ContextFormed 1 G -> ptsOriginalTyped G M T ->
+   ptsEquivalentAt (len G) (mm0ACClassifier c) T $ =
+ '(exp @ exp @ mpd
+   (mpbird (ptsOriginalTypedeqd eqidd (syl anr anll) eqidd) anr) @
+   sylc mm0ACClassifierAgreement (syl anl anll) anlr);
+@_ def mm0ACRealizedApplicationFrame (G q b d e f x F E D B: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G x /\ (mm0ACRealization G F f /\ (mm0ACRealization G E e /\ (mm0ACTypeRepresentation G (mm0ACClassifier x) q d /\ (ptsOriginalTyped G F (ptsPi D B) /\ (ptsOriginalTyped G E (ptsPi D (ptsU b)) /\ (ptsOriginalTyped G (mm0ACSubject x) D /\ (mm0Red E (ptsLam D B))))))))) $;
+theorem acRAContext (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ContextFormed 1 G $ =
+ 'anl;
+theorem acRAArgumentForm (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ACFormed G x $ =
+ '(syl anl anr);
+theorem acRAFunction (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ACRealization G F f $ =
+ '(syl (syl anl anr) anr);
+theorem acRAFamily (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ACRealization G E e $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acRADomain (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ACTypeRepresentation G (mm0ACClassifier x) q d $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acRAFunctionTyping (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> ptsOriginalTyped G F (ptsPi D B) $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acRAFamilyTyping (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> ptsOriginalTyped G E (ptsPi D (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acRAArgumentTyping (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> ptsOriginalTyped G (mm0ACSubject x) D $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+theorem acRAFamilyReduction (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0Red E (ptsLam D B) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acRAArgumentClass (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier x) D $ =
+ '(mpd acRAArgumentTyping @ sylc mm0ACClassifierAgreement acRAArgumentForm acRAContext);
+theorem acRADomainScope (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ACRepresentationSourceSorted acRAContext acRADomain);
+theorem acRADomainEquality (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   ptsEquivalentAt (len G) (mm0ACSubject d) D $ =
+ '(sylc ptsEquivalentAtTrans
+   (sylc ptsPathOriginalEquality acRADomainScope (syl anrl acRADomain)) acRAArgumentClass);
+theorem acRAFamilyClass (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi D (ptsU b)) $ =
+ '(mpd acRAFamilyTyping @ sylc mm0ACRealizationClassifier acRAFamily acRAContext);
+theorem acRAFunctionClass (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi D B) $ =
+ '(mpd acRAFunctionTyping @ sylc mm0ACRealizationClassifier acRAFunction acRAContext);
+theorem acRAFamilyEquality (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam D B) $ =
+ '(mpbird (ptsEquivalentAteqd eqidd (syl anr acRAFamily) eqidd) @
+   sylc mm0RedOriginalEquality (syl ptsOriginalSubject acRAFamilyTyping) acRAFamilyReduction);
+theorem acRAFlexible (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B -> mm0ACFlexibleInputs G q b d e f x D B $ =
+ '(iand (syl anl acRADomain) @ iand (syl anl acRAFamily) @ iand (syl anl acRAFunction) @
+   iand acRAArgumentForm @ iand (syl anrr acRADomain) @ iand acRADomainEquality @
+   iand acRAFamilyClass @ iand acRAFunctionClass @ iand acRAArgumentClass acRAFamilyEquality);
+pub theorem mm0ACApplicationRealization (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   mm0ACRealization G (ptsApp F (mm0ACSubject x)) (mm0ACApplication q b d e f x) $ =
+ '(iand (syl mm0ACFlexibleApplication acRAFlexible)
+   (eqtrd (a1i mm0ACApplicationSubject) (ptsAppeqd (syl anr acRAFunction) eqidd)));

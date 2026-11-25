@@ -1,0 +1,16 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCompilationBase.mm0";
+
+theorem mm0ACTypeRepresentationScope (G A a c: nat):
+ $ mm0ACTypeRepresentation G A a c -> ptsScoped (len G) A $;
+
+def mm0ACAbstractionEndpoint (G D M T a d e k: nat): wff =
+ $ mm0ACTypeRepresentation G D a d /\ (mm0ACCompilation (D : G) M T e /\ mm0ACBracketResult G D e k) $;
+
+theorem mm0ACAbstractionEndpointCompilation (G D M T a d e k: nat):
+ $ mm0ACAbstractionEndpoint G D M T a d e k ->
+   mm0ACCompilation G (ptsLam D M) (ptsPi D T) k $;
+
+theorem mm0ACAbstractionEndpointCompiled (G D M T a d e k: nat):
+ $ mm0ACAbstractionEndpoint G D M T a d e k -> mm0ACCompiled G (ptsLam D M) (ptsPi D T) $;

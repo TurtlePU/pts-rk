@@ -1,0 +1,42 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ConstantOperations.mm0";
+
+def mm0ConstantTyping (G A B M a b: nat): wff =
+ $ mm0Contextual 1 G A (ptsU a) /\
+   (mm0Contextual 1 G B (ptsU b) /\ mm0Contextual 1 G M B) $;
+
+def mm0ConstantFrame (G A B M a b A1 A2 B1 B2 B3 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\
+   ((ptsLifted 0 A A1 /\ ptsLifted 0 A1 A2) /\
+    ((ptsLifted 0 B B1 /\ ptsLifted 0 B1 B2) /\
+     (ptsLifted 0 B2 B3 /\ ptsLifted 0 M M1))) $;
+
+theorem mm0ContextualConstantFrame (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $;
+
+def mm0ConstantStart (G A B M a b A1 B1 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\
+   (ptsLifted 0 A A1 /\ (ptsLifted 0 B B1 /\ ptsLifted 0 M M1)) $;
+
+def mm0ConstantReady (G A B M a b B1 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\ (ptsLifted 0 B B1 /\ ptsLifted 0 M M1) $;
+
+theorem mm0ContextualConstantAbstraction (G A B M a b B1 M1: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G B (ptsU b) ->
+   mm0Contextual 1 G M B -> ptsLifted 0 B B1 -> ptsLifted 0 M M1 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $;
+
+def mm0ConstantAbstractBody (G A B M B1 M1: nat): wff =
+ $ ptsLifted 0 B B1 /\ (ptsLifted 0 M M1 /\
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1)) $;
+
+def mm0ConstantAbstractTail (G A B M B1 .M1: nat): wff =
+ $ E. M1 mm0ConstantAbstractBody G A B M B1 M1 $;
+
+def mm0ConstantAbstracted (G A B M .B1: nat): wff =
+ $ E. B1 mm0ConstantAbstractTail G A B M B1 $;
+
+theorem mm0ContextualConstantAbstracted (G A B M a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G B (ptsU b) ->
+   mm0Contextual 1 G M B -> mm0ConstantAbstracted G A B M $;

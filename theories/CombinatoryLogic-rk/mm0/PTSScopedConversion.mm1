@@ -1,0 +1,319 @@
+-- Scope-indexed original reduction and equality certificates.
+-- Every intermediate judgment retains the same actual source scope; binder
+-- congruence recursively increments it. Raw equivalence is not substituted
+-- for the intrinsic Term n conversion relation in the typing rule.
+import "PTSContext.mm1";
+
+@_ def ptsRedRecord (n M N: nat): nat = $ ptsOpRecord 0 n 0 M N $;
+@_ def ptsEqRecord (n M N: nat): nat = $ ptsOpRecord 1 n 0 M N $;
+@_ def ptsConversionScoped (n M N: nat): wff =
+ $ ptsScoped n M /\ ptsScoped n N $;
+@_ def ptsScopedRedPiLeft (n M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+@_ def ptsScopedRedPiRight (n M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord (suc n) (ptsSecond M) (ptsSecond N) IN l)) $;
+@_ def ptsScopedRedLamLeft (n M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+@_ def ptsScopedRedLamRight (n M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord (suc n) (ptsSecond M) (ptsSecond N) IN l)) $;
+@_ def ptsScopedRedAppLeft (n M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+@_ def ptsScopedRedAppRight (n M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord n (ptsSecond M) (ptsSecond N) IN l)) $;
+@_ def ptsScopedRedRule (n M N l: nat): wff =
+ $ ptsBetaRoot M N \/ (ptsScopedRedPiLeft n M N l \/ (ptsScopedRedPiRight n M N l \/ (ptsScopedRedLamLeft n M N l \/ (ptsScopedRedLamRight n M N l \/ (ptsScopedRedAppLeft n M N l \/ (ptsScopedRedAppRight n M N l)))))) $;
+@_ def ptsScopedEqTrans (n M N l .K: nat): wff =
+ $ E. K (ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l) $;
+@_ def ptsScopedEqRule (n M N l: nat): wff =
+ $ M = N \/ (ptsRedRecord n M N IN l \/
+   (ptsEqRecord n N M IN l \/ ptsScopedEqTrans n M N l)) $;
+@_ def ptsConversionRule (j l: nat): wff =
+ $ ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+   ((j = ptsRedRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+     ptsScopedRedRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) \/
+    (j = ptsEqRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+     ptsScopedEqRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l)) $;
+@_ def ptsConversionSteps (.e: nat): set =
+ $ {e | ptsConversionRule (fst e) (snd e)} $;
+@_ def ptsReducesAt (n M N: nat): wff =
+ $ proofDerivable ptsConversionSteps (ptsRedRecord n M N) $;
+@_ def ptsEquivalentAt (n M N: nat): wff =
+ $ proofDerivable ptsConversionSteps (ptsEqRecord n M N) $;
+
+pub theorem ptsScopedBetaRule (n A f x N l: nat):
+ $ ptsSubstituted 0 x f N -> ptsScopedRedRule n (ptsApp (ptsLam A f) x) N l $ =
+ '(syl orl @ iand (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom @ ptsLameq
+     (eqtr (ptsFirsteq ptsFirstApp) ptsFirstLam)
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam))
+   (bi2i @ ptsSubstitutedeq eqid ptsSecondApp
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam) eqid));
+pub theorem ptsScopedRedPiLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsPi A B) (ptsPi C B) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqtr ptsSecondPi @ eqcom ptsSecondPi)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsFirstPi ptsFirstPi));
+pub theorem ptsScopedRedPiRightRule (n A B C l: nat):
+ $ ptsRedRecord (suc n) B C IN l ->
+   ptsScopedRedRule n (ptsPi A B) (ptsPi A C) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqtr ptsFirstPi @ eqcom ptsFirstPi)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsSecondPi ptsSecondPi));
+pub theorem ptsScopedRedLamLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsLam A B) (ptsLam C B) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqtr ptsSecondLam @ eqcom ptsSecondLam)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsFirstLam ptsFirstLam));
+pub theorem ptsScopedRedLamRightRule (n A B C l: nat):
+ $ ptsRedRecord (suc n) B C IN l ->
+   ptsScopedRedRule n (ptsLam A B) (ptsLam A C) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqtr ptsFirstLam @ eqcom ptsFirstLam)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsSecondLam ptsSecondLam));
+pub theorem ptsScopedRedAppLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsApp A B) (ptsApp C B) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsSecondApp @ eqcom ptsSecondApp)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsFirstApp ptsFirstApp));
+pub theorem ptsScopedRedAppRightRule (n A B C l: nat):
+ $ ptsRedRecord n B C IN l ->
+   ptsScopedRedRule n (ptsApp A B) (ptsApp A C) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom ptsFirstApp)
+   (bi2i @ lmemeq1 @ ptsRedRecordeq eqid ptsSecondApp ptsSecondApp));
+
+pub theorem ptsScopedEqReflRule (n M l: nat):
+ $ ptsScopedEqRule n M M l $ = '(orl eqid);
+pub theorem ptsScopedEqStepRule (n M N l: nat):
+ $ ptsRedRecord n M N IN l -> ptsScopedEqRule n M N l $ = '(syl orr orl);
+pub theorem ptsScopedEqSymRule (n M N l: nat):
+ $ ptsEqRecord n N M IN l -> ptsScopedEqRule n M N l $ = '(syl orr @ syl orr orl);
+pub theorem ptsScopedEqTransRule (n M K N l: nat) {.k: nat}:
+ $ ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l ->
+   ptsScopedEqRule n M N l $ =
+ '(syl orr @ syl orr @ syl orr @ !! iexe k @ aneqd
+   (lmemeq1d @ ptsEqRecordeqd eqidd eqidd id)
+   (lmemeq1d @ ptsEqRecordeqd eqidd id eqidd));
+pub theorem ptsRedRecordEntry (n M N l: nat):
+ $ ptsConversionScoped n M N -> ptsScopedRedRule n M N l ->
+   ptsConversionRule (ptsRedRecord n M N) l $ =
+ '(exp @ iand
+   (sylibr (ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4) anl)
+   (syl orl @ iand
+     (a1i @ eqcom @ ptsRedRecordeq ptsOpFirst ptsOpField3 ptsOpField4)
+     (sylibr (ptsScopedRedRuleeq ptsOpFirst ptsOpField3 ptsOpField4 eqid) anr)));
+pub theorem ptsEqRecordEntry (n M N l: nat):
+ $ ptsConversionScoped n M N -> ptsScopedEqRule n M N l ->
+   ptsConversionRule (ptsEqRecord n M N) l $ =
+ '(exp @ iand
+   (sylibr (ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4) anl)
+   (syl orr @ iand
+     (a1i @ eqcom @ ptsEqRecordeq ptsOpFirst ptsOpField3 ptsOpField4)
+     (sylibr (ptsScopedEqRuleeq ptsOpFirst ptsOpField3 ptsOpField4 eqid) anr)));
+pub theorem ptsConversionStep (j l: nat) {.e: nat}:
+ $ (j, l) e. ptsConversionSteps <-> ptsConversionRule j l $ =
+ '(bitr (!! elabe e @ ptsConversionRuleeqd fsteq sndeq)
+   (ptsConversionRuleeq fstpr sndpr));
+pub theorem ptsConversionExtend (j l: nat):
+ $ ptsConversionRule j l -> proofTrace ptsConversionSteps l ->
+   proofTrace ptsConversionSteps (j : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsConversionStep) anr);
+pub theorem ptsConversionAccept (j l: nat) {.k: nat}:
+ $ proofTrace ptsConversionSteps l -> j IN l -> proofDerivable ptsConversionSteps j $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+
+@_ def ptsScopedConversionJudgments (.j: nat): set =
+ $ {j | ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+theorem scopedConversionMember (j: nat) {.e: nat}:
+ $ j e. ptsScopedConversionJudgments <->
+   ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(!! elabe e @ ptsConversionScopedeqd ptsFirsteq ptsField3eq ptsField4eq);
+theorem conversionScopeStep (j l: nat):
+ $ all ptsScopedConversionJudgments l -> (j, l) e. ptsConversionSteps ->
+   j e. ptsScopedConversionJudgments $ =
+ '(a1i @ sylibr scopedConversionMember @ sylbi ptsConversionStep anl);
+pub theorem ptsConversionScopedTrace (j: nat) {.a .l: nat}:
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(syl (bi1i scopedConversionMember) @ !! proofDerivableInvariant a l conversionScopeStep);
+pub theorem ptsReducesAtScoped (n M N: nat):
+ $ ptsReducesAt n M N -> ptsConversionScoped n M N $ =
+ '(sylib (ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4)
+   ptsConversionScopedTrace);
+pub theorem ptsEquivalentAtScoped (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsConversionScoped n M N $ =
+ '(sylib (ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4)
+   ptsConversionScopedTrace);
+pub theorem ptsEquivalentAtRefl (n M: nat):
+ $ ptsScoped n M -> ptsEquivalentAt n M M $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @
+   mpd (a1i proofTrace0) @ syl ptsConversionExtend @
+   mpd (a1i ptsScopedEqReflRule) @ syl ptsEqRecordEntry @ iand id id);
+pub theorem ptsBetaAt (n A f x N: nat):
+ $ ptsConversionScoped n (ptsApp (ptsLam A f) x) N ->
+   ptsSubstituted 0 x f N -> ptsReducesAt n (ptsApp (ptsLam A f) x) N $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl ptsConversionAccept @
+   mpd (a1i proofTrace0) @ syl ptsConversionExtend @
+   sylc ptsRedRecordEntry anl (syl ptsScopedBetaRule anr));
+theorem equalityAtStepTrace (n M N l: nat):
+ $ proofTrace ptsConversionSteps l /\ ptsRedRecord n M N IN l ->
+   ptsEquivalentAt n M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsEqRecordEntry
+     (syl ptsReducesAtScoped @ sylc ptsConversionAccept anl anr)
+     (syl ptsScopedEqStepRule anr)) anl);
+pub theorem ptsEquivalentAtReduction (n M N: nat) {.l: nat}:
+ $ ptsReducesAt n M N -> ptsEquivalentAt n M N $ = '(!! eex l equalityAtStepTrace);
+theorem equalityAtSymTrace (n M N l: nat):
+ $ proofTrace ptsConversionSteps l /\ ptsEqRecord n M N IN l ->
+   ptsEquivalentAt n N M $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsEqRecordEntry
+     (syl (iand anr anl) @ syl ptsEquivalentAtScoped @ sylc ptsConversionAccept anl anr)
+     (syl ptsScopedEqSymRule anr)) anl);
+pub theorem ptsEquivalentAtSym (n M N: nat) {.l: nat}:
+ $ ptsEquivalentAt n M N -> ptsEquivalentAt n N M $ = '(!! eex l equalityAtSymTrace);
+
+pub theorem ptsScopedRedMonotone (n M N l r: nat):
+ $ lmems l C_ lmems r -> ptsScopedRedRule n M N l -> ptsScopedRedRule n M N r $ =
+ '(orim2d @ orimd (anim2d @ anim2d @ anim2d ssel) @
+   orimd (anim2d @ anim2d @ anim2d ssel) @
+   orimd (anim2d @ anim2d @ anim2d ssel) @
+   orimd (anim2d @ anim2d @ anim2d ssel) @
+   orimd (anim2d @ anim2d @ anim2d ssel) (anim2d @ anim2d @ anim2d ssel));
+pub theorem ptsScopedEqMonotone (n M N l r: nat) {.K: nat}:
+ $ lmems l C_ lmems r -> ptsScopedEqRule n M N l -> ptsScopedEqRule n M N r $ =
+ '(orim2d @ orimd ssel @ orimd ssel @ !! eximd K @ animd ssel ssel);
+pub theorem ptsConversionMonotone (j l r: nat):
+ $ lmems l C_ lmems r -> ptsConversionRule j l -> ptsConversionRule j r $ =
+ '(anim2d @ orimd (anim2d ptsScopedRedMonotone) (anim2d ptsScopedEqMonotone));
+theorem conversionMemberAppend (a l r: nat): $ a IN l -> a IN l ++ r $ =
+ '(sylibr lmemappend orl);
+theorem conversionMemberAppendRight (a l r: nat): $ a IN r -> a IN l ++ r $ =
+ '(sylibr lmemappend orr);
+theorem conversionAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a conversionMemberAppend);
+theorem conversionStepAppend (a l r: nat):
+ $ (a, l) e. ptsConversionSteps -> (a, l ++ r) e. ptsConversionSteps $ =
+ '(sylibr ptsConversionStep @ syl (ptsConversionMonotone conversionAppendSubset) @
+   bi1i ptsConversionStep);
+theorem conversionTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsConversionSteps l -> proofTrace ptsConversionSteps r ->
+   proofTrace ptsConversionSteps (l ++ r)) ->
+   proofTrace ptsConversionSteps (a : l) -> proofTrace ptsConversionSteps r ->
+   proofTrace ptsConversionSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl conversionStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsConversionTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsConversionSteps l -> proofTrace ptsConversionSteps r ->
+   proofTrace ptsConversionSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l
+   '(a1i @ bi2i @ proofTraceeq2 append0) 'conversionTraceAppendStep);
+theorem equalityAtTransTraces (n M K N l r: nat):
+ $ (proofTrace ptsConversionSteps l /\ ptsEqRecord n M K IN l) /\
+   (proofTrace ptsConversionSteps r /\ ptsEqRecord n K N IN r) ->
+   ptsEquivalentAt n M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsEqRecordEntry
+     (iand (syl anl @ syl ptsEquivalentAtScoped @ sylc ptsConversionAccept anll anlr)
+       (syl anr @ syl ptsEquivalentAtScoped @ sylc ptsConversionAccept anrl anrr))
+     (syl ptsScopedEqTransRule @ iand (syl conversionMemberAppend anlr)
+       (syl conversionMemberAppendRight anrr)))
+   (sylc ptsConversionTraceAppend anll anrl));
+pub theorem ptsEquivalentAtTrans (n M K N: nat) {.l .r: nat}:
+ $ ptsEquivalentAt n M K -> ptsEquivalentAt n K N -> ptsEquivalentAt n M N $ =
+ '(!! eex l @ !! eexd r @ exp equalityAtTransTraces);
+theorem redAtPiLeftTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi C B) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord n A C IN l) ->
+   ptsReducesAt n (ptsPi A B) (ptsPi C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedPiLeftRule anrr)) anrl);
+pub theorem ptsReducesAtPiLeft (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsPi A B) (ptsPi C B) $ =
+ '(!! eexd l @ exp redAtPiLeftTrace);
+theorem redAtPiRightTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi A C) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord (suc n) B C IN l) ->
+   ptsReducesAt n (ptsPi A B) (ptsPi A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedPiRightRule anrr)) anrl);
+pub theorem ptsReducesAtPiRight (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi A C) ->
+   ptsReducesAt (suc n) B C -> ptsReducesAt n (ptsPi A B) (ptsPi A C) $ =
+ '(!! eexd l @ exp redAtPiRightTrace);
+theorem redAtLamLeftTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam C B) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord n A C IN l) ->
+   ptsReducesAt n (ptsLam A B) (ptsLam C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedLamLeftRule anrr)) anrl);
+pub theorem ptsReducesAtLamLeft (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsLam A B) (ptsLam C B) $ =
+ '(!! eexd l @ exp redAtLamLeftTrace);
+theorem redAtLamRightTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam A C) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord (suc n) B C IN l) ->
+   ptsReducesAt n (ptsLam A B) (ptsLam A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedLamRightRule anrr)) anrl);
+pub theorem ptsReducesAtLamRight (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam A C) ->
+   ptsReducesAt (suc n) B C -> ptsReducesAt n (ptsLam A B) (ptsLam A C) $ =
+ '(!! eexd l @ exp redAtLamRightTrace);
+theorem redAtAppLeftTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp C B) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord n A C IN l) ->
+   ptsReducesAt n (ptsApp A B) (ptsApp C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedAppLeftRule anrr)) anrl);
+pub theorem ptsReducesAtAppLeft (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsApp A B) (ptsApp C B) $ =
+ '(!! eexd l @ exp redAtAppLeftTrace);
+theorem redAtAppRightTrace (n A B C l: nat):
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp A C) /\
+   (proofTrace ptsConversionSteps l /\ ptsRedRecord n B C IN l) ->
+   ptsReducesAt n (ptsApp A B) (ptsApp A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsConversionAccept @ sylc ptsConversionExtend
+   (sylc ptsRedRecordEntry anl (syl ptsScopedRedAppRightRule anrr)) anrl);
+pub theorem ptsReducesAtAppRight (n A B C: nat) {.l: nat}:
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp A C) ->
+   ptsReducesAt n B C -> ptsReducesAt n (ptsApp A B) (ptsApp A C) $ =
+ '(!! eexd l @ exp redAtAppRightTrace);

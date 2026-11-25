@@ -1,0 +1,13 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalPreservationAbstractions.mm0";
+
+theorem ptsPreservesApplicationLeft (f h x: nat):
+ $ ptsPreservesTyping f h -> ptsPreservesTyping (ptsApp f x) (ptsApp h x) $;
+
+def ptsAppRightFrame (G f x y A D B C: nat): wff =
+ $ ((ptsPreservesTyping x y /\ ptsReduces x y) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) /\
+   ptsAppGeneratedBody G f x A D B C $;
+
+theorem ptsPreservesApplicationRight (f x y: nat):
+ $ ptsPreservesTyping x y -> ptsReduces x y -> ptsPreservesTyping (ptsApp f x) (ptsApp f y) $;

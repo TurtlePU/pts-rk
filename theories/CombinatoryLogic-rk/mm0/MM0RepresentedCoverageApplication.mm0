@@ -1,0 +1,12 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoverageConstructors.mm0";
+
+theorem rtCoverageSubstitutedType (G z r D a A: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r (ptsU a) ->
+   ptsSubstituted 0 (rtRaw z) (rtRaw r) A -> rtTypeRepresentation G A $;
+
+theorem rtCoverageApplication (G f x D E T: nat):
+ $ ptsContext G -> rtTypedRepresentation G f (ptsPi D E) ->
+   rtTermRepresentation G x D -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $;

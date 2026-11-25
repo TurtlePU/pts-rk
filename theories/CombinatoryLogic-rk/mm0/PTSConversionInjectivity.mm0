@@ -1,0 +1,11 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSPathBinders.mm0";
+
+theorem ptsProductConversionInjective (n A B C D: nat):
+ $ ptsEquivalentAt n (ptsPi A B) (ptsPi C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $;
+
+theorem ptsAbstractionConversionInjective (n A B C D: nat):
+ $ ptsEquivalentAt n (ptsLam A B) (ptsLam C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $;

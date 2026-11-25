@@ -1,0 +1,72 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubContexts.mm0";
+
+def ptsTypingSubAt (G M A k X H U V: nat): wff =
+ $ (ptsSubContext k X G H /\ (ptsSubstituted k X M U /\ ptsSubstituted k X A V)) ->
+   ptsOriginalTyped H U V $;
+
+def ptsTypingSub (G M A .k .X .H .U .V: nat): wff =
+ $ A. k A. X A. H A. U A. V ptsTypingSubAt G M A k X H U V $;
+
+def ptsSubTyping (G M A: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsTypingSub G M A $;
+
+theorem ptsTypingSubUniverse (G i: nat):
+ $ ptsTypingSub G (ptsU i) (ptsU 0) $;
+
+theorem ptsTypingSubVariable (G i A: nat):
+ $ ptsLookup G i A -> ptsTypingSub G (ptsV i) A $;
+
+def ptsSubProductFrame (G D E a b k X H U V: nat): wff =
+ $ (ptsSubTyping G D (ptsU a) /\ ptsSubTyping (D : G) E (ptsU b)) /\
+   (ptsSubContext k X G H /\
+    (ptsSubstituted k X (ptsPi D E) U /\ ptsSubstituted k X (ptsU (max (suc a) b)) V)) $;
+
+theorem ptsTypingSubProduct (G D E a b: nat):
+ $ ptsSubTyping G D (ptsU a) -> ptsSubTyping (D : G) E (ptsU b) ->
+   ptsTypingSub G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+def ptsSubAbstractionFrame (G D t B a k X H U V: nat): wff =
+ $ (ptsSubTyping G D (ptsU a) /\ ptsSubTyping (D : G) t (B)) /\
+   (ptsSubContext k X G H /\
+    (ptsSubstituted k X (ptsLam D t) U /\ ptsSubstituted k X (ptsPi D B) V)) $;
+
+theorem ptsTypingSubAbstraction (G D t B a: nat):
+ $ ptsSubTyping G D (ptsU a) -> ptsSubTyping (D : G) t (B) ->
+   ptsTypingSub G (ptsLam D t) (ptsPi D B) $;
+
+def ptsSubApplication (G f x D B A: nat): wff =
+ $ ptsSubTyping G f (ptsPi D B) /\ (ptsSubTyping G x D /\ ptsSubstituted 0 x B A) $;
+
+def ptsSubAppFrame (G f x D B A k X H U V: nat): wff =
+ $ ptsSubApplication G f x D B A /\
+   (ptsSubContext k X G H /\ (ptsSubstituted k X (ptsApp f x) U /\ ptsSubstituted k X A V)) $;
+
+theorem ptsTypingSubApplication (G f x D B A: nat):
+ $ ptsSubTyping G f (ptsPi D B) -> ptsSubTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingSub G (ptsApp f x) A $;
+
+def ptsSubConversion (G M T A a: nat): wff =
+ $ ptsSubTyping G M T /\ (ptsSubTyping G A (ptsU a) /\ ptsEquivalentAt (len G) T A) $;
+
+def ptsSubConvFrame (G M T A a k X H U V: nat): wff =
+ $ ptsSubConversion G M T A a /\
+   (ptsSubContext k X G H /\ (ptsSubstituted k X M U /\ ptsSubstituted k X A V)) $;
+
+theorem ptsTypingSubConversion (G M T A a: nat):
+ $ ptsSubTyping G M T -> ptsSubTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A -> ptsTypingSub G M A $;
+
+def ptsSubJudgments (.j: nat): set =
+ $ {j | ptsSubTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalSubstitutionInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsSubTyping G M A $;
+
+theorem ptsOriginalSubstitutionMap (G M A k X H U V: nat):
+ $ ptsOriginalTyped G M A -> ptsSubContext k X G H ->
+   ptsSubstituted k X M U -> ptsSubstituted k X A V -> ptsOriginalTyped H U V $;
+
+theorem ptsOriginalSubstitution (H X D M A U V: nat):
+ $ ptsOriginalTyped H X D -> ptsOriginalTyped (D : H) M A ->
+   ptsSubstituted 0 X M U -> ptsSubstituted 0 X A V -> ptsOriginalTyped H U V $;

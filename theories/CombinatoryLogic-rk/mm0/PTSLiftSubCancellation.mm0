@@ -1,0 +1,51 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubFunction.mm0";
+
+def ptsLiftSubCancelAt (k X M L N: nat): wff =
+ $ (ptsLifted k M L /\ ptsSubstituted k X L N) -> N = M $;
+
+def ptsLiftSubCancelOutputs (k X M .L .N: nat): wff =
+ $ A. L A. N ptsLiftSubCancelAt k X M L N $;
+
+def ptsLiftSubCancel (M .k .X: nat): wff =
+ $ A. k A. X ptsLiftSubCancelOutputs k X M $;
+
+def ptsLiftSubCancelCodes (.j: nat): set =
+ $ {j | ptsLiftSubCancel (snd j)} $;
+
+theorem ptsLiftSubCancelUse (M k X L N: nat):
+ $ ptsLiftSubCancel M -> ptsLiftSubCancelAt k X M L N $;
+
+theorem ptsLiftSubUniverseCancel (a: nat):
+ $ ptsLiftSubCancel (ptsU a) $;
+
+theorem ptsSubVariableFunctionalRaw (k X i N P: nat):
+ $ ptsSubstituted k X (ptsV i) N -> ptsSubstituted k X (ptsV i) P -> N = P $;
+
+theorem ptsSubVariableLowExact (k X i N: nat):
+ $ i < k -> ptsSubstituted k X (ptsV i) N -> N = ptsV i $;
+
+theorem ptsSubVariableEqualExact (k X N: nat):
+ $ ptsSubstituted k X (ptsV k) N -> N = X $;
+
+theorem ptsSubVariableHighExact (k X i N: nat):
+ $ k <= i -> ptsSubstituted k X (ptsV (suc i)) N -> N = ptsV i $;
+
+theorem ptsLiftSubVariableCancel (i: nat):
+ $ ptsLiftSubCancel (ptsV i) $;
+
+theorem ptsLiftSubPiCancel (A B: nat):
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsPi A B) $;
+
+theorem ptsLiftSubLamCancel (A B: nat):
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsLam A B) $;
+
+theorem ptsLiftSubAppCancel (A B: nat):
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsApp A B) $;
+
+theorem ptsScopedLiftSubCancel (n M: nat):
+ $ ptsScoped n M -> ptsLiftSubCancel M $;
+
+theorem ptsLiftSubCancellation (n M k X L N: nat):
+ $ ptsScoped n M -> ptsLifted k M L -> ptsSubstituted k X L N -> N = M $;

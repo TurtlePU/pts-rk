@@ -1,0 +1,170 @@
+-- Constructed bracket leaves. Domain and classifier metadata are actual codes.
+import "MM0ApplicativeConstantRepresentation.mm1";
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0ACTypeRepresented) 'mm0ACTypeRepresentedeqd);
+@_ def mm0ACBracketResult (G A r s: nat): wff =
+ $ mm0ACCompilation G (ptsLam A (mm0ACSubject r)) (ptsPi A (mm0ACClassifier r)) s $;
+@_ def mm0ACBracketOutput (G A r .s: nat): wff = $ E. s mm0ACBracketResult G A r s $;
+@_ def mm0ACBracketAt (G A r: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G A -> mm0ACBracketOutput G A r $;
+pub theorem mm0ACBracketWitness (G A r s: nat) {.v: nat}:
+ $ mm0ACBracketResult G A r s -> mm0ACBracketOutput G A r $ =
+ '(!! iexe v @ mm0ACBracketResulteqd eqidd eqidd eqidd id);
+pub theorem mm0ACSelfCompilation (G r: nat):
+ $ mm0ACFormed G r -> mm0ACContext G ->
+   mm0ACCompilation G (mm0ACSubject r) (mm0ACClassifier r) r $ =
+ '(exp @ iand anl @ iand (a1i ptsPathRefl) @ syl ptsEquivalentAtRefl @
+   syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping anl
+    (syl mm0ACContextHilbert anr));
+@_ def mm0ACBracketShift (r s: nat): wff =
+ $ ptsLifted 0 (mm0ACSubject r) (mm0ACSubject s) /\
+   ptsLifted 0 (mm0ACClassifier r) (mm0ACClassifier s) $;
+@_ def mm0ACBracketConstantFrame (G A r s a b d e: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A b e /\
+   (mm0ACFormed G r /\ (mm0ACTypeRepresentation G (mm0ACClassifier r) a d /\
+    mm0ACBracketShift r s))) $;
+theorem bracketContext (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e -> mm0ACContext G $ = 'anl;
+theorem bracketDomain (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e -> mm0ACTypeRepresentation G A b e $ =
+ '(syl anl anr);
+theorem bracketFormed (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e -> mm0ACFormed G r $ =
+ '(syl (syl anl anr) anr);
+theorem bracketClassifier (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e -> mm0ACTypeRepresentation G (mm0ACClassifier r) a d $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem bracketShifts (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e -> mm0ACBracketShift r s $ =
+ '(syl (syl (syl (syl id anr) anr) anr) anr);
+theorem bracketConstantInput (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e ->
+   mm0ACKRepresentationInput G (mm0ACClassifier r) A (mm0ACSubject r) a b d e r $ =
+ '(iand (syl mm0ACContextHilbert bracketContext) @ iand bracketClassifier @
+   iand bracketDomain @ sylc mm0ACSelfCompilation bracketFormed bracketContext);
+pub theorem mm0ACBracketConstantResult (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e ->
+   mm0ACBracketResult G A s (mm0ACKApply3 a b d e r) $ =
+ '(syl mm0ACKRepresents @ iand bracketConstantInput @ iand
+   (syl anr bracketShifts) (syl anl bracketShifts));
+@_ def mm0ACBracketConstantBase (G A r s b e: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A b e /\ (mm0ACFormed G r /\ mm0ACBracketShift r s)) $;
+theorem bracketConstantKnown (G A r s a b d e: nat):
+ $ mm0ACBracketConstantBase G A r s b e ->
+   mm0ACTypeRepresentation G (mm0ACClassifier r) a d -> mm0ACBracketOutput G A s $ =
+ '(exp @ syl mm0ACBracketWitness @ syl mm0ACBracketConstantResult @
+   iand anll @ iand (syl anl anlr) @ iand (syl anrl anlr) @
+   iand anr (syl anrr anlr));
+theorem bracketConstantClassAt (G A r s a b e: nat) {.d: nat}:
+ $ mm0ACBracketConstantBase G A r s b e ->
+   mm0ACTypeRepresentedAt G (mm0ACClassifier r) a -> mm0ACBracketOutput G A s $ =
+ '(!! eexd d bracketConstantKnown);
+theorem bracketConstantClass (G A r s b e: nat) {.a: nat}:
+ $ mm0ACBracketConstantBase G A r s b e ->
+   mm0ACTypeRepresented G (mm0ACClassifier r) -> mm0ACBracketOutput G A s $ =
+ '(!! eexd a bracketConstantClassAt);
+theorem bracketConstantBase (G A r s b e: nat):
+ $ mm0ACBracketConstantBase G A r s b e -> mm0ACBracketOutput G A s $ =
+ '(mpd (sylc mm0ACClassifierCode (syl anrl anr) anl) @ syl bracketConstantClass id);
+theorem bracketConstantDomainKnown (G A r s b e: nat):
+ $ (mm0ACContext G /\ (mm0ACFormed G r /\ mm0ACBracketShift r s)) ->
+   mm0ACTypeRepresentation G A b e -> mm0ACBracketOutput G A s $ =
+ '(exp @ syl bracketConstantBase @ iand anll (iand anr anlr));
+theorem bracketConstantDomainAt (G A r s b: nat) {.e: nat}:
+ $ (mm0ACContext G /\ (mm0ACFormed G r /\ mm0ACBracketShift r s)) ->
+   mm0ACTypeRepresentedAt G A b -> mm0ACBracketOutput G A s $ =
+ '(!! eexd e bracketConstantDomainKnown);
+theorem bracketConstantDomain (G A r s: nat) {.b: nat}:
+ $ (mm0ACContext G /\ (mm0ACFormed G r /\ mm0ACBracketShift r s)) ->
+   mm0ACTypeRepresented G A -> mm0ACBracketOutput G A s $ =
+ '(!! eexd b bracketConstantDomainAt);
+pub theorem mm0ACBracketWeakened (G A r s: nat):
+ $ mm0ACFormed G r -> mm0ACBracketShift r s -> mm0ACBracketAt G A s $ =
+ '(exp @ exp @ exp @ sylc bracketConstantDomain (iand anlr anll) anr);
+
+-- Closed leaves use their actual independently constructed classifier codes.
+theorem bracketUniverseShift (i: nat):
+ $ mm0ACBracketShift (mm0ACUniverse i) (mm0ACUniverse i) $ =
+ '(iani (mpbir (ptsLiftedeq eqid mm0ACUniverseSubject mm0ACUniverseSubject) ptsLiftUniverse)
+   (mpbir (ptsLiftedeq eqid mm0ACUniverseClassifier mm0ACUniverseClassifier) ptsLiftUniverse));
+pub theorem mm0ACBracketUniverse (G A i: nat):
+ $ mm0ACBracketAt G A (mm0ACUniverse i) $ =
+ '(mm0ACBracketWeakened mm0ACUniverseConstructor bracketUniverseShift);
+theorem bracketAtomShift (M T: nat):
+ $ mm0CompilerAx M T -> mm0ACBracketShift (mm0ACAtom M T) (mm0ACAtom M T) $ =
+ '(iand
+   (sylibr (ptsLiftedeq eqid mm0ACAtomSubject mm0ACAtomSubject) @
+    syl ptsClosedLiftIdentity @ syl mm0HilbertSubjectScoped mm0CompilerAxTyping)
+   (sylibr (ptsLiftedeq eqid mm0ACAtomClassifier mm0ACAtomClassifier) @
+    syl ptsClosedLiftIdentity @ syl mm0HilbertClassifierScoped mm0CompilerAxTyping));
+pub theorem mm0ACBracketCompilerAtom (G A M T: nat):
+ $ mm0CompilerAx M T -> mm0ACBracketAt G A (mm0ACAtom M T) $ =
+ '(sylc mm0ACBracketWeakened mm0ACCompilerAtomConstructor bracketAtomShift);
+pub theorem mm0ACBracketAtom (G A M T: nat):
+ $ mm0Ax M T -> mm0ACBracketAt G A (mm0ACAtom M T) $ =
+ '(syl mm0ACBracketCompilerAtom orl);
+
+-- The newest variable retains the original domain annotation, via I.
+theorem bracketZeroResult (G A T a d: nat):
+ $ (mm0ACContext G /\ mm0ACTypeRepresentation G A a d) ->
+   ptsLookup (A : G) 0 T ->
+   mm0ACBracketResult G A (mm0ACVariable 0 T) (mm0ACIdentity a d) $ =
+ '(exp @ mpbird (mm0ACCompilationeqd eqidd
+   (ptsLameqd eqidd (a1i mm0ACVariableSubject))
+   (ptsPieqd eqidd (a1i mm0ACVariableClassifier)) eqidd) @
+   syl mm0ACIdentityRepresents @ iand
+    (iand (syl mm0ACContextHilbert anll) anlr)
+    (syl (bi1i ptsLookupZeroExact) anr));
+theorem bracketZeroKnown (G A T a d: nat):
+ $ (mm0ACContext G /\ ptsLookup (A : G) 0 T) ->
+   mm0ACTypeRepresentation G A a d -> mm0ACBracketOutput G A (mm0ACVariable 0 T) $ =
+ '(exp @ syl mm0ACBracketWitness @ sylc bracketZeroResult (iand anll anr) anlr);
+theorem bracketZeroAt (G A T a: nat) {.d: nat}:
+ $ (mm0ACContext G /\ ptsLookup (A : G) 0 T) ->
+   mm0ACTypeRepresentedAt G A a -> mm0ACBracketOutput G A (mm0ACVariable 0 T) $ =
+ '(!! eexd d bracketZeroKnown);
+theorem bracketZeroDomain (G A T: nat) {.a: nat}:
+ $ (mm0ACContext G /\ ptsLookup (A : G) 0 T) ->
+   mm0ACTypeRepresented G A -> mm0ACBracketOutput G A (mm0ACVariable 0 T) $ =
+ '(!! eexd a bracketZeroAt);
+pub theorem mm0ACBracketVariableZero (G A T: nat):
+ $ ptsLookup (A : G) 0 T -> mm0ACBracketAt G A (mm0ACVariable 0 T) $ =
+ '(exp @ exp @ sylc bracketZeroDomain (iand anlr anll) anr);
+
+-- An old variable is a genuine parent lookup, lifted by the native rule.
+theorem bracketOldShift (i T T1: nat):
+ $ ptsLifted 0 T T1 -> mm0ACBracketShift (mm0ACVariable i T) (mm0ACVariable (suc i) T1) $ =
+ '(iand (a1i @ mpbir (ptsLiftedeq eqid mm0ACVariableSubject mm0ACVariableSubject)
+   (ptsLiftHigh le01))
+   (sylibr (ptsLiftedeq eqid mm0ACVariableClassifier mm0ACVariableClassifier) id));
+theorem bracketOldKnown (G A i T T1: nat):
+ $ (ptsLookup G i T /\ ptsLifted 0 T T1) -> mm0ACBracketAt G A (mm0ACVariable (suc i) T1) $ =
+ '(sylc mm0ACBracketWeakened (syl mm0ACVariableConstructor anl) (syl bracketOldShift anr));
+pub theorem mm0ACBracketVariableSuccessor (G A i T1: nat) {.T: nat}:
+ $ ptsLookup (A : G) (suc i) T1 -> mm0ACBracketAt G A (mm0ACVariable (suc i) T1) $ =
+ '(sylbi ptsLookupSuccExact @ !! eex T bracketOldKnown);
+
+theorem bracketVariableZeroCase (G A i T: nat):
+ $ i = 0 -> (ptsLookup (A : G) i T -> mm0ACBracketAt G A (mm0ACVariable i T)) $ =
+ '(mpbird (imeqd (ptsLookupeqd eqidd id eqidd)
+   (mm0ACBracketAteqd eqidd eqidd (mm0ACVariableeqd id eqidd)))
+   (a1i mm0ACBracketVariableZero));
+theorem bracketVariableSuccessorCase (G A i j T: nat):
+ $ i = suc j -> (ptsLookup (A : G) i T -> mm0ACBracketAt G A (mm0ACVariable i T)) $ =
+ '(mpbird (imeqd (ptsLookupeqd eqidd id eqidd)
+   (mm0ACBracketAteqd eqidd eqidd (mm0ACVariableeqd id eqidd)))
+   (a1i mm0ACBracketVariableSuccessor));
+pub theorem mm0ACBracketVariable (G A i T: nat) {.j: nat}:
+ $ ptsLookup (A : G) i T -> mm0ACBracketAt G A (mm0ACVariable i T) $ =
+ '(cases bracketVariableZeroCase (sylbi exsuc @ !! eex j bracketVariableSuccessorCase));
+pub theorem mm0ACBracketUniverseCase (G A r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACBracketAt G A r $ =
+ '(!! eex i @ mpbird (mm0ACBracketAteqd eqidd eqidd id) (a1i mm0ACBracketUniverse));
+pub theorem mm0ACBracketAtomCase (G A r: nat) {.M .T: nat}:
+ $ mm0ACAtomCase r -> mm0ACBracketAt G A r $ =
+ '(!! eex M @ !! eex T @ mpbird (mm0ACBracketAteqd eqidd eqidd anl)
+   (syl mm0ACBracketCompilerAtom anr));
+pub theorem mm0ACBracketVariableCase (G A r: nat) {.i .T: nat}:
+ $ mm0ACVariableCase (A : G) r -> mm0ACBracketAt G A r $ =
+ '(!! eex i @ !! eex T @ mpbird (mm0ACBracketAteqd eqidd eqidd anl)
+   (syl mm0ACBracketVariable anr));

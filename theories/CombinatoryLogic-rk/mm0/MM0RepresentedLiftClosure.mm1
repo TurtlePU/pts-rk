@@ -1,0 +1,138 @@
+-- Actual lifting existence, scope and agreement with original raw lifting.
+import "MM0RepresentedLift.mm1";
+@_ def rtLiftAgrees (k r s: nat): wff = $ ptsLifted k (rtRaw r) (rtRaw s) $;
+@_ def rtLiftAgreementCodes (.j: nat): set =
+ $ {j | rtLiftAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtLiftAgreementMember (j: nat) {.z: nat}:
+ $ j e. rtLiftAgreementCodes <-> rtLiftAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe z @ rtLiftAgreeseqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtLiftAgreementRecord (k r s: nat):
+ $ rtLift k r s e. rtLiftAgreementCodes <-> rtLiftAgrees k r s $ =
+ '(bitr rtLiftAgreementMember @ rtLiftAgreeseq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem rtLiftAgreementPrefix (k r s l: nat):
+ $ all rtLiftAgreementCodes l -> rtLift k r s IN l -> rtLiftAgrees k r s $ =
+ '(syl6ib rtLiftAgreementRecord elall);
+theorem rtLiftAgreementU (k r s: nat): $ rtLiftU r s -> rtLiftAgrees k r s $ =
+ '(mpbird (ptsLiftedeqd eqidd (syl rtUViewRaw anl)
+   (eqtrd (rtRaweqd anr) (syl rtUViewRaw anl))) (a1i ptsLiftUniverse));
+theorem rtLiftAgreementLo (k r s: nat): $ rtLiftLo k r s -> rtLiftAgrees k r s $ =
+ '(mpbird (ptsLiftedeqd eqidd
+   (eqtrd (rtRaweqd anl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd anrr) (eqtrd (rtRaweqd anl) (a1i rtRawNode)))) (syl ptsLiftLow anrl));
+theorem rtLiftAgreementHi (k r s: nat): $ rtLiftHi k r s -> rtLiftAgrees k r s $ =
+ '(mpbird (ptsLiftedeqd eqidd
+   (eqtrd (rtRaweqd anl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd anrr) (a1i rtRawNode))) (syl ptsLiftHigh anrl));
+theorem rtLiftAgreementPi (k r s l: nat):
+ $ all rtLiftAgreementCodes l -> rtLiftPi k r s l -> rtLiftAgrees k r s $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc ptsLiftPiCertified (sylc rtLiftAgreementPrefix anl (syl anl @ syl anr anrr)) (sylc rtLiftAgreementPrefix anl (syl (syl id anr) @ syl anr anrr)));
+theorem rtLiftAgreementLam (k r s l: nat):
+ $ all rtLiftAgreementCodes l -> rtLiftLam k r s l -> rtLiftAgrees k r s $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc ptsLiftLamCertified (sylc rtLiftAgreementPrefix anl (syl anl @ syl anr anrr)) (sylc rtLiftAgreementPrefix anl (syl (syl (syl id anr) anr) @ syl anr anrr)));
+theorem rtLiftAgreementApp (k r s l: nat):
+ $ all rtLiftAgreementCodes l -> rtLiftApp k r s l -> rtLiftAgrees k r s $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc ptsLiftAppCertified (sylc rtLiftAgreementPrefix anl (syl (syl (syl anl anr) anr) @ syl anr anrr)) (sylc rtLiftAgreementPrefix anl (syl (syl (syl (syl id anr) anr) anr) @ syl anr anrr)));
+theorem rtLiftAgreementRule (k r s l: nat):
+ $ all rtLiftAgreementCodes l -> rtLiftRule k r s l -> rtLiftAgrees k r s $ =
+ '(eord (a1i rtLiftAgreementU) @ eord (a1i rtLiftAgreementLo) @ eord (a1i rtLiftAgreementHi) @
+   eord rtLiftAgreementPi @ eord rtLiftAgreementLam rtLiftAgreementApp);
+theorem rtLiftAgreementStep (j l: nat):
+ $ all rtLiftAgreementCodes l -> (j, l) e. rtLiftSteps -> j e. rtLiftAgreementCodes $ =
+ '(syl6ibr rtLiftAgreementMember @ syl5bi rtLiftRawStep rtLiftAgreementRule);
+pub theorem rtLiftRawAgreement (k r s: nat) {.j .l: nat}:
+ $ rtLifted k r s -> ptsLifted k (rtRaw r) (rtRaw s) $ =
+ '(syl (bi1i rtLiftAgreementRecord) @ !! proofDerivableInvariant j l rtLiftAgreementStep);
+
+@_ def rtLiftScopedResult (n k r s: nat): wff = $ rtFormed (suc n) s /\ rtLifted k r s $;
+@_ def rtLiftScopedOutput (n k r .s: nat): wff = $ E. s rtLiftScopedResult n k r s $;
+@_ def rtLiftScopedTotal (n r .k: nat): wff = $ A. k rtLiftScopedOutput n k r $;
+@_ def rtLiftScopedCodes (.j: nat): set = $ {j | rtLiftScopedTotal (fst j) (snd j)} $;
+pub theorem rtLiftScopedWitness (n k r s: nat) {.z: nat}:
+ $ rtLiftScopedResult n k r s -> rtLiftScopedOutput n k r $ =
+ '(!! iexe z @ rtLiftScopedResulteqd eqidd eqidd eqidd id);
+pub theorem rtLiftScopedAt (n k r: nat) {.z: nat}:
+ $ rtLiftScopedTotal n r -> rtLiftScopedOutput n k r $ =
+ '(!! eale z @ rtLiftScopedOutputeqd eqidd id eqidd);
+pub theorem rtLiftUniverseScoped (n i: nat) {.k: nat}:
+ $ rtLiftScopedTotal n (rtU i) $ =
+ '(!! ax_gen k @ rtLiftScopedWitness @ iani rtUniverse rtLiftUniverse);
+theorem rtLiftVariableLowScoped (n k i: nat):
+ $ i < n -> i < k -> rtLiftScopedOutput n k (rtV i) $ =
+ '(exp @ syl rtLiftScopedWitness @ iand
+   (syl rtVariable @ syl (mpi lesucid ltletr) anl) (syl rtLiftLow anr));
+theorem rtLiftVariableHighScoped (n k i: nat):
+ $ i < n -> k <= i -> rtLiftScopedOutput n k (rtV i) $ =
+ '(exp @ syl rtLiftScopedWitness @ iand
+   (syl rtVariable @ syl (bi1i ltsuc) anl) (syl rtLiftHigh anr));
+pub theorem rtLiftVariableScoped (n i: nat) {.k: nat}:
+ $ i < n -> rtLiftScopedTotal n (rtV i) $ =
+ '(!! iald k @ mpd (a1i ltorle) @ eord rtLiftVariableLowScoped rtLiftVariableHighScoped);
+theorem rtLiftPiResults (n k a b d e D E: nat):
+ $ (rtLiftScopedResult (n) (k) d D /\ rtLiftScopedResult (suc n) (suc k) e E) -> rtLiftScopedOutput n k (rtPi a b d e) $ =
+ '(syl rtLiftScopedWitness @ iand (sylc rtProduct (syl anl (syl id anl)) (syl anl anr)) (sylc rtLiftPiCertified (syl anr (syl id anl)) (syl anr anr)));
+theorem rtLiftPiOutputs (n k a b d e: nat) {.D .E: nat}:
+ $ rtLiftScopedOutput (n) (k) d -> rtLiftScopedOutput (suc n) (suc k) e -> rtLiftScopedOutput n k (rtPi a b d e) $ =
+ '(!! eex D @ !! eexd E @ exp rtLiftPiResults);
+pub theorem rtLiftPiScoped (n a b d e: nat) {.k: nat}:
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal n (rtPi a b d e) $ =
+ '(exp @ !! iald k @ sylc rtLiftPiOutputs (syl rtLiftScopedAt (syl id anl)) (syl rtLiftScopedAt anr));
+theorem rtLiftLamResults (n k a b d e f D E F: nat):
+ $ ((rtLiftScopedResult (n) (k) d D /\ rtLiftScopedResult (suc n) (suc k) e E) /\ rtLiftScopedResult (suc n) (suc k) f F) -> rtLiftScopedOutput n k (rtLam a b d e f) $ =
+ '(syl rtLiftScopedWitness @ iand (mpd (syl anl anr) (sylc rtAbstraction (syl anl (syl (syl id anl) anl)) (syl anl (syl anr anl)))) (mpd (syl anr anr) (sylc rtLiftLamCertified (syl anr (syl (syl id anl) anl)) (syl anr (syl anr anl)))));
+theorem rtLiftLamOutputs (n k a b d e f: nat) {.D .E .F: nat}:
+ $ rtLiftScopedOutput (n) (k) d -> rtLiftScopedOutput (suc n) (suc k) e -> rtLiftScopedOutput (suc n) (suc k) f -> rtLiftScopedOutput n k (rtLam a b d e f) $ =
+ '(!! eex D @ !! eexd E @ exp @ !! eexd F @ exp rtLiftLamResults);
+pub theorem rtLiftLamScoped (n a b d e f: nat) {.k: nat}:
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal (suc n) f -> rtLiftScopedTotal n (rtLam a b d e f) $ =
+ '(exp @ exp @ !! iald k @ mpd (syl rtLiftScopedAt anr) (sylc rtLiftLamOutputs (syl rtLiftScopedAt (syl (syl id anl) anl)) (syl rtLiftScopedAt (syl anr anl))));
+theorem rtLiftAppResults (n k a b d e f x D E F X: nat):
+ $ (((rtLiftScopedResult (n) (k) d D /\ rtLiftScopedResult (suc n) (suc k) e E) /\ rtLiftScopedResult (n) (k) f F) /\ rtLiftScopedResult (n) (k) x X) -> rtLiftScopedOutput n k (rtApp a b d e f x) $ =
+ '(syl rtLiftScopedWitness @ iand (mpd (syl anl anr) (mpd (syl anl (syl anr anl)) (sylc rtApplication (syl anl (syl (syl (syl id anl) anl) anl)) (syl anl (syl (syl anr anl) anl))))) (mpd (syl anr anr) (mpd (syl anr (syl anr anl)) (sylc rtLiftAppCertified (syl anr (syl (syl (syl id anl) anl) anl)) (syl anr (syl (syl anr anl) anl))))));
+theorem rtLiftAppOutputs (n k a b d e f x: nat) {.D .E .F .X: nat}:
+ $ rtLiftScopedOutput (n) (k) d -> rtLiftScopedOutput (suc n) (suc k) e -> rtLiftScopedOutput (n) (k) f -> rtLiftScopedOutput (n) (k) x -> rtLiftScopedOutput n k (rtApp a b d e f x) $ =
+ '(!! eex D @ !! eexd E @ exp @ !! eexd F @ exp @ !! eexd X @ exp rtLiftAppResults);
+pub theorem rtLiftAppScoped (n a b d e f x: nat) {.k: nat}:
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal (n) f -> rtLiftScopedTotal (n) x -> rtLiftScopedTotal n (rtApp a b d e f x) $ =
+ '(exp @ exp @ exp @ !! iald k @ mpd (syl rtLiftScopedAt anr) (mpd (syl rtLiftScopedAt (syl anr anl)) (sylc rtLiftAppOutputs (syl rtLiftScopedAt (syl (syl (syl id anl) anl) anl)) (syl rtLiftScopedAt (syl (syl anr anl) anl)))));
+theorem rtLiftScopedMember (j: nat) {.z: nat}:
+ $ j e. rtLiftScopedCodes <-> rtLiftScopedTotal (fst j) (snd j) $ =
+ '(!! elabe z @ rtLiftScopedTotaleqd fsteq sndeq);
+theorem rtLiftScopedPair (n r: nat):
+ $ (n, r) e. rtLiftScopedCodes <-> rtLiftScopedTotal n r $ =
+ '(bitr rtLiftScopedMember (rtLiftScopedTotaleq fstpr sndpr));
+theorem rtLiftScopedPrefix (n r l: nat):
+ $ all rtLiftScopedCodes l -> (n, r) IN l -> rtLiftScopedTotal n r $ =
+ '(syl6ib rtLiftScopedPair elall);
+theorem rtLiftScopeU (n r: nat): $ rtURule r -> rtLiftScopedTotal n r $ =
+ '(mpbird (rtLiftScopedTotaleqd eqidd id) (a1i rtLiftUniverseScoped));
+theorem rtLiftScopeV (n r: nat): $ rtVRule n r -> rtLiftScopedTotal n r $ =
+ '(mpbird (rtLiftScopedTotaleqd eqidd anl) (syl rtLiftVariableScoped anr));
+theorem rtLiftScopePi (n r l: nat):
+ $ all rtLiftScopedCodes l -> rtPiRule n r l -> rtLiftScopedTotal n r $ =
+ '(exp @ mpbird (rtLiftScopedTotaleqd eqidd anrl) @ sylc rtLiftPiScoped (sylc rtLiftScopedPrefix anl (syl anl anrr)) (sylc rtLiftScopedPrefix anl (syl (syl id anr) anrr)));
+theorem rtLiftScopeLam (n r l: nat):
+ $ all rtLiftScopedCodes l -> rtLamRule n r l -> rtLiftScopedTotal n r $ =
+ '(exp @ mpbird (rtLiftScopedTotaleqd eqidd anrl) @ mpd (sylc rtLiftScopedPrefix anl (syl (syl (syl id anr) anr) anrr)) (sylc rtLiftLamScoped (sylc rtLiftScopedPrefix anl (syl anl anrr)) (sylc rtLiftScopedPrefix anl (syl (syl anl anr) anrr))));
+theorem rtLiftScopeApp (n r l: nat):
+ $ all rtLiftScopedCodes l -> rtAppRule n r l -> rtLiftScopedTotal n r $ =
+ '(exp @ mpbird (rtLiftScopedTotaleqd eqidd anrl) @ mpd (sylc rtLiftScopedPrefix anl (syl (syl (syl (syl id anr) anr) anr) anrr)) (mpd (sylc rtLiftScopedPrefix anl (syl (syl (syl anl anr) anr) anrr)) (sylc rtLiftAppScoped (sylc rtLiftScopedPrefix anl (syl anl anrr)) (sylc rtLiftScopedPrefix anl (syl (syl anl anr) anrr)))));
+theorem rtLiftScopeRule (n r l: nat):
+ $ all rtLiftScopedCodes l -> rtRule n r l -> rtLiftScopedTotal n r $ =
+ '(eord (a1i rtLiftScopeU) @ eord (a1i rtLiftScopeV) @
+   eord rtLiftScopePi @ eord rtLiftScopeLam rtLiftScopeApp);
+theorem rtLiftScopeStep (j l: nat):
+ $ all rtLiftScopedCodes l -> (j, l) e. rtSteps -> j e. rtLiftScopedCodes $ =
+ '(syl6ibr rtLiftScopedMember @ syl5bi rtRawStep rtLiftScopeRule);
+pub theorem rtFormedLiftTotal (n r: nat) {.j .l: nat}: $ rtFormed n r -> rtLiftScopedTotal n r $ =
+ '(syl (bi1i rtLiftScopedPair) @ !! proofDerivableInvariant j l rtLiftScopeStep);
+pub theorem rtFormedLiftOutput (n r k: nat): $ rtFormed n r -> rtLiftScopedOutput n k r $ =
+ '(syl rtLiftScopedAt rtFormedLiftTotal);

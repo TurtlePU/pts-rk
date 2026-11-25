@@ -1,0 +1,133 @@
+-- Exact arithmetic finite-derivation graph of literal MM0 red: rr,rt,rb,ra,rp,rl.
+-- Independent from source paths. No new axiom or semantic preservation premise.
+import "PTSForwardPaths.mm1";
+
+@_ def mm0RedTransCase (M N l .K: nat): wff =
+ $ E. K ((M, K) IN l /\ (K, N) IN l) $;
+@_ def mm0RedAppCase (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    ((ptsFirst M, ptsFirst N) IN l /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def mm0RedPiCase (M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    ((ptsFirst M, ptsFirst N) IN l /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def mm0RedLamCase (M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    ((ptsFirst M, ptsFirst N) IN l /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def mm0RedRule (M N l: nat): wff =
+ $ M = N \/ (mm0RedTransCase M N l \/ (ptsBetaRoot M N \/
+   (mm0RedAppCase M N l \/ (mm0RedPiCase M N l \/ mm0RedLamCase M N l)))) $;
+@_ def mm0RedSteps (.e: nat): set =
+ $ {e | mm0RedRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def mm0Red (M N: nat): wff = $ proofDerivable mm0RedSteps (M, N) $;
+pub theorem mm0RedRR (M l: nat): $ mm0RedRule M M l $ = '(orl eqid);
+pub theorem mm0RedRT (M K N l: nat) {.k: nat}:
+ $ (M, K) IN l /\ (K, N) IN l -> mm0RedRule M N l $ =
+ '(syl orr @ syl orl @ !! iexe k @
+   aneqd (lmemeq1d @ preq2d id) (lmemeq1d @ preq1d id));
+pub theorem mm0RedRB (A f x N l: nat):
+ $ ptsSubstituted 0 x f N -> mm0RedRule (ptsApp (ptsLam A f) x) N l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom @ ptsLameq
+     (eqtr (ptsFirsteq ptsFirstApp) ptsFirstLam)
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam))
+   (bi2i @ ptsSubstitutedeq eqid ptsSecondApp
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam) eqid));
+pub theorem mm0RedRA (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> mm0RedRule (ptsApp A B) (ptsApp C D) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstApp ptsFirstApp)
+     (lmemeq1 @ preq ptsSecondApp ptsSecondApp)));
+pub theorem mm0RedRP (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> mm0RedRule (ptsPi A B) (ptsPi C D) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstPi ptsFirstPi)
+     (lmemeq1 @ preq ptsSecondPi ptsSecondPi)));
+pub theorem mm0RedRL (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> mm0RedRule (ptsLam A B) (ptsLam C D) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstLam ptsFirstLam)
+     (lmemeq1 @ preq ptsSecondLam ptsSecondLam)));
+pub theorem mm0RedStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. mm0RedSteps <-> mm0RedRule M N l $ =
+ '(bitr (!! elabe e @ mm0RedRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (mm0RedRuleeq (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem mm0RedExtend (M N l: nat):
+ $ mm0RedRule M N l -> proofTrace mm0RedSteps l -> proofTrace mm0RedSteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0RedStep) anr);
+pub theorem mm0RedAccept (M N l: nat) {.k: nat}:
+ $ proofTrace mm0RedSteps l -> (M, N) IN l -> mm0Red M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem mm0RedRefl (M: nat): $ mm0Red M M $ =
+ '(mm0RedAccept (mm0RedExtend mm0RedRR proofTrace0) lmemconsid);
+pub theorem mm0RedBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> mm0Red (ptsApp (ptsLam A f) x) N $ =
+ '(mpd (a1i lmemconsid) @ syl mm0RedAccept @
+   mpd (a1i proofTrace0) @ syl mm0RedExtend mm0RedRB);
+pub theorem mm0RedMonotone (M N l r: nat) {.K: nat}:
+ $ lmems l C_ lmems r -> mm0RedRule M N l -> mm0RedRule M N r $ =
+ '(orim2d @ orimd (!! eximd K @ animd ssel ssel) @ orim2d @
+   orimd (anim2d @ anim2d @ animd ssel ssel) @
+   orimd (anim2d @ anim2d @ animd ssel ssel)
+   (anim2d @ anim2d @ animd ssel ssel));
+theorem mm0RedRawStep (j l: nat):
+ $ (j, l) e. mm0RedSteps <-> mm0RedRule (fst j) (snd j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) mm0RedStep);
+theorem mm0RedStepAppend (j l r: nat):
+ $ (j, l) e. mm0RedSteps -> (j, l ++ r) e. mm0RedSteps $ =
+ '(sylibr mm0RedRawStep @ syl (mm0RedMonotone pathAppendSubset) @ bi1i mm0RedRawStep);
+theorem mm0RedTraceAppendStep (a l r: nat):
+ $ (proofTrace mm0RedSteps l -> proofTrace mm0RedSteps r -> proofTrace mm0RedSteps (l ++ r)) ->
+   proofTrace mm0RedSteps (a : l) -> proofTrace mm0RedSteps r ->
+   proofTrace mm0RedSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl mm0RedStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem mm0RedTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace mm0RedSteps l -> proofTrace mm0RedSteps r -> proofTrace mm0RedSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'mm0RedTraceAppendStep);
+theorem mm0RedTransTraces (M K N l r: nat):
+ $ (proofTrace mm0RedSteps l /\ (M, K) IN l) /\
+   (proofTrace mm0RedSteps r /\ (K, N) IN r) -> mm0Red M N $ =
+ '(mpd (a1i lmemconsid) @ syl mm0RedAccept @ sylc mm0RedExtend
+   (syl mm0RedRT @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc mm0RedTraceAppend anll anrl));
+pub theorem mm0RedTrans (M K N: nat) {.l .r: nat}:
+ $ mm0Red M K -> mm0Red K N -> mm0Red M N $ =
+ '(!! eex l @ !! eexd r @ exp mm0RedTransTraces);
+theorem mm0RedAppTraces (A B C D l r: nat):
+ $ (proofTrace mm0RedSteps l /\ (A, C) IN l) /\
+   (proofTrace mm0RedSteps r /\ (B, D) IN r) -> mm0Red (ptsApp A B) (ptsApp C D) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0RedAccept @ sylc mm0RedExtend
+   (syl mm0RedRA @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc mm0RedTraceAppend anll anrl));
+pub theorem mm0RedApp (A B C D: nat) {.l .r: nat}:
+ $ mm0Red A C -> mm0Red B D -> mm0Red (ptsApp A B) (ptsApp C D) $ =
+ '(!! eex l @ !! eexd r @ exp mm0RedAppTraces);
+theorem mm0RedPiTraces (A B C D l r: nat):
+ $ (proofTrace mm0RedSteps l /\ (A, C) IN l) /\
+   (proofTrace mm0RedSteps r /\ (B, D) IN r) -> mm0Red (ptsPi A B) (ptsPi C D) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0RedAccept @ sylc mm0RedExtend
+   (syl mm0RedRP @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc mm0RedTraceAppend anll anrl));
+pub theorem mm0RedPi (A B C D: nat) {.l .r: nat}:
+ $ mm0Red A C -> mm0Red B D -> mm0Red (ptsPi A B) (ptsPi C D) $ =
+ '(!! eex l @ !! eexd r @ exp mm0RedPiTraces);
+theorem mm0RedLamTraces (A B C D l r: nat):
+ $ (proofTrace mm0RedSteps l /\ (A, C) IN l) /\
+   (proofTrace mm0RedSteps r /\ (B, D) IN r) -> mm0Red (ptsLam A B) (ptsLam C D) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0RedAccept @ sylc mm0RedExtend
+   (syl mm0RedRL @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc mm0RedTraceAppend anll anrl));
+pub theorem mm0RedLam (A B C D: nat) {.l .r: nat}:
+ $ mm0Red A C -> mm0Red B D -> mm0Red (ptsLam A B) (ptsLam C D) $ =
+ '(!! eex l @ !! eexd r @ exp mm0RedLamTraces);

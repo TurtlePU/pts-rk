@@ -1,0 +1,37 @@
+-- Actual classifier-code representations for primitive code leaves and lookup.
+-- The application branch is constructed separately from explicit K metadata.
+import "MM0CompilationSourceClosure.mm1";
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ACTypeRepresented) 'mm0ACTypeRepresentedeqd);
+@_ def mm0ACClassifierRepresented (G r: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G (mm0ACClassifier r) $;
+pub theorem mm0ACExactTypeRepresentation (G A a c: nat):
+ $ mm0ACTypeCode G A a c -> mm0ACTypeRepresentation G A a c $ =
+ '(iand anl @ iand
+   (mpbid (ptsPatheqd eqidd anrl) (a1i ptsPathRefl))
+   (mpbird (ptsEquivalentAteqd eqidd anrr eqidd)
+     (a1i @ ptsEquivalentAtRefl ptsScopeUniverseWitness)));
+theorem acExactTypeCodeAt (G A a: nat) {.c: nat}:
+ $ mm0ACTypeCodeAt G A a -> mm0ACTypeRepresentedAt G A a $ =
+ '(!! eex c @ syl mm0ACTypeRepresentationWitness mm0ACExactTypeRepresentation);
+pub theorem mm0ACExactTypeCodeRepresentation (G A: nat) {.a: nat}:
+ $ mm0ACTypeCoded G A -> mm0ACTypeRepresented G A $ =
+ '(!! eex a @ syl mm0ACTypeRepresentationRank acExactTypeCodeAt);
+pub theorem mm0ACCompilerLeafClassifierRepresentation (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACTypeRepresented G A $ =
+ '(syl mm0ACExactTypeCodeRepresentation mm0ACCompilerClassifierCode);
+pub theorem mm0ACUniverseClassifierRepresentation (G i: nat):
+ $ mm0ACClassifierRepresented G (mm0ACUniverse i) $ =
+ '(a1i @ mpbir (mm0ACTypeRepresentedeq eqid mm0ACUniverseClassifier) @
+   mm0ACTypeRepresentationRank @ mm0ACTypeRepresentationWitness @
+   mm0ACExactTypeRepresentation mm0ACUniverseTypeCode);
+pub theorem mm0ACAtomClassifierRepresentation (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACClassifierRepresented G (mm0ACAtom M A) $ =
+ '(a1d @ mpbird (mm0ACTypeRepresentedeqd eqidd (a1i mm0ACAtomClassifier))
+   mm0ACCompilerLeafClassifierRepresentation);
+pub theorem mm0ACVariableClassifierRepresentation (G i A: nat):
+ $ ptsLookup G i A -> mm0ACClassifierRepresented G (mm0ACVariable i A) $ =
+ '(exp @ mpbird (mm0ACTypeRepresentedeqd eqidd (a1i mm0ACVariableClassifier))
+   (sylc mm0ACLookupTypeCode anr anl));

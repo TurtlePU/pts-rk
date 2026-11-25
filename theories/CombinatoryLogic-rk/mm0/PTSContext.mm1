@@ -1,0 +1,89 @@
+-- Context codes retain each declaration at its own earlier scope.
+-- Context scoping is not the stronger well-formed-typing condition.
+-- Lookup repeats the original shift at every enclosing declaration.
+import "PTSEquivalence.mm1";
+
+@_ def ptsContextEntries (.e: nat): set =
+ $ {e | ptsScoped (len (snd e)) (fst e)} $;
+@_ def ptsContext (G: nat): wff = $ all ptsContextEntries (proofEdges G) $;
+@_ def ptsContextOf (j: nat): nat = $ fst j $;
+@_ def ptsSubjectOf (j: nat): nat = $ fst (snd j) $;
+@_ def ptsTypeOf (j: nat): nat = $ snd (snd j) $;
+pub theorem ptsContextProjection (G M A: nat):
+ $ ptsContextOf (ptsJudgment G M A) = G $ = 'fstpr;
+pub theorem ptsSubjectProjection (G M A: nat):
+ $ ptsSubjectOf (ptsJudgment G M A) = M $ = '(eqtr (fsteq sndpr) fstpr);
+pub theorem ptsTypeProjection (G M A: nat):
+ $ ptsTypeOf (ptsJudgment G M A) = A $ = '(eqtr (sndeq sndpr) sndpr);
+
+pub theorem ptsContextEntry (A G: nat) {.e: nat}:
+ $ (A, G) e. ptsContextEntries <-> ptsScoped (len G) A $ =
+ '(bitr (!! elabe e @ ptsScopedeqd (leneqd sndeq) fsteq)
+   (ptsScopedeq (leneq sndpr) fstpr));
+pub theorem ptsContextEmpty: $ ptsContext 0 $ =
+ '(mpbir (alleq2 proofEdges0) all0);
+pub theorem ptsContextCons (A G: nat):
+ $ ptsContext (A : G) <-> ptsScoped (len G) A /\ ptsContext G $ =
+ '(bitr (alleq2 proofEdgesS) @ bitr allS @ aneq1i ptsContextEntry);
+pub theorem ptsContextExtend (A G: nat):
+ $ ptsScoped (len G) A -> ptsContext G -> ptsContext (A : G) $ =
+ '(exp @ bi2i ptsContextCons);
+
+@_ def ptsLookupZeroCase (G i A: nat): wff =
+ $ G = ptsHead G : ptsTail G /\ (i = 0 /\ ptsLifted 0 (ptsHead G) A) $;
+@_ def ptsLookupTail (G i A l .B: nat): wff =
+ $ E. B (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) $;
+@_ def ptsLookupSuccCase (G i A l: nat): wff =
+ $ G = ptsHead G : ptsTail G /\
+   (i = suc (i - 1) /\ ptsLookupTail G i A l) $;
+@_ def ptsLookupRule (G i A l: nat): wff =
+ $ ptsLookupZeroCase G i A \/ ptsLookupSuccCase G i A l $;
+@_ def ptsLookupSteps (.e: nat): set =
+ $ {e | ptsLookupRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+@_ def ptsLookup (G i A: nat): wff =
+ $ proofDerivable ptsLookupSteps (ptsJudgment G i A) $;
+
+pub theorem ptsLookupZeroRule (G A B l: nat):
+ $ ptsLifted 0 A B -> ptsLookupRule (A : G) 0 B l $ =
+ '(syl orl @ iand (a1i @ eqcom @ conseq ptsHeadCons ptsTailCons) @
+   iand (a1i eqid) (bi2i @ ptsLiftedeq eqid ptsHeadCons eqid));
+theorem lookupTailWitness (G A i B C l: nat) {.b: nat}:
+ $ ptsJudgment G i B IN l /\ ptsLifted 0 B C ->
+   ptsLookupTail (A : G) (suc i) C l $ =
+ '(syl (!! iexe b @ aneqd (lmemeq1d @ ptsJudgmenteqd eqidd eqidd id)
+     (ptsLiftedeqd eqidd id eqidd)) @
+   iand (sylibr (lmemeq1 @ ptsJudgmenteq ptsTailCons sucsub1 eqid) anl) anr);
+pub theorem ptsLookupSuccRule (G A i B C l: nat):
+ $ ptsJudgment G i B IN l /\ ptsLifted 0 B C ->
+   ptsLookupRule (A : G) (suc i) C l $ =
+ '(syl orr @ iand (a1i @ eqcom @ conseq ptsHeadCons ptsTailCons) @
+   iand (a1i @ eqcom @ suceq sucsub1) lookupTailWitness);
+pub theorem ptsLookupStep (G i A l: nat) {.e: nat}:
+ $ (ptsJudgment G i A, l) e. ptsLookupSteps <-> ptsLookupRule G i A l $ =
+ '(bitr (!! elabe e @ ptsLookupRuleeqd
+     (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq)
+     (ptsTypeOfeqd fsteq) sndeq)
+   (ptsLookupRuleeq
+     (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+     (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+     (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem ptsLookupExtend (G i A l: nat):
+ $ ptsLookupRule G i A l -> proofTrace ptsLookupSteps l ->
+   proofTrace ptsLookupSteps (ptsJudgment G i A : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsLookupStep) anr);
+pub theorem ptsLookupAccept (G i A l: nat) {.k: nat}:
+ $ proofTrace ptsLookupSteps l -> ptsJudgment G i A IN l -> ptsLookup G i A $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsLookupZero (G A B: nat):
+ $ ptsLifted 0 A B -> ptsLookup (A : G) 0 B $ =
+ '(mpd (a1i lmemconsid) @ syl ptsLookupAccept @
+   mpd (a1i proofTrace0) @ syl ptsLookupExtend ptsLookupZeroRule);
+theorem lookupSuccTrace (G A i B C l: nat):
+ $ (proofTrace ptsLookupSteps l /\ ptsJudgment G i B IN l) /\
+   ptsLifted 0 B C -> ptsLookup (A : G) (suc i) C $ =
+ '(mpd (a1i lmemconsid) @ syl ptsLookupAccept @ sylc ptsLookupExtend
+   (syl ptsLookupSuccRule @ iand anlr anr) anll);
+pub theorem ptsLookupSucc (G A i B C: nat) {.l: nat}:
+ $ ptsLookup G i B -> ptsLifted 0 B C -> ptsLookup (A : G) (suc i) C $ =
+ '(!! eex l @ exp lookupSuccTrace);

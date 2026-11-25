@@ -32,6 +32,7 @@ extract_agda() {
 }
 extract_agda "$note_dir/agda/Combinatory.agda" HEADSIGNATURE agda-signature
 extract_agda "$note_dir/agda/Combinatory.agda" APPSIGNATURE agda-application
+extract_agda "$note_dir/agda/CombinatorySLogical.agda" APPLYS agda-apply-s
 extract_agda "$note_dir/agda/BinderFreeCore.agda" BINDERFREEAPPLY agda-binderfree-apply
 extract_agda "$note_dir/agda/BinderFreeQuotient.agda" BINDERFREEQUOTIENT agda-binderfree-quotient
 extract_agda "$note_dir/agda/SKCanonical.agda" SKCANONICAL agda-sk-canonical
@@ -41,16 +42,19 @@ extract_agda "$note_dir/agda/CanonicalAlgebra.agda" CANONICALALGEBRA agda-canoni
 extract_agda "$note_dir/agda/NormalizedSubstitution.agda" NORMALSUBCARRIER agda-normal-sub-carrier
 extract_agda "$note_dir/agda/NormalizedFamilies.agda" NORMALFAMILIES agda-normal-families
 extract_agda "$note_dir/agda/NormalizedContexts.agda" NORMALCONTEXTS agda-normal-contexts
+extract_agda "$note_dir/agda/NormalizedNaturalModel.agda" NORMALMODEL agda-normal-model
+extract_agda "$note_dir/agda/NormalizedNaturalModel.agda" NORMALMODELAPP agda-normal-model-app
+extract_agda "$note_dir/agda/NormalizedModelCoherence.agda" NORMALAPCERTIFICATE agda-normal-ap-certificate
+extract_agda "$note_dir/agda/IdentitySubstitutionInterpretation.agda" IDENTITYGRAPHTOTALITY agda-identity-graph
+extract_agda "$note_dir/agda/IdentityQuotientInterpretation.agda" QUOTIENTTOTALITY agda-identity-quotient
+extract_agda "$note_dir/agda/UniverseQuotientInterpretation.agda" UNIVERSEQUOTIENTTOTALITY agda-universe-quotient
+extract_agda "$note_dir/agda/RawContextualApplication.agda" CONTEXTUALTYPEPRESERVATION agda-contextual-type
+extract_agda "$note_dir/agda/NominalContextualApplication.agda" CONTEXTUALBETASND agda-contextual-beta-snd
 extract_agda "$note_dir/agda/NormalizedProducts.agda" NORMALAPPLICATION agda-normal-application
 extract_agda "$note_dir/agda/NativeBidirectional.agda" NATIVEINFERENCE agda-native-inference
-extract_agda "$note_dir/agda/Exact.agda" EXACT agda-exact
-extract_agda "$note_dir/agda/NormalForms.agda" NORMALIIR agda-normal-iir
 extract_agda "$note_dir/agda/NormalForms.agda" NORMALFAMILY agda-normal-family
-extract_agda "$note_dir/agda/TypedNormalFibres.agda" TYPEDNORMALFIBRE agda-typed-normal
 extract_agda "$note_dir/agda/FiniteApplication.agda" FINITEAPPLICATIONTYPE agda-finite-result
 extract_agda "$note_dir/agda/FiniteTrace.agda" FINITEWALK agda-finite-walk
-extract_agda "$note_dir/agda/TypedApplication.agda" TYPEDAPPLICATION agda-typed-apply
-extract_agda "$note_dir/agda/ChurchFinite.agda" CHURCHMACHINE agda-church-machine
 extract_agda "$note_dir/agda/FragmentModelSoundness.agda" " FRAGMENTMODELINPUT" agda-model-input
 extract_agda "$note_dir/agda/FragmentModelSoundness.agda" " FRAGMENTMODELSOUNDNESS" agda-model-soundness
 shasum -a 256 "$note_dir"/agda/*.agda > "$build_dir/agda-source-sha256.txt"
@@ -61,8 +65,9 @@ for input in markdown.cls markdown.sty markdown verified-badges.sty badges; do
 done
 for proof in Core.v Presentation.v FiniteBasis.v Hilbert.v ProductCatalogue.v \
   IdentityCatalogue.v ConstantCatalogue.v SubstitutionCatalogue.v CatalogueHilbert.v \
-  CatalogueEconomy.v CatalogueShapes.v ContextualHilbert.v ContextualSubstitution.v \
-  ProductExposure.v HilbertAbstraction.v HilbertReplay.v \
+  CatalogueEconomy.v CatalogueCompact.v MM0Compact.v MM0ArithmeticTyping.v HilbertFamily.v CatalogueShapes.v ContextualHilbert.v ContextualSubstitution.v \
+  ProductExposure.v HilbertAbstraction.v HilbertReplay.v HilbertProductGeneration.v HilbertRegularity.v \
+  HilbertApplicativeTyping.v CatalogueFreshening.v \
   QuantitativeNormalization.v FiniteNormalForms.v GroundHorn.v SK.v KnuthBounds.v \
   ChurchFinite.v GroundHornConsistency.v FiniteHorn.v HilbertGrounding.v \
   FiniteModelBoundary.v NativeCanonicity.v FiniteHornChurch.v \

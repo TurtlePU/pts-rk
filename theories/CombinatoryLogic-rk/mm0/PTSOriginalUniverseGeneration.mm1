@@ -1,0 +1,57 @@
+-- Generation of the exact universe classifier through arbitrary conversions.
+import "PTSUniverseConversion.mm1";
+@_ def ptsUniverseGeneration (G M A: nat): wff =
+ $ M = ptsU (ptsFirst M) -> ptsEquivalentAt (len G) (ptsU 0) A $;
+@_ def ptsUniverseGenerationCodes (.j: nat): set =
+ $ {j | ptsUniverseGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem universeGenerationMember (j: nat) {.r: nat}:
+ $ j e. ptsUniverseGenerationCodes <-> ptsUniverseGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsUniverseGenerationeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem universeGenerationPair (G M A: nat):
+ $ ptsJudgment G M A e. ptsUniverseGenerationCodes <-> ptsUniverseGeneration G M A $ =
+ '(bitr universeGenerationMember @ ptsUniverseGenerationeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem universeGenerationPrefix (G M A l: nat):
+ $ all ptsUniverseGenerationCodes l -> ptsJudgment G M A IN l -> ptsUniverseGeneration G M A $ =
+ '(syl6ib universeGenerationPair elall);
+theorem universeGenerationUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsUniverseGeneration G M A $ =
+ '(a1d @ mpbird (ptsEquivalentAteqd eqidd eqidd anr)
+   (a1i @ ptsEquivalentAtRefl ptsScopeUniverseWitness));
+theorem universeGenerationVariable (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsUniverseGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotV) @ eqtrd (eqcomd anr) anll);
+theorem universeGenerationProduct (G M A l: nat):
+ $ ptsOriginalProduct G M A l -> ptsUniverseGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotPi) @ eqtrd (eqcomd anr) anll);
+theorem universeGenerationAbstraction (G M A l: nat):
+ $ ptsOriginalAbstraction G M A l -> ptsUniverseGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotLam) @ eqtrd (eqcomd anr) anll);
+theorem universeGenerationApplication (G M A l: nat):
+ $ ptsOriginalApplication G M A l -> ptsUniverseGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotApp) @ eqtrd (eqcomd anr) anll);
+theorem universeGenerationConvert (G M T A: nat):
+ $ ptsUniverseGeneration G M T -> ptsEquivalentAt (len G) T A -> ptsUniverseGeneration G M A $ =
+ '(exp @ exp @ sylc ptsEquivalentAtTrans (mpd anr anll) anlr);
+theorem universeGenerationConversionBody (G M A l T a: nat):
+ $ all ptsUniverseGenerationCodes l -> ptsConvBody G M A l T a -> ptsUniverseGeneration G M A $ =
+ '(exp @ sylc universeGenerationConvert (sylc universeGenerationPrefix anl anrl) (syl anrr anr));
+theorem universeGenerationConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsUniverseGenerationCodes l -> ptsOriginalConversion G M A l -> ptsUniverseGeneration G M A $ =
+ '(!! eexd T @ !! eexd a universeGenerationConversionBody);
+theorem universeGenerationRules (G M A l: nat):
+ $ all ptsUniverseGenerationCodes l -> ptsOriginalRules G M A l -> ptsUniverseGeneration G M A $ =
+ '(eord (a1i universeGenerationUniverse) @ eord (a1i universeGenerationVariable) @
+   eord (a1i universeGenerationProduct) @ eord (a1i universeGenerationAbstraction) @
+   eord (a1i universeGenerationApplication) universeGenerationConversion);
+theorem universeGenerationStep (j l: nat):
+ $ all ptsUniverseGenerationCodes l -> (j, l) e. ptsOriginalSteps -> j e. ptsUniverseGenerationCodes $ =
+ '(syl6ibr universeGenerationMember @ syl5 (sylbi originalRawStep anr) universeGenerationRules);
+pub theorem ptsOriginalUniverseGenerationInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsUniverseGeneration G M A $ =
+ '(sylib universeGenerationPair @ !! proofDerivableInvariant j l universeGenerationStep);
+pub theorem ptsOriginalUniverseGeneration (G i A: nat):
+ $ ptsOriginalTyped G (ptsU i) A -> ptsEquivalentAt (len G) (ptsU 0) A $ =
+ '(mpd (a1i @ eqcom @ ptsUeq ptsFirstU) ptsOriginalUniverseGenerationInvariant);
+pub theorem ptsOriginalUniverseSortUnique (G i a: nat):
+ $ ptsOriginalTyped G (ptsU i) (ptsU a) -> a = 0 $ =
+ '(eqcomd @ syl ptsUniverseConversionInjective ptsOriginalUniverseGeneration);

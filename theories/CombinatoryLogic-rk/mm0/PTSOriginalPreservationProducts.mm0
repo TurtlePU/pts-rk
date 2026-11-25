@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalProductGeneration.mm0";
+
+def ptsPreservationAt (M N G A: nat): wff =
+ $ (ptsOriginalTyped G M A /\ ptsWellFormed G) -> ptsOriginalTyped G N A $;
+
+def ptsPreservesTyping (M N .G .A: nat): wff = $ A. G A. A ptsPreservationAt M N G A $;
+
+theorem ptsPreservesProductLeft (D E B: nat):
+ $ ptsPreservesTyping D E -> ptsReduces D E -> ptsPreservesTyping (ptsPi D B) (ptsPi E B) $;
+
+theorem ptsPreservesProductRight (D B C: nat):
+ $ ptsPreservesTyping B C -> ptsPreservesTyping (ptsPi D B) (ptsPi D C) $;

@@ -1,0 +1,37 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompactPrograms.mm0";
+
+import "MM0CatalogueClassifierLeaves.mm0";
+
+def mm0K13Subject (a b c: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c)) $;
+
+def mm0K13Type (a: nat): nat = $ ptsPi (ptsU a) (ptsU 1) $;
+
+def mm0K13Body (M T a b c: nat): wff =
+ $ M = mm0K13Subject a b c /\ T = mm0K13Type a $;
+
+def mm0K13Schema2 (M T a b .c: nat): wff = $ E. c mm0K13Body M T a b c $;
+
+def mm0K13Schema1 (M T a .b: nat): wff = $ E. b mm0K13Schema2 M T a b $;
+
+def mm0K13Schema (M T .a: nat): wff = $ E. a mm0K13Schema1 M T a $;
+
+theorem mm0K13SchemaConstructor (a b c: nat):
+ $ mm0K13Schema (mm0K13Subject a b c) (mm0K13Type a) $;
+
+theorem mm0K13CompactTyping (M T: nat):
+ $ mm0K13Schema M T -> mm0Hilbert 1 M T $;
+
+theorem mm0K13ClassifierAxiom (a: nat):
+ $ mm0Ax (mm0K13Type a) (ptsU 1) $;
+
+theorem mm0K13Classifier (M T: nat):
+ $ mm0K13Schema M T -> mm0Ax T (ptsU 1) $;
+
+theorem mm0K13ClassifierLeaf (M T: nat):
+ $ mm0K13Schema M T -> mm0ClassifierLeaf T 1 $;
+
+theorem mm0K13CompactSorted (M T: nat):
+ $ mm0K13Schema M T -> mm0Hilbert 1 T (ptsU 1) $;

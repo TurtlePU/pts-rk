@@ -1,0 +1,70 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftSubBelow.mm0";
+
+def ptsSubComposeSquare (j k X Y M A B Z C W D: nat): wff =
+ $ (ptsSubstituted j Y M A /\ ptsSubstituted k X A B) /\
+   (ptsLifted j X Z /\ (ptsSubstituted (suc k) Z M C /\
+    (ptsSubstituted k X Y W /\ ptsSubstituted j W C D))) $;
+
+def ptsSubComposeAt (n X Y M j k A B Z C W D: nat): wff =
+ $ ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n)) ->
+   ptsSubComposeSquare j k X Y M A B Z C W D -> B = D $;
+
+def ptsSubCompose (M .n .X .Y .j .k .A .B .Z .C .W .D: nat): wff =
+ $ A. n A. X A. Y A. j A. k A. A A. B A. Z A. C A. W A. D
+   ptsSubComposeAt n X Y M j k A B Z C W D $;
+
+def ptsSubComposeCodes (.j: nat): set = $ {j | ptsSubCompose (snd j)} $;
+
+theorem ptsSubComposeUniverse (i: nat):
+ $ ptsSubCompose (ptsU i) $;
+
+def ptsComposeVariableFrame (n j k X Y i A B Z C W D: nat): wff =
+ $ ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n)) /\
+   ptsSubComposeSquare j k X Y (ptsV i) A B Z C W D $;
+
+def ptsComposeHighFrame (n j k X Y h A B Z C W D: nat): wff =
+ $ ptsComposeVariableFrame n j k X Y (suc h) A B Z C W D /\ j <= h $;
+
+theorem ptsSubComposeVariable (i: nat):
+ $ ptsSubCompose (ptsV i) $;
+
+def ptsComposeBinderSide (j Y A B C D W: nat): wff =
+ $ ptsSubstituted j Y A C /\ (ptsLifted 0 Y W /\ ptsSubstituted (suc j) W B D) $;
+
+def ptsComposeBinderExists (j Y A B C D .W: nat): wff =
+ $ E. W ptsComposeBinderSide j Y A B C D W $;
+
+def ptsComposeBinderFrame (n j k X Y Z W A B: nat): wff =
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) /\
+   (ptsLifted j X Z /\ ptsSubstituted k X Y W) $;
+
+theorem ptsSubComposePi (A B: nat):
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsPi A B) $;
+
+theorem ptsSubComposeLam (A B: nat):
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsLam A B) $;
+
+theorem ptsSubComposeApp (A B: nat):
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsApp A B) $;
+
+theorem ptsScopedSubCompose (n M: nat):
+ $ ptsScoped n M -> ptsSubCompose M $;
+
+theorem ptsSubstitutionComposition (m n M X Y j k A B Z C W D: nat):
+ $ ptsScoped m M -> ptsScoped n X -> ptsScoped (suc n) Y -> j <= k -> k <= n ->
+   ptsSubstituted j Y M A -> ptsSubstituted k X A B -> ptsLifted j X Z ->
+   ptsSubstituted (suc k) Z M C -> ptsSubstituted k X Y W -> ptsSubstituted j W C D -> B = D $;
+
+def ptsComposeCompletion (n M X Y j k A B Z C W: nat): wff =
+ $ ((ptsScoped (suc (suc n)) M /\ (ptsScoped n X /\ ptsScoped (suc n) Y)) /\
+    (j <= k /\ k <= n)) /\
+   ((ptsSubstituted j Y M A /\ ptsSubstituted k X A B) /\
+    (ptsLifted j X Z /\ (ptsSubstituted (suc k) Z M C /\ ptsSubstituted k X Y W))) $;
+
+theorem ptsSubstitutionCompositionComplete (n M X Y j k A B Z C W: nat):
+ $ ptsScoped (suc (suc n)) M -> ptsScoped n X -> ptsScoped (suc n) Y -> j <= k -> k <= n ->
+   ptsSubstituted j Y M A -> ptsSubstituted k X A B -> ptsLifted j X Z ->
+   ptsSubstituted (suc k) Z M C -> ptsSubstituted k X Y W -> ptsSubstituted j W C B $;

@@ -1,0 +1,56 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeViews.mm0";
+
+def mm0ACIFamily (a: nat): nat = $ ptsLam (ptsU a) (ptsPi (ptsV 0) (ptsV 1)) $;
+
+def mm0ACIFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU (max (suc a) a)) $;
+
+def mm0ACIFamilyCode (a: nat): nat = $ mm0ACAtom (mm0ACIFamily a) (mm0ACIFamilyType a) $;
+
+def mm0ACIHeadCode (a: nat): nat = $ mm0ACAtom (mm0OriginalI a) (mm0OriginalIType a) $;
+
+def mm0ACIdentity (a d: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) a) (mm0ACUniverse a) (mm0ACIFamilyCode a) (mm0ACIHeadCode a) d $;
+
+theorem mm0ACIFamilyAxiom (a: nat):
+ $ mm0Ax (mm0ACIFamily a) (mm0ACIFamilyType a) $;
+
+theorem mm0ACIHeadAxiom (a: nat):
+ $ mm0Ax (mm0OriginalI a) (mm0OriginalIType a) $;
+
+theorem mm0ACIFamilyFormed (G a: nat):
+ $ mm0ACFormed G (mm0ACIFamilyCode a) $;
+
+theorem mm0ACIHeadFormed (G a: nat):
+ $ mm0ACFormed G (mm0ACIHeadCode a) $;
+
+theorem mm0ACIFamilyScoped (n a: nat):
+ $ ptsScoped n (mm0ACIFamily a) $;
+
+theorem mm0ACIFamilyLift (a: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACIFamilyCode a)) (mm0ACIFamily a) $;
+
+theorem mm0ACIdentityGuards (G a d: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACIFamily a)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACIFamilyCode a))
+    (mm0ACClassifier (mm0ACIHeadCode a)) (mm0ACClassifier d) 0 (max (suc a) a) $;
+
+theorem mm0ACIdentityFormed (G a d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+    mm0ACFormed G (mm0ACIdentity a d) $;
+
+theorem mm0ACIdentitySubject (a d: nat):
+ $ mm0ACSubject (mm0ACIdentity a d) = ptsApp (mm0OriginalI a) (mm0ACSubject d) $;
+
+theorem mm0ACIdentityClassifier (a d: nat):
+ $ mm0ACClassifier (mm0ACIdentity a d) = ptsApp (mm0ACIFamily a) (mm0ACSubject d) $;
+
+theorem mm0ACIdentitySubjectBeta (a d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACSubject (mm0ACIdentity a d)) (ptsLam (mm0ACSubject d) (ptsV 0)) $;
+
+theorem mm0ACIdentityClassifierBeta (a d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACIdentity a d)) (ptsPi (mm0ACSubject d) D1) $;

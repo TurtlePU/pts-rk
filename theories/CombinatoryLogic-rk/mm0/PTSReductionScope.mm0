@@ -1,0 +1,42 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLookupTotality.mm0";
+
+def ptsReductionScopedAt (n M N: nat): wff =
+ $ ptsScoped n M -> ptsReducesAt n M N $;
+
+def ptsReductionScoped (M N .n: nat): wff =
+ $ A. n ptsReductionScopedAt n M N $;
+
+def ptsReductionScopedCodes (.j: nat): set =
+ $ {j | ptsReductionScoped (fst j) (snd j)} $;
+
+theorem ptsBetaScoped (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReductionScoped (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsReductionPiLeftScoped (A B C: nat):
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsPi A B) (ptsPi C B) $;
+
+theorem ptsReductionPiRightScoped (A B C: nat):
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsPi A B) (ptsPi A C) $;
+
+theorem ptsReductionLamLeftScoped (A B C: nat):
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsLam A B) (ptsLam C B) $;
+
+theorem ptsReductionLamRightScoped (A B C: nat):
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsLam A B) (ptsLam A C) $;
+
+theorem ptsReductionAppLeftScoped (A B C: nat):
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsApp A B) (ptsApp C B) $;
+
+theorem ptsReductionAppRightScoped (A B C: nat):
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsApp A B) (ptsApp A C) $;
+
+theorem ptsRawReductionScoped (M N: nat):
+ $ ptsReduces M N -> ptsReductionScoped M N $;
+
+theorem ptsRawReductionAt (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsReducesAt n M N $;
+
+theorem ptsRawReductionPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsScoped n N $;

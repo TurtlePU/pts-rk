@@ -1,0 +1,191 @@
+-- Actual S-code closure of the structural application bracket case.
+import "MM0CompilationSConstructor.mm1";
+import "MM0SInputTyping.mm1";
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ACApplicationData) 'mm0ACApplicationDataeqd);
+do ((register-eqd 'mm0ACBracketResult) 'mm0ACBracketResulteqd);
+do ((register-eqd 'mm0ACBracketAt) 'mm0ACBracketAteqd);
+do ((register-eqd 'mm0ACBracketOutput) 'mm0ACBracketOutputeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+@_ def mm0ACBracketLift0 (G A h q a b d e f x E1 B C F X: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A h q /\ (mm0ACApplicationData (A : G) a b d e f x E1 /\ (mm0ACBracketResult G A d B /\ (mm0ACBracketResult G A e C /\ (mm0ACBracketResult G A f F /\ (mm0ACBracketResult G A x X)))))) $;
+@_ def mm0ACBracketLift1 (G A h q a b d e f x E1 B C F X B1: nat): wff =
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X /\ ptsLifted 0 (mm0ACSubject B) B1 $;
+@_ def mm0ACBracketLift2 (G A h q a b d e f x E1 B C F X B1 C1: nat): wff =
+ $ mm0ACBracketLift1 G A h q a b d e f x E1 B C F X B1 /\ ptsLifted 0 (mm0ACSubject C) C1 $;
+@_ def mm0ACBracketLift3 (G A h q a b d e f x E1 B C F X B1 C1 C2: nat): wff =
+ $ mm0ACBracketLift2 G A h q a b d e f x E1 B C F X B1 C1 /\ ptsLifted 0 C1 C2 $;
+@_ def mm0ACBracketLift4 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1: nat): wff =
+ $ mm0ACBracketLift3 G A h q a b d e f x E1 B C F X B1 C1 C2 /\ ptsLifted 0 (mm0ACSubject F) F1 $;
+@_ def mm0ACBracketLift5 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat): wff =
+ $ mm0ACBracketLift4 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 /\ ptsLifted 0 (mm0ACSubject X) X1 $;
+@_ def mm0ACBracketLift6 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1: nat): wff =
+ $ mm0ACBracketLift5 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 /\ ptsLifted 0 (mm0ACSubject q) A1 $;
+@_ def mm0ACBracketLift7 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat): wff =
+ $ mm0ACBracketLift6 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 /\ ptsLifted 0 B1 B2 $;
+theorem bracketBaseContext (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACContext G $ =
+ 'anl;
+theorem bracketBaseDomain (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACTypeRepresentation G A h q $ =
+ '(syl anl anr);
+theorem bracketBaseData (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACApplicationData (A : G) a b d e f x E1 $ =
+ '(syl (syl anl anr) anr);
+theorem bracketBaseBResult (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACBracketResult G A d B $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem bracketBaseCResult (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACBracketResult G A e C $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem bracketBaseFResult (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACBracketResult G A f F $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem bracketBaseXResult (G A h q a b d e f x E1 B C F X: nat):
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACBracketResult G A x X $ =
+ '(syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr);
+theorem bracketFullContext (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACContext G $ =
+ '(syl bracketBaseContext (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullDomain (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACTypeRepresentation G A h q $ =
+ '(syl bracketBaseDomain (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullData (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACApplicationData (A : G) a b d e f x E1 $ =
+ '(syl bracketBaseData (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullBResult (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketResult G A d B $ =
+ '(syl bracketBaseBResult (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullCResult (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketResult G A e C $ =
+ '(syl bracketBaseCResult (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullFResult (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketResult G A f F $ =
+ '(syl bracketBaseFResult (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullXResult (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketResult G A x X $ =
+ '(syl bracketBaseXResult (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl));
+theorem bracketFullB1 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 (mm0ACSubject B) B1 $ =
+ '(syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl);
+theorem bracketFullC1 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 (mm0ACSubject C) C1 $ =
+ '(syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl);
+theorem bracketFullC2 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl (syl (syl anr anl) anl) anl) anl);
+theorem bracketFullF1 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 (mm0ACSubject F) F1 $ =
+ '(syl (syl (syl anr anl) anl) anl);
+theorem bracketFullX1 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 (mm0ACSubject X) X1 $ =
+ '(syl (syl anr anl) anl);
+theorem bracketFullA1 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 (mm0ACSubject q) A1 $ =
+ '(syl anr anl);
+theorem bracketFullB2 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> ptsLifted 0 B1 B2 $ =
+ 'anr;
+theorem bracketFullFrame (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 $ =
+ '(iand bracketFullContext @ iand bracketFullDomain @ iand bracketFullData @
+   iand bracketFullBResult @ iand bracketFullCResult @ iand bracketFullFResult @ iand bracketFullXResult @
+   iand bracketFullB1 @ iand bracketFullC1 bracketFullC2);
+theorem bracketFullCodeInputs (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0SCodeInputs G h a b q B C F X A1 B1 B2 C1 C2 $ =
+ '(iand bracketFullContext @ iand (syl anl bracketFullDomain) @
+   iand (syl anl bracketFullBResult) @ iand (syl anl bracketFullCResult) @
+   iand (syl anl bracketFullFResult) @ iand (syl anl bracketFullXResult) @
+   iand (syl mm0ACBracketDomainGuard bracketFullFrame) @
+   iand (syl mm0ACBracketFamilyGuard bracketFullFrame) @
+   iand (syl mm0ACBracketDependentFamilyGuard bracketFullFrame) @
+   iand (syl mm0ACBracketFunctionGuard bracketFullFrame) @
+   iand (syl mm0ACBracketArgumentGuard bracketFullFrame) @
+   iand bracketFullA1 @ iand bracketFullB1 @ iand bracketFullB2 @ iand bracketFullC1 bracketFullC2);
+theorem bracketFullReady (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACSReady G h a b (mm0ACSubject q) (mm0ACSubject B) B1 (mm0ACSubject C) C1 C2 (mm0ACSubject F) F1 (mm0ACSubject X) X1 $ =
+ '(iand bracketFullContext @ iand (syl mm0SCodeNativeInputs bracketFullCodeInputs) @
+   iand (syl mm0ACRealizationWitness @ syl mm0ACRealizationSelf @ syl anl bracketFullDomain) @
+   iand (syl mm0ACRealizationWitness @ syl mm0ACRealizationSelf @ syl anl bracketFullBResult) @
+   iand (syl mm0ACRealizationWitness @ syl mm0ACRealizationSelf @ syl anl bracketFullCResult) @
+   iand (syl mm0ACRealizationWitness @ syl mm0ACRealizationSelf @ syl anl bracketFullFResult) @
+   iand (syl mm0ACRealizationWitness @ syl mm0ACRealizationSelf @ syl anl bracketFullXResult) @
+   iand bracketFullB1 @ iand bracketFullC1 @ iand bracketFullC2 @ iand bracketFullF1 bracketFullX1);
+theorem bracketFullOutputCode (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 s: nat):
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACForwardRealization G (ptsLam (mm0ACSubject q) (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp X1 (ptsV 0)))) (ptsPi (mm0ACSubject q) (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp X1 (ptsV 0)))) s -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(exp @ syl mm0ACBracketWitness @ syl mm0ACBracketApplicationConcludes @
+   iand (iand (syl bracketFullFrame anl) @ iand (syl bracketFullF1 anl) (syl bracketFullX1 anl))
+    (sylc mm0ACForwardCompilation (syl bracketFullContext anl) anr));
+theorem bracketFinish7 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat) {.s: nat}:
+ $ mm0ACBracketLift7 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl mm0ACSApplicationClosed bracketFullReady) @ !! eexd s bracketFullOutputCode);
+theorem bracketFinish6 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1: nat) {.B2: nat}:
+ $ mm0ACBracketLift6 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseBResult (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl)) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl))) @ !! eexd B2 @ exp bracketFinish7);
+theorem bracketFinish5 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat) {.A1: nat}:
+ $ mm0ACBracketLift5 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseDomain (syl (syl (syl (syl anl anl) anl) anl) anl))) @ !! eexd A1 @ exp bracketFinish6);
+theorem bracketFinish4 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1: nat) {.X1: nat}:
+ $ mm0ACBracketLift4 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseXResult (syl (syl (syl anl anl) anl) anl))) @ !! eexd X1 @ exp bracketFinish5);
+theorem bracketFinish3 (G A h q a b d e f x E1 B C F X B1 C1 C2: nat) {.F1: nat}:
+ $ mm0ACBracketLift3 G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseFResult (syl (syl anl anl) anl))) @ !! eexd F1 @ exp bracketFinish4);
+theorem bracketFinish2 (G A h q a b d e f x E1 B C F X B1 C1: nat) {.C2: nat}:
+ $ mm0ACBracketLift2 G A h q a b d e f x E1 B C F X B1 C1 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseCResult (syl anl anl)) anr)) @ !! eexd C2 @ exp bracketFinish3);
+theorem bracketFinish1 (G A h q a b d e f x E1 B C F X B1: nat) {.C1: nat}:
+ $ mm0ACBracketLift1 G A h q a b d e f x E1 B C F X B1 -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseCResult anl)) @ !! eexd C1 @ exp bracketFinish2);
+theorem bracketFinish0 (G A h q a b d e f x E1 B C F X: nat) {.B1: nat}:
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ACSubjectScope @ syl anl @ syl bracketBaseBResult id)) @ !! eexd B1 @ exp bracketFinish1);
+@_ def mm0ACBracketApplicationPremises (G A a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData (A : G) a b d e f x E1 /\
+   (mm0ACBracketAt G A d /\ (mm0ACBracketAt G A e /\ (mm0ACBracketAt G A f /\ mm0ACBracketAt G A x))) $;
+@_ def mm0ACBracketApplicationStart (G A a b d e f x E1 h q: nat): wff =
+ $ (mm0ACBracketApplicationPremises G A a b d e f x E1 /\ mm0ACContext G) /\ mm0ACTypeRepresentation G A h q $;
+theorem bracketChooseB (G A a b d e f x E1 h q: nat):
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q -> mm0ACBracketOutput G A d $ =
+ '(mpd (syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness anr) @ mpd anlr (syl (syl (syl anl anr) anl) anl));
+theorem bracketChooseC (G A a b d e f x E1 h q: nat):
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q -> mm0ACBracketOutput G A e $ =
+ '(mpd (syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness anr) @ mpd anlr (syl (syl (syl (syl anl anr) anr) anl) anl));
+theorem bracketChooseF (G A a b d e f x E1 h q: nat):
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q -> mm0ACBracketOutput G A f $ =
+ '(mpd (syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness anr) @ mpd anlr (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl));
+theorem bracketChooseX (G A a b d e f x E1 h q: nat):
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q -> mm0ACBracketOutput G A x $ =
+ '(mpd (syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness anr) @ mpd anlr (syl (syl (syl (syl (syl anr anr) anr) anr) anl) anl));
+@_ def mm0ACBracketResults1 (G A a b d e f x E1 h q B: nat): wff =
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q /\ mm0ACBracketResult G A d B $;
+@_ def mm0ACBracketResults2 (G A a b d e f x E1 h q B C: nat): wff =
+ $ mm0ACBracketResults1 G A a b d e f x E1 h q B /\ mm0ACBracketResult G A e C $;
+@_ def mm0ACBracketResults3 (G A a b d e f x E1 h q B C F: nat): wff =
+ $ mm0ACBracketResults2 G A a b d e f x E1 h q B C /\ mm0ACBracketResult G A f F $;
+@_ def mm0ACBracketResults4 (G A a b d e f x E1 h q B C F X: nat): wff =
+ $ mm0ACBracketResults3 G A a b d e f x E1 h q B C F /\ mm0ACBracketResult G A x X $;
+theorem bracketChosenResults (G A a b d e f x E1 h q B C F X: nat):
+ $ mm0ACBracketResults4 G A a b d e f x E1 h q B C F X -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(syl bracketFinish0 @ iand (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) @ iand (syl (syl (syl (syl anr anl) anl) anl) anl) @ iand (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) @
+   iand (syl (syl (syl anr anl) anl) anl) @ iand (syl (syl anr anl) anl) @ iand (syl anr anl) anr);
+theorem bracketChooseResults3 (G A a b d e f x E1 h q B C F: nat) {.X: nat}:
+ $ mm0ACBracketResults3 G A a b d e f x E1 h q B C F -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl bracketChooseX (syl (syl anl anl) anl)) @ !! eexd X @ exp bracketChosenResults);
+theorem bracketChooseResults2 (G A a b d e f x E1 h q B C: nat) {.F: nat}:
+ $ mm0ACBracketResults2 G A a b d e f x E1 h q B C -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl bracketChooseF (syl anl anl)) @ !! eexd F @ exp bracketChooseResults3);
+theorem bracketChooseResults1 (G A a b d e f x E1 h q B: nat) {.C: nat}:
+ $ mm0ACBracketResults1 G A a b d e f x E1 h q B -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl bracketChooseC anl) @ !! eexd C @ exp bracketChooseResults2);
+theorem bracketChooseResults0 (G A a b d e f x E1 h q: nat) {.B: nat}:
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q -> mm0ACBracketOutput G A (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl bracketChooseB id) @ !! eexd B @ exp bracketChooseResults1);
+pub theorem mm0ACBracketApplication (G A a b d e f x E1: nat) {.h .q: nat}:
+ $ mm0ACApplicationData (A : G) a b d e f x E1 ->
+   (mm0ACBracketAt G A d /\ (mm0ACBracketAt G A e /\ (mm0ACBracketAt G A f /\ mm0ACBracketAt G A x))) ->
+   mm0ACBracketAt G A (mm0ACApplication a b d e f x) $ =
+ '(exp @ exp @ !! eexd h @ !! eexd q @ exp bracketChooseResults0);

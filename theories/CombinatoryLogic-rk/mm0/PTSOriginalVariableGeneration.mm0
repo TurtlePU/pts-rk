@@ -1,0 +1,23 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalUniverseGeneration.mm0";
+
+def ptsVariableGeneratedBody (G i A D: nat): wff =
+ $ ptsLookup G i D /\ ptsEquivalentAt (len G) D A $;
+
+def ptsVariableGenerated (G i A .D: nat): wff = $ E. D ptsVariableGeneratedBody G i A D $;
+
+def ptsVariableGeneration (G M A: nat): wff =
+ $ M = ptsV (ptsFirst M) -> ptsVariableGenerated G (ptsFirst M) A $;
+
+def ptsVariableGenerationCodes (.j: nat): set =
+ $ {j | ptsVariableGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalVariableGenerationInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsVariableGeneration G M A $;
+
+theorem ptsOriginalVariableGeneration (G i A: nat):
+ $ ptsOriginalTyped G (ptsV i) A -> ptsVariableGenerated G i A $;
+
+theorem ptsOriginalVariableClassifier (G i A D: nat):
+ $ ptsLookup G i D -> ptsOriginalTyped G (ptsV i) A -> ptsEquivalentAt (len G) D A $;

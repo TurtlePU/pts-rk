@@ -1,0 +1,155 @@
+-- Independent seven-rule original beta reduction on annotated raw codes.
+-- Scoping is handled separately, as by the original intrinsically scoped syntax.
+-- Only the capture-avoiding substitution graph is used by the beta leaf.
+import "PTSOperations.mm1";
+
+@_ def ptsBetaRoot (M N: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) /\
+    ptsSubstituted 0 (ptsSecond M) (ptsSecond (ptsFirst M)) N) $;
+@_ def ptsReducePiLeft (M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+@_ def ptsReducePiRight (M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def ptsReduceLamLeft (M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+@_ def ptsReduceLamRight (M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def ptsReduceAppLeft (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+@_ def ptsReduceAppRight (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+@_ def ptsReduceRule (M N l: nat): wff =
+ $ ptsBetaRoot M N \/ (ptsReducePiLeft M N l \/ (ptsReducePiRight M N l \/ (ptsReduceLamLeft M N l \/ (ptsReduceLamRight M N l \/ (ptsReduceAppLeft M N l \/ (ptsReduceAppRight M N l)))))) $;
+@_ def ptsReductionSteps (.e: nat): set =
+ $ {e | ptsReduceRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsReduces (M N: nat): wff =
+ $ proofDerivable ptsReductionSteps (M, N) $;
+
+pub theorem ptsBetaRule (A f x N l: nat):
+ $ ptsSubstituted 0 x f N -> ptsReduceRule (ptsApp (ptsLam A f) x) N l $ =
+ '(syl orl @ iand (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom @ ptsLameq
+     (eqtr (ptsFirsteq ptsFirstApp) ptsFirstLam)
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam))
+   (bi2i @ ptsSubstitutedeq eqid ptsSecondApp
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam) eqid));
+pub theorem ptsReducePiLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsPi A B) (ptsPi C B) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqtr ptsSecondPi @ eqcom ptsSecondPi)
+   (bi2i @ lmemeq1 @ preq ptsFirstPi ptsFirstPi));
+pub theorem ptsReducePiRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsPi A B) (ptsPi A C) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqtr ptsFirstPi @ eqcom ptsFirstPi)
+   (bi2i @ lmemeq1 @ preq ptsSecondPi ptsSecondPi));
+pub theorem ptsReduceLamLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsLam A B) (ptsLam C B) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqtr ptsSecondLam @ eqcom ptsSecondLam)
+   (bi2i @ lmemeq1 @ preq ptsFirstLam ptsFirstLam));
+pub theorem ptsReduceLamRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsLam A B) (ptsLam A C) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqtr ptsFirstLam @ eqcom ptsFirstLam)
+   (bi2i @ lmemeq1 @ preq ptsSecondLam ptsSecondLam));
+pub theorem ptsReduceAppLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsApp A B) (ptsApp C B) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsSecondApp @ eqcom ptsSecondApp)
+   (bi2i @ lmemeq1 @ preq ptsFirstApp ptsFirstApp));
+pub theorem ptsReduceAppRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsApp A B) (ptsApp A C) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom ptsFirstApp)
+   (bi2i @ lmemeq1 @ preq ptsSecondApp ptsSecondApp));
+
+pub theorem ptsReductionStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. ptsReductionSteps <-> ptsReduceRule M N l $ =
+ '(bitr (!! elabe e @ ptsReduceRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsReduceRuleeq (eqtr (fsteq fstpr) fstpr)
+     (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem ptsReductionExtend (M N l: nat):
+ $ ptsReduceRule M N l -> proofTrace ptsReductionSteps l ->
+   proofTrace ptsReductionSteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsReductionStep) anr);
+pub theorem ptsReductionAccept (M N l: nat) {.k: nat}:
+ $ proofTrace ptsReductionSteps l -> (M, N) IN l -> ptsReduces M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReduces (ptsApp (ptsLam A f) x) N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @
+   mpd (a1i proofTrace0) @ syl ptsReductionExtend ptsBetaRule);
+theorem reducePiLeftTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (A, C) IN l ->
+   ptsReduces (ptsPi A B) (ptsPi C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReducePiLeftRule anr) anl);
+pub theorem ptsReducesPiLeft (A B C: nat) {.l: nat}:
+ $ ptsReduces A C -> ptsReduces (ptsPi A B) (ptsPi C B) $ =
+ '(!! eex l reducePiLeftTrace);
+theorem reducePiRightTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (B, C) IN l ->
+   ptsReduces (ptsPi A B) (ptsPi A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReducePiRightRule anr) anl);
+pub theorem ptsReducesPiRight (A B C: nat) {.l: nat}:
+ $ ptsReduces B C -> ptsReduces (ptsPi A B) (ptsPi A C) $ =
+ '(!! eex l reducePiRightTrace);
+theorem reduceLamLeftTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (A, C) IN l ->
+   ptsReduces (ptsLam A B) (ptsLam C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReduceLamLeftRule anr) anl);
+pub theorem ptsReducesLamLeft (A B C: nat) {.l: nat}:
+ $ ptsReduces A C -> ptsReduces (ptsLam A B) (ptsLam C B) $ =
+ '(!! eex l reduceLamLeftTrace);
+theorem reduceLamRightTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (B, C) IN l ->
+   ptsReduces (ptsLam A B) (ptsLam A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReduceLamRightRule anr) anl);
+pub theorem ptsReducesLamRight (A B C: nat) {.l: nat}:
+ $ ptsReduces B C -> ptsReduces (ptsLam A B) (ptsLam A C) $ =
+ '(!! eex l reduceLamRightTrace);
+theorem reduceAppLeftTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (A, C) IN l ->
+   ptsReduces (ptsApp A B) (ptsApp C B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReduceAppLeftRule anr) anl);
+pub theorem ptsReducesAppLeft (A B C: nat) {.l: nat}:
+ $ ptsReduces A C -> ptsReduces (ptsApp A B) (ptsApp C B) $ =
+ '(!! eex l reduceAppLeftTrace);
+theorem reduceAppRightTrace (A B C l: nat):
+ $ proofTrace ptsReductionSteps l /\ (B, C) IN l ->
+   ptsReduces (ptsApp A B) (ptsApp A C) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsReductionAccept @ sylc ptsReductionExtend
+   (syl ptsReduceAppRightRule anr) anl);
+pub theorem ptsReducesAppRight (A B C: nat) {.l: nat}:
+ $ ptsReduces B C -> ptsReduces (ptsApp A B) (ptsApp A C) $ =
+ '(!! eex l reduceAppRightTrace);

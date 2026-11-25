@@ -1,0 +1,45 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0PrefixComposition.mm0";
+
+def mm0PrefixView (k A a L R: nat): wff =
+ $ R = 0 \/ (R = mm0TelCons A a (ptsTail R) /\ mm0Prefix (k - 1) L (ptsTail R)) $;
+
+theorem mm0PrefixViewCons (k A a L R: nat):
+ $ mm0Prefix k (mm0TelCons A a L) R -> mm0PrefixView k A a L R $;
+
+def mm0PrefixShape1 (A a R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0)) $;
+
+theorem mm0PrefixShapes1 (k A a R: nat):
+ $ mm0Prefix k (mm0TelCons A a 0) R -> mm0PrefixShape1 A a R $;
+
+def mm0PrefixShape2 (A a B b R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)))) $;
+
+theorem mm0PrefixShapes2 (k A a B b R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b 0)) R -> mm0PrefixShape2 A a B b R $;
+
+def mm0PrefixShape3 (A a B b C c R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0)))))) $;
+
+theorem mm0PrefixShapes3 (k A a B b C c R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) R -> mm0PrefixShape3 A a B b C c R $;
+
+def mm0PrefixShape4 (A a B b C c D d R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))))))) $;
+
+theorem mm0PrefixShapes4 (k A a B b C c D d R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) R -> mm0PrefixShape4 A a B b C c D d R $;
+
+def mm0PrefixShape5 (A a B b C c D d E e R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0)))))))))) $;
+
+theorem mm0PrefixShapes5 (k A a B b C c D d E e R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0))))) R -> mm0PrefixShape5 A a B b C c D d E e R $;
+
+def mm0PrefixShape6 (A a B b C c D d E e F f R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0))))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e (mm0TelCons F f 0)))))))))))) $;
+
+theorem mm0PrefixShapes6 (k A a B b C c D d E e F f R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e (mm0TelCons F f 0)))))) R -> mm0PrefixShape6 A a B b C c D d E e F f R $;

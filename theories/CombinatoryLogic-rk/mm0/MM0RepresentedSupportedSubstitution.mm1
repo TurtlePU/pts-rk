@@ -1,0 +1,32 @@
+-- Exact original output recovery with independently constructed support.
+import "MM0RepresentedCoherenceSubstitution.mm1";
+do ((register-eqd 'rtSubstituted) 'rtSubstitutedeqd);
+@_ def rtSupportedSubResult (G z r V A s: nat): wff =
+ $ rtSupported G s V /\ (rtSubstituted 0 z r s /\ rtRaw s = A) $;
+@_ def rtSupportedSubOutput (G z r V A .s: nat): wff =
+ $ E. s rtSupportedSubResult G z r V A s $;
+pub theorem rtSupportedSubWitness (G z r V A s: nat) {.w: nat}:
+ $ rtSupportedSubResult G z r V A s -> rtSupportedSubOutput G z r V A $ =
+ '(!! iexe w @ rtSupportedSubResulteqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def rtSupportedSubFrame (G z r D T V A: nat): wff =
+ $ ptsContext G /\ (rtSupported G z D /\ (rtSupported (D : G) r T /\
+   (ptsSubstituted 0 (rtRaw z) (rtRaw r) A /\ ptsSubstituted 0 (rtRaw z) T V))) $;
+theorem rtSupportedSubMatchResult (G z r D T V A s: nat):
+ $ rtSupportedSubFrame G z r D T V A -> rtSubMatchingResult (len G) 0 z r A s ->
+   rtSupportedSubOutput G z r V A $ =
+ '(exp @ syl rtSupportedSubWitness @ iand
+   (mpd (syl anrr @ syl anrr anl) @ mpd (syl anrl anr) @ mpd (syl anrl @ syl anr anl) @
+    mpd (syl anrl anl) @ syl rtSupportedSubstitutionRoot anll)
+   (iand (syl anrl anr) (syl anrr anr)));
+theorem rtSupportedSubMatch (G z r D T V A: nat) {.s: nat}:
+ $ rtSupportedSubFrame G z r D T V A -> rtSupportedSubOutput G z r V A $ =
+ '(mpd (mpd (syl anrl anrr) @ mpd (syl rtSupportFormed anrl) @
+   mpd (a1i le01) @ syl rtSubMatchOriginal @
+   sylib (rtFormedeq lenS eqid) @ syl rtSupportFormed @ syl anrl anr) @
+   !! eexd s rtSupportedSubMatchResult);
+pub theorem rtSupportedSubstituteOriginal (G z r D T V A: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r T ->
+   ptsSubstituted 0 (rtRaw z) (rtRaw r) A -> ptsSubstituted 0 (rtRaw z) T V ->
+   rtSupportedSubOutput G z r V A $ =
+ '(exp @ exp @ exp @ exp @ syl rtSupportedSubMatch
+   (iand (syl anll anll) (iand (syl anlr anll) (iand (syl anlr anl) (iand anlr anr)))));

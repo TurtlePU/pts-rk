@@ -1,0 +1,28 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalWellFormed.mm0";
+
+theorem ptsOriginalSortedProduct (G D E: nat):
+ $ ptsOriginalSorted G D -> ptsOriginalSorted (D : G) E -> ptsOriginalSorted G (ptsPi D E) $;
+
+theorem ptsOriginalSortedProductBody (G D E: nat):
+ $ ptsOriginalSorted G (ptsPi D E) -> ptsOriginalSorted (D : G) E $;
+
+theorem ptsOriginalSortedSubstitute (G X D E V: nat):
+ $ ptsOriginalTyped G X D -> ptsOriginalSorted (D : G) E -> ptsSubstituted 0 X E V ->
+   ptsOriginalSorted G V $;
+
+def ptsOriginalRegular (G A: nat): wff =
+ $ ptsWellFormed G -> ptsOriginalSorted G A $;
+
+def ptsRegularJudgments (.j: nat): set =
+ $ {j | ptsOriginalRegular (ptsContextOf j) (ptsTypeOf j)} $;
+
+def ptsRegularPrefix (l: nat): wff =
+ $ proofTrace ptsOriginalSteps l /\ all ptsRegularJudgments l $;
+
+theorem ptsOriginalRegularity (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsOriginalSorted G A $;
+
+theorem ptsOriginalClosedRegularity (M A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsOriginalSorted 0 A $;

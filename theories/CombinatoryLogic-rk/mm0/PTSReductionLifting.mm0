@@ -1,0 +1,43 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftSubAbove.mm0";
+
+def ptsReductionLiftAt (n k M N U V: nat): wff =
+ $ (ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V)) -> ptsReduces U V $;
+
+def ptsReductionLiftOutputs (n k M N .U .V: nat): wff =
+ $ A. U A. V ptsReductionLiftAt n k M N U V $;
+
+def ptsReductionLift (M N .n .k: nat): wff =
+ $ A. n A. k ptsReductionLiftOutputs n k M N $;
+
+def ptsReductionLiftCodes (.j: nat): set =
+ $ {j | ptsReductionLift (fst j) (snd j)} $;
+
+theorem ptsBetaLifting (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReductionLift (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsReductionPiLeftLifting (A B C: nat):
+ $ ptsReductionLift A C -> ptsReductionLift (ptsPi A B) (ptsPi C B) $;
+
+theorem ptsReductionPiRightLifting (A B C: nat):
+ $ ptsReductionLift B C -> ptsReductionLift (ptsPi A B) (ptsPi A C) $;
+
+theorem ptsReductionLamLeftLifting (A B C: nat):
+ $ ptsReductionLift A C -> ptsReductionLift (ptsLam A B) (ptsLam C B) $;
+
+theorem ptsReductionLamRightLifting (A B C: nat):
+ $ ptsReductionLift B C -> ptsReductionLift (ptsLam A B) (ptsLam A C) $;
+
+theorem ptsReductionAppLeftLifting (A B C: nat):
+ $ ptsReductionLift A C -> ptsReductionLift (ptsApp A B) (ptsApp C B) $;
+
+theorem ptsReductionAppRightLifting (A B C: nat):
+ $ ptsReductionLift B C -> ptsReductionLift (ptsApp A B) (ptsApp A C) $;
+
+theorem ptsRawReductionLifting (M N: nat):
+ $ ptsReduces M N -> ptsReductionLift M N $;
+
+theorem ptsReductionPreservedByLift (n k M N U V: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsLifted k M U -> ptsLifted k N V ->
+   ptsReduces U V $;

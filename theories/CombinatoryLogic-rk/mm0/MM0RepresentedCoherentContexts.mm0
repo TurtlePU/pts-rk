@@ -1,0 +1,76 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSorted.mm0";
+
+import "MM0RepresentedContexts.mm0";
+
+def rtCCCons (H l: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) /\ rtCtxTail H IN l) $;
+
+def rtCCRule (H l: nat): wff = $ rtCtxBase H \/ rtCCCons H l $;
+
+def rtCCSteps (.j: nat): set = $ {j | rtCCRule (fst j) (snd j)} $;
+
+def rtCoherentContext (H: nat): wff = $ proofDerivable rtCCSteps H $;
+
+theorem rtCCStep (H l: nat):
+ $ (H, l) e. rtCCSteps <-> rtCCRule H l $;
+
+theorem rtCCEmptyRule (l: nat): $ rtCCRule rtCtxEmpty l $;
+
+theorem rtCCExtensionRule (d H l: nat):
+ $ rtSorted (rtCtxRaw H) d /\ H IN l -> rtCCRule (rtCtxExtend d H) l $;
+
+theorem rtCCExtendTrace (H l: nat):
+ $ rtCCRule H l -> proofTrace rtCCSteps l -> proofTrace rtCCSteps (H : l) $;
+
+theorem rtCCAccept (H l: nat):
+ $ proofTrace rtCCSteps l -> H IN l -> rtCoherentContext H $;
+
+theorem rtCoherentContextEmpty: $ rtCoherentContext rtCtxEmpty $;
+
+theorem rtCoherentContextExtend (d H: nat):
+ $ rtCoherentContext H -> rtSorted (rtCtxRaw H) d -> rtCoherentContext (rtCtxExtend d H) $;
+
+def rtCCConsView (H: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) /\ rtCoherentContext (rtCtxTail H)) $;
+
+def rtCCView (H: nat): wff = $ rtCtxBase H \/ rtCCConsView H $;
+
+theorem rtCCLastRule (H: nat) {l: nat}:
+ $ rtCoherentContext H <-> E. l (proofTrace rtCCSteps l /\ rtCCRule H l) $;
+
+theorem rtCoherentContextView (H: nat):
+ $ rtCoherentContext H -> rtCCView H $;
+
+def rtCCValid (H: nat): wff = $ rtCtxFormed H /\ ptsWellFormed (rtCtxRaw H) $;
+
+def rtCCValidCodes (.j: nat): set = $ {j | rtCCValid j} $;
+
+theorem rtCoherentContextValid (H: nat):
+ $ rtCoherentContext H -> rtCCValid H $;
+
+theorem rtCoherentContextFormed (H: nat):
+ $ rtCoherentContext H -> rtCtxFormed H $;
+
+theorem rtCoherentContextWellFormed (H: nat):
+ $ rtCoherentContext H -> ptsWellFormed (rtCtxRaw H) $;
+
+theorem rtCoherentContextScoped (H: nat):
+ $ rtCoherentContext H -> ptsContext (rtCtxRaw H) $;
+
+theorem rtCoherentContextConsView (H A G: nat):
+ $ rtCoherentContext H -> rtCtxRaw H = (A : G) -> rtCCConsView H $;
+
+theorem rtCoherentContextParent (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) -> rtCoherentContext (rtCtxTail H) $;
+
+theorem rtCoherentContextDeclaration (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) ->
+   rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) $;
+
+theorem rtCoherentContextWeak (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) ->
+   ptsWeakContext 0 (rtCtxRaw (rtCtxTail H)) (rtCtxRaw H) $;

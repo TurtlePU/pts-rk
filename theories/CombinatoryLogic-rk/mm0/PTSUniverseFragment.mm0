@@ -1,0 +1,74 @@
+-- Instantiated annotated syntax and the closed original universe-rule fragment.
+
+-- No project axioms; this is not the complete original six-rule checker.
+
+import "DerivationTrace.mm0";
+
+def ptsU (i: nat): nat = $ 0 : i : 0 $;
+
+def ptsV (i: nat): nat = $ 1 : i : 0 $;
+
+def ptsPi (A B: nat): nat = $ 2 : A : B : 0 $;
+
+def ptsLam (A t: nat): nat = $ 3 : A : t : 0 $;
+
+def ptsApp (f x: nat): nat = $ 4 : f : x : 0 $;
+
+def ptsJudgment (G M A: nat): nat = $ G, M, A $;
+
+def hilbertJudgment (M A: nat): nat = $ M, A $;
+
+theorem ptsUInjective (i j: nat): $ ptsU i = ptsU j <-> i = j $;
+
+theorem ptsVInjective (i j: nat): $ ptsV i = ptsV j <-> i = j $;
+
+theorem ptsPiInjective (A B C D: nat):
+  $ ptsPi A B = ptsPi C D <-> A = C /\ B = D $;
+
+theorem ptsLamInjective (A t B u: nat):
+  $ ptsLam A t = ptsLam B u <-> A = B /\ t = u $;
+
+theorem ptsAppInjective (f x g y: nat):
+  $ ptsApp f x = ptsApp g y <-> f = g /\ x = y $;
+
+theorem ptsLambdaAnnotation (A B t u: nat):
+  $ ptsLam A t = ptsLam B u -> A = B $;
+
+theorem ptsUniverseNotVariable (i j: nat): $ ptsU i != ptsV j $;
+
+def hUniverseLeaves (.j .i: nat): set =
+  $ {j | E. i j = hilbertJudgment (ptsU i) (ptsU 0)} $;
+
+def originalUniverseLeaves (.j .i: nat): set =
+  $ {j | E. i j = ptsJudgment 0 (ptsU i) (ptsU 0)} $;
+
+def hUniverseSteps: set = $ Xp hUniverseLeaves _V $;
+
+def originalUniverseSteps: set = $ Xp originalUniverseLeaves _V $;
+
+theorem hUniverseLeaf (M A: nat) {i: nat}:
+  $ hilbertJudgment M A e. hUniverseLeaves <->
+    E. i (M = ptsU i /\ A = ptsU 0) $;
+
+theorem originalUniverseLeaf (M A: nat) {i: nat}:
+  $ ptsJudgment 0 M A e. originalUniverseLeaves <->
+    E. i (M = ptsU i /\ A = ptsU 0) $;
+
+theorem hUniverseExact (M A: nat) {i: nat}:
+  $ proofDerivable hUniverseSteps (hilbertJudgment M A) <->
+    E. i (M = ptsU i /\ A = ptsU 0) $;
+
+theorem originalUniverseExact (M A: nat) {i: nat}:
+  $ proofDerivable originalUniverseSteps (ptsJudgment 0 M A) <->
+    E. i (M = ptsU i /\ A = ptsU 0) $;
+
+theorem universeFragmentCorrespondence (M A: nat):
+  $ proofDerivable hUniverseSteps (hilbertJudgment M A) <->
+    proofDerivable originalUniverseSteps (ptsJudgment 0 M A) $;
+
+theorem originalUniverseWitness (i: nat):
+  $ proofDerivable originalUniverseSteps (ptsJudgment 0 (ptsU i) (ptsU 0)) $;
+
+theorem originalUniverseRank (i j: nat):
+  $ proofDerivable originalUniverseSteps
+    (ptsJudgment 0 (ptsU i) (ptsU j)) -> j = 0 $;

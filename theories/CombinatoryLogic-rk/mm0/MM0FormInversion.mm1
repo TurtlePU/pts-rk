@@ -1,0 +1,72 @@
+-- Arbitrary accepted form/prefix certificates, not only their constructors.
+import "MM0CompactInclusion.mm1";
+
+@_ def mm0FormNilView (e D E M T: nat): wff =
+ $ e = 0 /\ (M = D /\ T = E) $;
+theorem formNilRule (e D E M T l: nat):
+ $ mm0FormRule e 0 D E M T l -> mm0FormNilView e D E M T $ =
+ '(eori (iand anl anrr) @ eori
+   (syl (absurd @ necom consne0) anrl)
+   (syl (absurd @ necom consne0) anrl));
+pub theorem mm0FormNilInverse (e D E M T: nat) {.l: nat}:
+ $ mm0Form e 0 D E M T -> mm0FormNilView e D E M T $ =
+ '(sylbi (!! mm0FormLastRule l) @ !! eex l @ syl formNilRule anr);
+pub theorem mm0FormNilExact (e D E M T: nat):
+ $ mm0Form e 0 D E M T <-> mm0FormNilView e D E M T $ =
+ '(ibii mm0FormNilInverse @
+   mpbird (mm0Formeqd anl eqidd eqidd eqidd anrl anrr) (a1i mm0FormEmptyConstructor));
+@_ def mm0FormLamView (e A L D E M T: nat): wff =
+ $ M = ptsLam A (ptsSecond M) /\ (T = ptsPi A (ptsSecond T) /\
+   mm0Form e L D E (ptsSecond M) (ptsSecond T)) $;
+theorem formLamRuleOnly (e A a L D E M T l: nat):
+ $ mm0FormRule (suc e) (mm0TelCons A a L) D E M T l ->
+   mm0FormLamCase (suc e) (mm0TelCons A a L) D E M T l $ =
+ '(eori (syl (absurd peano1) anl) @ eori (syl (absurd peano1) anl) id);
+theorem formLamTraceView (e A a L D E M T l: nat):
+ $ proofTrace mm0FormSteps l /\ mm0FormLamCase (suc e) (mm0TelCons A a L) D E M T l ->
+   mm0FormLamView e A L D E M T $ =
+ '(iand
+   (sylib (eqeq2 @ ptsLameq mm0TelTypeCons eqid) @ syl anl @ syl anr @ syl anr anr) @ iand
+   (sylib (eqeq2 @ ptsPieq mm0TelTypeCons eqid) @ syl anl @ syl anr @ syl anr @ syl anr anr)
+   (sylib (mm0Formeq sucsub1 mm0TelTailCons eqid eqid eqid eqid) @
+     sylc mm0FormAccept anl (syl anr @ syl anr @ syl anr @ syl anr anr)));
+pub theorem mm0FormLamInverse (e A a L D E M T: nat) {.l: nat}:
+ $ mm0Form (suc e) (mm0TelCons A a L) D E M T -> mm0FormLamView e A L D E M T $ =
+ '(sylbi (!! mm0FormLastRule l) @ !! eex l @
+   syl formLamTraceView (anim2 formLamRuleOnly));
+@_ def mm0FormPiViewBody (a L D E M T b: nat): wff =
+ $ T = ptsU (max (suc a) b) /\ mm0Form 0 L D E (ptsSecond M) (ptsU b) $;
+@_ def mm0FormPiViewTail (a L D E M T .b: nat): wff =
+ $ E. b mm0FormPiViewBody a L D E M T b $;
+@_ def mm0FormPiView (A a L D E M T: nat): wff =
+ $ M = ptsPi A (ptsSecond M) /\ mm0FormPiViewTail a L D E M T $;
+theorem formPiRuleOnly (A a L D E M T l: nat):
+ $ mm0FormRule 0 (mm0TelCons A a L) D E M T l ->
+   mm0FormPiCase 0 (mm0TelCons A a L) D E M T l $ =
+ '(eori (syl (absurd consne0) anrl) @ eori id
+   (syl (absurd @ necom peano1) anl));
+theorem formPiChildView (A a L D E M T l b: nat):
+ $ (proofTrace mm0FormSteps l /\ T = ptsU (ptsFirst T)) ->
+   mm0FormPiBody (mm0TelCons A a L) D E M T l b ->
+   mm0FormPiViewBody a L D E M T b $ =
+ '(exp @ iand
+   (eqtrd anlr @ ptsUeqd @ eqcomd @
+     sylib (eqeq1 @ maxeq (suceq mm0TelRankCons) eqid) anrl)
+   (sylib (mm0Formeq eqid mm0TelTailCons eqid eqid eqid eqid) @
+     sylc mm0FormAccept anll anrr));
+theorem formPiTraceView (A a L D E M T l: nat) {.b: nat}:
+ $ proofTrace mm0FormSteps l /\ mm0FormPiCase 0 (mm0TelCons A a L) D E M T l ->
+   mm0FormPiView A a L D E M T $ =
+ '(iand
+   (sylib (eqeq2 @ ptsPieq mm0TelTypeCons eqid) @ syl anl @ syl anr @ syl anr anr)
+   (sylc (!! eximd b formPiChildView)
+     (iand anl (syl anl @ syl anr @ syl anr @ syl anr anr))
+     (syl anr @ syl anr @ syl anr @ syl anr anr)));
+pub theorem mm0FormPiInverse (A a L D E M T: nat) {.l: nat}:
+ $ mm0Form 0 (mm0TelCons A a L) D E M T -> mm0FormPiView A a L D E M T $ =
+ '(sylbi (!! mm0FormLastRule l) @ !! eex l @
+   syl formPiTraceView (anim2 formPiRuleOnly));
+pub theorem mm0FormIndexView (e A a L D E M T: nat) {.l: nat}:
+ $ mm0Form e (mm0TelCons A a L) D E M T -> e = 0 \/ e = suc (e - 1) $ =
+ '(sylbi (!! mm0FormLastRule l) @ !! eex l @ syl
+   (eori (syl orl anl) @ eori (syl orl anl) (syl orr anl)) anr);

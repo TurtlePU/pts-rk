@@ -1,0 +1,34 @@
+-- Actual inverse lookup clauses; no semantic lookup function is a parameter.
+import "PTSSubFunction.mm1";
+
+@_ def ptsLookupSuccView (G i A .B: nat): wff =
+ $ E. B (ptsLookup G i B /\ ptsLifted 0 B A) $;
+theorem lookupEmptyRule (i A l: nat): $ ~ptsLookupRule 0 i A l $ =
+ '(mt (eori anl anl) (necom consne0));
+pub theorem ptsLookupEmptyImpossible (i A: nat) {.l: nat}:
+ $ ~ptsLookup 0 i A $ =
+ '(mt (sylbi (!! ptsLookupLastRule l) @ !! eex l @
+   syl (eori anl anl) anr) (necom consne0));
+theorem lookupZeroRuleInverse (G D A l: nat):
+ $ ptsLookupRule (D : G) 0 A l -> ptsLifted 0 D A $ =
+ '(eori (sylib (ptsLiftedeq eqid ptsHeadCons eqid) anrr)
+   (syl (absurd @ necom peano1) anrl));
+pub theorem ptsLookupZeroExact (G D A: nat) {.l: nat}:
+ $ ptsLookup (D : G) 0 A <-> ptsLifted 0 D A $ =
+ '(ibii (sylbi (!! ptsLookupLastRule l) @ !! eex l @
+   syl lookupZeroRuleInverse anr) ptsLookupZero);
+theorem lookupSuccRuleOnly (G D i A l: nat):
+ $ ptsLookupRule (D : G) (suc i) A l -> ptsLookupTail (D : G) (suc i) A l $ =
+ '(eori (syl (absurd peano1) anrl) anrr);
+theorem lookupSuccTraceView (G D i A l: nat) {.B: nat}:
+ $ proofTrace ptsLookupSteps l -> ptsLookupTail (D : G) (suc i) A l ->
+   ptsLookupSuccView G i A $ =
+ '(!! eximd B @ anim1d @
+   syl6ib (ptsLookupeq ptsTailCons sucsub1 eqid) ptsLookupAccept);
+theorem lookupSuccViewAccepted (G D i A: nat) {.B: nat}:
+ $ ptsLookupSuccView G i A -> ptsLookup (D : G) (suc i) A $ =
+ '(!! eex B @ imp ptsLookupSucc);
+pub theorem ptsLookupSuccExact (G D i A: nat) {.l: nat}:
+ $ ptsLookup (D : G) (suc i) A <-> ptsLookupSuccView G i A $ =
+ '(ibii (sylbi (!! ptsLookupLastRule l) @ !! eex l @
+   syl (imp lookupSuccTraceView) (anim2 lookupSuccRuleOnly)) lookupSuccViewAccepted);

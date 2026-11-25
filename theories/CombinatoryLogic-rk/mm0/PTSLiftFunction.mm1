@@ -1,0 +1,135 @@
+-- Functional decoding of arbitrary accepted lifting certificates.
+-- Induction is over the actual scoped source-code trace.
+import "PTSLiftScope.mm1";
+
+@_ def ptsLiftUniqueAt (k M N P: nat): wff =
+ $ (ptsLifted k M N /\ ptsLifted k M P) -> N = P $;
+@_ def ptsLiftUniqueOutputs (k M .N .P: nat): wff =
+ $ A. N A. P ptsLiftUniqueAt k M N P $;
+@_ def ptsLiftUnique (M .k: nat): wff =
+ $ A. k ptsLiftUniqueOutputs k M $;
+@_ def ptsLiftUniqueCodes (.j: nat): set = $ {j | ptsLiftUnique (snd j)} $;
+theorem liftUniqueCutoff (M k: nat) {.r: nat}:
+ $ ptsLiftUnique M -> ptsLiftUniqueOutputs k M $ =
+ '(!! eale r @ ptsLiftUniqueOutputseqd id eqidd);
+theorem liftUniqueOutput (M k N P: nat) {.r .s: nat}:
+ $ ptsLiftUniqueOutputs k M -> ptsLiftUniqueAt k M N P $ =
+ '(syl (!! eale s @ ptsLiftUniqueAteqd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsLiftUniqueAteqd eqidd eqidd id eqidd);
+pub theorem ptsLiftUniqueAtUse (M k N P: nat):
+ $ ptsLiftUnique M -> ptsLiftUniqueAt k M N P $ =
+ '(syl liftUniqueOutput liftUniqueCutoff);
+pub theorem ptsLiftUniverseUnique (a: nat) {.k .N .P: nat}:
+ $ ptsLiftUnique (ptsU a) $ =
+ '(!! ax_gen k @ !! ax_gen N @ !! ax_gen P @
+   eqtr4d (syl (bi1i ptsLiftUniverseExact) anl) (syl (bi1i ptsLiftUniverseExact) anr));
+theorem liftLowView (k i N: nat):
+ $ i < k -> ptsLiftVariableView k i N -> N = ptsV i $ =
+ '(eord (a1i anr) @ exp @ sylc absurd (syl (bi1i ltnle) anl) anrl);
+theorem liftHighView (k i N: nat):
+ $ k <= i -> ptsLiftVariableView k i N -> N = ptsV (suc i) $ =
+ '(eord (exp @ sylc absurd (syl (bi1i lenlt) anl) anrl) (a1i anr));
+theorem liftVariableUniqueLow (k i N P: nat):
+ $ i < k -> ptsLiftUniqueAt k (ptsV i) N P $ =
+ '(exp @ eqtr4d
+   (sylc liftLowView anl (syl (bi1i ptsLiftVariableExact) anrl))
+   (sylc liftLowView anl (syl (bi1i ptsLiftVariableExact) anrr)));
+theorem liftVariableUniqueHigh (k i N P: nat):
+ $ k <= i -> ptsLiftUniqueAt k (ptsV i) N P $ =
+ '(exp @ eqtr4d
+   (sylc liftHighView anl (syl (bi1i ptsLiftVariableExact) anrl))
+   (sylc liftHighView anl (syl (bi1i ptsLiftVariableExact) anrr)));
+pub theorem ptsLiftVariableUnique (i: nat) {.k .N .P: nat}:
+ $ ptsLiftUnique (ptsV i) $ =
+ '(!! ax_gen k @ !! ax_gen N @ !! ax_gen P @
+   eori liftVariableUniqueLow liftVariableUniqueHigh ltorle);
+theorem liftPiUniqueViews (A B k N P: nat):
+ $ (ptsLiftUnique A /\ ptsLiftUnique B) ->
+   (ptsLiftPiView k A B N /\ ptsLiftPiView k A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (ptsPieqd
+     (mpd (iand (syl anrl anrl) (syl anrl anrr)) @ syl ptsLiftUniqueAtUse anll)
+     (mpd (iand (syl anrr anrl) (syl anrr anrr)) @ syl ptsLiftUniqueAtUse anlr))
+   (syl anl anrr));
+pub theorem ptsLiftPiUnique (A B: nat) {.k .N .P: nat}:
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsPi A B) $ =
+ '(exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsLiftPiExact) (bi1i ptsLiftPiExact)) liftPiUniqueViews);
+theorem liftLamUniqueViews (A B k N P: nat):
+ $ (ptsLiftUnique A /\ ptsLiftUnique B) ->
+   (ptsLiftLamView k A B N /\ ptsLiftLamView k A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (ptsLameqd
+     (mpd (iand (syl anrl anrl) (syl anrl anrr)) @ syl ptsLiftUniqueAtUse anll)
+     (mpd (iand (syl anrr anrl) (syl anrr anrr)) @ syl ptsLiftUniqueAtUse anlr))
+   (syl anl anrr));
+pub theorem ptsLiftLamUnique (A B: nat) {.k .N .P: nat}:
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsLam A B) $ =
+ '(exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsLiftLamExact) (bi1i ptsLiftLamExact)) liftLamUniqueViews);
+theorem liftAppUniqueViews (A B k N P: nat):
+ $ (ptsLiftUnique A /\ ptsLiftUnique B) ->
+   (ptsLiftAppView k A B N /\ ptsLiftAppView k A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (ptsAppeqd
+     (mpd (iand (syl anrl anrl) (syl anrl anrr)) @ syl ptsLiftUniqueAtUse anll)
+     (mpd (iand (syl anrr anrl) (syl anrr anrr)) @ syl ptsLiftUniqueAtUse anlr))
+   (syl anl anrr));
+pub theorem ptsLiftAppUnique (A B: nat) {.k .N .P: nat}:
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsApp A B) $ =
+ '(exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsLiftAppExact) (bi1i ptsLiftAppExact)) liftAppUniqueViews);
+theorem liftUniqueCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftUniqueCodes <-> ptsLiftUnique (snd j) $ =
+ '(!! elabe r @ ptsLiftUniqueeqd sndeq);
+theorem liftUniquePairMember (n M: nat):
+ $ (n, M) e. ptsLiftUniqueCodes <-> ptsLiftUnique M $ =
+ '(bitr liftUniqueCodeMember (ptsLiftUniqueeq sndpr));
+theorem liftUniqueFromPrefix (n M l: nat):
+ $ all ptsLiftUniqueCodes l -> (n, M) IN l -> ptsLiftUnique M $ =
+ '(syl6ib liftUniquePairMember elall);
+theorem scopeLiftUniqueUniverse (t: nat):
+ $ ptsScopeU t -> ptsLiftUnique t $ =
+ '(mpbird (ptsLiftUniqueeqd id) (a1i ptsLiftUniverseUnique));
+theorem scopeLiftUniqueVariable (n t: nat):
+ $ ptsScopeV n t -> ptsLiftUnique t $ =
+ '(mpbird (ptsLiftUniqueeqd anl) (a1i ptsLiftVariableUnique));
+theorem scopeLiftUniquePi (n t l: nat):
+ $ all ptsLiftUniqueCodes l -> ptsScopePi n t l -> ptsLiftUnique t $ =
+ '(exp @ mpbird (ptsLiftUniqueeqd anrl) @ sylc ptsLiftPiUnique
+   (sylc liftUniqueFromPrefix anl (syl anl anrr))
+   (sylc liftUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeLiftUniqueLam (n t l: nat):
+ $ all ptsLiftUniqueCodes l -> ptsScopeLam n t l -> ptsLiftUnique t $ =
+ '(exp @ mpbird (ptsLiftUniqueeqd anrl) @ sylc ptsLiftLamUnique
+   (sylc liftUniqueFromPrefix anl (syl anl anrr))
+   (sylc liftUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeLiftUniqueApp (n t l: nat):
+ $ all ptsLiftUniqueCodes l -> ptsScopeApp n t l -> ptsLiftUnique t $ =
+ '(exp @ mpbird (ptsLiftUniqueeqd anrl) @ sylc ptsLiftAppUnique
+   (sylc liftUniqueFromPrefix anl (syl anl anrr))
+   (sylc liftUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeLiftUniqueRule (n t l: nat):
+ $ all ptsLiftUniqueCodes l -> ptsScopeRule n t l -> ptsLiftUnique t $ =
+ '(eord (a1i scopeLiftUniqueUniverse) @ eord (a1i scopeLiftUniqueVariable) @
+   eord scopeLiftUniquePi @ eord scopeLiftUniqueLam scopeLiftUniqueApp);
+theorem scopeLiftUniqueStep (j l: nat):
+ $ all ptsLiftUniqueCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftUniqueCodes $ =
+ '(syl6ibr liftUniqueCodeMember @ syl5bi scopeRawStep scopeLiftUniqueRule);
+pub theorem ptsScopedLiftUnique (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLiftUnique M $ =
+ '(syl (bi1i liftUniquePairMember) @ !! proofDerivableInvariant j l scopeLiftUniqueStep);
+pub theorem ptsLiftFunctional (n M k N P: nat):
+ $ ptsScoped n M -> ptsLifted k M N -> ptsLifted k M P -> N = P $ =
+ '(expd @ syl ptsLiftUniqueAtUse ptsScopedLiftUnique);
+
+theorem liftScopeFromResult (n M k N P: nat):
+ $ (ptsScoped n M /\ ptsLifted k M N) ->
+   ptsLiftScopedResult n k M P -> ptsScoped (suc n) N $ =
+ '(exp @ mpbird
+   (ptsScopedeqd eqidd (mpd anrr @ mpd anlr @ syl ptsLiftFunctional anll))
+   anrl);
+pub theorem ptsLiftPreservesScope (n M k N: nat) {.P: nat}:
+ $ ptsScoped n M -> ptsLifted k M N -> ptsScoped (suc n) N $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput anl) @
+   !! eexd P liftScopeFromResult);

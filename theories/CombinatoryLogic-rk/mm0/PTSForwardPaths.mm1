@@ -1,0 +1,294 @@
+-- Reflexive-transitive closure of the independently coded original single steps.
+-- This does not assume the literal six-rule forward graph.
+import "PTSReductionScope.mm1";
+
+@_ def ptsPathTransCase (M N l .K: nat): wff =
+ $ E. K ((M, K) IN l /\ (K, N) IN l) $;
+@_ def ptsPathRule (M N l: nat): wff =
+ $ M = N \/ (ptsReduces M N \/ ptsPathTransCase M N l) $;
+@_ def ptsPathSteps (.e: nat): set =
+ $ {e | ptsPathRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsPath (M N: nat): wff =
+ $ proofDerivable ptsPathSteps (M, N) $;
+
+pub theorem ptsPathReflRule (M l: nat): $ ptsPathRule M M l $ = '(orl eqid);
+pub theorem ptsPathStepRule (M N l: nat):
+ $ ptsReduces M N -> ptsPathRule M N l $ = '(syl orr orl);
+pub theorem ptsPathTransRule (M K N l: nat) {.k: nat}:
+ $ (M, K) IN l /\ (K, N) IN l -> ptsPathRule M N l $ =
+ '(syl orr @ syl orr @ !! iexe k @
+   aneqd (lmemeq1d @ preq2d id) (lmemeq1d @ preq1d id));
+
+pub theorem ptsPathStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. ptsPathSteps <-> ptsPathRule M N l $ =
+ '(bitr (!! elabe e @ ptsPathRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsPathRuleeq (eqtr (fsteq fstpr) fstpr)
+     (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem ptsPathExtend (M N l: nat):
+ $ ptsPathRule M N l -> proofTrace ptsPathSteps l ->
+   proofTrace ptsPathSteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsPathStep) anr);
+pub theorem ptsPathAccept (M N l: nat) {.k: nat}:
+ $ proofTrace ptsPathSteps l -> (M, N) IN l -> ptsPath M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsPathRefl (M: nat): $ ptsPath M M $ =
+ '(ptsPathAccept (ptsPathExtend ptsPathReflRule proofTrace0) lmemconsid);
+pub theorem ptsPathReduction (M N: nat):
+ $ ptsReduces M N -> ptsPath M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsPathAccept @
+   mpd (a1i proofTrace0) @ syl ptsPathExtend ptsPathStepRule);
+pub theorem ptsPathBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsPath (ptsApp (ptsLam A f) x) N $ =
+ '(syl ptsPathReduction ptsBeta);
+
+pub theorem ptsPathMonotone (M N l r: nat) {.K: nat}:
+ $ lmems l C_ lmems r -> ptsPathRule M N l -> ptsPathRule M N r $ =
+ '(orim2d @ orim2d @ !! eximd K @ animd ssel ssel);
+theorem pathRawStep (a l: nat):
+ $ (a, l) e. ptsPathSteps <-> ptsPathRule (fst a) (snd a) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) ptsPathStep);
+theorem pathMemberAppend (a l r: nat): $ a IN l -> a IN l ++ r $ =
+ '(sylibr lmemappend orl);
+theorem pathMemberAppendRight (a l r: nat): $ a IN r -> a IN l ++ r $ =
+ '(sylibr lmemappend orr);
+theorem pathAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a pathMemberAppend);
+theorem pathStepAppend (a l r: nat):
+ $ (a, l) e. ptsPathSteps -> (a, l ++ r) e. ptsPathSteps $ =
+ '(sylibr pathRawStep @ syl (ptsPathMonotone pathAppendSubset) @ bi1i pathRawStep);
+theorem pathTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsPathSteps l -> proofTrace ptsPathSteps r ->
+   proofTrace ptsPathSteps (l ++ r)) ->
+   proofTrace ptsPathSteps (a : l) -> proofTrace ptsPathSteps r ->
+   proofTrace ptsPathSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl pathStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsPathTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsPathSteps l -> proofTrace ptsPathSteps r ->
+   proofTrace ptsPathSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l
+   '(a1i @ bi2i @ proofTraceeq2 append0) 'pathTraceAppendStep);
+theorem pathTransTraces (M K N l r: nat):
+ $ (proofTrace ptsPathSteps l /\ (M, K) IN l) /\
+   (proofTrace ptsPathSteps r /\ (K, N) IN r) -> ptsPath M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsPathAccept @ sylc ptsPathExtend
+   (syl ptsPathTransRule @ iand (syl pathMemberAppend anlr)
+     (syl pathMemberAppendRight anrr))
+   (sylc ptsPathTraceAppend anll anrl));
+pub theorem ptsPathTrans (M K N: nat) {.l .r: nat}:
+ $ ptsPath M K -> ptsPath K N -> ptsPath M N $ =
+ '(!! eex l @ !! eexd r @ exp pathTransTraces);
+
+@_ def ptsPathPiLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsPi (fst j) B) (ptsPi (snd j) B) } $;
+theorem pathPiLeftMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathPiLeftCodes B <-> ptsPath (ptsPi (fst j) B) (ptsPi (snd j) B) $ =
+ '(!! elabe e @ ptsPatheqd (ptsPieqd fsteq eqidd)
+   (ptsPieqd sndeq eqidd));
+theorem pathPiLeftPair (B M N: nat):
+ $ (M, N) e. ptsPathPiLeftCodes B <-> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(bitr pathPiLeftMember (ptsPatheq
+   (ptsPieq fstpr eqid)
+   (ptsPieq sndpr eqid)));
+theorem pathPiLeftPrefix (B M N l: nat):
+ $ all (ptsPathPiLeftCodes B) l -> (M, N) IN l -> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(syl6ib pathPiLeftPair elall);
+theorem pathPiLeftRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsPieqd id eqidd)) (a1i ptsPathRefl));
+theorem pathPiLeftTrans (B M N K l: nat):
+ $ all (ptsPathPiLeftCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathPiLeftPrefix anl anrl) (sylc pathPiLeftPrefix anl anrr));
+theorem pathPiLeftRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathPiLeftCodes B) l -> ptsPathRule M N l -> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(eord (a1i pathPiLeftRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesPiLeft)
+   (!! eexd K pathPiLeftTrans));
+theorem pathPiLeftStep (B j l: nat):
+ $ all (ptsPathPiLeftCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathPiLeftCodes B $ =
+ '(syl6ibr pathPiLeftMember @ syl5bi pathRawStep pathPiLeftRule);
+pub theorem ptsPathPiLeft (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsPi M B) (ptsPi N B) $ =
+ '(syl (bi1i pathPiLeftPair) @ !! proofDerivableInvariant j l pathPiLeftStep);
+
+@_ def ptsPathPiRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsPi B (fst j)) (ptsPi B (snd j)) } $;
+theorem pathPiRightMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathPiRightCodes B <-> ptsPath (ptsPi B (fst j)) (ptsPi B (snd j)) $ =
+ '(!! elabe e @ ptsPatheqd (ptsPieqd eqidd fsteq)
+   (ptsPieqd eqidd sndeq));
+theorem pathPiRightPair (B M N: nat):
+ $ (M, N) e. ptsPathPiRightCodes B <-> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(bitr pathPiRightMember (ptsPatheq
+   (ptsPieq eqid fstpr)
+   (ptsPieq eqid sndpr)));
+theorem pathPiRightPrefix (B M N l: nat):
+ $ all (ptsPathPiRightCodes B) l -> (M, N) IN l -> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(syl6ib pathPiRightPair elall);
+theorem pathPiRightRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsPieqd eqidd id)) (a1i ptsPathRefl));
+theorem pathPiRightTrans (B M N K l: nat):
+ $ all (ptsPathPiRightCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathPiRightPrefix anl anrl) (sylc pathPiRightPrefix anl anrr));
+theorem pathPiRightRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathPiRightCodes B) l -> ptsPathRule M N l -> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(eord (a1i pathPiRightRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesPiRight)
+   (!! eexd K pathPiRightTrans));
+theorem pathPiRightStep (B j l: nat):
+ $ all (ptsPathPiRightCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathPiRightCodes B $ =
+ '(syl6ibr pathPiRightMember @ syl5bi pathRawStep pathPiRightRule);
+pub theorem ptsPathPiRight (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsPi B M) (ptsPi B N) $ =
+ '(syl (bi1i pathPiRightPair) @ !! proofDerivableInvariant j l pathPiRightStep);
+
+@_ def ptsPathLamLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsLam (fst j) B) (ptsLam (snd j) B) } $;
+theorem pathLamLeftMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathLamLeftCodes B <-> ptsPath (ptsLam (fst j) B) (ptsLam (snd j) B) $ =
+ '(!! elabe e @ ptsPatheqd (ptsLameqd fsteq eqidd)
+   (ptsLameqd sndeq eqidd));
+theorem pathLamLeftPair (B M N: nat):
+ $ (M, N) e. ptsPathLamLeftCodes B <-> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(bitr pathLamLeftMember (ptsPatheq
+   (ptsLameq fstpr eqid)
+   (ptsLameq sndpr eqid)));
+theorem pathLamLeftPrefix (B M N l: nat):
+ $ all (ptsPathLamLeftCodes B) l -> (M, N) IN l -> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(syl6ib pathLamLeftPair elall);
+theorem pathLamLeftRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsLameqd id eqidd)) (a1i ptsPathRefl));
+theorem pathLamLeftTrans (B M N K l: nat):
+ $ all (ptsPathLamLeftCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathLamLeftPrefix anl anrl) (sylc pathLamLeftPrefix anl anrr));
+theorem pathLamLeftRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathLamLeftCodes B) l -> ptsPathRule M N l -> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(eord (a1i pathLamLeftRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesLamLeft)
+   (!! eexd K pathLamLeftTrans));
+theorem pathLamLeftStep (B j l: nat):
+ $ all (ptsPathLamLeftCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathLamLeftCodes B $ =
+ '(syl6ibr pathLamLeftMember @ syl5bi pathRawStep pathLamLeftRule);
+pub theorem ptsPathLamLeft (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsLam M B) (ptsLam N B) $ =
+ '(syl (bi1i pathLamLeftPair) @ !! proofDerivableInvariant j l pathLamLeftStep);
+
+@_ def ptsPathLamRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsLam B (fst j)) (ptsLam B (snd j)) } $;
+theorem pathLamRightMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathLamRightCodes B <-> ptsPath (ptsLam B (fst j)) (ptsLam B (snd j)) $ =
+ '(!! elabe e @ ptsPatheqd (ptsLameqd eqidd fsteq)
+   (ptsLameqd eqidd sndeq));
+theorem pathLamRightPair (B M N: nat):
+ $ (M, N) e. ptsPathLamRightCodes B <-> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(bitr pathLamRightMember (ptsPatheq
+   (ptsLameq eqid fstpr)
+   (ptsLameq eqid sndpr)));
+theorem pathLamRightPrefix (B M N l: nat):
+ $ all (ptsPathLamRightCodes B) l -> (M, N) IN l -> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(syl6ib pathLamRightPair elall);
+theorem pathLamRightRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsLameqd eqidd id)) (a1i ptsPathRefl));
+theorem pathLamRightTrans (B M N K l: nat):
+ $ all (ptsPathLamRightCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathLamRightPrefix anl anrl) (sylc pathLamRightPrefix anl anrr));
+theorem pathLamRightRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathLamRightCodes B) l -> ptsPathRule M N l -> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(eord (a1i pathLamRightRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesLamRight)
+   (!! eexd K pathLamRightTrans));
+theorem pathLamRightStep (B j l: nat):
+ $ all (ptsPathLamRightCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathLamRightCodes B $ =
+ '(syl6ibr pathLamRightMember @ syl5bi pathRawStep pathLamRightRule);
+pub theorem ptsPathLamRight (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsLam B M) (ptsLam B N) $ =
+ '(syl (bi1i pathLamRightPair) @ !! proofDerivableInvariant j l pathLamRightStep);
+
+@_ def ptsPathAppLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsApp (fst j) B) (ptsApp (snd j) B) } $;
+theorem pathAppLeftMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathAppLeftCodes B <-> ptsPath (ptsApp (fst j) B) (ptsApp (snd j) B) $ =
+ '(!! elabe e @ ptsPatheqd (ptsAppeqd fsteq eqidd)
+   (ptsAppeqd sndeq eqidd));
+theorem pathAppLeftPair (B M N: nat):
+ $ (M, N) e. ptsPathAppLeftCodes B <-> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(bitr pathAppLeftMember (ptsPatheq
+   (ptsAppeq fstpr eqid)
+   (ptsAppeq sndpr eqid)));
+theorem pathAppLeftPrefix (B M N l: nat):
+ $ all (ptsPathAppLeftCodes B) l -> (M, N) IN l -> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(syl6ib pathAppLeftPair elall);
+theorem pathAppLeftRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsAppeqd id eqidd)) (a1i ptsPathRefl));
+theorem pathAppLeftTrans (B M N K l: nat):
+ $ all (ptsPathAppLeftCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathAppLeftPrefix anl anrl) (sylc pathAppLeftPrefix anl anrr));
+theorem pathAppLeftRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathAppLeftCodes B) l -> ptsPathRule M N l -> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(eord (a1i pathAppLeftRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesAppLeft)
+   (!! eexd K pathAppLeftTrans));
+theorem pathAppLeftStep (B j l: nat):
+ $ all (ptsPathAppLeftCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathAppLeftCodes B $ =
+ '(syl6ibr pathAppLeftMember @ syl5bi pathRawStep pathAppLeftRule);
+pub theorem ptsPathAppLeft (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsApp M B) (ptsApp N B) $ =
+ '(syl (bi1i pathAppLeftPair) @ !! proofDerivableInvariant j l pathAppLeftStep);
+
+@_ def ptsPathAppRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsApp B (fst j)) (ptsApp B (snd j)) } $;
+theorem pathAppRightMember (B j: nat) {.e: nat}:
+ $ j e. ptsPathAppRightCodes B <-> ptsPath (ptsApp B (fst j)) (ptsApp B (snd j)) $ =
+ '(!! elabe e @ ptsPatheqd (ptsAppeqd eqidd fsteq)
+   (ptsAppeqd eqidd sndeq));
+theorem pathAppRightPair (B M N: nat):
+ $ (M, N) e. ptsPathAppRightCodes B <-> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(bitr pathAppRightMember (ptsPatheq
+   (ptsAppeq eqid fstpr)
+   (ptsAppeq eqid sndpr)));
+theorem pathAppRightPrefix (B M N l: nat):
+ $ all (ptsPathAppRightCodes B) l -> (M, N) IN l -> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(syl6ib pathAppRightPair elall);
+theorem pathAppRightRefl (B M N: nat):
+ $ M = N -> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(mpbid (ptsPatheqd eqidd (ptsAppeqd eqidd id)) (a1i ptsPathRefl));
+theorem pathAppRightTrans (B M N K l: nat):
+ $ all (ptsPathAppRightCodes B) l ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(exp @ sylc ptsPathTrans
+   (sylc pathAppRightPrefix anl anrl) (sylc pathAppRightPrefix anl anrr));
+theorem pathAppRightRule (B M N l: nat) {.K: nat}:
+ $ all (ptsPathAppRightCodes B) l -> ptsPathRule M N l -> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(eord (a1i pathAppRightRefl) @
+   eord (a1i @ syl ptsPathReduction ptsReducesAppRight)
+   (!! eexd K pathAppRightTrans));
+theorem pathAppRightStep (B j l: nat):
+ $ all (ptsPathAppRightCodes B) l -> (j, l) e. ptsPathSteps -> j e. ptsPathAppRightCodes B $ =
+ '(syl6ibr pathAppRightMember @ syl5bi pathRawStep pathAppRightRule);
+pub theorem ptsPathAppRight (B M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPath (ptsApp B M) (ptsApp B N) $ =
+ '(syl (bi1i pathAppRightPair) @ !! proofDerivableInvariant j l pathAppRightStep);
+pub theorem ptsPathPi (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsPi A B) (ptsPi C D) $ =
+ '(exp @ sylc ptsPathTrans (syl ptsPathPiLeft anl) (syl ptsPathPiRight anr));
+pub theorem ptsPathLam (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsLam A B) (ptsLam C D) $ =
+ '(exp @ sylc ptsPathTrans (syl ptsPathLamLeft anl) (syl ptsPathLamRight anr));
+pub theorem ptsPathApp (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsApp A B) (ptsApp C D) $ =
+ '(exp @ sylc ptsPathTrans (syl ptsPathAppLeft anl) (syl ptsPathAppRight anr));

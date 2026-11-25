@@ -1,0 +1,62 @@
+-- All accepted compact typing certificates translate to the reference graph.
+-- This is induction on the actual finite six-rule graph, not a supplied map.
+import "MM0CompactPrograms.mm1";
+
+pub theorem mm0CatalogueZeroExact (M A: nat):
+ $ mm0Catalogue 0 M A <-> mm0Ax M A $ =
+ '(ibii (eori anr (syl (absurd @ necom peano1) anl)) mm0CatalogueReference);
+pub theorem mm0CatalogueOneExact (M A: nat):
+ $ mm0Catalogue 1 M A <-> mm0CompactAx M A $ =
+ '(ibii (eori (syl (absurd peano1) anl) anr) mm0CatalogueCompact);
+pub theorem mm0CatalogueIncluded (M A: nat):
+ $ mm0Catalogue 1 M A -> mm0Catalogue 0 M A $ =
+ '(syl mm0CatalogueReference @ syl mm0CompactAxIncluded @ bi1i mm0CatalogueOneExact);
+@_ def mm0ReferenceCodes (.j: nat): set = $ {j | mm0Hilbert 0 (fst j) (snd j)} $;
+theorem referenceMember (j: nat) {.e: nat}:
+ $ j e. mm0ReferenceCodes <-> mm0Hilbert 0 (fst j) (snd j) $ =
+ '(!! elabe e @ mm0Hilberteqd eqidd fsteq sndeq);
+theorem referencePair (M A: nat):
+ $ (M, A) e. mm0ReferenceCodes <-> mm0Hilbert 0 M A $ =
+ '(bitr referenceMember (mm0Hilberteq eqid fstpr sndpr));
+theorem referencePrefix (M A l: nat):
+ $ all mm0ReferenceCodes l -> (M, A) IN l -> mm0Hilbert 0 M A $ =
+ '(syl6ib referencePair elall);
+theorem referenceUniverse (M A: nat):
+ $ mm0HUniverse M A -> mm0Hilbert 0 M A $ =
+ '(mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0HUniverseConstructor));
+theorem referenceApplicationBody (f x A l D B: nat):
+ $ all mm0ReferenceCodes l -> mm0HApplyBody f x A l D B -> mm0Hilbert 0 (ptsApp f x) A $ =
+ '(exp @ sylc (impd mm0HApplyConstructor)
+   (sylc referencePrefix anl anrl) @ iand
+   (sylc referencePrefix anl @ syl anrl anr) (syl anrr anr));
+theorem referenceApplication (M A l: nat) {.D .B: nat}:
+ $ all mm0ReferenceCodes l -> mm0HApplication M A l -> mm0Hilbert 0 M A $ =
+ '(exp @ mpbird (mm0Hilberteqd eqidd anrl eqidd) @
+   sylc (!! eexd D @ !! eexd B referenceApplicationBody) anl anrr);
+theorem referenceConversionBody (M A l T C r: nat):
+ $ all mm0ReferenceCodes l -> mm0HConvertBody M A l T C r -> mm0Hilbert 0 M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   mpd (sylc referencePrefix anl @ syl anrl anr) @
+   syl mm0HConvertConstructor (sylc referencePrefix anl anrl));
+theorem referenceConversion (M A l: nat) {.T .C .r: nat}:
+ $ all mm0ReferenceCodes l -> mm0HConvert0 M A l -> mm0Hilbert 0 M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r referenceConversionBody);
+theorem referenceSubject (M A l: nat) {.N: nat}:
+ $ all mm0ReferenceCodes l -> mm0HSubject0 M A l -> mm0Hilbert 0 M A $ =
+ '(!! eexd N @ exp @ sylc mm0HSubjectConstructor
+   (sylc referencePrefix anl anrl) anrr);
+theorem referenceType (M A l: nat) {.B: nat}:
+ $ all mm0ReferenceCodes l -> mm0HType0 M A l -> mm0Hilbert 0 M A $ =
+ '(!! eexd B @ exp @ sylc mm0HTypeConstructor
+   (sylc referencePrefix anl anrl) anrr);
+theorem referenceRule (M A l: nat):
+ $ all mm0ReferenceCodes l -> mm0HRule 1 M A l -> mm0Hilbert 0 M A $ =
+ '(eord (a1i referenceUniverse) @
+   eord (a1i @ syl mm0HSchemeConstructor mm0CatalogueIncluded) @
+   eord referenceApplication @ eord referenceConversion @ eord referenceSubject referenceType);
+theorem referenceStep (j l: nat):
+ $ all mm0ReferenceCodes l -> (j, l) e. mm0HSteps 1 -> j e. mm0ReferenceCodes $ =
+ '(syl6ibr referenceMember @ syl5bi mm0HRawStep referenceRule);
+pub theorem mm0CompactToReference (M A: nat) {.j .l: nat}:
+ $ mm0Hilbert 1 M A -> mm0Hilbert 0 M A $ =
+ '(syl (bi1i referencePair) @ !! proofDerivableInvariant j l referenceStep);

@@ -1,0 +1,66 @@
+-- Dependent application preservation; changed result classifiers are constructed.
+import "PTSOriginalPreservationAbstractions.mm1";
+theorem preservationAppLeftAt (G f h x A D B C: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping f h $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsAppGeneratedBody G f x A D B C $): $ P -> ptsOriginalTyped G (ptsApp h x) A $ =
+ '(mpd (syl anrr gen) @ sylc ptsOriginalConvertSorted
+   (mpd (syl anrl gen) @ sylc ptsOriginalApplicationConstructor
+    (preservationAt ih (syl anll gen) wf) (syl anlr gen)) sorted);
+theorem preservationAppLeftGenerated (G f h x A D B C: nat):
+ $ (ptsPreservesTyping f h /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsAppGeneratedBody G f x A D B C -> ptsOriginalTyped G (ptsApp h x) A $ =
+ '(exp @ preservationAppLeftAt anll (syl anrl anl) (syl anrr anl) anr);
+theorem preservationAppLeftOutput (G f h x A: nat) {.D .B .C: nat}:
+ $ (ptsPreservesTyping f h /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsAppGenerated G f x A -> ptsOriginalTyped G (ptsApp h x) A $ =
+ '(!! eexd D @ !! eexd B @ !! eexd C preservationAppLeftGenerated);
+pub theorem ptsPreservesApplicationLeft (f h x: nat) {.G .A: nat}:
+ $ ptsPreservesTyping f h -> ptsPreservesTyping (ptsApp f x) (ptsApp h x) $ =
+ '(!! iald G @ !! iald A @ exp @ sylc preservationAppLeftOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalApplicationGeneration anrl));
+theorem preservationAppCodomainScope (G f x A D B C: nat):
+ $ ptsAppGeneratedBody G f x A D B C -> ptsScoped (suc (len G)) B $ =
+ '(syl (sylbi ptsScopedPiExact anr) @ syl ptsOriginalClassifier anll);
+theorem preservationAppRightComparison (G f x y A D B C W: nat) (P: wff)
+ (red: $ P -> ptsReduces x y $) (gen: $ P -> ptsAppGeneratedBody G f x A D B C $)
+ (sub: $ P -> ptsSubstituted 0 y B W $): $ P -> ptsEquivalentAt (len G) W A $ =
+ '(sylc ptsEquivalentAtTrans
+   (syl ptsEquivalentAtSym @ sylc ptsParallelOriginalEquality
+    (syl anl @ syl ptsEquivalentAtScoped @ syl anrr gen)
+    (mpd sub @ mpd (syl anrl gen) @ mpd (syl ptsParallelFromSingle red) @
+     sylc ptsSubstitutionParallelArgument (syl preservationAppCodomainScope gen)
+       (syl ptsOriginalSubject @ syl anlr gen))) (syl anrr gen));
+theorem preservationAppRightAt (G f x y A D B C W: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping x y $) (red: $ P -> ptsReduces x y $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsAppGeneratedBody G f x A D B C $)
+ (sub: $ P -> ptsSubstituted 0 y B W $): $ P -> ptsOriginalTyped G (ptsApp f y) A $ =
+ '(mpd (preservationAppRightComparison red gen sub) @ sylc ptsOriginalConvertSorted
+   (mpd sub @ sylc ptsOriginalApplicationConstructor (syl anll gen)
+     (preservationAt ih (syl anlr gen) wf)) sorted);
+@_ def ptsAppRightFrame (G f x y A D B C: nat): wff =
+ $ ((ptsPreservesTyping x y /\ ptsReduces x y) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) /\
+   ptsAppGeneratedBody G f x A D B C $;
+theorem preservationAppRightResult (G f x y A D B C W: nat):
+ $ ptsAppRightFrame G f x y A D B C -> ptsSubScopedResult (len G) 0 y B W ->
+   ptsOriginalTyped G (ptsApp f y) A $ =
+ '(exp @ preservationAppRightAt (syl anll anll) (syl anlr anll)
+   (syl anrl anll) (syl anrr anll) anlr anrr);
+theorem preservationAppRightGenerated (G f x y A D B C: nat) {.W: nat}:
+ $ ((ptsPreservesTyping x y /\ ptsReduces x y) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsAppGeneratedBody G f x A D B C -> ptsOriginalTyped G (ptsApp f y) A $ =
+ '(exp @ mpd (sylc (mpi le01 ptsScopedSubScopedOutput)
+   (syl preservationAppCodomainScope anr)
+   (syl ptsOriginalSubject @ preservationAt (syl anll anl) (syl anlr anr) (syl anrl anl))) @
+   !! eexd W preservationAppRightResult);
+theorem preservationAppRightOutput (G f x y A: nat) {.D .B .C: nat}:
+ $ ((ptsPreservesTyping x y /\ ptsReduces x y) /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsAppGenerated G f x A -> ptsOriginalTyped G (ptsApp f y) A $ =
+ '(!! eexd D @ !! eexd B @ !! eexd C preservationAppRightGenerated);
+pub theorem ptsPreservesApplicationRight (f x y: nat) {.G .A: nat}:
+ $ ptsPreservesTyping x y -> ptsReduces x y -> ptsPreservesTyping (ptsApp f x) (ptsApp f y) $ =
+ '(exp @ !! iald G @ !! iald A @ exp @ sylc preservationAppRightOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalApplicationGeneration anrl));

@@ -1,0 +1,44 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedLift.mm0";
+
+def rtLiftAgrees (k r s: nat): wff = $ ptsLifted k (rtRaw r) (rtRaw s) $;
+
+def rtLiftAgreementCodes (.j: nat): set =
+ $ {j | rtLiftAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem rtLiftRawAgreement (k r s: nat):
+ $ rtLifted k r s -> ptsLifted k (rtRaw r) (rtRaw s) $;
+
+def rtLiftScopedResult (n k r s: nat): wff = $ rtFormed (suc n) s /\ rtLifted k r s $;
+
+def rtLiftScopedOutput (n k r .s: nat): wff = $ E. s rtLiftScopedResult n k r s $;
+
+def rtLiftScopedTotal (n r .k: nat): wff = $ A. k rtLiftScopedOutput n k r $;
+
+def rtLiftScopedCodes (.j: nat): set = $ {j | rtLiftScopedTotal (fst j) (snd j)} $;
+
+theorem rtLiftScopedWitness (n k r s: nat):
+ $ rtLiftScopedResult n k r s -> rtLiftScopedOutput n k r $;
+
+theorem rtLiftScopedAt (n k r: nat):
+ $ rtLiftScopedTotal n r -> rtLiftScopedOutput n k r $;
+
+theorem rtLiftUniverseScoped (n i: nat):
+ $ rtLiftScopedTotal n (rtU i) $;
+
+theorem rtLiftVariableScoped (n i: nat):
+ $ i < n -> rtLiftScopedTotal n (rtV i) $;
+
+theorem rtLiftPiScoped (n a b d e: nat):
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal n (rtPi a b d e) $;
+
+theorem rtLiftLamScoped (n a b d e f: nat):
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal (suc n) f -> rtLiftScopedTotal n (rtLam a b d e f) $;
+
+theorem rtLiftAppScoped (n a b d e f x: nat):
+ $ rtLiftScopedTotal (n) d -> rtLiftScopedTotal (suc n) e -> rtLiftScopedTotal (n) f -> rtLiftScopedTotal (n) x -> rtLiftScopedTotal n (rtApp a b d e f x) $;
+
+theorem rtFormedLiftTotal (n r: nat): $ rtFormed n r -> rtLiftScopedTotal n r $;
+
+theorem rtFormedLiftOutput (n r k: nat): $ rtFormed n r -> rtLiftScopedOutput n k r $;

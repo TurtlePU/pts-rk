@@ -2,9 +2,9 @@
 module SCanonical where
 
 open import PTSPrelude
-open import Combinatory
+open import StrongCombinatory
 import SCoherence as W
-import Combinatory as G
+import StrongCombinatory as G
 
 module Canonical (a b c : Nat) where
   module T = G.Template a b c

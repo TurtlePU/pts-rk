@@ -1,0 +1,57 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSupportedSubstitution.mm0";
+
+import "MM0RepresentedCoherentLookup.mm0";
+
+def rtTermBody (G M T r: nat): wff = $ rtSupported G r T /\ rtRaw r = M $;
+
+def rtTermRepresentation (G M T .r: nat): wff = $ E. r rtTermBody G M T r $;
+
+def rtTypeBody (G T r: nat): wff = $ rtSorted G r /\ rtRaw r = T $;
+
+def rtTypeRepresentation (G T .r: nat): wff = $ E. r rtTypeBody G T r $;
+
+def rtContextBody (G H: nat): wff = $ rtCoherentContext H /\ rtCtxRaw H = G $;
+
+def rtContextRepresentation (G .H: nat): wff = $ E. H rtContextBody G H $;
+
+def rtTypedRepresentation (G M T: nat): wff =
+ $ rtTermRepresentation G M T /\ rtTypeRepresentation G T $;
+
+def rtOriginalCoverage (G M T: nat): wff =
+ $ rtContextRepresentation G -> rtTypedRepresentation G M T $;
+
+theorem rtTermWitness (G M T r: nat):
+ $ rtTermBody G M T r -> rtTermRepresentation G M T $;
+
+theorem rtTypeWitness (G T r: nat):
+ $ rtTypeBody G T r -> rtTypeRepresentation G T $;
+
+theorem rtContextWitness (G H: nat):
+ $ rtContextBody G H -> rtContextRepresentation G $;
+
+theorem rtTermSort (G T a: nat):
+ $ rtTermRepresentation G T (ptsU a) -> rtTypeRepresentation G T $;
+
+theorem rtTermUniverse (G i: nat):
+ $ rtTermRepresentation G (ptsU i) (ptsU 0) $;
+
+theorem rtTypeUniverse (G i: nat): $ rtTypeRepresentation G (ptsU i) $;
+
+theorem rtTermConversion (G M T U: nat):
+ $ rtTermRepresentation G M T -> ptsEquivalentAt (len G) T U -> rtTermRepresentation G M U $;
+
+theorem rtContextRepresentationScoped (G: nat):
+ $ rtContextRepresentation G -> ptsContext G $;
+
+theorem rtContextRepresentationEmpty: $ rtContextRepresentation 0 $;
+
+theorem rtContextRepresentationExtend (G D a: nat):
+ $ rtContextRepresentation G -> rtTermRepresentation G D (ptsU a) -> rtContextRepresentation (D : G) $;
+
+theorem rtTypeLookup (G i A: nat):
+ $ rtContextRepresentation G -> ptsLookup G i A -> rtTypeRepresentation G A $;
+
+theorem rtTermVariable (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> rtTermRepresentation G (ptsV i) A $;

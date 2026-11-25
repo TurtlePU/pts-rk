@@ -1,0 +1,339 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0LiteralForm.mm0";
+
+def mm0AxCoreIBody (M T a: nat): wff =
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) $;
+
+def mm0AxCoreI0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreIBody M T a $;
+
+def mm0AxCoreKBody (M T a b: nat): wff =
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) $;
+
+def mm0AxCoreK1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreKBody M T a b $;
+
+def mm0AxCoreK0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreK1 M T a $;
+
+def mm0AxCoreSBody (M T a b c L: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T)) $;
+
+def mm0AxCoreS3 (M T a b c .L: nat): wff =
+ $ E. L mm0AxCoreSBody M T a b c L $;
+
+def mm0AxCoreS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxCoreS3 M T a b c $;
+
+def mm0AxCoreS1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreS2 M T a b $;
+
+def mm0AxCoreS0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreS1 M T a $;
+
+def mm0AxCorePBody (M T a b r: nat): wff =
+ $ max (suc a) b = r /\ ((mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T)) $;
+
+def mm0AxCoreP2 (M T a b .r: nat): wff =
+ $ E. r mm0AxCorePBody M T a b r $;
+
+def mm0AxCoreP1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreP2 M T a b $;
+
+def mm0AxCoreP0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreP1 M T a $;
+
+def mm0AxTypeIBody (M T a e: nat): wff =
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) $;
+
+def mm0AxTypeI1 (M T a .e: nat): wff =
+ $ E. e mm0AxTypeIBody M T a e $;
+
+def mm0AxTypeI0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeI1 M T a $;
+
+def mm0AxTypeKBody (M T a b e: nat): wff =
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) $;
+
+def mm0AxTypeK2 (M T a b .e: nat): wff =
+ $ E. e mm0AxTypeKBody M T a b e $;
+
+def mm0AxTypeK1 (M T a .b: nat): wff =
+ $ E. b mm0AxTypeK2 M T a b $;
+
+def mm0AxTypeK0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeK1 M T a $;
+
+def mm0AxTypeSBody (M T a b c e L: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T)) $;
+
+def mm0AxTypeS4 (M T a b c e .L: nat): wff =
+ $ E. L mm0AxTypeSBody M T a b c e L $;
+
+def mm0AxTypeS3 (M T a b c .e: nat): wff =
+ $ E. e mm0AxTypeS4 M T a b c e $;
+
+def mm0AxTypeS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxTypeS3 M T a b c $;
+
+def mm0AxTypeS1 (M T a .b: nat): wff =
+ $ E. b mm0AxTypeS2 M T a b $;
+
+def mm0AxTypeS0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeS1 M T a $;
+
+def mm0AxExposePBody (M T a b: nat): wff =
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) $;
+
+def mm0AxExposeP1 (M T a .b: nat): wff =
+ $ E. b mm0AxExposePBody M T a b $;
+
+def mm0AxExposeP0 (M T .a: nat): wff =
+ $ E. a mm0AxExposeP1 M T a $;
+
+def mm0AxSortP1Body (M T a d e: nat): wff =
+ $ (mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T) $;
+
+def mm0AxSortP12 (M T a d .e: nat): wff =
+ $ E. e mm0AxSortP1Body M T a d e $;
+
+def mm0AxSortP11 (M T a .d: nat): wff =
+ $ E. d mm0AxSortP12 M T a d $;
+
+def mm0AxSortP10 (M T .a: nat): wff =
+ $ E. a mm0AxSortP11 M T a $;
+
+def mm0AxSortP2Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) $;
+
+def mm0AxSortP23 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortP2Body M T a b d e $;
+
+def mm0AxSortP22 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortP23 M T a b d $;
+
+def mm0AxSortP21 (M T a .b: nat): wff =
+ $ E. b mm0AxSortP22 M T a b $;
+
+def mm0AxSortP20 (M T .a: nat): wff =
+ $ E. a mm0AxSortP21 M T a $;
+
+def mm0AxSortP3Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) $;
+
+def mm0AxSortP33 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortP3Body M T a b d e $;
+
+def mm0AxSortP32 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortP33 M T a b d $;
+
+def mm0AxSortP31 (M T a .b: nat): wff =
+ $ E. b mm0AxSortP32 M T a b $;
+
+def mm0AxSortP30 (M T .a: nat): wff =
+ $ E. a mm0AxSortP31 M T a $;
+
+def mm0AxSortIBody (M T a d e: nat): wff =
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) $;
+
+def mm0AxSortI2 (M T a d .e: nat): wff =
+ $ E. e mm0AxSortIBody M T a d e $;
+
+def mm0AxSortI1 (M T a .d: nat): wff =
+ $ E. d mm0AxSortI2 M T a d $;
+
+def mm0AxSortI0 (M T .a: nat): wff =
+ $ E. a mm0AxSortI1 M T a $;
+
+def mm0AxSortK2pBody (M T a b d L: nat): wff =
+ $ (mm0Prefix 2 (mm0TK a b) L) /\ ((mm0Form 0 L (ptsU d) (ptsU 0) M T)) $;
+
+def mm0AxSortK2p3 (M T a b d .L: nat): wff =
+ $ E. L mm0AxSortK2pBody M T a b d L $;
+
+def mm0AxSortK2p2 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK2p3 M T a b d $;
+
+def mm0AxSortK2p1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK2p2 M T a b $;
+
+def mm0AxSortK2p0 (M T .a: nat): wff =
+ $ E. a mm0AxSortK2p1 M T a $;
+
+def mm0AxSortK2lBody (M T a b d L: nat): wff =
+ $ (mm0Prefix 2 (mm0TK a b) L) /\ ((mm0Form 2 L (ptsU d) (ptsU 0) M T)) $;
+
+def mm0AxSortK2l3 (M T a b d .L: nat): wff =
+ $ E. L mm0AxSortK2lBody M T a b d L $;
+
+def mm0AxSortK2l2 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK2l3 M T a b d $;
+
+def mm0AxSortK2l1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK2l2 M T a b $;
+
+def mm0AxSortK2l0 (M T .a: nat): wff =
+ $ E. a mm0AxSortK2l1 M T a $;
+
+def mm0AxSortK3Body (M T a b d e L: nat): wff =
+ $ (mm0Prefix 3 (mm0TK a b) L) /\ ((mm0Form e L (ptsU d) (ptsU 0) M T)) $;
+
+def mm0AxSortK34 (M T a b d e .L: nat): wff =
+ $ E. L mm0AxSortK3Body M T a b d e L $;
+
+def mm0AxSortK33 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortK34 M T a b d e $;
+
+def mm0AxSortK32 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK33 M T a b d $;
+
+def mm0AxSortK31 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK32 M T a b $;
+
+def mm0AxSortK30 (M T .a: nat): wff =
+ $ E. a mm0AxSortK31 M T a $;
+
+def mm0AxSortK4Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) $;
+
+def mm0AxSortK43 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortK4Body M T a b d e $;
+
+def mm0AxSortK42 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK43 M T a b d $;
+
+def mm0AxSortK41 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK42 M T a b $;
+
+def mm0AxSortK40 (M T .a: nat): wff =
+ $ E. a mm0AxSortK41 M T a $;
+
+def mm0AxSortSBody (M T a b c d e k L R: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Prefix (suc (suc (suc k))) L R) /\ ((mm0Form e R (ptsU d) (ptsU 0) M T))) $;
+
+def mm0AxSortS7 (M T a b c d e k L .R: nat): wff =
+ $ E. R mm0AxSortSBody M T a b c d e k L R $;
+
+def mm0AxSortS6 (M T a b c d e k .L: nat): wff =
+ $ E. L mm0AxSortS7 M T a b c d e k L $;
+
+def mm0AxSortS5 (M T a b c d e .k: nat): wff =
+ $ E. k mm0AxSortS6 M T a b c d e k $;
+
+def mm0AxSortS4 (M T a b c d .e: nat): wff =
+ $ E. e mm0AxSortS5 M T a b c d e $;
+
+def mm0AxSortS3 (M T a b c .d: nat): wff =
+ $ E. d mm0AxSortS4 M T a b c d $;
+
+def mm0AxSortS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxSortS3 M T a b c $;
+
+def mm0AxSortS1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortS2 M T a b $;
+
+def mm0AxSortS0 (M T .a: nat): wff =
+ $ E. a mm0AxSortS1 M T a $;
+
+def mm0Ax (M T: nat): wff =
+ $ mm0AxCoreI0 M T \/ (mm0AxCoreK0 M T \/ (mm0AxCoreS0 M T \/ (mm0AxCoreP0 M T \/ (mm0AxTypeI0 M T \/ (mm0AxTypeK0 M T \/ (mm0AxTypeS0 M T \/ (mm0AxExposeP0 M T \/ (mm0AxSortP10 M T \/ (mm0AxSortP20 M T \/ (mm0AxSortP30 M T \/ (mm0AxSortI0 M T \/ (mm0AxSortK2p0 M T \/ (mm0AxSortK2l0 M T \/ (mm0AxSortK30 M T \/ (mm0AxSortK40 M T \/ (mm0AxSortS0 M T)))))))))))))))) $;
+
+theorem mm0AxCoreI (M T a: nat):
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) -> mm0Ax M T $;
+
+theorem mm0AxCoreK (M T a b: nat):
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) -> mm0Ax M T $;
+
+theorem mm0AxCoreS (M T a b c L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T) -> mm0Ax M T $;
+
+theorem mm0AxCoreP (M T a b r: nat):
+ $ max (suc a) b = r -> (mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T) -> mm0Ax M T $;
+
+theorem mm0AxTypeI (M T a e: nat):
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) -> mm0Ax M T $;
+
+theorem mm0AxTypeK (M T a b e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) -> mm0Ax M T $;
+
+theorem mm0AxTypeS (M T a b c e L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T) -> mm0Ax M T $;
+
+theorem mm0AxExposeP (M T a b: nat):
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortP1 (M T a d e: nat):
+ $ (mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortP2 (M T a b d e: nat):
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortP3 (M T a b d e: nat):
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortI (M T a d e: nat):
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortK2p (M T a b d L: nat):
+ $ (mm0Prefix 2 (mm0TK a b) L) -> (mm0Form 0 L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortK2l (M T a b d L: nat):
+ $ (mm0Prefix 2 (mm0TK a b) L) -> (mm0Form 2 L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortK3 (M T a b d e L: nat):
+ $ (mm0Prefix 3 (mm0TK a b) L) -> (mm0Form e L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortK4 (M T a b d e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+theorem mm0AxSortS (M T a b c d e k L R: nat):
+ $ (mm0Stel a b c L) -> (mm0Prefix (suc (suc (suc k))) L R) -> (mm0Form e R (ptsU d) (ptsU 0) M T) -> mm0Ax M T $;
+
+def mm0CompactAx (M T: nat): wff =
+ $ mm0AxCoreI0 M T \/ (mm0AxCoreK0 M T \/ (mm0AxCoreS0 M T \/ (mm0AxCoreP0 M T \/ (mm0AxTypeI0 M T \/ (mm0AxTypeK0 M T \/ (mm0AxTypeS0 M T \/ (mm0AxExposeP0 M T \/ (mm0AxSortP20 M T \/ (mm0AxSortP30 M T \/ (mm0AxSortI0 M T \/ (mm0AxSortK30 M T \/ (mm0AxSortK40 M T \/ (mm0AxSortS0 M T))))))))))))) $;
+
+theorem mm0CompactAxCoreI (M T a: nat):
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxCoreK (M T a b: nat):
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxCoreS (M T a b c L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxCoreP (M T a b r: nat):
+ $ max (suc a) b = r -> (mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxTypeI (M T a e: nat):
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxTypeK (M T a b e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxTypeS (M T a b c e L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxExposeP (M T a b: nat):
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortP2 (M T a b d e: nat):
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortP3 (M T a b d e: nat):
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortI (M T a d e: nat):
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortK3 (M T a b d e L: nat):
+ $ (mm0Prefix 3 (mm0TK a b) L) -> (mm0Form e L (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortK4 (M T a b d e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxSortS (M T a b c d e k L R: nat):
+ $ (mm0Stel a b c L) -> (mm0Prefix (suc (suc (suc k))) L R) -> (mm0Form e R (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $;
+
+theorem mm0CompactAxIncluded (M T: nat):
+ $ mm0CompactAx M T -> mm0Ax M T $;

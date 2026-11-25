@@ -1,0 +1,131 @@
+-- Independent annotated applicative-code formation, with four proper app children.
+-- Cached subject/classifier values are constrained by literal constructor equations.
+-- No Original/H typing or compiler correctness predicate occurs in these rules.
+import "MM0CoherentApplication.mm1";
+import "MM0CompilerK13.mm1";
+do ((register-eqd 'mm0K13Schema) 'mm0K13Schemaeqd);
+-- This compiler-only finite macro is already derived in literal52. Neither
+-- original typing nor the literal55/52 axiom/inference relations are changed.
+@_ def mm0CompilerAx (M A: nat): wff = $ mm0Ax M A \/ mm0K13Schema M A $;
+pub theorem mm0CompilerAxTyping (M A: nat):
+ $ mm0CompilerAx M A -> mm0Hilbert 1 M A $ =
+ '(eori (syl mm0ReferenceToCompact mm0HReferenceScheme) mm0K13CompactTyping);
+pub theorem mm0CompilerAxSorted (M A: nat):
+ $ mm0CompilerAx M A -> mm0HilbertSorted 1 A $ =
+ '(eori (syl classifierCompact mm0ReferenceAxiomClassifier)
+    (syl hilbertSortedWitness mm0K13CompactSorted));
+do ((register-eqd 'mm0Ax) 'mm0Axeqd);
+do ((register-eqd 'ptsLookup) 'ptsLookupeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'mm0ApplicationGuards) 'mm0ApplicationGuardseqd);
+@_ def mm0ACSubject (r: nat): nat = $ fst (fst r) $;
+@_ def mm0ACClassifier (r: nat): nat = $ snd (fst r) $;
+@_ def mm0ACUniverse (i: nat): nat = $ ((ptsU i, ptsU 0), (0, i)) $;
+@_ def mm0ACAtom (M A: nat): nat = $ ((M, A), (1, 0)) $;
+@_ def mm0ACVariable (i A: nat): nat = $ ((ptsV i, A), (2, i)) $;
+@_ def mm0ACApplication (a b d e f x: nat): nat =
+ $ ((ptsApp (mm0ACSubject f) (mm0ACSubject x),
+     ptsApp (mm0ACSubject e) (mm0ACSubject x)), (3, a : b : d : e : f : x : 0)) $;
+pub theorem mm0ACUniverseSubject (i: nat):
+ $ mm0ACSubject (mm0ACUniverse i) = (ptsU i) $ =
+ '(eqtr (fsteq fstpr) fstpr);
+pub theorem mm0ACUniverseClassifier (i: nat):
+ $ mm0ACClassifier (mm0ACUniverse i) = (ptsU 0) $ =
+ '(eqtr (sndeq fstpr) sndpr);
+pub theorem mm0ACAtomSubject (M A: nat):
+ $ mm0ACSubject (mm0ACAtom M A) = M $ =
+ '(eqtr (fsteq fstpr) fstpr);
+pub theorem mm0ACAtomClassifier (M A: nat):
+ $ mm0ACClassifier (mm0ACAtom M A) = A $ =
+ '(eqtr (sndeq fstpr) sndpr);
+pub theorem mm0ACVariableSubject (i A: nat):
+ $ mm0ACSubject (mm0ACVariable i A) = (ptsV i) $ =
+ '(eqtr (fsteq fstpr) fstpr);
+pub theorem mm0ACVariableClassifier (i A: nat):
+ $ mm0ACClassifier (mm0ACVariable i A) = A $ =
+ '(eqtr (sndeq fstpr) sndpr);
+pub theorem mm0ACApplicationSubject (a b d e f x: nat):
+ $ mm0ACSubject (mm0ACApplication a b d e f x) = (ptsApp (mm0ACSubject f) (mm0ACSubject x)) $ =
+ '(eqtr (fsteq fstpr) fstpr);
+pub theorem mm0ACApplicationClassifier (a b d e f x: nat):
+ $ mm0ACClassifier (mm0ACApplication a b d e f x) = (ptsApp (mm0ACSubject e) (mm0ACSubject x)) $ =
+ '(eqtr (sndeq fstpr) sndpr);
+@_ def mm0ACUniverseCase (r .i: nat): wff = $ E. i r = mm0ACUniverse i $;
+@_ def mm0ACAtomBody (r M A: nat): wff = $ r = mm0ACAtom M A /\ mm0CompilerAx M A $;
+@_ def mm0ACAtomTail (r M .A: nat): wff = $ E. A mm0ACAtomBody r M A $;
+@_ def mm0ACAtomCase (r .M: nat): wff = $ E. M mm0ACAtomTail r M $;
+@_ def mm0ACVariableBody (G r i A: nat): wff =
+ $ r = mm0ACVariable i A /\ ptsLookup G i A $;
+@_ def mm0ACVariableTail (G r i .A: nat): wff = $ E. A mm0ACVariableBody G r i A $;
+@_ def mm0ACVariableCase (G r .i: nat): wff = $ E. i mm0ACVariableTail G r i $;
+@_ def mm0ACApplicationBody (G r l a b d e f x E1: nat): wff =
+ $ r = mm0ACApplication a b d e f x /\
+   ((G, d) IN l /\ ((G, e) IN l /\ ((G, f) IN l /\ ((G, x) IN l /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1))))) $;
+@_ def mm0ACApplicationTail6 (G r l a b d e f x .E1: nat): wff = $ E. E1 mm0ACApplicationBody G r l a b d e f x E1 $;
+@_ def mm0ACApplicationTail5 (G r l a b d e f .x: nat): wff = $ E. x mm0ACApplicationTail6 G r l a b d e f x $;
+@_ def mm0ACApplicationTail4 (G r l a b d e .f: nat): wff = $ E. f mm0ACApplicationTail5 G r l a b d e f $;
+@_ def mm0ACApplicationTail3 (G r l a b d .e: nat): wff = $ E. e mm0ACApplicationTail4 G r l a b d e $;
+@_ def mm0ACApplicationTail2 (G r l a b .d: nat): wff = $ E. d mm0ACApplicationTail3 G r l a b d $;
+@_ def mm0ACApplicationTail1 (G r l a .b: nat): wff = $ E. b mm0ACApplicationTail2 G r l a b $;
+@_ def mm0ACApplicationCase (G r l .a: nat): wff = $ E. a mm0ACApplicationTail1 G r l a $;
+@_ def mm0ACRule (G r l: nat): wff =
+ $ mm0ACUniverseCase r \/ (mm0ACAtomCase r \/ (mm0ACVariableCase G r \/ mm0ACApplicationCase G r l)) $;
+@_ def mm0ACSteps (.j: nat): set =
+ $ {j | mm0ACRule (fst (fst j)) (snd (fst j)) (snd j)} $;
+@_ def mm0ACFormed (G r: nat): wff = $ proofDerivable mm0ACSteps (G, r) $;
+pub theorem mm0ACStep (G r l: nat) {.j: nat}:
+ $ ((G, r), l) e. mm0ACSteps <-> mm0ACRule G r l $ =
+ '(bitr (!! elabe j @ mm0ACRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (mm0ACRuleeq (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem mm0ACExtend (G r l: nat):
+ $ mm0ACRule G r l -> proofTrace mm0ACSteps l -> proofTrace mm0ACSteps ((G, r) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0ACStep) anr);
+pub theorem mm0ACAccept (G r l: nat) {.t: nat}:
+ $ proofTrace mm0ACSteps l -> (G, r) IN l -> mm0ACFormed G r $ =
+ '(exp @ !! iexe t @ aneqd proofTraceeq2 lmemeq2);
+theorem acUniverseWitness (r i: nat) {.j: nat}:
+ $ r = mm0ACUniverse i -> mm0ACUniverseCase r $ =
+ '(!! iexe j @ eqeq2d mm0ACUniverseeq);
+pub theorem mm0ACUniverseRule (G i l: nat):
+ $ mm0ACRule G (mm0ACUniverse i) l $ =
+ '(orl @ acUniverseWitness eqid);
+pub theorem mm0ACUniverseConstructor (G i: nat):
+ $ mm0ACFormed G (mm0ACUniverse i) $ =
+ '(mm0ACAccept (mm0ACExtend mm0ACUniverseRule proofTrace0) lmemconsid);
+pub theorem mm0ACCompilerAtomRule (G M A l: nat) {.N .B: nat}:
+ $ mm0CompilerAx M A -> mm0ACRule G (mm0ACAtom M A) l $ =
+ '(syl orr @ syl orl @ syl (!! iexe N @ mm0ACAtomTaileqd eqidd id) @
+   syl (!! iexe B @ mm0ACAtomBodyeqd eqidd eqidd id) (iand (a1i eqid) id));
+pub theorem mm0ACCompilerAtomConstructor (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACFormed G (mm0ACAtom M A) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0ACAccept @
+   mpd (a1i proofTrace0) @ syl mm0ACExtend mm0ACCompilerAtomRule);
+pub theorem mm0ACVariableRule (G i A l: nat) {.j .B: nat}:
+ $ ptsLookup G i A -> mm0ACRule G (mm0ACVariable i A) l $ =
+ '(syl orr @ syl orr @ syl orl @ syl (!! iexe j @ mm0ACVariableTaileqd eqidd eqidd id) @
+   syl (!! iexe B @ mm0ACVariableBodyeqd eqidd eqidd eqidd id) (iand (a1i eqid) id));
+pub theorem mm0ACVariableConstructor (G i A: nat):
+ $ ptsLookup G i A -> mm0ACFormed G (mm0ACVariable i A) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0ACAccept @
+   mpd (a1i proofTrace0) @ syl mm0ACExtend mm0ACVariableRule);
+pub theorem mm0ACApplicationRule (G r l a b d e f x E1: nat) {.w: nat}:
+ $ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACRule G r l $ =
+ '(syl orr @ syl orr @ syl orr (syl (!! iexe w @ mm0ACApplicationTail1eqd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationTail2eqd eqidd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationTail3eqd eqidd eqidd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationTail4eqd eqidd eqidd eqidd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationTail5eqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationTail6eqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) (syl (!! iexe w @ mm0ACApplicationBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) id))))))));
+pub theorem mm0ACApplicationInTrace (G r l a b d e f x E1: nat):
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACFormed G r $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ACAccept @
+   sylc mm0ACExtend (syl mm0ACApplicationRule anr) anl);
+
+-- Preserve the original-reference constructor API literally.
+pub theorem mm0ACAtomRule (G M A l: nat):
+ $ mm0Ax M A -> mm0ACRule G (mm0ACAtom M A) l $ =
+ '(syl mm0ACCompilerAtomRule orl);
+pub theorem mm0ACAtomConstructor (G M A: nat):
+ $ mm0Ax M A -> mm0ACFormed G (mm0ACAtom M A) $ =
+ '(syl mm0ACCompilerAtomConstructor orl);
+pub theorem mm0ACK13Constructor (G a b c: nat):
+ $ mm0ACFormed G (mm0ACAtom (mm0K13Subject a b c) (mm0K13Type a)) $ =
+ '(mm0ACCompilerAtomConstructor @ orr mm0K13SchemaConstructor);

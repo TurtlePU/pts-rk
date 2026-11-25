@@ -1,0 +1,12 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSupport.mm0";
+
+theorem rtSupportPi (G a b d e : nat):
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtCoherent G (rtPi a b d e) (ptsU (max (suc a) b)) $;
+
+theorem rtSupportLam (G a b d e f : nat):
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupported (rtRaw d : G) f (rtRaw e) -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $;
+
+theorem rtSupportApp (G a b d e f x T : nat):
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupported G f (ptsPi (rtRaw d) (rtRaw e)) -> rtSupported G x (rtRaw d) -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $;

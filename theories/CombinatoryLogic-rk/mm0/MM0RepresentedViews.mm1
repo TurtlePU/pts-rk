@@ -1,0 +1,166 @@
+-- Constructor views and raw scope follow from the independent tree grammar.
+import "MM0RepresentedSyntax.mm1";
+@_ def rtPiView (n r: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   (rtFormed n (rtD r) /\ rtFormed (suc n) (rtE r)) $;
+@_ def rtLamView (n r: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\
+   (rtFormed n (rtD r) /\ (rtFormed (suc n) (rtE r) /\ rtFormed (suc n) (rtF r))) $;
+@_ def rtAppView (n r: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\
+   (rtFormed n (rtD r) /\ (rtFormed (suc n) (rtE r) /\ (rtFormed n (rtF r) /\ rtFormed n (rtX r)))) $;
+@_ def rtView (n r: nat): wff =
+ $ rtURule r \/ (rtVRule n r \/ (rtPiView n r \/ (rtLamView n r \/ rtAppView n r))) $;
+pub theorem rtLastRule (n r: nat) {l: nat}:
+ $ rtFormed n r <-> E. l (proofTrace rtSteps l /\ rtRule n r l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i rtStep);
+theorem rtRuleView (n r l: nat):
+ $ proofTrace rtSteps l -> rtRule n r l -> rtView n r $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ animd rtAccept rtAccept) @ orimd
+   (anim2d @ animd rtAccept @ animd rtAccept rtAccept)
+   (anim2d @ animd rtAccept @ animd rtAccept @ animd rtAccept rtAccept));
+pub theorem rtFormedView (n r: nat) {.l: nat}: $ rtFormed n r -> rtView n r $ =
+ '(sylbi (!! rtLastRule l) @ !! eex l @ imp rtRuleView);
+theorem rtUniverseViewAccepted (n r: nat): $ rtURule r -> rtFormed n r $ =
+ '(mpbird (rtFormedeqd eqidd id) (a1i rtUniverse));
+theorem rtVariableViewAccepted (n r: nat): $ rtVRule n r -> rtFormed n r $ =
+ '(mpbird (rtFormedeqd eqidd anl) (syl rtVariable anr));
+theorem rtProductViewAccepted (n r: nat): $ rtPiView n r -> rtFormed n r $ =
+ '(mpbird (rtFormedeqd eqidd anl) (sylc rtProduct anrl anrr));
+theorem rtAbstractionViewAccepted (n r: nat): $ rtLamView n r -> rtFormed n r $ =
+ '(mpbird (rtFormedeqd eqidd anl) @ mpd (syl anr anrr) @ sylc rtAbstraction anrl (syl anl anrr));
+theorem rtApplicationViewAccepted (n r: nat): $ rtAppView n r -> rtFormed n r $ =
+ '(mpbird (rtFormedeqd eqidd anl) @ mpd (syl anr @ syl anr anrr) @
+   mpd (syl anl @ syl anr anrr) @ sylc rtApplication anrl (syl anl anrr));
+pub theorem rtViewAccepted (n r: nat): $ rtView n r -> rtFormed n r $ =
+ '(eori rtUniverseViewAccepted @ eori rtVariableViewAccepted @
+   eori rtProductViewAccepted @ eori rtAbstractionViewAccepted rtApplicationViewAccepted);
+pub theorem rtSyntaxExact (n r: nat): $ rtFormed n r <-> rtView n r $ =
+ '(ibii rtFormedView rtViewAccepted);
+
+@_ def rtScopedCodes (.j: nat): set = $ {j | ptsScoped (fst j) (rtRaw (snd j))} $;
+theorem rtScopedMember (j: nat) {.q: nat}:
+ $ j e. rtScopedCodes <-> ptsScoped (fst j) (rtRaw (snd j)) $ =
+ '(!! elabe q @ ptsScopedeqd fsteq (rtRaweqd sndeq));
+theorem rtScopedPair (n r: nat): $ (n, r) e. rtScopedCodes <-> ptsScoped n (rtRaw r) $ =
+ '(bitr rtScopedMember (ptsScopedeq fstpr (rtRaweq sndpr)));
+theorem rtScopedPrefix (n r l: nat):
+ $ all rtScopedCodes l -> (n, r) IN l -> ptsScoped n (rtRaw r) $ =
+ '(syl6ib rtScopedPair elall);
+theorem rtScopedUniverseRule (n r: nat): $ rtURule r -> ptsScoped n (rtRaw r) $ =
+ '(mpbird (ptsScopedeqd eqidd (eqtrd (rtRaweqd id) (a1i rtRawNode))) (a1i ptsScopeUniverseWitness));
+theorem rtScopedVariableRule (n r: nat): $ rtVRule n r -> ptsScoped n (rtRaw r) $ =
+ '(mpbird (ptsScopedeqd eqidd (eqtrd (rtRaweqd anl) (a1i rtRawNode))) (syl ptsScopeVariableWitness anr));
+theorem rtScopedProductRule (n r l: nat):
+ $ all rtScopedCodes l -> rtPiRule n r l -> ptsScoped n (rtRaw r) $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode))) @
+   sylc ptsScopedProduct
+    (sylc rtScopedPrefix anl (syl anl anrr))
+    (sylc rtScopedPrefix anl (syl anr anrr)));
+theorem rtScopedAbstractionRule (n r l: nat):
+ $ all rtScopedCodes l -> rtLamRule n r l -> ptsScoped n (rtRaw r) $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode))) @
+   sylc ptsScopedAbstraction
+    (sylc rtScopedPrefix anl (syl anl anrr))
+    (sylc rtScopedPrefix anl (syl anr @ syl anr anrr)));
+theorem rtScopedApplicationRule (n r l: nat):
+ $ all rtScopedCodes l -> rtAppRule n r l -> ptsScoped n (rtRaw r) $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode))) @
+   sylc ptsScopedApplication
+    (sylc rtScopedPrefix anl (syl anl @ syl anr @ syl anr anrr))
+    (sylc rtScopedPrefix anl (syl anr @ syl anr @ syl anr anrr)));
+theorem rtScopedRule (n r l: nat):
+ $ all rtScopedCodes l -> rtRule n r l -> ptsScoped n (rtRaw r) $ =
+ '(eord (a1i rtScopedUniverseRule) @ eord (a1i rtScopedVariableRule) @
+   eord rtScopedProductRule @ eord rtScopedAbstractionRule rtScopedApplicationRule);
+theorem rtScopedStep (j l: nat):
+ $ all rtScopedCodes l -> (j, l) e. rtSteps -> j e. rtScopedCodes $ =
+ '(syl6ibr rtScopedMember @ syl5bi rtRawStep rtScopedRule);
+pub theorem rtScoped (n r: nat) {.j .l: nat}: $ rtFormed n r -> ptsScoped n (rtRaw r) $ =
+ '(syl (bi1i rtScopedPair) @ !! proofDerivableInvariant j l rtScopedStep);
+
+-- All four metadata/runtime children are genuinely smaller arithmetic data.
+pub theorem rtDomainSmaller (M a b d e f x: nat): $ d < rtNode M a b d e f x $ =
+ '(lelttr (letr leprid1 @ letr leprid1 leprid2) ltconsid2);
+pub theorem rtCodomainSmaller (M a b d e f x: nat): $ e < rtNode M a b d e f x $ =
+ '(lelttr (letr leprid2 @ letr leprid1 leprid2) ltconsid2);
+pub theorem rtFunctionSmaller (M a b d e f x: nat): $ f < rtNode M a b d e f x $ =
+ '(lelttr (letr leprid1 @ letr leprid2 leprid2) ltconsid2);
+pub theorem rtArgumentSmaller (M a b d e f x: nat): $ x < rtNode M a b d e f x $ =
+ '(lelttr (letr leprid2 @ letr leprid2 leprid2) ltconsid2);
+
+pub theorem rtUViewRaw (r: nat): $ rtURule r -> rtRaw r = ptsU (ptsFirst (rtRaw r)) $ =
+ '(eqtrd (rtRaweqd id) (a1i rtRawNode));
+
+pub theorem rtVViewRaw (n r: nat): $ rtVRule n r -> rtRaw r = ptsV (ptsFirst (rtRaw r)) $ =
+ '(eqtrd (rtRaweqd anl) (a1i rtRawNode));
+
+pub theorem rtPiViewRaw (n r: nat): $ rtPiView n r -> rtRaw r = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) $ =
+ '(eqtrd (rtRaweqd anl) (a1i rtRawNode));
+
+pub theorem rtLamViewRaw (n r: nat): $ rtLamView n r -> rtRaw r = ptsLam (rtRaw (rtD r)) (rtRaw (rtF r)) $ =
+ '(eqtrd (rtRaweqd anl) (a1i rtRawNode));
+
+pub theorem rtAppViewRaw (n r: nat): $ rtAppView n r -> rtRaw r = ptsApp (rtRaw (rtF r)) (rtRaw (rtX r)) $ =
+ '(eqtrd (rtRaweqd anl) (a1i rtRawNode));
+theorem rtUExcludePi (n r D E: nat):
+ $ rtURule r -> rtRaw r = ptsPi D E -> rtPiView n r $ =
+ '(exp @ syl (absurd syntaxUNotPi) @ eqtrd (eqcomd @ syl rtUViewRaw anl) anr);
+theorem rtVExcludePi (n r D E: nat):
+ $ rtVRule n r -> rtRaw r = ptsPi D E -> rtPiView n r $ =
+ '(exp @ syl (absurd syntaxVNotPi) @ eqtrd (eqcomd @ syl rtVViewRaw anl) anr);
+theorem rtLamExcludePi (n r D E: nat):
+ $ rtLamView n r -> rtRaw r = ptsPi D E -> rtPiView n r $ =
+ '(exp @ syl (absurd syntaxLamNotPi) @ eqtrd (eqcomd @ syl rtLamViewRaw anl) anr);
+theorem rtAppExcludePi (n r D E: nat):
+ $ rtAppView n r -> rtRaw r = ptsPi D E -> rtPiView n r $ =
+ '(exp @ syl (absurd syntaxAppNotPi) @ eqtrd (eqcomd @ syl rtAppViewRaw anl) anr);
+pub theorem rtRawPiView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsPi D E -> rtPiView n r $ =
+ '(syl (eori rtUExcludePi (eori rtVExcludePi (eori (a1d id) (eori rtLamExcludePi rtAppExcludePi)))) rtFormedView);
+theorem rtUExcludeLam (n r D E: nat):
+ $ rtURule r -> rtRaw r = ptsLam D E -> rtLamView n r $ =
+ '(exp @ syl (absurd syntaxUNotLam) @ eqtrd (eqcomd @ syl rtUViewRaw anl) anr);
+theorem rtVExcludeLam (n r D E: nat):
+ $ rtVRule n r -> rtRaw r = ptsLam D E -> rtLamView n r $ =
+ '(exp @ syl (absurd syntaxVNotLam) @ eqtrd (eqcomd @ syl rtVViewRaw anl) anr);
+theorem rtPiExcludeLam (n r D E: nat):
+ $ rtPiView n r -> rtRaw r = ptsLam D E -> rtLamView n r $ =
+ '(exp @ syl (absurd syntaxPiNotLam) @ eqtrd (eqcomd @ syl rtPiViewRaw anl) anr);
+theorem rtAppExcludeLam (n r D E: nat):
+ $ rtAppView n r -> rtRaw r = ptsLam D E -> rtLamView n r $ =
+ '(exp @ syl (absurd syntaxAppNotLam) @ eqtrd (eqcomd @ syl rtAppViewRaw anl) anr);
+pub theorem rtRawLamView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsLam D E -> rtLamView n r $ =
+ '(syl (eori rtUExcludeLam (eori rtVExcludeLam (eori rtPiExcludeLam (eori (a1d id) rtAppExcludeLam)))) rtFormedView);
+theorem rtUExcludeApp (n r D E: nat):
+ $ rtURule r -> rtRaw r = ptsApp D E -> rtAppView n r $ =
+ '(exp @ syl (absurd syntaxUNotApp) @ eqtrd (eqcomd @ syl rtUViewRaw anl) anr);
+theorem rtVExcludeApp (n r D E: nat):
+ $ rtVRule n r -> rtRaw r = ptsApp D E -> rtAppView n r $ =
+ '(exp @ syl (absurd syntaxVNotApp) @ eqtrd (eqcomd @ syl rtVViewRaw anl) anr);
+theorem rtPiExcludeApp (n r D E: nat):
+ $ rtPiView n r -> rtRaw r = ptsApp D E -> rtAppView n r $ =
+ '(exp @ syl (absurd syntaxPiNotApp) @ eqtrd (eqcomd @ syl rtPiViewRaw anl) anr);
+theorem rtLamExcludeApp (n r D E: nat):
+ $ rtLamView n r -> rtRaw r = ptsApp D E -> rtAppView n r $ =
+ '(exp @ syl (absurd syntaxLamNotApp) @ eqtrd (eqcomd @ syl rtLamViewRaw anl) anr);
+pub theorem rtRawAppView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsApp D E -> rtAppView n r $ =
+ '(syl (eori rtUExcludeApp (eori rtVExcludeApp (eori rtPiExcludeApp (eori rtLamExcludeApp (a1d id))))) rtFormedView);
+pub theorem rtRawPiChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsPi D E ->
+   rtRaw (rtD r) = D /\ rtRaw (rtE r) = E $ =
+ '(exp @ syl (bi1i ptsPiInjective) @ eqtrd
+   (eqcomd @ syl rtPiViewRaw @ sylc rtRawPiView anl anr) anr);
+pub theorem rtRawLamChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsLam D E ->
+   rtRaw (rtD r) = D /\ rtRaw (rtF r) = E $ =
+ '(exp @ syl (bi1i ptsLamInjective) @ eqtrd
+   (eqcomd @ syl rtLamViewRaw @ sylc rtRawLamView anl anr) anr);
+pub theorem rtRawAppChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsApp D E ->
+   rtRaw (rtF r) = D /\ rtRaw (rtX r) = E $ =
+ '(exp @ syl (bi1i ptsAppInjective) @ eqtrd
+   (eqcomd @ syl rtAppViewRaw @ sylc rtRawAppView anl anr) anr);

@@ -1,0 +1,150 @@
+-- Every accepted raw one-step beta reduction of scoped syntax is a genuine
+-- scope-indexed original reduction, including retained lambda annotations.
+import "PTSLookupTotality.mm1";
+
+@_ def ptsReductionScopedAt (n M N: nat): wff =
+ $ ptsScoped n M -> ptsReducesAt n M N $;
+@_ def ptsReductionScoped (M N .n: nat): wff =
+ $ A. n ptsReductionScopedAt n M N $;
+@_ def ptsReductionScopedCodes (.j: nat): set =
+ $ {j | ptsReductionScoped (fst j) (snd j)} $;
+theorem reductionScopedUse (n M N: nat) {.r: nat}:
+ $ ptsReductionScoped M N -> ptsReductionScopedAt n M N $ =
+ '(!! eale r @ ptsReductionScopedAteqd id eqidd eqidd);
+theorem betaScopeResult (n A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsScoped n (ptsApp (ptsLam A f) x) -> ptsScoped n N $ =
+ '(exp @ mpd anl @ mpd (syl anr @ syl (bi1i ptsScopedAppExact) anr) @
+   mpd (a1i le01) @ syl ptsSubPreservesScope @ syl anr @
+   syl (bi1i ptsScopedLamExact) @ syl anl @ syl (bi1i ptsScopedAppExact) anr);
+theorem betaScopedAt (n A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReductionScopedAt n (ptsApp (ptsLam A f) x) N $ =
+ '(exp @ sylc ptsBetaAt (iand anr (sylc betaScopeResult anl anr)) anl);
+pub theorem ptsBetaScoped (A f x N: nat) {.n: nat}:
+ $ ptsSubstituted 0 x f N -> ptsReductionScoped (ptsApp (ptsLam A f) x) N $ =
+ '(!! iald n betaScopedAt);
+theorem reductionPiLeftScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsPi A B) -> ptsReducesAt n A C ->
+   ptsReducesAt n (ptsPi A B) (ptsPi C B) $ =
+ '(exp @ sylc ptsReducesAtPiLeft
+   (iand anl (sylc ptsScopedProduct (syl anr @ syl ptsReducesAtScoped anr) (syl anr @ syl (bi1i ptsScopedPiExact) anl))) anr);
+pub theorem ptsReductionPiLeftScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsPi A B) (ptsPi C B) $ =
+ '(!! iald n @ exp @ sylc reductionPiLeftScopedAt anr
+   (mpd (syl anl @ syl (bi1i ptsScopedPiExact) anr) @ syl reductionScopedUse anl));
+theorem reductionPiRightScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsPi A B) -> ptsReducesAt (suc n) B C ->
+   ptsReducesAt n (ptsPi A B) (ptsPi A C) $ =
+ '(exp @ sylc ptsReducesAtPiRight
+   (iand anl (sylc ptsScopedProduct (syl anl @ syl (bi1i ptsScopedPiExact) anl) (syl anr @ syl ptsReducesAtScoped anr))) anr);
+pub theorem ptsReductionPiRightScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsPi A B) (ptsPi A C) $ =
+ '(!! iald n @ exp @ sylc reductionPiRightScopedAt anr
+   (mpd (syl anr @ syl (bi1i ptsScopedPiExact) anr) @ syl reductionScopedUse anl));
+theorem reductionLamLeftScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsLam A B) -> ptsReducesAt n A C ->
+   ptsReducesAt n (ptsLam A B) (ptsLam C B) $ =
+ '(exp @ sylc ptsReducesAtLamLeft
+   (iand anl (sylc ptsScopedAbstraction (syl anr @ syl ptsReducesAtScoped anr) (syl anr @ syl (bi1i ptsScopedLamExact) anl))) anr);
+pub theorem ptsReductionLamLeftScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsLam A B) (ptsLam C B) $ =
+ '(!! iald n @ exp @ sylc reductionLamLeftScopedAt anr
+   (mpd (syl anl @ syl (bi1i ptsScopedLamExact) anr) @ syl reductionScopedUse anl));
+theorem reductionLamRightScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsLam A B) -> ptsReducesAt (suc n) B C ->
+   ptsReducesAt n (ptsLam A B) (ptsLam A C) $ =
+ '(exp @ sylc ptsReducesAtLamRight
+   (iand anl (sylc ptsScopedAbstraction (syl anl @ syl (bi1i ptsScopedLamExact) anl) (syl anr @ syl ptsReducesAtScoped anr))) anr);
+pub theorem ptsReductionLamRightScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsLam A B) (ptsLam A C) $ =
+ '(!! iald n @ exp @ sylc reductionLamRightScopedAt anr
+   (mpd (syl anr @ syl (bi1i ptsScopedLamExact) anr) @ syl reductionScopedUse anl));
+theorem reductionAppLeftScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsApp A B) -> ptsReducesAt n A C ->
+   ptsReducesAt n (ptsApp A B) (ptsApp C B) $ =
+ '(exp @ sylc ptsReducesAtAppLeft
+   (iand anl (sylc ptsScopedApplication (syl anr @ syl ptsReducesAtScoped anr) (syl anr @ syl (bi1i ptsScopedAppExact) anl))) anr);
+pub theorem ptsReductionAppLeftScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped A C -> ptsReductionScoped (ptsApp A B) (ptsApp C B) $ =
+ '(!! iald n @ exp @ sylc reductionAppLeftScopedAt anr
+   (mpd (syl anl @ syl (bi1i ptsScopedAppExact) anr) @ syl reductionScopedUse anl));
+theorem reductionAppRightScopedAt (n A B C: nat):
+ $ ptsScoped n (ptsApp A B) -> ptsReducesAt n B C ->
+   ptsReducesAt n (ptsApp A B) (ptsApp A C) $ =
+ '(exp @ sylc ptsReducesAtAppRight
+   (iand anl (sylc ptsScopedApplication (syl anl @ syl (bi1i ptsScopedAppExact) anl) (syl anr @ syl ptsReducesAtScoped anr))) anr);
+pub theorem ptsReductionAppRightScoped (A B C: nat) {.n: nat}:
+ $ ptsReductionScoped B C -> ptsReductionScoped (ptsApp A B) (ptsApp A C) $ =
+ '(!! iald n @ exp @ sylc reductionAppRightScopedAt anr
+   (mpd (syl anr @ syl (bi1i ptsScopedAppExact) anr) @ syl reductionScopedUse anl));
+theorem reductionScopedMember (j: nat) {.e: nat}:
+ $ j e. ptsReductionScopedCodes <-> ptsReductionScoped (fst j) (snd j) $ =
+ '(!! elabe e @ ptsReductionScopedeqd fsteq sndeq);
+theorem reductionScopedPairMember (M N: nat):
+ $ (M, N) e. ptsReductionScopedCodes <-> ptsReductionScoped M N $ =
+ '(bitr reductionScopedMember (ptsReductionScopedeq fstpr sndpr));
+theorem reductionScopedFromPrefix (M N l: nat):
+ $ all ptsReductionScopedCodes l -> (M, N) IN l -> ptsReductionScoped M N $ =
+ '(syl6ib reductionScopedPairMember elall);
+theorem reductionScopedBetaRule (M N: nat):
+ $ ptsBetaRoot M N -> ptsReductionScoped M N $ =
+ '(mpbird (ptsReductionScopedeqd
+     (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsBetaScoped anrr));
+theorem reductionScopedPiLeftRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReducePiLeft M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionPiLeftScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedPiRightRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReducePiRight M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionPiRightScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedLamLeftRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReduceLamLeft M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionLamLeftScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedLamRightRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReduceLamRight M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionLamRightScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedAppLeftRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReduceAppLeft M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionAppLeftScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedAppRightRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReduceAppRight M N l -> ptsReductionScoped M N $ =
+ '(exp @ mpbird (ptsReductionScopedeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionAppRightScoped @ sylc reductionScopedFromPrefix anl
+     (syl anrr anrr));
+theorem reductionScopedRule (M N l: nat):
+ $ all ptsReductionScopedCodes l -> ptsReduceRule M N l -> ptsReductionScoped M N $ =
+ '(eord (a1i reductionScopedBetaRule) @
+   eord reductionScopedPiLeftRule @ eord reductionScopedPiRightRule @
+   eord reductionScopedLamLeftRule @ eord reductionScopedLamRightRule @
+   eord reductionScopedAppLeftRule reductionScopedAppRightRule);
+theorem reductionRawStep (j l: nat) {.e: nat}:
+ $ (j, l) e. ptsReductionSteps <-> ptsReduceRule (fst j) (snd j) l $ =
+ '(bitr (!! elabe e @ ptsReduceRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsReduceRuleeq (fsteq fstpr) (sndeq fstpr) sndpr));
+theorem reductionScopedStep (j l: nat):
+ $ all ptsReductionScopedCodes l -> (j, l) e. ptsReductionSteps -> j e. ptsReductionScopedCodes $ =
+ '(syl6ibr reductionScopedMember @ syl5bi reductionRawStep reductionScopedRule);
+pub theorem ptsRawReductionScoped (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> ptsReductionScoped M N $ =
+ '(syl (bi1i reductionScopedPairMember) @ !! proofDerivableInvariant j l reductionScopedStep);
+pub theorem ptsRawReductionAt (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsReducesAt n M N $ =
+ '(com12 @ syl reductionScopedUse ptsRawReductionScoped);
+pub theorem ptsRawReductionPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsScoped n N $ =
+ '(syl6 (syl anr ptsReducesAtScoped) ptsRawReductionAt);

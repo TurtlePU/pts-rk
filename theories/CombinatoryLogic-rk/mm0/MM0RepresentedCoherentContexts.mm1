@@ -1,0 +1,112 @@
+-- Independently generated represented contexts with supported declarations.
+-- Native well-formedness and raw-context scope are consequences, not fields.
+import "MM0RepresentedSorted.mm1";
+import "MM0RepresentedContexts.mm1";
+do ((register-eqd 'rtSorted) 'rtSortedeqd);
+do ((register-eqd 'rtCtxDecl) 'rtCtxDecleqd);
+do ((register-eqd 'rtCtxTail) 'rtCtxTaileqd);
+do ((register-eqd 'rtCtxRaw) 'rtCtxRaweqd);
+do ((register-eqd 'rtCtxExtend) 'rtCtxExtendeqd);
+do ((register-eqd 'rtCtxBase) 'rtCtxBaseeqd);
+do ((register-eqd 'rtCtxFormed) 'rtCtxFormedeqd);
+do ((register-eqd 'ptsWeakContext) 'ptsWeakContexteqd);
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'ptsWellFormed) 'ptsWellFormedeqd);
+@_ def rtCCCons (H l: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) /\ rtCtxTail H IN l) $;
+@_ def rtCCRule (H l: nat): wff = $ rtCtxBase H \/ rtCCCons H l $;
+@_ def rtCCSteps (.j: nat): set = $ {j | rtCCRule (fst j) (snd j)} $;
+@_ def rtCoherentContext (H: nat): wff = $ proofDerivable rtCCSteps H $;
+pub theorem rtCCStep (H l: nat) {.j: nat}:
+ $ (H, l) e. rtCCSteps <-> rtCCRule H l $ =
+ '(bitr (!! elabe j @ rtCCRuleeqd fsteq sndeq) (rtCCRuleeq fstpr sndpr));
+pub theorem rtCCEmptyRule (l: nat): $ rtCCRule rtCtxEmpty l $ = '(orl eqid);
+pub theorem rtCCExtensionRule (d H l: nat):
+ $ rtSorted (rtCtxRaw H) d /\ H IN l -> rtCCRule (rtCtxExtend d H) l $ =
+ '(syl orr @ iand (a1i @ eqcom @ rtCtxExtendeq rtCtxDeclExtend rtCtxTailExtend)
+   (bi2i @ aneq (rtSortedeq (rtCtxRaweq rtCtxTailExtend) rtCtxDeclExtend) (lmemeq1 rtCtxTailExtend)));
+pub theorem rtCCExtendTrace (H l: nat):
+ $ rtCCRule H l -> proofTrace rtCCSteps l -> proofTrace rtCCSteps (H : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtCCStep) anr);
+pub theorem rtCCAccept (H l: nat) {.k: nat}:
+ $ proofTrace rtCCSteps l -> H IN l -> rtCoherentContext H $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtCoherentContextEmpty: $ rtCoherentContext rtCtxEmpty $ =
+ '(rtCCAccept (rtCCExtendTrace rtCCEmptyRule proofTrace0) lmemconsid);
+theorem rtCCExtendFromTrace (d H l: nat):
+ $ (proofTrace rtCCSteps l /\ H IN l) /\ rtSorted (rtCtxRaw H) d -> rtCoherentContext (rtCtxExtend d H) $ =
+ '(mpd (a1i lmemconsid) @ syl rtCCAccept @ sylc rtCCExtendTrace
+   (syl rtCCExtensionRule @ iand anr anlr) anll);
+pub theorem rtCoherentContextExtend (d H: nat) {.l: nat}:
+ $ rtCoherentContext H -> rtSorted (rtCtxRaw H) d -> rtCoherentContext (rtCtxExtend d H) $ =
+ '(!! eex l @ exp rtCCExtendFromTrace);
+@_ def rtCCConsView (H: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) /\ rtCoherentContext (rtCtxTail H)) $;
+@_ def rtCCView (H: nat): wff = $ rtCtxBase H \/ rtCCConsView H $;
+pub theorem rtCCLastRule (H: nat) {l: nat}:
+ $ rtCoherentContext H <-> E. l (proofTrace rtCCSteps l /\ rtCCRule H l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i rtCCStep);
+theorem rtCCRuleView (H l: nat):
+ $ proofTrace rtCCSteps l -> rtCCRule H l -> rtCCView H $ =
+ '(orim2d @ anim2d @ anim2d rtCCAccept);
+pub theorem rtCoherentContextView (H: nat) {.l: nat}:
+ $ rtCoherentContext H -> rtCCView H $ =
+ '(sylbi (!! rtCCLastRule l) @ !! eex l @ imp rtCCRuleView);
+@_ def rtCCValid (H: nat): wff = $ rtCtxFormed H /\ ptsWellFormed (rtCtxRaw H) $;
+@_ def rtCCValidCodes (.j: nat): set = $ {j | rtCCValid j} $;
+theorem rtCCValidMember (H: nat) {.j: nat}:
+ $ H e. rtCCValidCodes <-> rtCCValid H $ = '(!! elabe j @ rtCCValideqd id);
+theorem rtCCValidPrefix (H l: nat):
+ $ all rtCCValidCodes l -> H IN l -> rtCCValid H $ = '(syl6ib rtCCValidMember elall);
+theorem rtCCEmptyValid: $ rtCCValid rtCtxEmpty $ =
+ '(iani rtCtxEmptyFormed (mpbir (ptsWellFormedeq rtCtxRawEmpty) ptsWellFormedEmpty));
+theorem rtCCBaseValid (H: nat): $ rtCtxBase H -> rtCCValid H $ =
+ '(mpbird (rtCCValideqd id) (a1i rtCCEmptyValid));
+theorem rtCCExtensionValid (d H: nat):
+ $ rtCCValid H -> rtSorted (rtCtxRaw H) d -> rtCCValid (rtCtxExtend d H) $ =
+ '(exp @ iand (sylc rtCtxExtensionFormed anll (syl rtSortedFormed anr))
+   (mpbird (ptsWellFormedeqd (a1i rtCtxRawExtend)) @ sylc ptsWellFormedExtend anlr
+     (sylc rtSortedOriginal anr (syl ptsWellFormedContext anlr))));
+theorem rtCCConsValid (H l: nat):
+ $ all rtCCValidCodes l -> rtCCCons H l -> rtCCValid H $ =
+ '(exp @ mpbird (rtCCValideqd anrl) @
+   sylc rtCCExtensionValid (sylc rtCCValidPrefix anl (syl anr anrr)) (syl anl anrr));
+theorem rtCCValidRule (H l: nat):
+ $ all rtCCValidCodes l -> rtCCRule H l -> rtCCValid H $ =
+ '(eord (a1i rtCCBaseValid) rtCCConsValid);
+theorem rtCCValidStep (H l: nat):
+ $ all rtCCValidCodes l -> (H, l) e. rtCCSteps -> H e. rtCCValidCodes $ =
+ '(syl6ibr rtCCValidMember @ syl5bi rtCCStep rtCCValidRule);
+pub theorem rtCoherentContextValid (H: nat) {.j .l: nat}:
+ $ rtCoherentContext H -> rtCCValid H $ =
+ '(syl (bi1i rtCCValidMember) @ !! proofDerivableInvariant j l rtCCValidStep);
+pub theorem rtCoherentContextFormed (H: nat):
+ $ rtCoherentContext H -> rtCtxFormed H $ = '(syl anl rtCoherentContextValid);
+pub theorem rtCoherentContextWellFormed (H: nat):
+ $ rtCoherentContext H -> ptsWellFormed (rtCtxRaw H) $ = '(syl anr rtCoherentContextValid);
+pub theorem rtCoherentContextScoped (H: nat):
+ $ rtCoherentContext H -> ptsContext (rtCtxRaw H) $ = '(syl rtCtxOriginalScope rtCoherentContextFormed);
+theorem rtCCBaseExcludeCons (H A G: nat):
+ $ rtCtxBase H -> rtCtxRaw H = (A : G) -> rtCCConsView H $ =
+ '(exp @ syl (absurd @ necom consne0) @ eqtrd (eqcomd @ syl rtCtxBaseRaw anl) anr);
+pub theorem rtCoherentContextConsView (H A G: nat):
+ $ rtCoherentContext H -> rtCtxRaw H = (A : G) -> rtCCConsView H $ =
+ '(syl (eori rtCCBaseExcludeCons (a1d id)) rtCoherentContextView);
+pub theorem rtCoherentContextParent (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) -> rtCoherentContext (rtCtxTail H) $ =
+ '(exp @ syl anrr @ sylc rtCoherentContextConsView anl
+   (eqtrd (rtCtxRaweqd anr) (a1i rtCtxRawExtend)));
+pub theorem rtCoherentContextDeclaration (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) ->
+   rtSorted (rtCtxRaw (rtCtxTail H)) (rtCtxDecl H) $ =
+ '(exp @ syl anrl @ sylc rtCoherentContextConsView anl
+   (eqtrd (rtCtxRaweqd anr) (a1i rtCtxRawExtend)));
+pub theorem rtCoherentContextWeak (H: nat):
+ $ rtCoherentContext H -> H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) ->
+   ptsWeakContext 0 (rtCtxRaw (rtCtxTail H)) (rtCtxRaw H) $ =
+ '(exp @ mpbird (ptsWeakContexteqd eqidd eqidd @ eqtrd (rtCtxRaweqd anr) (a1i rtCtxRawExtend)) @
+   sylc ptsWeakContextStart
+    (syl rtCoherentContextScoped @ sylc rtCoherentContextParent anl anr)
+    (syl rtSortedScoped @ sylc rtCoherentContextDeclaration anl anr));

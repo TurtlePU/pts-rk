@@ -2,7 +2,7 @@
 module Examples where
 
 open import PTSPrelude
-open import Combinatory
+open import StrongCombinatory
 open import SCanonical using (S; SType; S-type)
 
 -- These checks instantiate the public constructors; they are regressions,

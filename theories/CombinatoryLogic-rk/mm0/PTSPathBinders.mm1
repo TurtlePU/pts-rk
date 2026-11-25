@@ -1,0 +1,116 @@
+-- Arbitrary forward paths preserve product and annotated-lambda heads.
+import "PTSScopedChurchRosser.mm1";
+@_ def ptsPathPiData (M N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsPath (ptsFirst M) (ptsFirst N) /\ ptsPath (ptsSecond M) (ptsSecond N)) $;
+@_ def ptsPathPiShape (M N: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) -> ptsPathPiData M N $;
+theorem pathPiShapeIdentity (M: nat): $ ptsPathPiShape M M $ =
+ '(iand id (a1i @ iani ptsPathRefl ptsPathRefl));
+theorem pathPiShapeEquality (M N: nat): $ M = N -> ptsPathPiShape M N $ =
+ '(mpbid (ptsPathPiShapeeqd eqidd id) (a1i pathPiShapeIdentity));
+theorem pathPiShapeReduction (M N: nat): $ ptsReduces M N -> ptsPathPiShape M N $ =
+ '(exp @ syl (anim id @ anim ptsParallelToPath ptsParallelToPath) @
+   syl ptsParallelPiInversion @
+   mpbid (ptsParalleleqd anr eqidd) (syl ptsParallelFromSingle anl));
+theorem pathPiShapeTransAt (M K N: nat) (P: wff)
+ (ih1: $ P -> ptsPathPiShape M K $) (ih2: $ P -> ptsPathPiShape K N $)
+ (shape: $ P -> M = ptsPi (ptsFirst M) (ptsSecond M) $): $ P -> ptsPathPiData M N $ =
+ '(iand (syl anl @ mpd (syl anl @ mpd shape ih1) ih2) @ iand
+   (sylc ptsPathTrans (syl anrl @ mpd shape ih1)
+     (syl anrl @ mpd (syl anl @ mpd shape ih1) ih2))
+   (sylc ptsPathTrans (syl anrr @ mpd shape ih1)
+     (syl anrr @ mpd (syl anl @ mpd shape ih1) ih2)));
+theorem pathPiShapeTrans (M K N: nat):
+ $ ptsPathPiShape M K -> ptsPathPiShape K N -> ptsPathPiShape M N $ =
+ '(exp @ exp @ pathPiShapeTransAt anll anlr anr);
+@_ def ptsPathPiShapeCodes (.j: nat): set = $ {j | ptsPathPiShape (fst j) (snd j)} $;
+theorem pathPiShapeMember (j: nat) {.r: nat}:
+ $ j e. ptsPathPiShapeCodes <-> ptsPathPiShape (fst j) (snd j) $ =
+ '(!! elabe r @ ptsPathPiShapeeqd fsteq sndeq);
+theorem pathPiShapePair (M N: nat):
+ $ (M, N) e. ptsPathPiShapeCodes <-> ptsPathPiShape M N $ =
+ '(bitr pathPiShapeMember (ptsPathPiShapeeq fstpr sndpr));
+theorem pathPiShapePrefix (M N l: nat):
+ $ all ptsPathPiShapeCodes l -> (M, N) IN l -> ptsPathPiShape M N $ =
+ '(syl6ib pathPiShapePair elall);
+theorem pathPiShapeTransBody (M K N l: nat):
+ $ all ptsPathPiShapeCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPathPiShape M N $ =
+ '(exp @ sylc pathPiShapeTrans (sylc pathPiShapePrefix anl anrl)
+   (sylc pathPiShapePrefix anl anrr));
+theorem pathPiShapeTransRule (M N l: nat) {.K: nat}:
+ $ all ptsPathPiShapeCodes l -> ptsPathTransCase M N l -> ptsPathPiShape M N $ =
+ '(!! eexd K pathPiShapeTransBody);
+theorem pathPiShapeRule (M N l: nat):
+ $ all ptsPathPiShapeCodes l -> ptsPathRule M N l -> ptsPathPiShape M N $ =
+ '(eord (a1i pathPiShapeEquality) @ eord (a1i pathPiShapeReduction) pathPiShapeTransRule);
+theorem pathPiShapeStep (j l: nat):
+ $ all ptsPathPiShapeCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPathPiShapeCodes $ =
+ '(syl6ibr pathPiShapeMember @ syl5bi pathRawStep pathPiShapeRule);
+pub theorem ptsPathPiShapeInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPathPiShape M N $ =
+ '(syl (bi1i pathPiShapePair) @ !! proofDerivableInvariant j l pathPiShapeStep);
+@_ def ptsPathPiView (A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsPath A (ptsFirst N) /\ ptsPath B (ptsSecond N)) $;
+pub theorem ptsPathPiInversion (A B N: nat):
+ $ ptsPath (ptsPi A B) N -> ptsPathPiView A B N $ =
+ '(sylib (aneq2i @ aneq (ptsPatheq ptsFirstPi eqid) (ptsPatheq ptsSecondPi eqid)) @
+   mpd (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) ptsPathPiShapeInvariant);
+@_ def ptsPathLamData (M N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsPath (ptsFirst M) (ptsFirst N) /\ ptsPath (ptsSecond M) (ptsSecond N)) $;
+@_ def ptsPathLamShape (M N: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) -> ptsPathLamData M N $;
+theorem pathLamShapeIdentity (M: nat): $ ptsPathLamShape M M $ =
+ '(iand id (a1i @ iani ptsPathRefl ptsPathRefl));
+theorem pathLamShapeEquality (M N: nat): $ M = N -> ptsPathLamShape M N $ =
+ '(mpbid (ptsPathLamShapeeqd eqidd id) (a1i pathLamShapeIdentity));
+theorem pathLamShapeReduction (M N: nat): $ ptsReduces M N -> ptsPathLamShape M N $ =
+ '(exp @ syl (anim id @ anim ptsParallelToPath ptsParallelToPath) @
+   syl ptsParallelLamInversion @
+   mpbid (ptsParalleleqd anr eqidd) (syl ptsParallelFromSingle anl));
+theorem pathLamShapeTransAt (M K N: nat) (P: wff)
+ (ih1: $ P -> ptsPathLamShape M K $) (ih2: $ P -> ptsPathLamShape K N $)
+ (shape: $ P -> M = ptsLam (ptsFirst M) (ptsSecond M) $): $ P -> ptsPathLamData M N $ =
+ '(iand (syl anl @ mpd (syl anl @ mpd shape ih1) ih2) @ iand
+   (sylc ptsPathTrans (syl anrl @ mpd shape ih1)
+     (syl anrl @ mpd (syl anl @ mpd shape ih1) ih2))
+   (sylc ptsPathTrans (syl anrr @ mpd shape ih1)
+     (syl anrr @ mpd (syl anl @ mpd shape ih1) ih2)));
+theorem pathLamShapeTrans (M K N: nat):
+ $ ptsPathLamShape M K -> ptsPathLamShape K N -> ptsPathLamShape M N $ =
+ '(exp @ exp @ pathLamShapeTransAt anll anlr anr);
+@_ def ptsPathLamShapeCodes (.j: nat): set = $ {j | ptsPathLamShape (fst j) (snd j)} $;
+theorem pathLamShapeMember (j: nat) {.r: nat}:
+ $ j e. ptsPathLamShapeCodes <-> ptsPathLamShape (fst j) (snd j) $ =
+ '(!! elabe r @ ptsPathLamShapeeqd fsteq sndeq);
+theorem pathLamShapePair (M N: nat):
+ $ (M, N) e. ptsPathLamShapeCodes <-> ptsPathLamShape M N $ =
+ '(bitr pathLamShapeMember (ptsPathLamShapeeq fstpr sndpr));
+theorem pathLamShapePrefix (M N l: nat):
+ $ all ptsPathLamShapeCodes l -> (M, N) IN l -> ptsPathLamShape M N $ =
+ '(syl6ib pathLamShapePair elall);
+theorem pathLamShapeTransBody (M K N l: nat):
+ $ all ptsPathLamShapeCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPathLamShape M N $ =
+ '(exp @ sylc pathLamShapeTrans (sylc pathLamShapePrefix anl anrl)
+   (sylc pathLamShapePrefix anl anrr));
+theorem pathLamShapeTransRule (M N l: nat) {.K: nat}:
+ $ all ptsPathLamShapeCodes l -> ptsPathTransCase M N l -> ptsPathLamShape M N $ =
+ '(!! eexd K pathLamShapeTransBody);
+theorem pathLamShapeRule (M N l: nat):
+ $ all ptsPathLamShapeCodes l -> ptsPathRule M N l -> ptsPathLamShape M N $ =
+ '(eord (a1i pathLamShapeEquality) @ eord (a1i pathLamShapeReduction) pathLamShapeTransRule);
+theorem pathLamShapeStep (j l: nat):
+ $ all ptsPathLamShapeCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPathLamShapeCodes $ =
+ '(syl6ibr pathLamShapeMember @ syl5bi pathRawStep pathLamShapeRule);
+pub theorem ptsPathLamShapeInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPathLamShape M N $ =
+ '(syl (bi1i pathLamShapePair) @ !! proofDerivableInvariant j l pathLamShapeStep);
+@_ def ptsPathLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsPath A (ptsFirst N) /\ ptsPath B (ptsSecond N)) $;
+pub theorem ptsPathLamInversion (A B N: nat):
+ $ ptsPath (ptsLam A B) N -> ptsPathLamView A B N $ =
+ '(sylib (aneq2i @ aneq (ptsPatheq ptsFirstLam eqid) (ptsPatheq ptsSecondLam eqid)) @
+   mpd (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) ptsPathLamShapeInvariant);

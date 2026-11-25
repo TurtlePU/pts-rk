@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSUniverseConversion.mm0";
+
+def ptsUniverseGeneration (G M A: nat): wff =
+ $ M = ptsU (ptsFirst M) -> ptsEquivalentAt (len G) (ptsU 0) A $;
+
+def ptsUniverseGenerationCodes (.j: nat): set =
+ $ {j | ptsUniverseGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalUniverseGenerationInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsUniverseGeneration G M A $;
+
+theorem ptsOriginalUniverseGeneration (G i A: nat):
+ $ ptsOriginalTyped G (ptsU i) A -> ptsEquivalentAt (len G) (ptsU 0) A $;
+
+theorem ptsOriginalUniverseSortUnique (G i a: nat):
+ $ ptsOriginalTyped G (ptsU i) (ptsU a) -> a = 0 $;

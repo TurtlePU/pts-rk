@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualValidityRules.mm0";
+
+def mm0ContextSoundCodes (.j: nat): set =
+ $ {j | mm0ContextSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem mm0ContextualValidity (c G M A: nat):
+ $ mm0Contextual c G M A -> mm0ContextSound G M A $;
+
+theorem mm0ContextualWellFormed (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsWellFormed G $;
+
+theorem mm0ContextualOriginalSoundness (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsOriginalTyped G M A $;
+
+theorem mm0ContextualContext (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsContext G $;
+
+theorem mm0ContextualSubjectScoped (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsScoped (len G) M $;
+
+theorem mm0ContextualClassifierScoped (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsScoped (len G) A $;
+
+theorem mm0ContextualOriginallyRegular (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsOriginalSorted G A $;

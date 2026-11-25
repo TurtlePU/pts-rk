@@ -1,0 +1,91 @@
+-- Variable and classifier typing from actual declaration formation and lookup.
+-- Arbitrary accepted lookup traces; no general H regularity or Original premise.
+import "MM0CatalogueClassifier.mm1";
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+do ((register-eqd 'mm0Contextual) 'mm0Contextualeqd);
+do ((register-eqd 'mm0ContextSorted) 'mm0ContextSortedeqd);
+@_ def mm0LookupTyped (c G i A: nat): wff =
+ $ mm0Contextual c G (ptsV i) A /\ mm0ContextSorted c G A $;
+@_ def mm0LookupInContext (c G i A: nat): wff =
+ $ mm0ContextFormed c G -> mm0LookupTyped c G i A $;
+theorem lookupHZeroRank (c G D A a: nat):
+ $ mm0Contextual c G D (ptsU a) -> ptsLifted 0 D A -> mm0LookupTyped c (D : G) 0 A $ =
+ '(exp @ iand (sylc mm0ContextStartConstructor anl anr)
+   (syl mm0ContextSortedWitness @ mpd (a1i ptsLiftUniverse) @ mpd anr @
+     sylc mm0ContextWeakConstructor anl anl));
+theorem lookupHZeroSorted (c G D A: nat) {.a: nat}:
+ $ mm0ContextSorted c G D -> ptsLifted 0 D A -> mm0LookupTyped c (D : G) 0 A $ =
+ '(!! eex a lookupHZeroRank);
+theorem lookupHZero (c G D A: nat):
+ $ ptsLifted 0 D A -> mm0LookupInContext c (D : G) 0 A $ =
+ '(exp @ sylc lookupHZeroSorted (syl (sylbi mm0ContextFormedCons anl) anr) anl);
+theorem lookupHWeakTermRank (c G D i B A b: nat):
+ $ mm0Contextual c G (ptsV i) B -> mm0Contextual c G D (ptsU b) -> ptsLifted 0 B A ->
+   mm0Contextual c (D : G) (ptsV (suc i)) A $ =
+ '(exp @ exp @ mpd anr @ mpd (a1i @ ptsLiftHigh le01) @
+   sylc mm0ContextWeakConstructor anll anlr);
+theorem lookupHWeakTerm (c G D i B A: nat) {.b: nat}:
+ $ mm0Contextual c G (ptsV i) B -> mm0ContextSorted c G D -> ptsLifted 0 B A ->
+   mm0Contextual c (D : G) (ptsV (suc i)) A $ =
+ '(!! eexd b lookupHWeakTermRank);
+theorem lookupHWeakSortedRanks (c G D B A r b: nat):
+ $ mm0Contextual c G B (ptsU r) -> mm0Contextual c G D (ptsU b) -> ptsLifted 0 B A ->
+   mm0ContextSorted c (D : G) A $ =
+ '(exp @ exp @ syl mm0ContextSortedWitness @ mpd (a1i ptsLiftUniverse) @ mpd anr @
+   sylc mm0ContextWeakConstructor anll anlr);
+theorem lookupHWeakSorted (c G D B A: nat) {.r .b: nat}:
+ $ mm0ContextSorted c G B -> mm0ContextSorted c G D -> ptsLifted 0 B A ->
+   mm0ContextSorted c (D : G) A $ =
+ '(!! eex r @ !! eexd b lookupHWeakSortedRanks);
+theorem lookupHSuccessor (c G D i B A: nat):
+ $ mm0LookupTyped c G i B -> mm0ContextSorted c G D -> ptsLifted 0 B A ->
+   mm0LookupTyped c (D : G) (suc i) A $ =
+ '(exp @ exp @ iand
+   (mpd anr @ sylc lookupHWeakTerm (syl anl anll) anlr)
+   (mpd anr @ sylc lookupHWeakSorted (syl anr anll) anlr));
+theorem lookupHSuccessorContext (c G D i B A: nat):
+ $ mm0LookupInContext c G i B -> ptsLifted 0 B A ->
+   mm0LookupInContext c (D : G) (suc i) A $ =
+ '(exp @ exp @ mpd anlr @ sylc lookupHSuccessor
+   (mpd (syl (sylbi mm0ContextFormedCons anr) anr) anll)
+   (syl (sylbi mm0ContextFormedCons anl) anr));
+@_ def mm0LookupTypedCodes (c .j: nat): set =
+ $ {j | mm0LookupInContext c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem lookupHMember (c j: nat) {.e: nat}:
+ $ j e. mm0LookupTypedCodes c <-> mm0LookupInContext c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ mm0LookupInContexteqd eqidd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem lookupHJudgment (c G i A: nat):
+ $ ptsJudgment G i A e. mm0LookupTypedCodes c <-> mm0LookupInContext c G i A $ =
+ '(bitr lookupHMember @ mm0LookupInContexteq eqid ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem lookupHPrefix (c G i A l: nat):
+ $ all (mm0LookupTypedCodes c) l -> ptsJudgment G i A IN l -> mm0LookupInContext c G i A $ =
+ '(syl6ib lookupHJudgment elall);
+theorem lookupHZeroRule (c G i A: nat):
+ $ ptsLookupZeroCase G i A -> mm0LookupInContext c G i A $ =
+ '(mpbird (mm0LookupInContexteqd eqidd anl anrl eqidd) (syl lookupHZero anrr));
+theorem lookupHSuccWitness (c G i A B l: nat):
+ $ all (mm0LookupTypedCodes c) l ->
+   (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) ->
+   mm0LookupInContext c (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(exp @ sylc lookupHSuccessorContext (sylc lookupHPrefix anl anrl) anrr);
+theorem lookupHSuccTail (c G i A l: nat) {.B: nat}:
+ $ all (mm0LookupTypedCodes c) l -> ptsLookupTail G i A l ->
+   mm0LookupInContext c (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(!! eexd B lookupHSuccWitness);
+theorem lookupHSuccRule (c G i A l: nat):
+ $ all (mm0LookupTypedCodes c) l -> ptsLookupSuccCase G i A l -> mm0LookupInContext c G i A $ =
+ '(exp @ mpbird (mm0LookupInContexteqd eqidd anrl (syl anl anrr) eqidd)
+   (sylc lookupHSuccTail anl (syl anr anrr)));
+theorem lookupHRule (c G i A l: nat):
+ $ all (mm0LookupTypedCodes c) l -> ptsLookupRule G i A l -> mm0LookupInContext c G i A $ =
+ '(eord (a1i lookupHZeroRule) lookupHSuccRule);
+theorem lookupHStep (c j l: nat):
+ $ all (mm0LookupTypedCodes c) l -> (j, l) e. ptsLookupSteps -> j e. mm0LookupTypedCodes c $ =
+ '(syl6ibr lookupHMember @ syl5bi lookupRawStep lookupHRule);
+pub theorem mm0ContextualLookupInvariant (c G i A: nat) {.j .l: nat}:
+ $ ptsLookup G i A -> mm0LookupInContext c G i A $ =
+ '(syl (bi1i lookupHJudgment) @ !! proofDerivableInvariant j l lookupHStep);
+pub theorem mm0ContextualLookupTyped (c G i A: nat):
+ $ mm0ContextFormed c G -> ptsLookup G i A ->
+   (mm0Contextual c G (ptsV i) A /\ mm0ContextSorted c G A) $ =
+ '(com12 mm0ContextualLookupInvariant);

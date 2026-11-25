@@ -1,0 +1,36 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOperationInversion.mm0";
+
+def ptsLiftOutput (k M .N: nat): wff = $ E. N ptsLifted k M N $;
+
+def ptsLiftTotal (M .k: nat): wff = $ A. k ptsLiftOutput k M $;
+
+def ptsLiftTotalCodes (.j: nat): set = $ {j | ptsLiftTotal (snd j)} $;
+
+theorem ptsLiftOutputWitness (k M N: nat):
+ $ ptsLifted k M N -> ptsLiftOutput k M $;
+
+theorem ptsLiftTotalAt (k M: nat):
+ $ ptsLiftTotal M -> ptsLiftOutput k M $;
+
+theorem ptsLiftUniverseTotal (a: nat):
+ $ ptsLiftTotal (ptsU a) $;
+
+theorem ptsLiftVariableTotal (i: nat):
+ $ ptsLiftTotal (ptsV i) $;
+
+theorem ptsLiftPiTotal (A B: nat):
+ $ ptsLiftTotal A -> ptsLiftTotal B -> ptsLiftTotal (ptsPi A B) $;
+
+theorem ptsLiftLamTotal (A B: nat):
+ $ ptsLiftTotal A -> ptsLiftTotal B -> ptsLiftTotal (ptsLam A B) $;
+
+theorem ptsLiftAppTotal (A B: nat):
+ $ ptsLiftTotal A -> ptsLiftTotal B -> ptsLiftTotal (ptsApp A B) $;
+
+theorem ptsScopedLiftTotal (n M: nat):
+ $ ptsScoped n M -> ptsLiftTotal M $;
+
+theorem ptsScopedLiftOutput (n M k: nat):
+ $ ptsScoped n M -> ptsLiftOutput k M $;

@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RemovedSchemes.mm0";
+
+theorem mm0ReferenceAxCompact (M T: nat):
+ $ mm0Ax M T -> mm0Hilbert 1 M T $;
+
+theorem mm0ReferenceCatalogueCompact (M A: nat):
+ $ mm0Catalogue 0 M A -> mm0Hilbert 1 M A $;
+
+def mm0CompactCodes (.j: nat): set = $ {j | mm0Hilbert 1 (fst j) (snd j)} $;
+
+theorem mm0ReferenceToCompact (M A: nat):
+ $ mm0Hilbert 0 M A -> mm0Hilbert 1 M A $;
+
+theorem mm0ReferenceCompactExact (M A: nat):
+ $ mm0Hilbert 0 M A <-> mm0Hilbert 1 M A $;

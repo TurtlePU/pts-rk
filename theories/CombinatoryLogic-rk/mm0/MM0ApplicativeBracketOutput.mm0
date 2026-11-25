@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationBracketCases.mm0";
+
+def mm0ACBracketApplicationOutputFrame (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat): wff =
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 /\
+   (ptsLifted 0 (mm0ACSubject F) F1 /\ ptsLifted 0 (mm0ACSubject X) X1) $;
+
+theorem mm0ACBracketApplicationSubjectPath (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsPath (ptsLam (mm0ACSubject q) (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp X1 (ptsV 0))))
+     (ptsLam A (ptsApp (mm0ACSubject f) (mm0ACSubject x))) $;
+
+theorem mm0ACBracketApplicationClassifierPath (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsPath (ptsPi (mm0ACSubject q) (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp X1 (ptsV 0))))
+     (ptsPi A (ptsApp (mm0ACSubject e) (mm0ACSubject x))) $;
+
+def mm0ACBracketApplicationFinal (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s: nat): wff =
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 /\
+   (mm0ACFormed G s /\
+    (ptsPath (mm0ACSubject s) (ptsLam (mm0ACSubject q) (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp X1 (ptsV 0)))) /\
+     ptsEquivalentAt (len G) (mm0ACClassifier s) (ptsPi (mm0ACSubject q) (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp X1 (ptsV 0)))))) $;
+
+theorem mm0ACBracketApplicationConcludes (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s: nat):
+ $ mm0ACBracketApplicationFinal G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s ->
+   mm0ACBracketResult G A (mm0ACApplication a b d e f x) s $;

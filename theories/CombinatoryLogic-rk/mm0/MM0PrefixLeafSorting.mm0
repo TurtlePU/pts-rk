@@ -1,0 +1,40 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0FinitePrefixShapes.mm0";
+
+def mm0LeafTyped (M T: nat): wff = $ mm0HUniverse M T \/ mm0Ax M T $;
+
+theorem mm0LeafUniverse (i: nat): $ mm0LeafTyped (ptsU i) (ptsU 0) $;
+
+theorem mm0LeafAxiom (M T: nat): $ mm0Ax M T -> mm0LeafTyped M T $;
+
+def mm0LeafSortedTelAt (L d M T: nat): wff =
+ $ mm0Form 0 L (ptsU d) (ptsU 0) M T -> mm0LeafTyped M T $;
+
+def mm0LeafSortedTel (L .d .M .T: nat): wff =
+ $ A. d A. M A. T mm0LeafSortedTelAt L d M T $;
+
+def mm0LeafSortedPrefixesAt (L k R: nat): wff =
+ $ mm0Prefix k L R -> mm0LeafSortedTel R $;
+
+def mm0LeafSortedPrefixes (L .k .R: nat): wff =
+ $ A. k A. R mm0LeafSortedPrefixesAt L k R $;
+
+theorem mm0LeafSortedPrefixesP1 (a: nat): $ mm0LeafSortedPrefixes (mm0T1 a) $;
+
+theorem mm0LeafSortedPrefixesP2 (a b: nat): $ mm0LeafSortedPrefixes (mm0TP a b) $;
+
+theorem mm0LeafSortedPrefixesP3 (a b: nat): $ mm0LeafSortedPrefixes (mm0TPX a b) $;
+
+theorem mm0LeafSortedPrefixesI (a: nat): $ mm0LeafSortedPrefixes (mm0TI a) $;
+
+theorem mm0LeafSortedPrefixesK (a b: nat): $ mm0LeafSortedPrefixes (mm0TK a b) $;
+
+theorem mm0LeafSortedPrefixesS (a b c: nat): $ mm0LeafSortedPrefixes (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $;
+
+theorem mm0LeafSortedPrefixesRestrict (L k R: nat):
+ $ mm0LeafSortedPrefixes L -> mm0Prefix k L R -> mm0LeafSortedPrefixes R $;
+
+theorem mm0LeafSortedPrefixForm (L k R d M T: nat):
+ $ mm0LeafSortedPrefixes L -> mm0Prefix k L R ->
+   mm0Form 0 R (ptsU d) (ptsU 0) M T -> mm0LeafTyped M T $;

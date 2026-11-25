@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualAnnotatedApplication.mm0";
+
+def mm0FormClassifierBody (e L T R q r: nat): wff =
+ $ mm0Prefix e L R /\ mm0Form 0 R (ptsU q) (ptsU 0) T (ptsU r) $;
+
+def mm0FormClassifierRank (e L T R q .r: nat): wff =
+ $ E. r mm0FormClassifierBody e L T R q r $;
+
+def mm0FormClassifierTail (e L T R .q: nat): wff =
+ $ E. q mm0FormClassifierRank e L T R q $;
+
+def mm0FormClassifier (e L T .R: nat): wff =
+ $ E. R mm0FormClassifierTail e L T R $;
+
+def mm0FormClassifierAt (e L E T: nat): wff =
+ $ ptsScopeU E -> mm0FormClassifier e L T $;
+
+def mm0FormClassifierCodes (.j: nat): set =
+ $ {j | mm0FormClassifierAt (ptsHead j) (ptsFirst j) (ptsField3 j) (mm0Field5 j)} $;
+
+theorem mm0FormClassifierInvariant (e L D E M T: nat):
+ $ mm0Form e L D E M T -> mm0FormClassifierAt e L E T $;
+
+theorem mm0FormUniverseClassifier (e L D d M T: nat):
+ $ mm0Form e L D (ptsU d) M T -> mm0FormClassifier e L T $;

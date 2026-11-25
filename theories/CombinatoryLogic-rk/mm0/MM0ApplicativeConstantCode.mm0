@@ -1,0 +1,65 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeCanonicalApplication.mm0";
+
+import "MM0ApplicativeConstantFirst.mm0";
+
+def mm0ACKInputs (G a b d e t: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G t /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsU b) /\ (ptsEquivalentAt (len G) (mm0ACClassifier t) (mm0ACSubject d))))))) $;
+
+def mm0ACKShifted (G a b d e t D1 D2 D3 E1 E2 M1: nat): wff =
+ $ mm0ACKInputs G a b d e t /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ (ptsLifted 0 D1 D2 /\ (ptsLifted 0 D2 D3 /\ (ptsLifted 0 (mm0ACSubject e) E1 /\ (ptsLifted 0 E1 E2 /\ (ptsLifted 0 (mm0ACSubject t) M1)))))) $;
+
+def mm0ACKHead (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) $;
+
+def mm0ACKType1 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsU (max 1 (max (suc a) (max (suc b) a))))) $;
+
+def mm0ACKType2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a))))) $;
+
+def mm0ACKType3 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) $;
+
+def mm0ACKSort1 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) (ptsPi (ptsU a) (ptsU (max 1 (max (suc a) 0)))) $;
+
+def mm0ACKSort2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) 0)))) $;
+
+def mm0ACKMacro2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a))))) (ptsPi (ptsU a) (ptsU 1)) $;
+
+def mm0ACKMacroSort (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) 0)))) (ptsPi (ptsU a) (ptsU 1)) $;
+
+def mm0ACKFamily2AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 1 (mm0ACUniverse a) (mm0ACKMacro2 a b) (mm0ACKType2 a b) d $;
+
+def mm0ACKSort2AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 1 (mm0ACUniverse a) (mm0ACKMacroSort a b) (mm0ACKSort2 a b) d $;
+
+def mm0ACKFamily3AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) 0)) (mm0ACUniverse a) (mm0ACKSort1 a b) (mm0ACKType3 a b) d $;
+
+def mm0ACKFamily3AtDE (a b d e: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) 0) (mm0ACUniverse b) (mm0ACKSort2AtD a b d) (mm0ACKFamily3AtD a b d) e $;
+
+def mm0ACKApply1 (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) (max (suc b) a))) (mm0ACUniverse a) (mm0ACKType1 a b) (mm0ACKHead a b) d $;
+
+def mm0ACKApply2 (a b d e: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) (max (suc b) a)) (mm0ACUniverse b) (mm0ACKFamily2AtD a b d) (mm0ACKApply1 a b d) e $;
+
+def mm0ACKApply3 (a b d e t: nat): nat =
+ $ mm0ACApplication a (max (suc b) a) d (mm0ACKFamily3AtDE a b d e) (mm0ACKApply2 a b d e) t $;
+
+theorem mm0ACKShiftedFormed (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKApply3 a b d e t) $;
+
+theorem mm0ACKShiftedSubject (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $;
+
+theorem mm0ACKShiftedClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $;

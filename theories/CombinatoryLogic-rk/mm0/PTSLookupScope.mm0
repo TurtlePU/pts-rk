@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLookupInversion.mm0";
+
+def ptsLookupScoped (G i A: nat): wff =
+ $ ptsContext G -> (i < len G /\ ptsScoped (len G) A) $;
+
+def ptsLookupScopedCodes (.j: nat): set =
+ $ {j | ptsLookupScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsLookupZeroScoped (G D A: nat):
+ $ ptsLifted 0 D A -> ptsLookupScoped (D : G) 0 A $;
+
+theorem ptsLookupSuccScoped (G D i B A: nat):
+ $ ptsLookupScoped G i B -> ptsLifted 0 B A ->
+   ptsLookupScoped (D : G) (suc i) A $;
+
+theorem ptsLookupScopedAccepted (G i A: nat):
+ $ ptsLookup G i A -> ptsLookupScoped G i A $;
+
+theorem ptsLookupScope (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> i < len G /\ ptsScoped (len G) A $;
+
+theorem ptsOriginalVariableConstructor (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> ptsOriginalTyped G (ptsV i) A $;

@@ -1,0 +1,51 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubParallelArgument.mm0";
+
+def ptsParallelSubAt (n k X Y M N U V: nat): wff =
+ $ (((ptsScoped (suc n) M /\ ptsScoped n X) /\ (ptsParallel X Y /\ k <= n)) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k Y N V)) -> ptsParallel U V $;
+
+def ptsParallelSub (M N .n .k .X .Y .U .V: nat): wff =
+ $ A. n A. k A. X A. Y A. U A. V ptsParallelSubAt n k X Y M N U V $;
+
+theorem ptsParallelSubReflexive (M: nat): $ ptsParallelSub M M $;
+
+def ptsParallelSubBinaryData (n k X Y A B C D: nat): wff =
+ $ (ptsParallelSub A C /\ ptsParallelSub B D) /\
+   ((ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B) /\
+    (ptsScoped n X /\ (ptsParallel X Y /\ k <= n))) $;
+
+theorem ptsParallelPiSubstitution (A B C D: nat):
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsParallelLamSubstitution (A B C D: nat):
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsParallelAppSubstitution (A B C D: nat):
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsApp A B) (ptsApp C D) $;
+
+def ptsParallelBetaSubData (f x g y N: nat): wff =
+ $ (ptsParallel f g /\ ptsParallelSub f g) /\
+   ((ptsParallel x y /\ ptsParallelSub x y) /\ ptsSubstituted 0 y g N) $;
+
+def ptsParallelBetaSubFrame (n k X Y A f x g y N U V: nat): wff =
+ $ ptsParallelBetaSubData f x g y N /\
+   (((ptsScoped (suc n) (ptsApp (ptsLam A f) x) /\ ptsScoped n X) /\ (ptsParallel X Y /\ k <= n)) /\
+    (ptsSubstituted k X (ptsApp (ptsLam A f) x) U /\ ptsSubstituted k Y N V)) $;
+
+theorem ptsParallelBetaSubstitution (A f x g y N: nat):
+ $ ptsParallelBetaSubData f x g y N -> ptsParallelSub (ptsApp (ptsLam A f) x) N $;
+
+def ptsParallelSubCodes (.j: nat): set =
+ $ {j | ptsParallelSub (fst j) (snd j)} $;
+
+def ptsParallelSubPrefix (l: nat): wff =
+ $ proofTrace ptsParallelSteps l /\ all ptsParallelSubCodes l $;
+
+theorem ptsParallelSubstitutionInvariant (M N: nat):
+ $ ptsParallel M N -> ptsParallelSub M N $;
+
+theorem ptsParallelPreservedBySubstitution (n k M N X Y U V: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> ptsParallel M N -> ptsParallel X Y -> k <= n ->
+   ptsSubstituted k X M U -> ptsSubstituted k Y N V -> ptsParallel U V $;

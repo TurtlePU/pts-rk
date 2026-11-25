@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalUniqueCases.mm0";
+
+def ptsTypeUniqueCodes (.j: nat): set =
+ $ {j | ptsTypeUnique (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+def ptsTypeUniquePrefix (l: nat): wff =
+ $ proofTrace ptsOriginalSteps l /\ all ptsTypeUniqueCodes l $;
+
+theorem ptsOriginalUniquenessInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsTypeUnique G M A $;
+
+theorem ptsOriginalTypingUnique (G M A B: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsOriginalTyped G M B -> ptsEquivalentAt (len G) A B $;
+
+theorem ptsOriginalClosedTypingUnique (M A B: nat):
+ $ ptsOriginalTyped 0 M A -> ptsOriginalTyped 0 M B -> ptsEquivalentAt 0 A B $;
+
+theorem ptsOriginalSortUnique (G M a b: nat):
+ $ ptsOriginalTyped G M (ptsU a) -> ptsWellFormed G -> ptsOriginalTyped G M (ptsU b) -> a = b $;

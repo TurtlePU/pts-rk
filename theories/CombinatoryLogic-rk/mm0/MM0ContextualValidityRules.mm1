@@ -1,0 +1,53 @@
+-- Concrete semantic cases for the independently generated contextual calculus.
+-- WF is proved together with original typing; it is not an extra rule premise.
+import "MM0ContextualReflection.mm1";
+@_ def mm0ContextSound (G M A: nat): wff =
+ $ ptsWellFormed G /\ ptsOriginalTyped G M A $;
+pub theorem mm0ContextSoundUniverse (i: nat):
+ $ mm0ContextSound 0 (ptsU i) (ptsU 0) $ =
+ '(iani ptsWellFormedEmpty mm0OriginalUniverseRule);
+pub theorem mm0ContextSoundScheme (c M A: nat):
+ $ mm0Catalogue c M A -> mm0ContextSound 0 M A $ =
+ '(iand (a1i ptsWellFormedEmpty) mm0CatalogueOriginal);
+pub theorem mm0ContextSoundStart (G D A a: nat):
+ $ mm0ContextSound G D (ptsU a) -> ptsLifted 0 D A -> mm0ContextSound (D : G) (ptsV 0) A $ =
+ '(exp @ iand
+   (anwl @ sylc ptsWellFormedExtendTyped anl anr)
+   (sylc ptsOriginalVariableConstructor
+    (syl ptsWellFormedContext @ anwl @ sylc ptsWellFormedExtendTyped anl anr)
+    (syl ptsLookupZero anr)));
+pub theorem mm0ContextSoundWeak (G D M A b U V: nat):
+ $ mm0ContextSound G M A -> mm0ContextSound G D (ptsU b) ->
+   ptsLifted 0 M U -> ptsLifted 0 A V -> mm0ContextSound (D : G) U V $ =
+ '(exp @ exp @ exp @ iand
+   (anwl @ anwl @ sylc ptsWellFormedExtendTyped anrl anrr)
+   (mpd anr @ mpd anlr @ sylc ptsOriginalWeakening
+    (syl anlr @ syl anl anl) (syl ptsOriginalSubject @ syl anrr @ syl anl anl)));
+pub theorem mm0ContextSoundApply (G f x D B A: nat):
+ $ mm0ContextSound G f (ptsPi D B) -> mm0ContextSound G x D ->
+   ptsSubstituted 0 x B A -> mm0ContextSound G (ptsApp f x) A $ =
+ '(exp @ exp @ iand (syl anll anl)
+   (mpd anr @ sylc ptsOriginalApplicationConstructor (syl anlr anl) (syl anrr anl)));
+pub theorem mm0ContextSoundConvert (G M A B C r: nat):
+ $ mm0ContextSound G M A -> mm0ContextSound G B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> mm0ContextSound G M B $ =
+ '(exp @ exp @ exp @ iand (syl anll @ syl anl anl)
+   (mpd anr @ mpd anlr @ sylc mm0OriginalConversionRule
+    (syl anlr @ syl anl anl) (syl anrr @ syl anl anl)));
+pub theorem mm0ContextSoundSubject (G M N A: nat):
+ $ mm0ContextSound G M A -> mm0Red M N -> mm0ContextSound G N A $ =
+ '(exp @ iand anll @ mpd (syl mm0RedToPath anr) @
+   sylc ptsOriginalPathPreservation anlr anll);
+theorem contextReducedSort (G B A a: nat):
+ $ mm0ContextSound G B (ptsU a) -> mm0Red B A -> ptsOriginalSorted G A $ =
+ '(syl6 ptsOriginalSortedWitness @ syl6 anr mm0ContextSoundSubject);
+theorem contextReducedSorted (G B A: nat) {.a: nat}:
+ $ ptsWellFormed G -> ptsOriginalSorted G B -> mm0Red B A -> ptsOriginalSorted G A $ =
+ '(!! eexd a @ exp contextReducedSort);
+pub theorem mm0ContextSoundType (G M B A: nat):
+ $ mm0ContextSound G M B -> mm0Red B A -> mm0ContextSound G M A $ =
+ '(exp @ iand anll @
+   mpd (sylc mm0RedOriginalEquality (syl ptsOriginalClassifier anlr) anr) @
+   sylc ptsOriginalConvertSorted anlr
+    (mpd anr @ sylc contextReducedSorted anll
+      (anwl @ sylc ptsOriginalRegularity anr anl)));

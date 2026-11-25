@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualConstantAbstraction.mm0";
+
+def ptsRestoreAt (k M L: nat): wff =
+ $ ptsLifted (suc k) M L -> ptsSubstituted k (ptsV k) L M $;
+
+def ptsRestore (M .k .L: nat): wff = $ A. k A. L ptsRestoreAt k M L $;
+
+def ptsRestoreCodes (.j: nat): set = $ {j | ptsRestore (snd j)} $;
+
+theorem ptsScopedRestore (n M: nat):
+ $ ptsScoped n M -> ptsRestore M $;
+
+theorem ptsLiftVariableRestore (n k M L: nat):
+ $ ptsScoped n M -> ptsLifted (suc k) M L -> ptsSubstituted k (ptsV k) L M $;
+
+theorem ptsShiftedLambdaBeta (n A B F: nat):
+ $ ptsScoped (suc n) B -> ptsLifted 0 (ptsLam A B) F -> mm0Red (ptsApp F (ptsV 0)) B $;

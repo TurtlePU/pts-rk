@@ -1,0 +1,91 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelSubstitution.mm0";
+
+def ptsDevelopLeaf (M N: nat): wff =
+ $ (M = ptsU (ptsFirst M) \/ M = ptsV (ptsFirst M)) /\ M = N $;
+
+def ptsDevelopAppCase (M N l: nat): wff =
+ $ mm0RedAppCase M N l /\ ptsFirst M != ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) $;
+
+def ptsDevelopRule (M N l: nat): wff =
+ $ ptsDevelopLeaf M N \/ (mm0RedPiCase M N l \/ (mm0RedLamCase M N l \/
+   (ptsDevelopAppCase M N l \/ ptsParallelBetaCase M N l))) $;
+
+def ptsDevelopSteps (.e: nat): set =
+ $ {e | ptsDevelopRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def ptsDevelop (M N: nat): wff = $ proofDerivable ptsDevelopSteps (M, N) $;
+
+theorem ptsDevelopUniverseRule (a l: nat): $ ptsDevelopRule (ptsU a) (ptsU a) l $;
+
+theorem ptsDevelopVariableRule (a l: nat): $ ptsDevelopRule (ptsV a) (ptsV a) l $;
+
+theorem ptsDevelopPiRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsDevelopRule (ptsPi A B) (ptsPi C D) l $;
+
+theorem ptsDevelopLamRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsDevelopRule (ptsLam A B) (ptsLam C D) l $;
+
+theorem ptsDevelopAppRule (A B C D l: nat):
+ $ A != ptsLam (ptsFirst A) (ptsSecond A) -> ((A, C) IN l /\ (B, D) IN l) ->
+   ptsDevelopRule (ptsApp A B) (ptsApp C D) l $;
+
+theorem ptsDevelopBetaRule (A f x g y N l: nat):
+ $ ((f, g) IN l /\ (x, y) IN l) /\ ptsSubstituted 0 y g N ->
+   ptsDevelopRule (ptsApp (ptsLam A f) x) N l $;
+
+theorem ptsDevelopStep (M N l: nat):
+ $ ((M, N), l) e. ptsDevelopSteps <-> ptsDevelopRule M N l $;
+
+theorem ptsDevelopExtend (M N l: nat):
+ $ ptsDevelopRule M N l -> proofTrace ptsDevelopSteps l -> proofTrace ptsDevelopSteps ((M, N) : l) $;
+
+theorem ptsDevelopAccept (M N l: nat):
+ $ proofTrace ptsDevelopSteps l -> (M, N) IN l -> ptsDevelop M N $;
+
+theorem ptsDevelopUniverse (a: nat): $ ptsDevelop (ptsU a) (ptsU a) $;
+
+theorem ptsDevelopVariable (a: nat): $ ptsDevelop (ptsV a) (ptsV a) $;
+
+theorem ptsDevelopMonotone (M N l r: nat):
+ $ lmems l C_ lmems r -> ptsDevelopRule M N l -> ptsDevelopRule M N r $;
+
+theorem ptsDevelopTraceAppend (l r: nat):
+ $ proofTrace ptsDevelopSteps l -> proofTrace ptsDevelopSteps r -> proofTrace ptsDevelopSteps (l ++ r) $;
+
+theorem ptsDevelopPi (A B C D: nat):
+ $ ptsDevelop A C -> ptsDevelop B D -> ptsDevelop (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsDevelopLam (A B C D: nat):
+ $ ptsDevelop A C -> ptsDevelop B D -> ptsDevelop (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsDevelopApp (A B C D: nat):
+ $ ptsDevelop A C -> ptsDevelop B D -> A != ptsLam (ptsFirst A) (ptsSecond A) ->
+   ptsDevelop (ptsApp A B) (ptsApp C D) $;
+
+theorem ptsDevelopBeta (A f x g y N: nat):
+ $ ptsDevelop f g -> ptsDevelop x y -> ptsSubstituted 0 y g N ->
+   ptsDevelop (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsDevelopLastRule (M N: nat) {l: nat}:
+ $ ptsDevelop M N <-> E. l (proofTrace ptsDevelopSteps l /\ ptsDevelopRule M N l) $;
+
+theorem ptsDevelopStepsParallel:
+ $ ptsDevelopSteps C_ ptsParallelSteps $;
+
+theorem ptsDevelopTraceParallel (l: nat):
+ $ proofTrace ptsDevelopSteps l -> proofTrace ptsParallelSteps l $;
+
+theorem ptsDevelopParallel (M N: nat):
+ $ ptsDevelop M N -> ptsParallel M N $;
+
+theorem ptsDevelopPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsDevelop M N -> ptsScoped n N $;
+
+def ptsDevelopLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsDevelop A (ptsFirst N) /\ ptsDevelop B (ptsSecond N)) $;
+
+theorem ptsDevelopLamInversion (A B N: nat):
+ $ ptsDevelop (ptsLam A B) N -> ptsDevelopLamView A B N $;

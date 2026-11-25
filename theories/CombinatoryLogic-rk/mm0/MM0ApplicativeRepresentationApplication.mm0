@@ -1,0 +1,22 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeFlexibleApplication.mm0";
+
+import "MM0ApplicativeSubjectScope.mm0";
+
+import "MM0ApplicativeIdentityRepresentation.mm0";
+
+def mm0ACApplicationRepresentationInputs (G a b d e f x D B F X T: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsPath (mm0ACSubject d) D /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi D (ptsU b)) /\ (ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi D B) /\ (ptsEquivalentAt (len G) (mm0ACClassifier x) D /\ (ptsPath (mm0ACSubject e) (ptsLam D B) /\ (ptsPath (mm0ACSubject f) F /\ (ptsPath (mm0ACSubject x) X /\ (ptsSubstituted 0 X B T)))))))))))) $;
+
+theorem mm0ACRepresentedApplicationFormed (G a b d e f x D B F X T: nat):
+ $ mm0ACApplicationRepresentationInputs G a b d e f x D B F X T -> mm0ACFormed G (mm0ACApplication a b d e f x) $;
+
+theorem mm0ACRepresentedApplicationSubject (G a b d e f x D B F X T: nat):
+ $ mm0ACApplicationRepresentationInputs G a b d e f x D B F X T -> ptsPath (mm0ACSubject (mm0ACApplication a b d e f x)) (ptsApp F X) $;
+
+theorem mm0ACRepresentedApplicationClassifier (G a b d e f x D B F X T: nat):
+ $ mm0ACApplicationRepresentationInputs G a b d e f x D B F X T -> ptsPath (mm0ACClassifier (mm0ACApplication a b d e f x)) T $;
+
+theorem mm0ACRepresentedApplication (G a b d e f x D B F X T: nat):
+ $ mm0ACApplicationRepresentationInputs G a b d e f x D B F X T -> mm0ACCompilation G (ptsApp F X) T (mm0ACApplication a b d e f x) $;

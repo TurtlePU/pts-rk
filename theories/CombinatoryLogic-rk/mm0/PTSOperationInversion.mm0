@@ -1,0 +1,68 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSCodeInversion.mm0";
+
+theorem ptsLiftUniverseExact (k a N: nat):
+ $ ptsLifted k (ptsU a) N <-> N = ptsU a $;
+
+theorem ptsSubUniverseExact (k X a N: nat):
+ $ ptsSubstituted k X (ptsU a) N <-> N = ptsU a $;
+
+def ptsLiftVariableView (k i N: nat): wff =
+ $ (i < k /\ N = ptsV i) \/ (k <= i /\ N = ptsV (suc i)) $;
+
+theorem ptsLiftVariableExact (k i N: nat):
+ $ ptsLifted k (ptsV i) N <-> ptsLiftVariableView k i N $;
+
+def ptsLiftPiView (k A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted (suc k) B (ptsSecond N)) $;
+
+theorem ptsLiftPiExact (k A B N: nat):
+ $ ptsLifted k (ptsPi A B) N <-> ptsLiftPiView k A B N $;
+
+def ptsLiftLamView (k A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted (suc k) B (ptsSecond N)) $;
+
+theorem ptsLiftLamExact (k A B N: nat):
+ $ ptsLifted k (ptsLam A B) N <-> ptsLiftLamView k A B N $;
+
+def ptsLiftAppView (k A B N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted k B (ptsSecond N)) $;
+
+theorem ptsLiftAppExact (k A B N: nat):
+ $ ptsLifted k (ptsApp A B) N <-> ptsLiftAppView k A B N $;
+
+def ptsSubBinderView (k X A B C D .Y: nat): wff =
+ $ ptsSubstituted k X A C /\ E. Y
+   (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B D) $;
+
+def ptsSubPiView (k X A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   ptsSubBinderView k X A B (ptsFirst N) (ptsSecond N) $;
+
+theorem ptsSubPiExact (k X A B N: nat):
+ $ ptsSubstituted k X (ptsPi A B) N <-> ptsSubPiView k X A B N $;
+
+def ptsSubLamView (k X A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   ptsSubBinderView k X A B (ptsFirst N) (ptsSecond N) $;
+
+theorem ptsSubLamExact (k X A B N: nat):
+ $ ptsSubstituted k X (ptsLam A B) N <-> ptsSubLamView k X A B N $;
+
+def ptsSubAppView (k X f x N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsSubstituted k X f (ptsFirst N) /\ ptsSubstituted k X x (ptsSecond N)) $;
+
+theorem ptsSubAppExact (k X f x N: nat):
+ $ ptsSubstituted k X (ptsApp f x) N <-> ptsSubAppView k X f x N $;
+
+def ptsSubVariableView (k X i N: nat): wff =
+ $ (i < k /\ N = ptsV i) \/ ((i = k /\ N = X) \/
+   (i = suc (ptsFirst N) /\ (N = ptsV (ptsFirst N) /\ k <= ptsFirst N))) $;
+
+theorem ptsSubVariableExact (k X i N: nat):
+ $ ptsSubstituted k X (ptsV i) N <-> ptsSubVariableView k X i N $;

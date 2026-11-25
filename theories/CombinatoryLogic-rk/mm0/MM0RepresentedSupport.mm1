@@ -1,0 +1,60 @@
+-- Beta classification of a represented coherent tree. No extra tree constructor.
+import "MM0RepresentedCoherenceLifting.mm1";
+@_ def rtSupportBody (G r T C: nat): wff =
+ $ rtCoherent G r C /\ ptsEquivalentAt (len G) C T $;
+@_ def rtSupported (G r T .C: nat): wff = $ E. C rtSupportBody G r T C $;
+pub theorem rtSupportWitness (G r T C: nat) {.q: nat}:
+ $ rtSupportBody G r T C -> rtSupported G r T $ =
+ '(!! iexe q @ rtSupportBodyeqd eqidd eqidd eqidd id);
+pub theorem rtSupportCoherent (G r T: nat):
+ $ rtCoherent G r T -> ptsScoped (len G) T -> rtSupported G r T $ =
+ '(exp @ syl rtSupportWitness @ iand anl (syl ptsEquivalentAtRefl anr));
+pub theorem rtSupportFormed (G r T: nat) {.C: nat}:
+ $ rtSupported G r T -> rtFormed (len G) r $ =
+ '(!! eex C @ syl rtCoherenceFormed anl);
+pub theorem rtSupportScoped (G r T: nat):
+ $ rtSupported G r T -> ptsScoped (len G) (rtRaw r) $ =
+ '(syl rtScoped rtSupportFormed);
+pub theorem rtSupportClassifier (G r T: nat) {.C: nat}:
+ $ rtSupported G r T -> ptsScoped (len G) T $ =
+ '(!! eex C @ syl anr @ syl ptsEquivalentAtScoped anr);
+theorem rtSupportConversionBody (G r T U C: nat):
+ $ rtSupportBody G r T C -> ptsEquivalentAt (len G) T U -> rtSupported G r U $ =
+ '(exp @ syl rtSupportWitness @ iand anll (sylc ptsEquivalentAtTrans anlr anr));
+pub theorem rtSupportConversion (G r T U: nat) {.C: nat}:
+ $ rtSupported G r T -> ptsEquivalentAt (len G) T U -> rtSupported G r U $ =
+ '(!! eex C rtSupportConversionBody);
+theorem rtSupportLiftKnown (G H r s T V C D k: nat) (P: wff)
+ (body: $ P -> rtSupportBody G r T C $) (ctx: $ P -> ptsWeakContext k G H $)
+ (tree: $ P -> rtLifted k r s $) (lc: $ P -> ptsLifted k C D $)
+ (lt: $ P -> ptsLifted k T V $):
+ $ P -> rtSupported H s V $ =
+ '(syl rtSupportWitness @ iand
+   (mpd lc @ mpd tree @ mpd ctx @ syl rtCoherentLift @ syl anl body)
+   (rtCLGuard ctx (syl anr body) lc lt));
+@_ def rtSupportLiftFrame (G H r s T V C k: nat): wff =
+ $ rtSupportBody G r T C /\ (ptsWeakContext k G H /\ (rtLifted k r s /\ ptsLifted k T V)) $;
+theorem rtSupportLiftResult (G H r s T V C D k: nat):
+ $ rtSupportLiftFrame G H r s T V C k -> ptsLiftScopedResult (len G) k C D -> rtSupported H s V $ =
+ '(exp @ rtSupportLiftKnown anll (syl anrl anl)
+    (syl anrl @ syl anr anl) anrr (syl anrr @ syl anr anl));
+theorem rtSupportLiftComplete (G H r s T V C k: nat) {.D: nat}:
+ $ rtSupportLiftFrame G H r s T V C k -> rtSupported H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl anl @ syl ptsEquivalentAtScoped anlr) @
+   !! eexd D rtSupportLiftResult);
+theorem rtSupportLiftBody (G H r s T V C k: nat):
+ $ rtSupportBody G r T C -> ptsWeakContext k G H -> rtLifted k r s ->
+   ptsLifted k T V -> rtSupported H s V $ =
+ '(exp @ exp @ exp @ syl rtSupportLiftComplete
+   (iand (syl anll anl) (iand (syl anlr anl) (iand anlr anr))));
+pub theorem rtSupportLift (G H r s T V k: nat) {.C: nat}:
+ $ rtSupported G r T -> ptsWeakContext k G H -> rtLifted k r s ->
+   ptsLifted k T V -> rtSupported H s V $ =
+ '(!! eex C rtSupportLiftBody);
+pub theorem rtSupportUniverse (G i: nat): $ rtSupported G (rtU i) (ptsU 0) $ =
+ '(rtSupportCoherent rtCoherenceUniverse ptsScopeUniverseWitness);
+pub theorem rtSupportVariable (G i T: nat):
+ $ ptsContext G -> ptsLookup G i T -> rtSupported G (rtV i) T $ =
+ '(exp @ sylc rtSupportCoherent
+   (sylc rtCoherenceVariable (syl anl @ sylc ptsLookupScope anl anr) anr)
+   (syl anr @ sylc ptsLookupScope anl anr));

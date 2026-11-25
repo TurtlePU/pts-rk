@@ -1,0 +1,154 @@
+-- Substitution is parallel-monotone in its replacement, for scoped sources.
+import "PTSParallelLifting.mm1";
+theorem parallelEquality (M N: nat): $ M = N -> ptsParallel M N $ =
+ '(mpbid (ptsParalleleqd eqidd id) (a1i ptsParallelRefl));
+@_ def ptsSubParallelAt (k X Y M U V: nat): wff =
+ $ (ptsSubstituted k X M U /\ ptsSubstituted k Y M V) -> ptsParallel U V $;
+@_ def ptsSubParallelOutputs (k X Y M .U .V: nat): wff =
+ $ A. U A. V ptsSubParallelAt k X Y M U V $;
+@_ def ptsSubParallelCuts (X Y M .k: nat): wff = $ A. k ptsSubParallelOutputs k X Y M $;
+@_ def ptsSubParallelFor (n X Y M: nat): wff =
+ $ (ptsScoped n X /\ ptsParallel X Y) -> ptsSubParallelCuts X Y M $;
+@_ def ptsSubParallel (M .n .X .Y: nat): wff =
+ $ A. n A. X A. Y ptsSubParallelFor n X Y M $;
+theorem subParallelInputs (M n X Y: nat) {.r .s .t: nat}:
+ $ ptsSubParallel M -> ptsSubParallelFor n X Y M $ =
+ '(syl (!! eale t @ ptsSubParallelForeqd eqidd eqidd id eqidd) @
+   syl (!! eale s @ !! aleqd t @ ptsSubParallelForeqd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ ptsSubParallelForeqd id eqidd eqidd eqidd);
+theorem subParallelCut (M X Y k: nat) {.r: nat}:
+ $ ptsSubParallelCuts X Y M -> ptsSubParallelOutputs k X Y M $ =
+ '(!! eale r @ ptsSubParallelOutputseqd id eqidd eqidd eqidd);
+theorem subParallelOutputs (M X Y k U V: nat) {.r .s: nat}:
+ $ ptsSubParallelOutputs k X Y M -> ptsSubParallelAt k X Y M U V $ =
+ '(syl (!! eale s @ ptsSubParallelAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsSubParallelAteqd eqidd eqidd eqidd eqidd id eqidd);
+theorem subParallelUse (M n X Y k U V: nat):
+ $ ptsSubParallel M -> (ptsScoped n X /\ ptsParallel X Y) -> ptsSubParallelAt k X Y M U V $ =
+ '(syl6 (syl subParallelOutputs subParallelCut) subParallelInputs);
+theorem subParallelAt (M n X Y k U V: nat) (P: wff)
+ (ih: $ P -> ptsSubParallel M $) (sx: $ P -> ptsScoped n X $) (xy: $ P -> ptsParallel X Y $)
+ (su: $ P -> ptsSubstituted k X M U $) (sv: $ P -> ptsSubstituted k Y M V $):
+ $ P -> ptsParallel U V $ =
+ '(mpd (iand su sv) @ mpd (iand sx xy) @ syl subParallelUse ih);
+pub theorem ptsSubParallelUniverse (a: nat) {.n .X .Y .k .U .V: nat}:
+ $ ptsSubParallel (ptsU a) $ =
+ '(!! ax_gen n @ !! ax_gen X @ !! ax_gen Y @ a1i @
+   !! ax_gen k @ !! ax_gen U @ !! ax_gen V @ syl parallelEquality @
+   eqtr4d (syl (bi1i ptsSubUniverseExact) anl) (syl (bi1i ptsSubUniverseExact) anr));
+theorem subParallelVariableEqual (k X Y i U V: nat):
+ $ ptsParallel X Y -> ptsSubEqualView k X i U -> ptsSubEqualView k Y i V -> ptsParallel U V $ =
+ '(exp @ exp @ mpbird (ptsParalleleqd (syl anr anlr) anrr) anll);
+theorem subParallelVariableViews (k X Y i U V: nat):
+ $ ptsParallel X Y -> ptsSubVariableView k X i U -> ptsSubVariableView k Y i V -> ptsParallel U V $ =
+ '(eord (exp @ eord (imp (a1i @ syl6 parallelEquality subVariableLowLow)) @ eord (imp (a1i @ syl6 parallelEquality subVariableLowEqual)) (imp (a1i @ syl6 parallelEquality subVariableLowHigh))) @ eord (exp @ eord (imp (a1i @ syl6 parallelEquality subVariableEqualLow)) @ eord (imp subParallelVariableEqual) (imp (a1i @ syl6 parallelEquality subVariableEqualHigh))) (exp @ eord (imp (a1i @ syl6 parallelEquality subVariableHighLow)) @ eord (imp (a1i @ syl6 parallelEquality subVariableHighEqual)) (imp (a1i @ syl6 parallelEquality subVariableHighHigh))));
+pub theorem ptsSubParallelVariable (i: nat) {.n .X .Y .k .U .V: nat}:
+ $ ptsSubParallel (ptsV i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ !! ax_gen Y @
+   !! iald k @ !! iald U @ !! iald V @ exp @
+   mpd (syl (bi1i ptsSubVariableExact) anrr) @
+   mpd (syl (bi1i ptsSubVariableExact) anrl) @ syl subParallelVariableViews anlr);
+theorem subParallelBinderBody (n k X Y X0 Y0 B D E: nat) (P: wff)
+ (ih: $ P -> ptsSubParallel B $) (sx: $ P -> ptsScoped n X $) (xy: $ P -> ptsParallel X Y $)
+ (lx: $ P -> ptsLifted 0 X X0 $) (ly: $ P -> ptsLifted 0 Y Y0 $)
+ (bd: $ P -> ptsSubstituted (suc k) X0 B D $) (be: $ P -> ptsSubstituted (suc k) Y0 B E $):
+ $ P -> ptsParallel D E $ =
+ '(subParallelAt ih (mpd lx @ syl ptsLiftPreservesScope sx)
+   (mpd ly @ mpd lx @ sylc ptsParallelPreservedByLift sx xy) bd be);
+theorem subParallelBinderConcrete (n k X Y X0 Y0 A B C D F E: nat):
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   (ptsSubstituted k X A C /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc k) X0 B D)) ->
+   (ptsSubstituted k Y A F /\ (ptsLifted 0 Y Y0 /\ ptsSubstituted (suc k) Y0 B E)) ->
+   (ptsParallel C F /\ ptsParallel D E) $ =
+ '(exp @ exp @ iand
+   (subParallelAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anr anr) anl) anl) (syl (syl anl anr) anl) anrl)
+   (subParallelBinderBody (syl (syl (syl anr anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anr anr) anl) anl)
+     (syl (syl (syl anl anr) anr) anl) (syl (syl anl anr) anr) (syl (syl (syl anr anr) anr) anl) (syl (syl anr anr) anr)));
+theorem subParallelBinderRight (n k X Y X0 A B C D F E: nat) {.Y0: nat}:
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   (ptsSubstituted k X A C /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc k) X0 B D)) ->
+   ptsSubBinderView k Y A B F E -> (ptsParallel C F /\ ptsParallel D E) $ =
+ '(exp @ impd @ exp @ !! eexd Y0 @ imp @ expd @ imp subParallelBinderConcrete);
+theorem subParallelBinder (n k X Y A B C D F E: nat) {.X0: nat}:
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   ptsSubBinderView k X A B C D -> ptsSubBinderView k Y A B F E ->
+   (ptsParallel C F /\ ptsParallel D E) $ =
+ '(impd @ exp @ !! eexd X0 @ imp @ expd subParallelBinderRight);
+theorem subParallelPiViews (n k X Y A B U V: nat):
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   (ptsSubPiView k X A B U /\ ptsSubPiView k Y A B V) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl anl anrl) (syl anl anrr)) @
+   syl (imp ptsParallelPi) @ mpd (syl anr anrr) @ sylc subParallelBinder anl (syl anr anrl));
+pub theorem ptsSubParallelPi (A B: nat) {.n .X .Y .k .U .V: nat}:
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsPi A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ exp @
+   !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsSubPiExact) (bi1i ptsSubPiExact)) subParallelPiViews);
+theorem subParallelLamViews (n k X Y A B U V: nat):
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   (ptsSubLamView k X A B U /\ ptsSubLamView k Y A B V) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl anl anrl) (syl anl anrr)) @
+   syl (imp ptsParallelLam) @ mpd (syl anr anrr) @ sylc subParallelBinder anl (syl anr anrl));
+pub theorem ptsSubParallelLam (A B: nat) {.n .X .Y .k .U .V: nat}:
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsLam A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ exp @
+   !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsSubLamExact) (bi1i ptsSubLamExact)) subParallelLamViews);
+theorem subParallelAppViews (n k X Y A B U V: nat):
+ $ ((ptsSubParallel A /\ ptsSubParallel B) /\ (ptsScoped n X /\ ptsParallel X Y)) ->
+   (ptsSubAppView k X A B U /\ ptsSubAppView k Y A B V) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl anl anrl) (syl anl anrr)) @
+   sylc ptsParallelApp
+   (subParallelAt (syl (syl anl anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl (syl (syl anl anr) anl) anr) (syl (syl (syl anl anr) anr) anr))
+   (subParallelAt (syl (syl anr anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl (syl (syl anr anr) anl) anr) (syl (syl (syl anr anr) anr) anr)));
+pub theorem ptsSubParallelApp (A B: nat) {.n .X .Y .k .U .V: nat}:
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsApp A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ exp @
+   !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsSubAppExact) (bi1i ptsSubAppExact)) subParallelAppViews);
+@_ def ptsSubParallelCodes (.j: nat): set = $ {j | ptsSubParallel (snd j)} $;
+theorem subParallelCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsSubParallelCodes <-> ptsSubParallel (snd j) $ =
+ '(!! elabe r @ ptsSubParalleleqd sndeq);
+theorem subParallelPairMember (n M: nat):
+ $ (n, M) e. ptsSubParallelCodes <-> ptsSubParallel M $ =
+ '(bitr subParallelCodeMember (ptsSubParalleleq sndpr));
+theorem subParallelFromPrefix (n M l: nat):
+ $ all ptsSubParallelCodes l -> (n, M) IN l -> ptsSubParallel M $ =
+ '(syl6ib subParallelPairMember elall);
+theorem scopeSubParallelUniverse (t: nat):
+ $ ptsScopeU t -> ptsSubParallel t $ =
+ '(mpbird (ptsSubParalleleqd id) (a1i ptsSubParallelUniverse));
+theorem scopeSubParallelVariable (n t: nat):
+ $ ptsScopeV n t -> ptsSubParallel t $ =
+ '(mpbird (ptsSubParalleleqd anl) (a1i ptsSubParallelVariable));
+theorem scopeSubParallelPi (n t l: nat):
+ $ all ptsSubParallelCodes l -> ptsScopePi n t l -> ptsSubParallel t $ =
+ '(exp @ mpbird (ptsSubParalleleqd anrl) @ sylc ptsSubParallelPi
+   (sylc subParallelFromPrefix anl (syl anl anrr))
+   (sylc subParallelFromPrefix anl (syl anr anrr)));
+theorem scopeSubParallelLam (n t l: nat):
+ $ all ptsSubParallelCodes l -> ptsScopeLam n t l -> ptsSubParallel t $ =
+ '(exp @ mpbird (ptsSubParalleleqd anrl) @ sylc ptsSubParallelLam
+   (sylc subParallelFromPrefix anl (syl anl anrr))
+   (sylc subParallelFromPrefix anl (syl anr anrr)));
+theorem scopeSubParallelApp (n t l: nat):
+ $ all ptsSubParallelCodes l -> ptsScopeApp n t l -> ptsSubParallel t $ =
+ '(exp @ mpbird (ptsSubParalleleqd anrl) @ sylc ptsSubParallelApp
+   (sylc subParallelFromPrefix anl (syl anl anrr))
+   (sylc subParallelFromPrefix anl (syl anr anrr)));
+theorem scopeSubParallelRule (n t l: nat):
+ $ all ptsSubParallelCodes l -> ptsScopeRule n t l -> ptsSubParallel t $ =
+ '(eord (a1i scopeSubParallelUniverse) @ eord (a1i scopeSubParallelVariable) @
+   eord scopeSubParallelPi @ eord scopeSubParallelLam scopeSubParallelApp);
+theorem scopeSubParallelStep (j l: nat):
+ $ all ptsSubParallelCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsSubParallelCodes $ =
+ '(syl6ibr subParallelCodeMember @ syl5bi scopeRawStep scopeSubParallelRule);
+pub theorem ptsScopedSubParallel (m M: nat) {.j .l: nat}:
+ $ ptsScoped m M -> ptsSubParallel M $ =
+ '(syl (bi1i subParallelPairMember) @ !! proofDerivableInvariant j l scopeSubParallelStep);
+pub theorem ptsSubstitutionParallelArgument (m n M X Y k U V: nat):
+ $ ptsScoped m M -> ptsScoped n X -> ptsParallel X Y ->
+   ptsSubstituted k X M U -> ptsSubstituted k Y M V -> ptsParallel U V $ =
+ '(exp @ exp @ exp @ exp @ subParallelAt
+   (syl ptsScopedSubParallel @ syl anll anll) (syl anlr anll) (syl anlr anl) anlr anr);

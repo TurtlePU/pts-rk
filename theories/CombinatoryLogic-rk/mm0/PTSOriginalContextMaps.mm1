@@ -1,0 +1,62 @@
+-- Identity-on-syntax context maps are determined only on variables.
+-- Their preservation for ALL original typing rules is proved, not assumed.
+import "PTSConversionInjectivity.mm1";
+@_ def ptsRetypeLookupAt (G H i A: nat): wff =
+ $ ptsLookup G i A -> ptsOriginalTyped H (ptsV i) A $;
+@_ def ptsRetypeLookup (G H .i .A: nat): wff = $ A. i A. A ptsRetypeLookupAt G H i A $;
+@_ def ptsRetypeContext (G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\ (len G = len H /\ ptsRetypeLookup G H) $;
+theorem retypeLookupUse (G H i A: nat) {.r .s: nat}:
+ $ ptsRetypeLookup G H -> ptsRetypeLookupAt G H i A $ =
+ '(syl (!! eale s @ ptsRetypeLookupAteqd eqidd eqidd eqidd id)
+    (!! eale r @ !! aleqd s @ ptsRetypeLookupAteqd eqidd eqidd id eqidd));
+pub theorem ptsRetypeContextVariable (G H i A: nat):
+ $ ptsRetypeContext G H -> ptsLookup G i A -> ptsOriginalTyped H (ptsV i) A $ =
+ '(syl retypeLookupUse anrr);
+pub theorem ptsRetypeContextScope (G H M: nat):
+ $ ptsRetypeContext G H -> ptsScoped (len G) M -> ptsScoped (len H) M $ =
+ '(exp @ mpbid (ptsScopedeqd (syl anrl anl) eqidd) anr);
+pub theorem ptsRetypeContextIdentity (G: nat) {.i .A: nat}:
+ $ ptsContext G -> ptsRetypeContext G G $ =
+ '(iand (iand id id) @ iand (a1i eqid) @
+   !! iald i @ !! iald A ptsOriginalVariableConstructor);
+@_ def ptsRetypeFrame (G H D: nat): wff = $ ptsRetypeContext G H /\ ptsScoped (len G) D $;
+theorem retypeTargetDomain (G H D: nat): $ ptsRetypeFrame G H D -> ptsScoped (len H) D $ =
+ '(sylc ptsRetypeContextScope anl anr);
+theorem retypeTargetExtension (G H D: nat): $ ptsRetypeFrame G H D -> ptsContext (D : H) $ =
+ '(sylc ptsContextExtend retypeTargetDomain (syl anlr anl));
+theorem retypeExtendZero (G H D A: nat):
+ $ ptsRetypeFrame G H D -> ptsLookup (D : G) 0 A -> ptsOriginalTyped (D : H) (ptsV 0) A $ =
+ '(exp @ sylc ptsOriginalVariableConstructor (syl retypeTargetExtension anl)
+   (syl ptsLookupZero @ syl (bi1i ptsLookupZeroExact) anr));
+theorem retypeExtendSuccBody (G H D i A B: nat):
+ $ ptsRetypeFrame G H D -> (ptsLookup G i B /\ ptsLifted 0 B A) ->
+   ptsOriginalTyped (D : H) (ptsV (suc i)) A $ =
+ '(exp @ mpd anrr @ mpd (a1i @ ptsLiftHigh le01) @
+   sylc ptsOriginalWeakening
+    (sylc ptsRetypeContextVariable anll anrl) (syl retypeTargetDomain anl));
+theorem retypeExtendSucc (G H D i A: nat) {.B: nat}:
+ $ ptsRetypeFrame G H D -> ptsLookup (D : G) (suc i) A ->
+   ptsOriginalTyped (D : H) (ptsV (suc i)) A $ =
+ '(syl5bi ptsLookupSuccExact @ !! eexd B retypeExtendSuccBody);
+theorem retypeExtendZeroCase (G H D i A: nat):
+ $ (ptsRetypeFrame G H D /\ ptsLookup (D : G) i A) -> i = 0 ->
+   ptsOriginalTyped (D : H) (ptsV i) A $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (ptsVeqd anr) eqidd) @
+   sylc retypeExtendZero anll (mpbid (ptsLookupeqd eqidd anr eqidd) anlr));
+theorem retypeExtendSuccCase (G H D i A j: nat):
+ $ (ptsRetypeFrame G H D /\ ptsLookup (D : G) i A) -> i = suc j ->
+   ptsOriginalTyped (D : H) (ptsV i) A $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (ptsVeqd anr) eqidd) @
+   sylc retypeExtendSucc anll (mpbid (ptsLookupeqd eqidd anr eqidd) anlr));
+theorem retypeExtendNonzero (G H D i A: nat) {.j: nat}:
+ $ (ptsRetypeFrame G H D /\ ptsLookup (D : G) i A) -> i != 0 ->
+   ptsOriginalTyped (D : H) (ptsV i) A $ =
+ '(syl5bi (!! exsuc j) @ !! eexd j retypeExtendSuccCase);
+theorem retypeExtendLookup (G H D: nat) {.i .A: nat}:
+ $ ptsRetypeFrame G H D -> ptsRetypeLookup (D : G) (D : H) $ =
+ '(!! iald i @ !! iald A @ exp @ casesd retypeExtendZeroCase retypeExtendNonzero);
+pub theorem ptsRetypeContextExtend (G H D: nat):
+ $ ptsRetypeContext G H -> ptsScoped (len G) D -> ptsRetypeContext (D : G) (D : H) $ =
+ '(exp @ iand (iand (sylc ptsContextExtend anr (syl anll anl)) retypeTargetExtension) @
+   iand (eqtrd (a1i lenS) @ eqtrd (suceqd @ syl anrl anl) (a1i @ eqcom lenS)) retypeExtendLookup);

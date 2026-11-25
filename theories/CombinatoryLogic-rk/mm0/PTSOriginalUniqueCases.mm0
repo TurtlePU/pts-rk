@@ -1,0 +1,39 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSProductConversion.mm0";
+
+def ptsTypeUniqueAt (G M A B: nat): wff =
+ $ (ptsWellFormed G /\ ptsOriginalTyped G M B) -> ptsEquivalentAt (len G) A B $;
+
+def ptsTypeUnique (G M A .B: nat): wff = $ A. B ptsTypeUniqueAt G M A B $;
+
+theorem ptsTypeUniqueUniverse (G i: nat):
+ $ ptsTypeUnique G (ptsU i) (ptsU 0) $;
+
+theorem ptsTypeUniqueVariable (G i A: nat):
+ $ ptsLookup G i A -> ptsTypeUnique G (ptsV i) A $;
+
+theorem ptsTypeUniqueConversion (G M T A: nat):
+ $ ptsTypeUnique G M T -> ptsEquivalentAt (len G) T A -> ptsTypeUnique G M A $;
+
+def ptsUniqueProductFrame (G D E a b: nat): wff =
+ $ (ptsTypeUnique G D (ptsU a) /\ ptsTypeUnique (D : G) E (ptsU b)) /\
+   (ptsOriginalTyped G D (ptsU a) /\ ptsWellFormed G) $;
+
+theorem ptsTypeUniqueProduct (G D E a b: nat):
+ $ ptsTypeUnique G D (ptsU a) -> ptsTypeUnique (D : G) E (ptsU b) ->
+   ptsOriginalTyped G D (ptsU a) -> ptsTypeUnique G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+def ptsUniqueAbstractionFrame (G D t B: nat): wff =
+ $ ptsTypeUnique (D : G) t B /\ (ptsOriginalSorted G D /\ ptsWellFormed G) $;
+
+theorem ptsTypeUniqueAbstraction (G D t B: nat):
+ $ ptsTypeUnique (D : G) t B -> ptsOriginalSorted G D -> ptsTypeUnique G (ptsLam D t) (ptsPi D B) $;
+
+def ptsUniqueApplicationFrame (G f x D B A: nat): wff =
+ $ (ptsTypeUnique G f (ptsPi D B) /\ ptsOriginalTyped G x D) /\
+   (ptsSubstituted 0 x B A /\ ptsWellFormed G) $;
+
+theorem ptsTypeUniqueApplication (G f x D B A: nat):
+ $ ptsTypeUnique G f (ptsPi D B) -> ptsOriginalTyped G x D -> ptsSubstituted 0 x B A ->
+   ptsTypeUnique G (ptsApp f x) A $;

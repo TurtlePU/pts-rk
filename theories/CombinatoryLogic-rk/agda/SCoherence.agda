@@ -1,7 +1,7 @@
 {-# OPTIONS --cubical --safe --guardedness #-}
 module SCoherence where
 open import PTSPrelude
-open import Combinatory
+open import StrongCombinatory
 open import Cubical.Foundations.Prelude using (isProp→PathP)
 
 private variable

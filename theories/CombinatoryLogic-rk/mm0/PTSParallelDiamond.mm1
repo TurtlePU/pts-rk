@@ -1,0 +1,100 @@
+-- The arbitrary-certificate parallel diamond and its forward-path strip law.
+import "PTSDevelopCofinality.mm1";
+do ((register-eqd 'ptsPath) 'ptsPatheqd);
+@_ def ptsParallelJoinBody (N P Q: nat): wff = $ ptsParallel N Q /\ ptsParallel P Q $;
+@_ def ptsParallelJoin (N P .Q: nat): wff = $ E. Q ptsParallelJoinBody N P Q $;
+theorem parallelJoinWitness (N P Q: nat) {.r: nat}:
+ $ ptsParallelJoinBody N P Q -> ptsParallelJoin N P $ =
+ '(!! iexe r @ ptsParallelJoinBodyeqd eqidd eqidd id);
+theorem parallelDiamondDeveloped (n M N P T: nat):
+ $ (ptsScoped n M /\ (ptsParallel M N /\ ptsParallel M P)) ->
+   ptsDevelopResult n M T -> ptsParallelJoin N P $ =
+ '(exp @ syl parallelJoinWitness @ iand
+   (mpd (syl anrl anl) @ sylc ptsCompleteDevelopmentTriangle anrr anll)
+   (mpd (syl anrr anl) @ sylc ptsCompleteDevelopmentTriangle anrr anll));
+pub theorem ptsParallelDiamond (n M N P: nat) {.T: nat}:
+ $ ptsScoped n M -> ptsParallel M N -> ptsParallel M P -> ptsParallelJoin N P $ =
+ '(expd @ exp @ mpd (syl ptsScopedDevelopmentTotal anl) @ !! eexd T parallelDiamondDeveloped);
+@_ def ptsStripBody (N P Q: nat): wff = $ ptsParallel N Q /\ ptsPath P Q $;
+@_ def ptsStripOutput (N P .Q: nat): wff = $ E. Q ptsStripBody N P Q $;
+@_ def ptsStripAt (n M N P: nat): wff =
+ $ (ptsScoped n M /\ ptsParallel M P) -> ptsStripOutput N P $;
+@_ def ptsStrip (M N .n .P: nat): wff = $ A. n A. P ptsStripAt n M N P $;
+theorem stripWitness (N P Q: nat) {.r: nat}:
+ $ ptsStripBody N P Q -> ptsStripOutput N P $ =
+ '(!! iexe r @ ptsStripBodyeqd eqidd eqidd id);
+theorem stripUse (n M N P: nat) {.r .s: nat}:
+ $ ptsStrip M N -> ptsStripAt n M N P $ =
+ '(syl (!! eale s @ ptsStripAteqd eqidd eqidd eqidd id)
+    (!! eale r @ !! aleqd s @ ptsStripAteqd id eqidd eqidd eqidd));
+theorem stripAt (n M N P: nat) (G: wff)
+ (ih: $ G -> ptsStrip M N $) (sm: $ G -> ptsScoped n M $)
+ (mp: $ G -> ptsParallel M P $): $ G -> ptsStripOutput N P $ =
+ '(mpd (iand sm mp) @ syl stripUse ih);
+pub theorem ptsStripReflexive (M: nat) {.n .P: nat}: $ ptsStrip M M $ =
+ '(!! ax_gen n @ !! ax_gen P @ syl stripWitness @ iand anr (a1i ptsPathRefl));
+theorem stripParallelJoin (N P: nat) {.Q: nat}:
+ $ ptsParallelJoin N P -> ptsStripOutput N P $ =
+ '(!! eex Q @ syl stripWitness @ iand anl (syl ptsParallelToPath anr));
+pub theorem ptsStripParallel (M N: nat) {.n .P: nat}:
+ $ ptsParallel M N -> ptsStrip M N $ =
+ '(!! iald n @ !! iald P @ exp @ syl stripParallelJoin @
+   mpd anrr @ sylc ptsParallelDiamond anrl anl);
+pub theorem ptsStripReduction (M N: nat): $ ptsReduces M N -> ptsStrip M N $ =
+ '(syl ptsStripParallel ptsParallelFromSingle);
+theorem stripComposeResults (K N P Q R: nat):
+ $ ptsStripBody K P Q -> ptsStripBody N Q R -> ptsStripOutput N P $ =
+ '(exp @ syl stripWitness @ iand anrl (sylc ptsPathTrans anlr anrr));
+pub theorem ptsPathPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsScoped n N $ =
+ '(syl6 (syl anr ptsEquivalentAtScoped) ptsPathOriginalEquality);
+theorem stripComposeOutput (K N P Q: nat) {.R: nat}:
+ $ ptsStripBody K P Q -> ptsStripOutput N Q -> ptsStripOutput N P $ =
+ '(!! eexd R stripComposeResults);
+theorem stripTransPivot (n K N P Q: nat) (G: wff)
+ (ih: $ G -> ptsStrip K N $) (sk: $ G -> ptsScoped n K $):
+ $ G -> ptsStripBody K P Q -> ptsStripOutput N P $ =
+ '(exp @ sylc stripComposeOutput anr
+   (stripAt (syl ih anl) (syl sk anl) anrl));
+theorem stripTransAt (n M K N P: nat) (G: wff) {.Q: nat}
+ (ih1: $ G -> ptsStrip M K $) (ih2: $ G -> ptsStrip K N $)
+ (mk: $ G -> ptsPath M K $) (sm: $ G -> ptsScoped n M $)
+ (mp: $ G -> ptsParallel M P $): $ G -> ptsStripOutput N P $ =
+ '(mpd (stripAt ih1 sm mp) @ !! eexd Q @
+    stripTransPivot ih2 (sylc ptsPathPreservesScope sm mk));
+pub theorem ptsStripTrans (M K N: nat) {.n .P: nat}:
+ $ (ptsStrip M K /\ ptsStrip K N) -> ptsPath M K -> ptsStrip M N $ =
+ '(exp @ !! iald n @ !! iald P @ exp @
+   stripTransAt (syl anll anl) (syl anlr anl) anlr anrl anrr);
+@_ def ptsStripCodes (.j: nat): set = $ {j | ptsStrip (fst j) (snd j)} $;
+theorem stripMember (j: nat) {.r: nat}:
+ $ j e. ptsStripCodes <-> ptsStrip (fst j) (snd j) $ =
+ '(!! elabe r @ ptsStripeqd fsteq sndeq);
+theorem stripPairMember (M N: nat):
+ $ (M, N) e. ptsStripCodes <-> ptsStrip M N $ =
+ '(bitr stripMember (ptsStripeq fstpr sndpr));
+theorem stripPrefix (M N l: nat):
+ $ all ptsStripCodes l -> (M, N) IN l -> ptsStrip M N $ =
+ '(syl6ib stripPairMember elall);
+theorem stripEquality (M N: nat): $ M = N -> ptsStrip M N $ =
+ '(mpbid (ptsStripeqd eqidd id) (a1i ptsStripReflexive));
+theorem stripRuleTransBody (M K N l: nat):
+ $ (proofTrace ptsPathSteps l /\ all ptsStripCodes l) ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsStrip M N $ =
+ '(exp @ mpd (sylc ptsPathAccept anll anrl) @ syl ptsStripTrans @ iand
+   (sylc stripPrefix anlr anrl) (sylc stripPrefix anlr anrr));
+theorem stripRuleTrans (M N l: nat) {.K: nat}:
+ $ (proofTrace ptsPathSteps l /\ all ptsStripCodes l) -> ptsPathTransCase M N l -> ptsStrip M N $ =
+ '(!! eexd K stripRuleTransBody);
+theorem stripRule (M N l: nat):
+ $ (proofTrace ptsPathSteps l /\ all ptsStripCodes l) -> ptsPathRule M N l -> ptsStrip M N $ =
+ '(eord (a1i stripEquality) @ eord (a1i ptsStripReduction) stripRuleTrans);
+theorem stripStep (j l: nat):
+ $ proofTrace ptsPathSteps l -> all ptsStripCodes l -> (j, l) e. ptsPathSteps -> j e. ptsStripCodes $ =
+ '(exp @ syl6ibr stripMember @ syl5bi pathRawStep stripRule);
+pub theorem ptsPathStripInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsStrip M N $ =
+ '(syl (bi1i stripPairMember) @ !! originalDerivablePrefixInduction j l stripStep);
+pub theorem ptsPathParallelStrip (n M N P: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsParallel M P -> ptsStripOutput N P $ =
+ '(exp @ exp @ stripAt (syl ptsPathStripInvariant anlr) anll anr);

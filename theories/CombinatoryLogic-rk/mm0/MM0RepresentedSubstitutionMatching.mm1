@@ -1,0 +1,29 @@
+-- Recover an arbitrary accepted ORIGINAL substitution output, not a chosen normalization.
+import "MM0RepresentedSubstitutionClosure.mm1";
+import "PTSSubFunction.mm1";
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtSubstituted) 'rtSubstitutedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+@_ def rtSubMatchingResult (n k z r A s: nat): wff =
+ $ rtFormed n s /\ (rtSubstituted k z r s /\ rtRaw s = A) $;
+@_ def rtSubMatchingOutput (n k z r A .s: nat): wff = $ E. s rtSubMatchingResult n k z r A s $;
+pub theorem rtSubMatchingWitness (n k z r A s: nat) {.w: nat}:
+ $ rtSubMatchingResult n k z r A s -> rtSubMatchingOutput n k z r A $ =
+ '(!! iexe w @ aneqd (rtFormedeqd eqidd id) @
+   aneqd (rtSubstitutedeqd eqidd eqidd eqidd id) (eqeq1d @ rtRaweqd id));
+theorem rtSubMatchResult (n k z r A s: nat):
+ $ ((rtFormed (suc n) r /\ k <= n) /\ (rtFormed n z /\ ptsSubstituted k (rtRaw z) (rtRaw r) A)) ->
+   rtSubScopedResult n k z r s -> rtSubMatchingResult n k z r A s $ =
+ '(exp @ iand anrl @ iand anrr @ mpd (syl anr anlr) @
+   mpd (syl rtSubRawAgreement anrr) @ mpd (syl rtScoped @ syl anl anlr) @
+   syl ptsSubFunctional (syl rtScoped @ syl anl anll));
+theorem rtSubMatchCombined (n k z r A: nat) {.s: nat}:
+ $ (rtFormed (suc n) r /\ k <= n) /\ (rtFormed n z /\ ptsSubstituted k (rtRaw z) (rtRaw r) A) ->
+   rtSubMatchingOutput n k z r A $ =
+ '(mpd (mpd anrl @ sylc rtFormedSubOutput anll anlr) @
+   !! eexd s @ syl6 rtSubMatchingWitness rtSubMatchResult);
+pub theorem rtSubMatchOriginal (n k z r A: nat):
+ $ rtFormed (suc n) r -> k <= n -> rtFormed n z ->
+   ptsSubstituted k (rtRaw z) (rtRaw r) A -> rtSubMatchingOutput n k z r A $ =
+ '(exp @ exp @ exp @ syl rtSubMatchCombined @
+   iand (syl anl anl) (iand (syl anr anl) anr));

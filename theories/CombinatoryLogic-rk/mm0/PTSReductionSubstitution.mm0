@@ -1,0 +1,83 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubComposition.mm0";
+
+def ptsSubBinderAt (k X A B C D X0: nat): wff =
+ $ ptsSubstituted k X A C /\ ptsSubstituted (suc k) X0 B D $;
+
+theorem ptsSubBinderAtLift (n k X A B C D X0: nat):
+ $ ptsScoped n X -> ptsLifted 0 X X0 -> ptsSubBinderView k X A B C D ->
+   ptsSubBinderAt k X A B C D X0 $;
+
+def ptsReductionSubAt (n k X M N U V: nat): wff =
+ $ (((ptsScoped (suc n) M /\ ptsScoped n X) /\ k <= n) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) -> ptsReduces U V $;
+
+def ptsReductionSub (M N .n .k .X .U .V: nat): wff =
+ $ A. n A. k A. X A. U A. V ptsReductionSubAt n k X M N U V $;
+
+def ptsReductionSubCodes (.j: nat): set =
+ $ {j | ptsReductionSub (fst j) (snd j)} $;
+
+def ptsBetaSubFrame (n k X A f x N U V: nat): wff =
+ $ ptsSubstituted 0 x f N /\
+   (((ptsScoped (suc n) (ptsApp (ptsLam A f) x) /\ ptsScoped n X) /\ k <= n) /\
+    (ptsSubAppView k X (ptsLam A f) x U /\ ptsSubstituted k X N V)) $;
+
+theorem ptsBetaSubstitution (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReductionSub (ptsApp (ptsLam A f) x) N $;
+
+def ptsPiLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubPiView k X A B U /\ ptsSubPiView k X C B V) $;
+
+theorem ptsReductionPiLeftSubstitution (A B C: nat):
+ $ ptsReductionSub A C -> ptsReductionSub (ptsPi A B) (ptsPi C B) $;
+
+def ptsPiRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubPiView k X A B U /\ ptsSubPiView k X A C V) $;
+
+theorem ptsReductionPiRightSubstitution (A B C: nat):
+ $ ptsReductionSub B C -> ptsReductionSub (ptsPi A B) (ptsPi A C) $;
+
+def ptsLamLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubLamView k X A B U /\ ptsSubLamView k X C B V) $;
+
+theorem ptsReductionLamLeftSubstitution (A B C: nat):
+ $ ptsReductionSub A C -> ptsReductionSub (ptsLam A B) (ptsLam C B) $;
+
+def ptsLamRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubLamView k X A B U /\ ptsSubLamView k X A C V) $;
+
+theorem ptsReductionLamRightSubstitution (A B C: nat):
+ $ ptsReductionSub B C -> ptsReductionSub (ptsLam A B) (ptsLam A C) $;
+
+def ptsAppLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc n) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubAppView k X A B U /\ ptsSubAppView k X C B V) $;
+
+theorem ptsReductionAppLeftSubstitution (A B C: nat):
+ $ ptsReductionSub A C -> ptsReductionSub (ptsApp A B) (ptsApp C B) $;
+
+def ptsAppRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc n) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubAppView k X A B U /\ ptsSubAppView k X A C V) $;
+
+theorem ptsReductionAppRightSubstitution (A B C: nat):
+ $ ptsReductionSub B C -> ptsReductionSub (ptsApp A B) (ptsApp A C) $;
+
+theorem ptsRawReductionSubstitution (M N: nat):
+ $ ptsReduces M N -> ptsReductionSub M N $;
+
+theorem ptsReductionPreservedBySubstitution (n k X M N U V: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> k <= n -> ptsReduces M N ->
+   ptsSubstituted k X M U -> ptsSubstituted k X N V -> ptsReduces U V $;

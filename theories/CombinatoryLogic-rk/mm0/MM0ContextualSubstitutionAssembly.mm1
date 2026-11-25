@@ -1,0 +1,190 @@
+-- Exact finite construction of the auxiliary S-application shifts.
+-- Only actual contextual typing and the displayed output shifts are inputs.
+import "MM0SubstitutionAssemblyFrame.mm1";
+
+@_ def mm0SAssemblyState0 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat): wff =
+ $ mm0SApplicationInputs H a b c A0 B0 B1 C0 C2 F0 G0 /\ (ptsLifted 0 B0 B1 /\ (ptsLifted 0 C0 C1 /\ (ptsLifted 0 C1 C2 /\ (ptsLifted 0 F0 F1 /\ (ptsLifted 0 G0 G1))))) $;
+
+@_ def mm0SAssemblyState1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1: nat): wff =
+ $ mm0SAssemblyState0 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 /\ ptsLifted 0 A0 A1 $;
+
+@_ def mm0SAssemblyState2 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2: nat): wff =
+ $ mm0SAssemblyState1 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 /\ ptsLifted 0 A1 A2 $;
+
+@_ def mm0SAssemblyState3 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3: nat): wff =
+ $ mm0SAssemblyState2 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 /\ ptsLifted 0 A2 A3 $;
+
+@_ def mm0SAssemblyState4 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4: nat): wff =
+ $ mm0SAssemblyState3 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 /\ ptsLifted 0 A3 A4 $;
+
+@_ def mm0SAssemblyState5 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5: nat): wff =
+ $ mm0SAssemblyState4 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 /\ ptsLifted 0 A4 A5 $;
+
+@_ def mm0SAssemblyState6 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6: nat): wff =
+ $ mm0SAssemblyState5 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 /\ ptsLifted 0 A5 A6 $;
+
+@_ def mm0SAssemblyState7 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2: nat): wff =
+ $ mm0SAssemblyState6 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 /\ ptsLifted 0 B1 B2 $;
+
+@_ def mm0SAssemblyState8 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3: nat): wff =
+ $ mm0SAssemblyState7 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 /\ ptsLifted 0 B2 B3 $;
+
+@_ def mm0SAssemblyState9 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4: nat): wff =
+ $ mm0SAssemblyState8 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 /\ ptsLifted 0 B3 B4 $;
+
+@_ def mm0SAssemblyState10 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5: nat): wff =
+ $ mm0SAssemblyState9 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 /\ ptsLifted 0 B4 B5 $;
+
+@_ def mm0SAssemblyState11 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6: nat): wff =
+ $ mm0SAssemblyState10 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 /\ ptsLifted 0 B5 B6 $;
+
+@_ def mm0SAssemblyState12 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3: nat): wff =
+ $ mm0SAssemblyState11 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 /\ ptsLifted 0 C2 C3 $;
+
+@_ def mm0SAssemblyState13 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4: nat): wff =
+ $ mm0SAssemblyState12 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 /\ ptsLifted 0 C3 C4 $;
+
+@_ def mm0SAssemblyState14 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5: nat): wff =
+ $ mm0SAssemblyState13 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 /\ ptsLifted 0 C4 C5 $;
+
+@_ def mm0SAssemblyState15 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6: nat): wff =
+ $ mm0SAssemblyState14 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 /\ ptsLifted 0 C5 C6 $;
+
+@_ def mm0SAssemblyState16 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2: nat): wff =
+ $ mm0SAssemblyState15 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 /\ ptsLifted 0 F1 F2 $;
+
+@_ def mm0SAssemblyState17 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3: nat): wff =
+ $ mm0SAssemblyState16 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 /\ ptsLifted 0 F2 F3 $;
+
+@_ def mm0SAssemblyState18 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4: nat): wff =
+ $ mm0SAssemblyState17 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 /\ ptsLifted 0 F3 F4 $;
+
+@_ def mm0SAssemblyState19 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5: nat): wff =
+ $ mm0SAssemblyState18 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 /\ ptsLifted 0 F4 F5 $;
+
+@_ def mm0SAssemblyState20 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6: nat): wff =
+ $ mm0SAssemblyState19 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 /\ ptsLifted 0 F5 F6 $;
+
+@_ def mm0SAssemblyState21 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2: nat): wff =
+ $ mm0SAssemblyState20 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 /\ ptsLifted 0 G1 G2 $;
+
+@_ def mm0SAssemblyState22 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3: nat): wff =
+ $ mm0SAssemblyState21 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 /\ ptsLifted 0 G2 G3 $;
+
+@_ def mm0SAssemblyState23 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4: nat): wff =
+ $ mm0SAssemblyState22 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 /\ ptsLifted 0 G3 G4 $;
+
+@_ def mm0SAssemblyState24 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5: nat): wff =
+ $ mm0SAssemblyState23 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 /\ ptsLifted 0 G4 G5 $;
+
+@_ def mm0SAssemblyState25 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 G6: nat): wff =
+ $ mm0SAssemblyState24 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 /\ ptsLifted 0 G5 G6 $;
+
+theorem sReadyFinish25 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 G6: nat):
+ $ mm0SAssemblyState25 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(syl mm0SubstitutionApplicationFrame @ iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl anr anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))))))))))))))))))))))))))))))))));
+
+theorem sReadyFinish24 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5: nat) {.G6: nat}:
+ $ mm0SAssemblyState24 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 G5 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl anr anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd G6 @ exp sReadyFinish25);
+
+theorem sReadyFinish23 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4: nat) {.G5: nat}:
+ $ mm0SAssemblyState23 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 G4 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd G5 @ exp sReadyFinish24);
+
+theorem sReadyFinish22 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3: nat) {.G4: nat}:
+ $ mm0SAssemblyState22 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 G3 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl anr anl)) anr)) @ !! eexd G4 @ exp sReadyFinish23);
+
+theorem sReadyFinish21 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2: nat) {.G3: nat}:
+ $ mm0SAssemblyState21 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 G2 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) anr)) @ !! eexd G3 @ exp sReadyFinish22);
+
+theorem sReadyFinish20 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6: nat) {.G2: nat}:
+ $ mm0SAssemblyState20 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 F6 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl))) @ !! eexd G2 @ exp sReadyFinish21);
+
+theorem sReadyFinish19 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5: nat) {.F6: nat}:
+ $ mm0SAssemblyState19 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 F5 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl anr anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd F6 @ exp sReadyFinish20);
+
+theorem sReadyFinish18 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4: nat) {.F5: nat}:
+ $ mm0SAssemblyState18 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 F4 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd F5 @ exp sReadyFinish19);
+
+theorem sReadyFinish17 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3: nat) {.F4: nat}:
+ $ mm0SAssemblyState17 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 F3 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl anr anl)) anr)) @ !! eexd F4 @ exp sReadyFinish18);
+
+theorem sReadyFinish16 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2: nat) {.F3: nat}:
+ $ mm0SAssemblyState16 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 F2 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) anr)) @ !! eexd F3 @ exp sReadyFinish17);
+
+theorem sReadyFinish15 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6: nat) {.F2: nat}:
+ $ mm0SAssemblyState15 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 C6 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl))) @ !! eexd F2 @ exp sReadyFinish16);
+
+theorem sReadyFinish14 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5: nat) {.C6: nat}:
+ $ mm0SAssemblyState14 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 C5 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd C6 @ exp sReadyFinish15);
+
+theorem sReadyFinish13 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4: nat) {.C5: nat}:
+ $ mm0SAssemblyState13 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 C4 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl anr anl)) anr)) @ !! eexd C5 @ exp sReadyFinish14);
+
+theorem sReadyFinish12 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3: nat) {.C4: nat}:
+ $ mm0SAssemblyState12 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 C3 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) anr)) @ !! eexd C4 @ exp sReadyFinish13);
+
+theorem sReadyFinish11 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6: nat) {.C3: nat}:
+ $ mm0SAssemblyState11 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 B6 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl))) @ !! eexd C3 @ exp sReadyFinish12);
+
+theorem sReadyFinish10 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5: nat) {.B6: nat}:
+ $ mm0SAssemblyState10 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 B5 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl (syl anr anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd B6 @ exp sReadyFinish11);
+
+theorem sReadyFinish9 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4: nat) {.B5: nat}:
+ $ mm0SAssemblyState9 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 B4 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl) anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd B5 @ exp sReadyFinish10);
+
+theorem sReadyFinish8 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3: nat) {.B4: nat}:
+ $ mm0SAssemblyState8 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 B3 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl) anl) anl)) (syl anr anl)) anr)) @ !! eexd B4 @ exp sReadyFinish9);
+
+theorem sReadyFinish7 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2: nat) {.B3: nat}:
+ $ mm0SAssemblyState7 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 B2 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl) anl)) anr)) @ !! eexd B3 @ exp sReadyFinish8);
+
+theorem sReadyFinish6 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6: nat) {.B2: nat}:
+ $ mm0SAssemblyState6 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 A6 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl anl anr)) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl) anl))) @ !! eexd B2 @ exp sReadyFinish7);
+
+theorem sReadyFinish5 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5: nat) {.A6: nat}:
+ $ mm0SAssemblyState5 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 A5 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl)) (syl (syl (syl anr anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd A6 @ exp sReadyFinish6);
+
+theorem sReadyFinish4 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4: nat) {.A5: nat}:
+ $ mm0SAssemblyState4 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 A4 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl)) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd A5 @ exp sReadyFinish5);
+
+theorem sReadyFinish3 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3: nat) {.A4: nat}:
+ $ mm0SAssemblyState3 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 A3 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anl) anl) (syl (syl anr anl) anl)) (syl anr anl)) anr)) @ !! eexd A4 @ exp sReadyFinish4);
+
+theorem sReadyFinish2 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2: nat) {.A3: nat}:
+ $ mm0SAssemblyState2 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 A2 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anl) (syl anr anl)) anr)) @ !! eexd A3 @ exp sReadyFinish3);
+
+theorem sReadyFinish1 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1: nat) {.A2: nat}:
+ $ mm0SAssemblyState1 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 A1 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl (syl (syl mm0ContextualSubjectScoped anl) anl) anl) anr)) @ !! eexd A2 @ exp sReadyFinish2);
+
+theorem sReadyFinish0 (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat) {.A1: nat}:
+ $ mm0SAssemblyState0 H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1 -> mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl (syl mm0ContextualSubjectScoped anl) anl)) @ !! eexd A1 @ exp sReadyFinish1);
+
+pub theorem mm0ContextualSubstitutionAssembly (H a b c A0 B0 B1 C0 C1 C2 F0 F1 G0 G1: nat):
+ $ mm0Contextual 1 H A0 (ptsU a) -> mm0Contextual 1 H B0 (ptsPi A0 (ptsU b)) -> mm0Contextual 1 H C0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) -> mm0Contextual 1 H F0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) -> mm0Contextual 1 H G0 (ptsPi A0 (ptsApp B1 (ptsV 0))) -> ptsLifted 0 B0 B1 -> ptsLifted 0 C0 C1 -> ptsLifted 0 C1 C2 -> ptsLifted 0 F0 F1 -> ptsLifted 0 G0 G1 ->
+   mm0Contextual 1 H (ptsLam A0 (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A0 (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(exp (exp (exp (exp (exp (exp (exp (exp (exp (syl sReadyFinish0 (iand (iand (syl (syl (syl (syl (syl (syl (syl (syl (syl id anl) anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl))))) (iand (syl (syl (syl (syl anr anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))))))))))))));

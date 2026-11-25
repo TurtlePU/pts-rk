@@ -1,0 +1,110 @@
+-- Actual structural coverage of all six ORIGINAL annotated typing rules.
+-- The represented-context premise supplies actual declaration trees; at empty
+-- context it is constructed. No native typing appears in any RT constructor.
+import "MM0RepresentedCoverageApplication.mm1";
+@_ def rtCoverageCodes (.j: nat): set =
+ $ {j | rtOriginalCoverage (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtCoverageMember (j: nat) {.z: nat}:
+ $ j e. rtCoverageCodes <-> rtOriginalCoverage (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe z @ rtOriginalCoverageeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtCoverageRecord (G M T: nat):
+ $ ptsJudgment G M T e. rtCoverageCodes <-> rtOriginalCoverage G M T $ =
+ '(bitr rtCoverageMember @ rtOriginalCoverageeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem rtCoveragePrefix (G M T l: nat):
+ $ all rtCoverageCodes l -> ptsJudgment G M T IN l -> rtOriginalCoverage G M T $ =
+ '(syl6ib rtCoverageRecord elall);
+theorem rtCoverageUniverse (G M T: nat):
+ $ ptsOriginalUniverse M T -> rtOriginalCoverage G M T $ =
+ '(mpbird (rtOriginalCoverageeqd eqidd anl anr) @ a1i @ a1i @ iani rtTermUniverse rtTypeUniverse);
+theorem rtCoverageVariable (G M T: nat):
+ $ ptsOriginalVariable G M T -> rtOriginalCoverage G M T $ =
+ '(exp @ mpbird (rtTypedRepresentationeqd eqidd anll eqidd) @ iand
+   (sylc rtTermVariable (syl rtContextRepresentationScoped anr) anlr)
+   (sylc rtTypeLookup anr anlr));
+theorem rtCoveragePiRank (G D E T l a b: nat):
+ $ all rtCoverageCodes l -> ptsPiRankBody G D E T l a b ->
+   rtOriginalCoverage G (ptsPi D E) T $ =
+ '(exp @ exp @ mpbird (rtTypedRepresentationeqd eqidd eqidd (syl anl anlr)) @
+   sylc rtCoverageProduct
+     (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anr (syl anl id)))))
+     (syl anl @ mpd
+       (sylc rtContextRepresentationExtend anr
+         (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anr (syl anl id)))))) @
+      sylc rtCoveragePrefix anll (syl anr (syl anr (syl anr (syl anl id))))));
+theorem rtCoveragePiTail (G D E T l a: nat) {.b: nat}:
+ $ all rtCoverageCodes l -> ptsPiRankTail G D E T l a ->
+   rtOriginalCoverage G (ptsPi D E) T $ =
+ '(!! eexd b rtCoveragePiRank);
+theorem rtCoveragePiPremises (G D E T l: nat) {.a: nat}:
+ $ all rtCoverageCodes l -> ptsPiPremises G D E T l ->
+   rtOriginalCoverage G (ptsPi D E) T $ =
+ '(!! eexd a rtCoveragePiTail);
+theorem rtCoveragePi (G M T l: nat):
+ $ all rtCoverageCodes l -> ptsOriginalProduct G M T l -> rtOriginalCoverage G M T $ =
+ '(exp @ mpbird (rtOriginalCoverageeqd eqidd anrl eqidd) @
+   sylc rtCoveragePiPremises anl anrr);
+theorem rtCoverageLamRank (G D M B l a: nat):
+ $ all rtCoverageCodes l -> ptsLamRankBody G D M B l a ->
+   rtOriginalCoverage G (ptsLam D M) (ptsPi D B) $ =
+ '(exp @ exp @ sylc rtCoverageLambda
+   (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anl id))))
+   (mpd (sylc rtContextRepresentationExtend anr
+     (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anl id))))) @
+    sylc rtCoveragePrefix anll (syl anr (syl anr (syl anl id)))));
+theorem rtCoverageLamPremises (G D M B l: nat) {.a: nat}:
+ $ all rtCoverageCodes l -> ptsLamPremises G D M B l ->
+   rtOriginalCoverage G (ptsLam D M) (ptsPi D B) $ =
+ '(!! eexd a rtCoverageLamRank);
+theorem rtCoverageLam (G M T l: nat):
+ $ all rtCoverageCodes l -> ptsOriginalAbstraction G M T l -> rtOriginalCoverage G M T $ =
+ '(exp @ mpbird (rtOriginalCoverageeqd eqidd anrl
+   (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anl @ syl anr anrr) eqidd))) @
+   sylc rtCoverageLamPremises anl (syl anr @ syl anr anrr));
+theorem rtCoverageAppBody (G f x T l D B: nat):
+ $ all rtCoverageCodes l -> ptsAppBody G f x T l D B ->
+   rtOriginalCoverage G (ptsApp f x) T $ =
+ '(exp @ exp @ mpd (syl anr (syl anr (syl anr (syl anl id)))) @ mpd
+   (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anr (syl anl id))))) @
+   mpd (mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anl id)))) @
+   syl rtCoverageApplication (syl rtContextRepresentationScoped anr));
+theorem rtCoverageAppTail (G f x T l D: nat) {.B: nat}:
+ $ all rtCoverageCodes l -> ptsAppTail G f x T l D ->
+   rtOriginalCoverage G (ptsApp f x) T $ =
+ '(!! eexd B rtCoverageAppBody);
+theorem rtCoverageAppPremises (G f x T l: nat) {.D: nat}:
+ $ all rtCoverageCodes l -> ptsAppPremises G f x T l ->
+   rtOriginalCoverage G (ptsApp f x) T $ =
+ '(!! eexd D rtCoverageAppTail);
+theorem rtCoverageApp (G M T l: nat):
+ $ all rtCoverageCodes l -> ptsOriginalApplication G M T l -> rtOriginalCoverage G M T $ =
+ '(exp @ mpbird (rtOriginalCoverageeqd eqidd anrl eqidd) @
+   sylc rtCoverageAppPremises anl anrr);
+theorem rtCoverageConvBody (G M A l T a: nat):
+ $ all rtCoverageCodes l -> ptsConvBody G M A l T a -> rtOriginalCoverage G M A $ =
+ '(exp @ exp @ iand
+   (sylc rtTermConversion (syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anl id)))) (syl anr (syl anr (syl anr (syl anl id)))))
+   (syl rtTermSort @ syl anl @ mpd anr @ sylc rtCoveragePrefix anll (syl anl (syl anr (syl anr (syl anl id))))));
+theorem rtCoverageConvTail (G M A l T: nat) {.a: nat}:
+ $ all rtCoverageCodes l -> ptsConvTail G M A l T -> rtOriginalCoverage G M A $ =
+ '(!! eexd a rtCoverageConvBody);
+theorem rtCoverageConv (G M A l: nat) {.T: nat}:
+ $ all rtCoverageCodes l -> ptsOriginalConversion G M A l -> rtOriginalCoverage G M A $ =
+ '(!! eexd T rtCoverageConvTail);
+theorem rtCoverageRules (G M A l: nat):
+ $ all rtCoverageCodes l -> ptsOriginalRules G M A l -> rtOriginalCoverage G M A $ =
+ '(eord (a1i rtCoverageUniverse) @ eord (a1i rtCoverageVariable) @
+   eord rtCoveragePi @ eord rtCoverageLam @ eord rtCoverageApp rtCoverageConv);
+theorem rtCoverageRule (G M A l: nat):
+ $ all rtCoverageCodes l -> ptsOriginalRule G M A l -> rtOriginalCoverage G M A $ =
+ '(syl5 anr rtCoverageRules);
+theorem rtCoverageStep (j l: nat):
+ $ all rtCoverageCodes l -> (j, l) e. ptsOriginalSteps -> j e. rtCoverageCodes $ =
+ '(syl6ibr rtCoverageMember @ syl5bi
+   (bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq2 fstsnd) fstsnd) ptsOriginalStep)
+   rtCoverageRule);
+pub theorem rtOriginalRepresented (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> rtOriginalCoverage G M A $ =
+ '(syl (bi1i rtCoverageRecord) @ !! proofDerivableInvariant j l rtCoverageStep);
+pub theorem rtClosedOriginalRepresented (M A: nat):
+ $ ptsOriginalTyped 0 M A -> rtTypedRepresentation 0 M A $ =
+ '(mpd (a1i rtContextRepresentationEmpty) rtOriginalRepresented);

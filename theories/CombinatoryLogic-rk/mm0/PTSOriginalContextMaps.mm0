@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSConversionInjectivity.mm0";
+
+def ptsRetypeLookupAt (G H i A: nat): wff =
+ $ ptsLookup G i A -> ptsOriginalTyped H (ptsV i) A $;
+
+def ptsRetypeLookup (G H .i .A: nat): wff = $ A. i A. A ptsRetypeLookupAt G H i A $;
+
+def ptsRetypeContext (G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\ (len G = len H /\ ptsRetypeLookup G H) $;
+
+theorem ptsRetypeContextVariable (G H i A: nat):
+ $ ptsRetypeContext G H -> ptsLookup G i A -> ptsOriginalTyped H (ptsV i) A $;
+
+theorem ptsRetypeContextScope (G H M: nat):
+ $ ptsRetypeContext G H -> ptsScoped (len G) M -> ptsScoped (len H) M $;
+
+theorem ptsRetypeContextIdentity (G: nat):
+ $ ptsContext G -> ptsRetypeContext G G $;
+
+def ptsRetypeFrame (G H D: nat): wff = $ ptsRetypeContext G H /\ ptsScoped (len G) D $;
+
+theorem ptsRetypeContextExtend (G H D: nat):
+ $ ptsRetypeContext G H -> ptsScoped (len G) D -> ptsRetypeContext (D : G) (D : H) $;

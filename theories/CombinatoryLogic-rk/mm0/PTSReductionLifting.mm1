@@ -1,0 +1,193 @@
+-- Lifting preserves every accepted raw annotated beta step.
+-- No typing preservation or conversion naturality premise.
+import "PTSLiftSubAbove.mm1";
+
+@_ def ptsReductionLiftAt (n k M N U V: nat): wff =
+ $ (ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V)) -> ptsReduces U V $;
+@_ def ptsReductionLiftOutputs (n k M N .U .V: nat): wff =
+ $ A. U A. V ptsReductionLiftAt n k M N U V $;
+@_ def ptsReductionLift (M N .n .k: nat): wff =
+ $ A. n A. k ptsReductionLiftOutputs n k M N $;
+@_ def ptsReductionLiftCodes (.j: nat): set =
+ $ {j | ptsReductionLift (fst j) (snd j)} $;
+theorem reductionLiftScopeCut (n k M N: nat) {.r .s: nat}:
+ $ ptsReductionLift M N -> ptsReductionLiftOutputs n k M N $ =
+ '(syl (!! eale s @ ptsReductionLiftOutputseqd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ ptsReductionLiftOutputseqd id eqidd eqidd eqidd);
+theorem reductionLiftOutputs (n k M N U V: nat) {.r .s: nat}:
+ $ ptsReductionLiftOutputs n k M N -> ptsReductionLiftAt n k M N U V $ =
+ '(syl (!! eale s @ ptsReductionLiftAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsReductionLiftAteqd eqidd eqidd eqidd eqidd id eqidd);
+theorem reductionLiftUse (n k M N U V: nat):
+ $ ptsReductionLift M N -> ptsReductionLiftAt n k M N U V $ =
+ '(syl reductionLiftOutputs reductionLiftScopeCut);
+theorem reductionLiftAt (n k M N U V: nat) (P: wff)
+ (ih: $ P -> ptsReductionLift M N $) (sc: $ P -> ptsScoped n M $)
+ (lu: $ P -> ptsLifted k M U $) (lv: $ P -> ptsLifted k N V $):
+ $ P -> ptsReduces U V $ =
+ '(mpd (iand sc (iand lu lv)) @ syl reductionLiftUse ih);
+theorem betaLiftSubstitution (n k f x N V C Y: nat):
+ $ (ptsScoped (suc n) f /\ ptsScoped n x) -> ptsSubstituted 0 x f N ->
+   ptsLifted k N V -> ptsLifted (suc k) f C -> ptsLifted k x Y ->
+   ptsSubstituted 0 Y C V $ =
+ '(exp @ exp @ exp @ exp @ mpd anr @ mpd anlr @
+   mpd (syl anlr anl) @ mpd (syl anlr (syl anl anl)) @
+   mpd (a1i le01) @ mpd (a1i le01) @
+   mpd (syl anlr (syl anll anl)) @
+   syl ptsLiftSubstitutionComplete (syl anll (syl anll anl)));
+theorem betaLiftViews (n k A f x N U V: nat):
+ $ ptsSubstituted 0 x f N ->
+   (ptsScoped n (ptsApp (ptsLam A f) x) /\
+    (ptsLiftAppView k (ptsLam A f) x U /\ ptsLifted k N V)) -> ptsReduces U V $ =
+ '(exp @ mpbird
+   (ptsReduceseqd (eqtrd (syl anl (syl anl anrr))
+     (ptsAppeqd (syl anl @ syl (bi1i ptsLiftLamExact) @ syl anrl (syl anl anrr)) eqidd)) eqidd) @
+   syl ptsBeta @ mpd (syl anrr (syl anl anrr)) @
+   mpd (syl anrr @ syl (bi1i ptsLiftLamExact) @ syl anrl (syl anl anrr)) @
+   mpd (syl anr anrr) @ mpd anl @ syl betaLiftSubstitution @
+   iand
+     (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl @ syl (bi1i ptsScopedAppExact) anrl)
+     (syl anr @ syl (bi1i ptsScopedAppExact) anrl));
+pub theorem ptsBetaLifting (A f x N: nat) {.n .k .U .V: nat}:
+ $ ptsSubstituted 0 x f N -> ptsReductionLift (ptsApp (ptsLam A f) x) N $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim2 @ anim1 @ bi1i ptsLiftAppExact) betaLiftViews);
+theorem reductionPiLeftLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift A C ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftPiView k A B U /\ ptsLiftPiView k C B V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsPieqd eqidd (mpd (syl (syl (syl (syl anr anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anr anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anr anl) anr)))))) @
+   syl ptsReducesPiLeft @ reductionLiftAt anl (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr));
+pub theorem ptsReductionPiLeftLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift A C -> ptsReductionLift (ptsPi A B) (ptsPi C B) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedPiExact)
+     (anim (bi1i ptsLiftPiExact) (bi1i ptsLiftPiExact))) reductionPiLeftLiftViews);
+theorem reductionPiRightLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift B C ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftPiView k A B U /\ ptsLiftPiView k A C V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsPieqd (mpd (syl (syl (syl (syl anl anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anl anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anl anl) anr)) eqidd)))) @
+   syl ptsReducesPiRight @ reductionLiftAt anl (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr));
+pub theorem ptsReductionPiRightLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift B C -> ptsReductionLift (ptsPi A B) (ptsPi A C) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedPiExact)
+     (anim (bi1i ptsLiftPiExact) (bi1i ptsLiftPiExact))) reductionPiRightLiftViews);
+theorem reductionLamLeftLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift A C ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftLamView k A B U /\ ptsLiftLamView k C B V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsLameqd eqidd (mpd (syl (syl (syl (syl anr anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anr anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anr anl) anr)))))) @
+   syl ptsReducesLamLeft @ reductionLiftAt anl (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr));
+pub theorem ptsReductionLamLeftLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift A C -> ptsReductionLift (ptsLam A B) (ptsLam C B) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedLamExact)
+     (anim (bi1i ptsLiftLamExact) (bi1i ptsLiftLamExact))) reductionLamLeftLiftViews);
+theorem reductionLamRightLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift B C ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftLamView k A B U /\ ptsLiftLamView k A C V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsLameqd (mpd (syl (syl (syl (syl anl anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anl anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anl anl) anr)) eqidd)))) @
+   syl ptsReducesLamRight @ reductionLiftAt anl (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr));
+pub theorem ptsReductionLamRightLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift B C -> ptsReductionLift (ptsLam A B) (ptsLam A C) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedLamExact)
+     (anim (bi1i ptsLiftLamExact) (bi1i ptsLiftLamExact))) reductionLamRightLiftViews);
+theorem reductionAppLeftLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift A C ->
+   ((ptsScoped n A /\ ptsScoped n B) /\
+    (ptsLiftAppView k A B U /\ ptsLiftAppView k C B V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsAppeqd eqidd (mpd (syl (syl (syl (syl anr anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anr anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anr anl) anr)))))) @
+   syl ptsReducesAppLeft @ reductionLiftAt anl (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr));
+pub theorem ptsReductionAppLeftLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift A C -> ptsReductionLift (ptsApp A B) (ptsApp C B) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedAppExact)
+     (anim (bi1i ptsLiftAppExact) (bi1i ptsLiftAppExact))) reductionAppLeftLiftViews);
+theorem reductionAppRightLiftViews (n k A B C U V: nat):
+ $ ptsReductionLift B C ->
+   ((ptsScoped n A /\ ptsScoped n B) /\
+    (ptsLiftAppView k A B U /\ ptsLiftAppView k A C V)) -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl (syl (syl anl anl) anr) anr)
+     (eqtrd (syl (syl (syl anl anr) anr) anr) (eqcomd (ptsAppeqd (mpd (syl (syl (syl (syl anl anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anl anr) anl) anr) anr) @ syl ptsLiftFunctional (syl (syl anl anl) anr)) eqidd)))) @
+   syl ptsReducesAppRight @ reductionLiftAt anl (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr));
+pub theorem ptsReductionAppRightLifting (A B C: nat) {.n .k .U .V: nat}:
+ $ ptsReductionLift B C -> ptsReductionLift (ptsApp A B) (ptsApp A C) $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedAppExact)
+     (anim (bi1i ptsLiftAppExact) (bi1i ptsLiftAppExact))) reductionAppRightLiftViews);
+theorem reductionLiftMember (j: nat) {.e: nat}:
+ $ j e. ptsReductionLiftCodes <-> ptsReductionLift (fst j) (snd j) $ =
+ '(!! elabe e @ ptsReductionLifteqd fsteq sndeq);
+theorem reductionLiftPairMember (M N: nat):
+ $ (M, N) e. ptsReductionLiftCodes <-> ptsReductionLift M N $ =
+ '(bitr reductionLiftMember (ptsReductionLifteq fstpr sndpr));
+theorem reductionLiftFromPrefix (M N l: nat):
+ $ all ptsReductionLiftCodes l -> (M, N) IN l -> ptsReductionLift M N $ =
+ '(syl6ib reductionLiftPairMember elall);
+theorem reductionLiftBetaRule (M N: nat):
+ $ ptsBetaRoot M N -> ptsReductionLift M N $ =
+ '(mpbird (ptsReductionLifteqd
+     (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsBetaLifting anrr));
+theorem reductionLiftPiLeftRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReducePiLeft M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionPiLeftLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftPiRightRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReducePiRight M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionPiRightLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftLamLeftRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReduceLamLeft M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionLamLeftLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftLamRightRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReduceLamRight M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionLamRightLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftAppLeftRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReduceAppLeft M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionAppLeftLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftAppRightRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReduceAppRight M N l -> ptsReductionLift M N $ =
+ '(exp @ mpbird (ptsReductionLifteqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionAppRightLifting @ sylc reductionLiftFromPrefix anl
+     (syl anrr anrr));
+theorem reductionLiftRule (M N l: nat):
+ $ all ptsReductionLiftCodes l -> ptsReduceRule M N l -> ptsReductionLift M N $ =
+ '(eord (a1i reductionLiftBetaRule) @
+   eord reductionLiftPiLeftRule @ eord reductionLiftPiRightRule @
+   eord reductionLiftLamLeftRule @ eord reductionLiftLamRightRule @
+   eord reductionLiftAppLeftRule reductionLiftAppRightRule);
+theorem reductionLiftStep (j l: nat):
+ $ all ptsReductionLiftCodes l -> (j, l) e. ptsReductionSteps -> j e. ptsReductionLiftCodes $ =
+ '(syl6ibr reductionLiftMember @ syl5bi reductionRawStep reductionLiftRule);
+pub theorem ptsRawReductionLifting (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> ptsReductionLift M N $ =
+ '(syl (bi1i reductionLiftPairMember) @ !! proofDerivableInvariant j l reductionLiftStep);
+pub theorem ptsReductionPreservedByLift (n k M N U V: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsLifted k M U -> ptsLifted k N V ->
+   ptsReduces U V $ =
+ '(exp @ exp @ exp @ reductionLiftAt (syl ptsRawReductionLifting (syl anlr anl))
+   (syl anll anl) anlr anr);

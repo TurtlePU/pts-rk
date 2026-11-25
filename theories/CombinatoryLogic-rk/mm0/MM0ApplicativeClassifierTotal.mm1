@@ -1,0 +1,33 @@
+-- Every arbitrary accepted code has a genuinely constructed classifier code.
+-- Application uses its actual metadata children and the finite K universe family;
+-- this does not recursively compile an H-typing proof or a generated classifier.
+import "MM0ApplicativeClassifierApplication.mm1";
+do ((register-eqd 'mm0ACClassifierRepresented) 'mm0ACClassifierRepresentedeqd);
+theorem acClassifierApplicationBody (G r l a b d e f x E1: nat):
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACClassifierRepresented G r $ =
+ '(exp @ mpbird (mm0ACClassifierRepresentedeqd eqidd anrl) @
+   exp @ syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness @
+   syl mm0ACApplicationTypeRepresents @
+   iand (syl mm0ACContextHilbert anr) (sylc acBodyData anll anlr));
+theorem acClassifierUniverseRule (G r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACClassifierRepresented G r $ =
+ '(!! eex i @ mpbird (mm0ACClassifierRepresentedeqd eqidd id) (a1i mm0ACUniverseClassifierRepresentation));
+theorem acClassifierAtomRule (G r: nat) {.M .A: nat}:
+ $ mm0ACAtomCase r -> mm0ACClassifierRepresented G r $ =
+ '(!! eex M @ !! eex A @ mpbird (mm0ACClassifierRepresentedeqd eqidd anl) (syl mm0ACAtomClassifierRepresentation anr));
+theorem acClassifierVariableRule (G r: nat) {.i .A: nat}:
+ $ mm0ACVariableCase G r -> mm0ACClassifierRepresented G r $ =
+ '(!! eex i @ !! eex A @ mpbird (mm0ACClassifierRepresentedeqd eqidd anl) (syl mm0ACVariableClassifierRepresentation anr));
+theorem acClassifierApplicationRule (G r l: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationCase G r l -> mm0ACClassifierRepresented G r $ =
+ '(!! eexd a @ !! eexd b @ !! eexd d @ !! eexd e @ !! eexd f @ !! eexd x @ !! eexd E1 acClassifierApplicationBody);
+theorem acClassifierRule (G r l: nat):
+ $ proofTrace mm0ACSteps l -> mm0ACRule G r l -> mm0ACClassifierRepresented G r $ =
+ '(eord (a1i acClassifierUniverseRule) @ eord (a1i acClassifierAtomRule) @
+   eord (a1i acClassifierVariableRule) acClassifierApplicationRule);
+pub theorem mm0ACClassifierRepresentation (G r: nat) {.l: nat}:
+ $ mm0ACFormed G r -> mm0ACClassifierRepresented G r $ =
+ '(sylbi (!! mm0ACLastRule l) @ !! eex l @ sylc acClassifierRule anl anr);
+pub theorem mm0ACClassifierCode (G r: nat):
+ $ mm0ACFormed G r -> mm0ACContext G -> mm0ACTypeRepresented G (mm0ACClassifier r) $ =
+ 'mm0ACClassifierRepresentation;

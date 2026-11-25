@@ -1,0 +1,131 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginal.mm0";
+
+def proofOrigin (R: set) (j .l: nat): wff =
+ $ E. l (proofTrace R l /\ (j, l) e. R) $;
+
+theorem proofTraceOrigin (R: set) (j l: nat):
+ $ proofTrace R l -> j IN l -> proofOrigin R j $;
+
+theorem proofDerivableOrigin (R: set) (j: nat):
+ $ proofDerivable R j -> proofOrigin R j $;
+
+theorem proofOriginDerivable (R: set) (j: nat):
+ $ proofOrigin R j -> proofDerivable R j $;
+
+theorem proofDerivableOriginExact (R: set) (j: nat):
+ $ proofDerivable R j <-> proofOrigin R j $;
+
+theorem ptsOriginalLastRule (G M A: nat) {l: nat}:
+ $ ptsOriginalTyped G M A <-> E. l
+   (proofTrace ptsOriginalSteps l /\ ptsOriginalRule G M A l) $;
+
+theorem ptsScopeLastRule (n t: nat) {l: nat}:
+ $ ptsScoped n t <-> E. l
+   (proofTrace ptsScopeSteps l /\ ptsScopeRule n t l) $;
+
+theorem ptsLookupLastRule (G i A: nat) {l: nat}:
+ $ ptsLookup G i A <-> E. l
+   (proofTrace ptsLookupSteps l /\ ptsLookupRule G i A l) $;
+
+theorem ptsReductionLastRule (M N: nat) {l: nat}:
+ $ ptsReduces M N <-> E. l
+   (proofTrace ptsReductionSteps l /\ ptsReduceRule M N l) $;
+
+theorem ptsEqualityLastRule (M N: nat) {l: nat}:
+ $ ptsEquivalent M N <-> E. l
+   (proofTrace ptsEqualitySteps l /\ ptsEqRule M N l) $;
+
+theorem ptsLiftNotSub (k M N p X Q R: nat):
+ $ ptsLift k M N != ptsSub p X Q R $;
+
+theorem ptsSubNotLift (k X M N p Q R: nat):
+ $ ptsSub k X M N != ptsLift p Q R $;
+
+theorem ptsLiftStepExact (k M N l: nat):
+ $ (ptsLift k M N, l) e. ptsOperationSteps <-> ptsLiftRule k M N l $;
+
+theorem ptsSubStepExact (k X M N l: nat):
+ $ (ptsSub k X M N, l) e. ptsOperationSteps <-> ptsSubRule k X M N l $;
+
+theorem ptsLiftLastRule (k M N: nat) {l: nat}:
+ $ ptsLifted k M N <-> E. l
+   (proofTrace ptsOperationSteps l /\ ptsLiftRule k M N l) $;
+
+theorem ptsSubLastRule (k X M N: nat) {l: nat}:
+ $ ptsSubstituted k X M N <-> E. l
+   (proofTrace ptsOperationSteps l /\ ptsSubRule k X M N l) $;
+
+def ptsScopedPiView (n t: nat): wff =
+ $ t = ptsPi (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped (suc n) (ptsSecond t)) $;
+
+def ptsScopedLamView (n t: nat): wff =
+ $ t = ptsLam (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped (suc n) (ptsSecond t)) $;
+
+def ptsScopedAppView (n t: nat): wff =
+ $ t = ptsApp (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped n (ptsSecond t)) $;
+
+def ptsScopeView (n t: nat): wff =
+ $ ptsScopeU t \/ (ptsScopeV n t \/ (ptsScopedPiView n t \/
+   (ptsScopedLamView n t \/ ptsScopedAppView n t))) $;
+
+theorem ptsScopeViewAccepted (n t: nat):
+ $ ptsScopeView n t -> ptsScoped n t $;
+
+theorem ptsScopeAcceptedView (n t: nat):
+ $ ptsScoped n t -> ptsScopeView n t $;
+
+theorem ptsScopedSyntaxExact (n t: nat):
+ $ ptsScoped n t <-> ptsScopeView n t $;
+
+theorem ptsRedRecordNotEq (n M N p Q R: nat):
+ $ ptsRedRecord n M N != ptsEqRecord p Q R $;
+
+theorem ptsEqRecordNotRed (n M N p Q R: nat):
+ $ ptsEqRecord n M N != ptsRedRecord p Q R $;
+
+theorem ptsRedAtStepExact (n M N l: nat):
+ $ (ptsRedRecord n M N, l) e. ptsConversionSteps <->
+   ptsConversionScoped n M N /\ ptsScopedRedRule n M N l $;
+
+theorem ptsEqAtStepExact (n M N l: nat):
+ $ (ptsEqRecord n M N, l) e. ptsConversionSteps <->
+   ptsConversionScoped n M N /\ ptsScopedEqRule n M N l $;
+
+theorem ptsReducesAtLastRule (n M N: nat) {l: nat}:
+ $ ptsReducesAt n M N <-> E. l (proofTrace ptsConversionSteps l /\
+   (ptsConversionScoped n M N /\ ptsScopedRedRule n M N l)) $;
+
+theorem ptsEquivalentAtLastRule (n M N: nat) {l: nat}:
+ $ ptsEquivalentAt n M N <-> E. l (proofTrace ptsConversionSteps l /\
+   (ptsConversionScoped n M N /\ ptsScopedEqRule n M N l)) $;
+
+theorem ptsPiDomainSmaller (A B: nat): $ A < ptsPi A B $;
+
+theorem ptsPiBodySmaller (A B: nat): $ B < ptsPi A B $;
+
+theorem ptsLamAnnotationSmaller (A t: nat): $ A < ptsLam A t $;
+
+theorem ptsLamBodySmaller (A t: nat): $ t < ptsLam A t $;
+
+theorem ptsAppFunctionSmaller (f x: nat): $ f < ptsApp f x $;
+
+theorem ptsAppArgumentSmaller (f x: nat): $ x < ptsApp f x $;
+
+theorem ptsScopedVExact (n i: nat):
+ $ ptsScoped n (ptsV i) <-> i < n $;
+
+theorem ptsScopedPiExact (n A B: nat):
+ $ ptsScoped n (ptsPi A B) <-> ptsScoped n A /\ ptsScoped (suc n) B $;
+
+theorem ptsScopedLamExact (n A B: nat):
+ $ ptsScoped n (ptsLam A B) <-> ptsScoped n A /\ ptsScoped (suc n) B $;
+
+theorem ptsScopedAppExact (n A B: nat):
+ $ ptsScoped n (ptsApp A B) <-> ptsScoped n A /\ ptsScoped n B $;
+
+theorem ptsZeroNotScoped (n: nat): $ ~ptsScoped n 0 $;

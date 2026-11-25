@@ -1,0 +1,89 @@
+-- Original beta-equivalence: reflexive/symmetric/transitive closure of the
+-- independent seven-rule reduction certificates. No eta or typing oracle.
+import "PTSReduction.mm1";
+
+@_ def ptsEqTrans (M N l .K: nat): wff =
+ $ E. K ((M, K) IN l /\ (K, N) IN l) $;
+@_ def ptsEqRule (M N l: nat): wff =
+ $ M = N \/ (ptsReduces M N \/ ((N, M) IN l \/ ptsEqTrans M N l)) $;
+@_ def ptsEqualitySteps (.e: nat): set =
+ $ {e | ptsEqRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsEquivalent (M N: nat): wff =
+ $ proofDerivable ptsEqualitySteps (M, N) $;
+
+pub theorem ptsEqReflRule (M l: nat): $ ptsEqRule M M l $ = '(orl eqid);
+pub theorem ptsEqStepRule (M N l: nat):
+ $ ptsReduces M N -> ptsEqRule M N l $ = '(syl orr orl);
+pub theorem ptsEqSymRule (M N l: nat):
+ $ (N, M) IN l -> ptsEqRule M N l $ = '(syl orr @ syl orr orl);
+pub theorem ptsEqTransRule (M K N l: nat) {.k: nat}:
+ $ (M, K) IN l /\ (K, N) IN l -> ptsEqRule M N l $ =
+ '(syl orr @ syl orr @ syl orr @ !! iexe k @
+   aneqd (lmemeq1d @ preq2d id) (lmemeq1d @ preq1d id));
+
+pub theorem ptsEqualityStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. ptsEqualitySteps <-> ptsEqRule M N l $ =
+ '(bitr (!! elabe e @ ptsEqRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsEqRuleeq (eqtr (fsteq fstpr) fstpr)
+     (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem ptsEqualityExtend (M N l: nat):
+ $ ptsEqRule M N l -> proofTrace ptsEqualitySteps l ->
+   proofTrace ptsEqualitySteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsEqualityStep) anr);
+pub theorem ptsEqualityAccept (M N l: nat) {.k: nat}:
+ $ proofTrace ptsEqualitySteps l -> (M, N) IN l -> ptsEquivalent M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsEqualityRefl (M: nat): $ ptsEquivalent M M $ =
+ '(ptsEqualityAccept (ptsEqualityExtend ptsEqReflRule proofTrace0) lmemconsid);
+pub theorem ptsEqualityReduction (M N: nat):
+ $ ptsReduces M N -> ptsEquivalent M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsEqualityAccept @
+   mpd (a1i proofTrace0) @ syl ptsEqualityExtend ptsEqStepRule);
+theorem eqSymTrace (M N l: nat):
+ $ proofTrace ptsEqualitySteps l /\ (M, N) IN l -> ptsEquivalent N M $ =
+ '(mpd (a1i lmemconsid) @ syl ptsEqualityAccept @ sylc ptsEqualityExtend
+   (syl ptsEqSymRule anr) anl);
+pub theorem ptsEqualitySym (M N: nat) {.l: nat}:
+ $ ptsEquivalent M N -> ptsEquivalent N M $ = '(!! eex l eqSymTrace);
+pub theorem ptsEqualityBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsEquivalent (ptsApp (ptsLam A f) x) N $ =
+ '(syl ptsEqualityReduction ptsBeta);
+
+pub theorem ptsEqualityMonotone (M N l r: nat) {.K: nat}:
+ $ lmems l C_ lmems r -> ptsEqRule M N l -> ptsEqRule M N r $ =
+ '(orim2d @ orim2d @ orimd ssel @ !! eximd K @ animd ssel ssel);
+theorem eqRawStep (a l: nat):
+ $ (a, l) e. ptsEqualitySteps <-> ptsEqRule (fst a) (snd a) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) ptsEqualityStep);
+theorem eqMemberAppend (a l r: nat): $ a IN l -> a IN l ++ r $ =
+ '(sylibr lmemappend orl);
+theorem eqMemberAppendRight (a l r: nat): $ a IN r -> a IN l ++ r $ =
+ '(sylibr lmemappend orr);
+theorem eqAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a eqMemberAppend);
+theorem eqStepAppend (a l r: nat):
+ $ (a, l) e. ptsEqualitySteps -> (a, l ++ r) e. ptsEqualitySteps $ =
+ '(sylibr eqRawStep @ syl (ptsEqualityMonotone eqAppendSubset) @ bi1i eqRawStep);
+theorem eqTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsEqualitySteps l -> proofTrace ptsEqualitySteps r ->
+   proofTrace ptsEqualitySteps (l ++ r)) ->
+   proofTrace ptsEqualitySteps (a : l) -> proofTrace ptsEqualitySteps r ->
+   proofTrace ptsEqualitySteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl eqStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsEqualityTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsEqualitySteps l -> proofTrace ptsEqualitySteps r ->
+   proofTrace ptsEqualitySteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l
+   '(a1i @ bi2i @ proofTraceeq2 append0) 'eqTraceAppendStep);
+theorem eqTransTraces (M K N l r: nat):
+ $ (proofTrace ptsEqualitySteps l /\ (M, K) IN l) /\
+   (proofTrace ptsEqualitySteps r /\ (K, N) IN r) -> ptsEquivalent M N $ =
+ '(mpd (a1i lmemconsid) @ syl ptsEqualityAccept @ sylc ptsEqualityExtend
+   (syl ptsEqTransRule @ iand (syl eqMemberAppend anlr)
+     (syl eqMemberAppendRight anrr))
+   (sylc ptsEqualityTraceAppend anll anrl));
+pub theorem ptsEqualityTrans (M K N: nat) {.l .r: nat}:
+ $ ptsEquivalent M K -> ptsEquivalent K N -> ptsEquivalent M N $ =
+ '(!! eex l @ !! eexd r @ exp eqTransTraces);

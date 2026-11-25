@@ -1,0 +1,74 @@
+-- Actual arbitrary prefix certificates compose; no canonical-trace premise.
+import "MM0FormClassifierPrefix.mm1";
+do ((register-eqd 'mm0Prefix) 'mm0Prefixeqd);
+theorem prefixNilRule (k R l: nat):
+ $ mm0PrefixRule k 0 R l -> k = 0 /\ R = 0 $ =
+ '(eori id (syl (absurd @ necom consne0) anrl));
+pub theorem mm0PrefixNilInverse (k R: nat) {.l: nat}:
+ $ mm0Prefix k 0 R -> k = 0 /\ R = 0 $ =
+ '(sylbi (!! mm0PrefixLastRule l) @ !! eex l @ syl prefixNilRule anr);
+@_ def mm0SubprefixAt (L R k S: nat): wff =
+ $ mm0Prefix k R S -> mm0Prefix k L S $;
+@_ def mm0Subprefixes (L R .k .S: nat): wff =
+ $ A. k A. S mm0SubprefixAt L R k S $;
+theorem subprefixFor (L R k S: nat) {.i .T: nat}:
+ $ mm0Subprefixes L R -> mm0SubprefixAt L R k S $ =
+ '(syl (!! eale T @ mm0SubprefixAteqd eqidd eqidd eqidd id) @
+   !! eale i @ !! aleqd T @ mm0SubprefixAteqd eqidd eqidd id eqidd);
+theorem subprefixZeroAt (L k S: nat):
+ $ k = 0 /\ S = 0 -> mm0Prefix k L S $ =
+ '(mpbird (mm0Prefixeqd anl eqidd anr) (a1i mm0PrefixZeroConstructor));
+theorem subprefixNil (L: nat) {.k .S: nat}:
+ $ mm0Subprefixes L 0 $ =
+ '(!! ax_gen k @ !! ax_gen S @ syl subprefixZeroAt mm0PrefixNilInverse);
+theorem subprefixConsTrace (A a L R k S l: nat):
+ $ mm0Subprefixes L R ->
+   proofTrace mm0PrefixSteps l /\ mm0PrefixSucc k (mm0TelCons A a R) S l ->
+   mm0Prefix k (mm0TelCons A a L) S $ =
+ '(exp @ mpbird (mm0Prefixeqd (syl anl anrr) eqidd
+     (sylib (eqeq2 @ mm0TelConseq mm0TelTypeCons mm0TelRankCons eqid) @ syl anl @ syl anrr anrr)) @
+   syl mm0PrefixSuccConstructor @
+   mpd (sylib (mm0Prefixeq eqid mm0TelTailCons eqid) @
+     sylc mm0PrefixAccept anrl (syl anr @ syl anrr anrr)) (syl subprefixFor anl));
+theorem subprefixConsRule (A a L R k S l: nat):
+ $ mm0Subprefixes L R -> proofTrace mm0PrefixSteps l ->
+   mm0PrefixRule k (mm0TelCons A a R) S l ->
+   mm0Prefix k (mm0TelCons A a L) S $ =
+ '(exp @ eord (a1i subprefixZeroAt)
+   (exp @ sylc subprefixConsTrace anll (iand anlr anr)));
+theorem subprefixConsAt (A a L R k S: nat) {.l: nat}:
+ $ mm0Subprefixes L R -> mm0SubprefixAt (mm0TelCons A a L) (mm0TelCons A a R) k S $ =
+ '(syl5bi (!! mm0PrefixLastRule l) @ !! eexd l @ impd subprefixConsRule);
+theorem subprefixCons (A a L R: nat) {.k .S: nat}:
+ $ mm0Subprefixes L R -> mm0Subprefixes (mm0TelCons A a L) (mm0TelCons A a R) $ =
+ '(!! iald k @ !! iald S subprefixConsAt);
+@_ def mm0SubprefixCodes (.j: nat): set =
+ $ {j | mm0Subprefixes (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem subprefixMember (j: nat) {.p: nat}:
+ $ j e. mm0SubprefixCodes <-> mm0Subprefixes (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe p @ mm0Subprefixeseqd ptsSubjectOfeq ptsTypeOfeq);
+theorem subprefixRecord (k L R: nat):
+ $ ptsJudgment k L R e. mm0SubprefixCodes <-> mm0Subprefixes L R $ =
+ '(bitr subprefixMember @ mm0Subprefixeseq ptsSubjectProjection ptsTypeProjection);
+theorem subprefixEarlier (k L R l: nat):
+ $ all mm0SubprefixCodes l -> ptsJudgment k L R IN l -> mm0Subprefixes L R $ =
+ '(syl6ib subprefixRecord elall);
+theorem subprefixZeroRule (k L R: nat):
+ $ mm0PrefixZero k R -> mm0Subprefixes L R $ =
+ '(mpbird (mm0Subprefixeseqd eqidd anr) (a1i subprefixNil));
+theorem subprefixSuccRule (k L R l: nat):
+ $ all mm0SubprefixCodes l -> mm0PrefixSucc k L R l -> mm0Subprefixes L R $ =
+ '(exp @ mpbird (mm0Subprefixeseqd (syl anrl anr) (syl anrl anrr)) @
+   syl subprefixCons @ sylc subprefixEarlier anl (syl anrr anrr));
+theorem subprefixRule (k L R l: nat):
+ $ all mm0SubprefixCodes l -> mm0PrefixRule k L R l -> mm0Subprefixes L R $ =
+ '(eord (a1i subprefixZeroRule) subprefixSuccRule);
+theorem subprefixStep (j l: nat):
+ $ all mm0SubprefixCodes l -> (j, l) e. mm0PrefixSteps -> j e. mm0SubprefixCodes $ =
+ '(syl6ibr subprefixMember @ syl5bi prefixRawStep subprefixRule);
+pub theorem mm0PrefixSubprefixes (k L R: nat) {.j .l: nat}:
+ $ mm0Prefix k L R -> mm0Subprefixes L R $ =
+ '(syl (bi1i subprefixRecord) @ !! proofDerivableInvariant j l subprefixStep);
+pub theorem mm0PrefixComposition (k L R j S: nat):
+ $ mm0Prefix k L R -> mm0Prefix j R S -> mm0Prefix j L S $ =
+ '(syl subprefixFor mm0PrefixSubprefixes);

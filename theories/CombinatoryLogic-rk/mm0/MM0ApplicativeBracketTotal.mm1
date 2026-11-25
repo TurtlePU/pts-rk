@@ -1,0 +1,105 @@
+-- Structural bracket abstraction on every actual independent applicative trace.
+-- Pending dependency: MM0ApplicativeBracketApplication (actual S case).
+import "MM0ApplicativeBracketApplication.mm1";
+do ((register-eqd 'mm0ACBracketAt) 'mm0ACBracketAteqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACApplicationData) 'mm0ACApplicationDataeqd);
+@_ def mm0ACBracketIn (G r H A: nat): wff =
+ $ G = (A : H) -> mm0ACBracketAt H A r $;
+@_ def mm0ACBracketTotal (G r .H .A: nat): wff =
+ $ A. H A. A mm0ACBracketIn G r H A $;
+@_ def mm0ACBracketWhole (G r: nat): wff =
+ $ mm0ACFormed G r /\ mm0ACBracketTotal G r $;
+pub theorem mm0ACBracketFor (G r H A: nat) {.K .Z: nat}:
+ $ mm0ACBracketTotal G r -> mm0ACBracketIn G r H A $ =
+ '(syl (!! eale Z @ mm0ACBracketIneqd eqidd eqidd eqidd id) @
+   !! eale K @ !! aleqd Z @ mm0ACBracketIneqd eqidd eqidd id eqidd);
+theorem acBracketUniverseWhole (G i: nat) {.H .A: nat}:
+ $ mm0ACBracketWhole G (mm0ACUniverse i) $ =
+ '(iani mm0ACUniverseConstructor @ !! ax_gen H @ !! ax_gen A @ a1i mm0ACBracketUniverse);
+theorem acBracketAtomWhole (G M T: nat) {.H .A: nat}:
+ $ mm0CompilerAx M T -> mm0ACBracketWhole G (mm0ACAtom M T) $ =
+ '(iand mm0ACCompilerAtomConstructor @ !! iald H @ !! iald A @ a1d mm0ACBracketCompilerAtom);
+theorem acBracketVariableIn (G i T H A: nat):
+ $ ptsLookup G i T -> mm0ACBracketIn G (mm0ACVariable i T) H A $ =
+ '(exp @ syl mm0ACBracketVariable @ mpbid (ptsLookupeqd anr eqidd eqidd) anl);
+theorem acBracketVariableWhole (G i T: nat) {.H .A: nat}:
+ $ ptsLookup G i T -> mm0ACBracketWhole G (mm0ACVariable i T) $ =
+ '(iand mm0ACVariableConstructor @ !! iald H @ !! iald A acBracketVariableIn);
+@_ def mm0ACBracketAppInput (G a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData G a b d e f x E1 /\ (mm0ACBracketTotal G d /\
+   (mm0ACBracketTotal G e /\ (mm0ACBracketTotal G f /\ mm0ACBracketTotal G x))) $;
+theorem acBracketApplicationIn (G H A a b d e f x E1: nat):
+ $ mm0ACBracketAppInput G a b d e f x E1 -> mm0ACBracketIn G (mm0ACApplication a b d e f x) H A $ =
+ '(exp @ sylc mm0ACBracketApplication
+    (mpbid (mm0ACApplicationDataeqd anr eqidd eqidd eqidd eqidd eqidd eqidd eqidd) anll)
+    (iand (mpd anr @ syl mm0ACBracketFor @ syl anrl anl) @
+     iand (mpd anr @ syl mm0ACBracketFor @ syl anrl anlr) @
+     iand (mpd anr @ syl mm0ACBracketFor @ syl anrl @ syl anr anlr)
+          (mpd anr @ syl mm0ACBracketFor @ syl anrr @ syl anr anlr)));
+theorem acBracketApplicationTotal (G a b d e f x E1: nat) {.H .A: nat}:
+ $ mm0ACBracketAppInput G a b d e f x E1 -> mm0ACBracketTotal G (mm0ACApplication a b d e f x) $ =
+ '(!! iald H @ !! iald A acBracketApplicationIn);
+@_ def mm0ACBracketWholeCodes (.j: nat): set = $ {j | mm0ACBracketWhole (fst j) (snd j)} $;
+theorem acBracketWholeMember (j: nat) {.v: nat}:
+ $ j e. mm0ACBracketWholeCodes <-> mm0ACBracketWhole (fst j) (snd j) $ =
+ '(!! elabe v @ mm0ACBracketWholeeqd fsteq sndeq);
+theorem acBracketWholePair (G r: nat):
+ $ (G, r) e. mm0ACBracketWholeCodes <-> mm0ACBracketWhole G r $ =
+ '(bitr acBracketWholeMember (mm0ACBracketWholeeq fstpr sndpr));
+theorem acBracketWholePrefix (G r l: nat):
+ $ all mm0ACBracketWholeCodes l -> (G, r) IN l -> mm0ACBracketWhole G r $ =
+ '(syl6ib acBracketWholePair elall);
+theorem acBracketWholeChildD (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACBracketWhole G d $ =
+ '(sylc acBracketWholePrefix anl (syl (syl anl anr) anr));
+theorem acBracketWholeChildE (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACBracketWhole G e $ =
+ '(sylc acBracketWholePrefix anl (syl (syl (syl anl anr) anr) anr));
+theorem acBracketWholeChildF (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACBracketWhole G f $ =
+ '(sylc acBracketWholePrefix anl (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem acBracketWholeChildX (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACBracketWhole G x $ =
+ '(sylc acBracketWholePrefix anl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr));
+theorem acBracketWholeApplicationData (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACApplicationData G a b d e f x E1 $ =
+ '(iand (syl anl acBracketWholeChildD) @ iand (syl anl acBracketWholeChildE) @
+   iand (syl anl acBracketWholeChildF) @ iand (syl anl acBracketWholeChildX) @
+   iand (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr));
+theorem acBracketWholeApplicationInput (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACBracketAppInput G a b d e f x E1 $ =
+ '(iand acBracketWholeApplicationData @ iand (syl anr acBracketWholeChildD) @
+   iand (syl anr acBracketWholeChildE) @ iand (syl anr acBracketWholeChildF) (syl anr acBracketWholeChildX));
+theorem acBracketWholeApplicationBody (G r l a b d e f x E1: nat):
+ $ all mm0ACBracketWholeCodes l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACBracketWhole G r $ =
+ '(exp @ mpbird (mm0ACBracketWholeeqd eqidd anrl) @
+   iand (syl acDataFormed acBracketWholeApplicationData)
+    (syl acBracketApplicationTotal acBracketWholeApplicationInput));
+theorem acBracketWholeUniverseRule (G r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACBracketWhole G r $ =
+ '(!! eex i @ mpbird (mm0ACBracketWholeeqd eqidd id) (a1i acBracketUniverseWhole));
+theorem acBracketWholeAtomRule (G r: nat) {.M .T: nat}:
+ $ mm0ACAtomCase r -> mm0ACBracketWhole G r $ =
+ '(!! eex M @ !! eex T @ mpbird (mm0ACBracketWholeeqd eqidd anl) (syl acBracketAtomWhole anr));
+theorem acBracketWholeVariableRule (G r: nat) {.i .T: nat}:
+ $ mm0ACVariableCase G r -> mm0ACBracketWhole G r $ =
+ '(!! eex i @ !! eex T @ mpbird (mm0ACBracketWholeeqd eqidd anl) (syl acBracketVariableWhole anr));
+theorem acBracketWholeApplicationRule (G r l: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ all mm0ACBracketWholeCodes l -> mm0ACApplicationCase G r l -> mm0ACBracketWhole G r $ =
+ '(!! eexd a @ !! eexd b @ !! eexd d @ !! eexd e @ !! eexd f @ !! eexd x @ !! eexd E1 acBracketWholeApplicationBody);
+theorem acBracketWholeRule (G r l: nat):
+ $ all mm0ACBracketWholeCodes l -> mm0ACRule G r l -> mm0ACBracketWhole G r $ =
+ '(eord (a1i acBracketWholeUniverseRule) @ eord (a1i acBracketWholeAtomRule) @
+   eord (a1i acBracketWholeVariableRule) acBracketWholeApplicationRule);
+theorem acBracketWholeStep (j l: nat):
+ $ all mm0ACBracketWholeCodes l -> (j, l) e. mm0ACSteps -> j e. mm0ACBracketWholeCodes $ =
+ '(syl6ibr acBracketWholeMember @ syl5bi acRawStep acBracketWholeRule);
+pub theorem mm0ACBracketAll (G r: nat) {.j .l: nat}:
+ $ mm0ACFormed G r -> mm0ACBracketTotal G r $ =
+ '(syl anr @ syl (bi1i acBracketWholePair) @ !! proofDerivableInvariant j l acBracketWholeStep);
+pub theorem mm0ACBracket (G A r: nat):
+ $ mm0ACFormed (A : G) r -> mm0ACBracketAt G A r $ =
+ '(mpd (a1i eqid) @ syl mm0ACBracketFor mm0ACBracketAll);

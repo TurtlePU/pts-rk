@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeWeakLeaves.mm0";
+
+def mm0ACWeakAppInput (G a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData G a b d e f x E1 /\ (mm0ACWeakTotal G d /\ (mm0ACWeakTotal G e /\
+   (mm0ACWeakTotal G f /\ mm0ACWeakTotal G x))) $;
+
+theorem mm0ACApplicationWeakTotal (G a b d e f x E1: nat):
+ $ mm0ACWeakAppInput G a b d e f x E1 -> mm0ACWeakTotal G (mm0ACApplication a b d e f x) $;
+
+def mm0ACWholeCodes (.j: nat): set = $ {j | mm0ACWeakWhole (fst j) (snd j)} $;
+
+theorem mm0ACWeakeningTotal (G r: nat):
+ $ mm0ACFormed G r -> mm0ACWeakTotal G r $;
+
+theorem mm0ACWeakeningOutput (G r Z z: nat):
+ $ mm0ACFormed G r -> mm0Contextual 1 G Z (ptsU z) -> mm0ACWeakOutput G Z r $;

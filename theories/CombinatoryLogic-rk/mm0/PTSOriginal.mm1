@@ -1,0 +1,323 @@
+-- Independently generated arithmetic six-rule annotated PTS-rk judgment.
+-- This is a definition plus verified rule constructors, not an axiom asserting
+-- native adequacy, normalization, or Hilbert completeness. Intrinsic scoping is
+-- represented explicitly; context well-formed typing is NOT imposed.
+import "PTSScopedConversion.mm1";
+
+@_ def ptsJudgmentScoped (G M A: nat): wff =
+ $ ptsContext G /\ (ptsScoped (len G) M /\ ptsScoped (len G) A) $;
+@_ def ptsOriginalUniverse (M A: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ A = ptsU 0 $;
+@_ def ptsOriginalVariable (G M A: nat): wff =
+ $ M = ptsV (ptsFirst M) /\ ptsLookup G (ptsFirst M) A $;
+@_ def ptsPiRankBody (G D E A l a b: nat): wff =
+ $ A = ptsU (max (suc a) b) /\
+   (ptsJudgment G D (ptsU a) IN l /\
+    ptsJudgment (D : G) E (ptsU b) IN l) $;
+@_ def ptsPiRankTail (G D E A l a .b: nat): wff =
+ $ E. b ptsPiRankBody G D E A l a b $;
+@_ def ptsPiPremises (G D E A l .a: nat): wff =
+ $ E. a ptsPiRankTail G D E A l a $;
+@_ def ptsOriginalProduct (G M A l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   ptsPiPremises G (ptsFirst M) (ptsSecond M) A l $;
+@_ def ptsLamRankBody (G D t B l a: nat): wff =
+ $ ptsJudgment G D (ptsU a) IN l /\ ptsJudgment (D : G) t B IN l $;
+@_ def ptsLamPremises (G D t B l .a: nat): wff =
+ $ E. a ptsLamRankBody G D t B l a $;
+@_ def ptsOriginalAbstraction (G M A l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (A = ptsPi (ptsFirst A) (ptsSecond A) /\
+    (ptsFirst M = ptsFirst A /\
+     ptsLamPremises G (ptsFirst M) (ptsSecond M) (ptsSecond A) l)) $;
+@_ def ptsAppBody (G f x A l D B: nat): wff =
+ $ ptsJudgment G f (ptsPi D B) IN l /\
+   (ptsJudgment G x D IN l /\ ptsSubstituted 0 x B A) $;
+@_ def ptsAppTail (G f x A l D .B: nat): wff =
+ $ E. B ptsAppBody G f x A l D B $;
+@_ def ptsAppPremises (G f x A l .D: nat): wff =
+ $ E. D ptsAppTail G f x A l D $;
+@_ def ptsOriginalApplication (G M A l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   ptsAppPremises G (ptsFirst M) (ptsSecond M) A l $;
+@_ def ptsConvBody (G M A l T a: nat): wff =
+ $ ptsJudgment G M T IN l /\
+   (ptsJudgment G A (ptsU a) IN l /\ ptsEquivalentAt (len G) T A) $;
+@_ def ptsConvTail (G M A l T .a: nat): wff =
+ $ E. a ptsConvBody G M A l T a $;
+@_ def ptsOriginalConversion (G M A l .T: nat): wff =
+ $ E. T ptsConvTail G M A l T $;
+@_ def ptsOriginalRules (G M A l: nat): wff =
+ $ ptsOriginalUniverse M A \/ (ptsOriginalVariable G M A \/
+   (ptsOriginalProduct G M A l \/ (ptsOriginalAbstraction G M A l \/
+    (ptsOriginalApplication G M A l \/ ptsOriginalConversion G M A l)))) $;
+@_ def ptsOriginalRule (G M A l: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsOriginalRules G M A l $;
+@_ def ptsOriginalSteps (.e: nat): set =
+ $ {e | ptsOriginalRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+@_ def ptsOriginalTyped (G M A: nat): wff =
+ $ proofDerivable ptsOriginalSteps (ptsJudgment G M A) $;
+
+pub theorem ptsOriginalUniverseRule (G i l: nat):
+ $ ptsOriginalRules G (ptsU i) (ptsU 0) l $ =
+ '(orl @ iani (eqcom @ ptsUeq ptsFirstU) eqid);
+pub theorem ptsOriginalVariableRule (G i A l: nat):
+ $ ptsLookup G i A -> ptsOriginalRules G (ptsV i) A l $ =
+ '(syl orr @ syl orl @ iand (a1i @ eqcom @ ptsVeq ptsFirstV)
+   (bi2i @ ptsLookupeq eqid ptsFirstV eqid));
+
+theorem piRankTailWitness (G D E A l a b: nat) {.r: nat}:
+ $ ptsPiRankBody G D E A l a b -> ptsPiRankTail G D E A l a $ =
+ '(!! iexe r @ ptsPiRankBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id);
+theorem piPremisesWitness (G D E A l a b: nat) {.r: nat}:
+ $ ptsPiRankBody G D E A l a b -> ptsPiPremises G D E A l $ =
+ '(syl (!! iexe r @ ptsPiRankTaileqd eqidd eqidd eqidd eqidd eqidd id)
+   piRankTailWitness);
+pub theorem ptsOriginalProductRule (G D E a b l: nat):
+ $ ptsJudgment G D (ptsU a) IN l /\
+   ptsJudgment (D : G) E (ptsU b) IN l ->
+   ptsOriginalRules G (ptsPi D E) (ptsU (max (suc a) b)) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @
+   sylibr (ptsPiPremiseseq eqid ptsFirstPi ptsSecondPi eqid eqid) @
+   syl piPremisesWitness @ iand (a1i eqid) id);
+
+theorem lamPremisesWitness (G D t B l a: nat) {.r: nat}:
+ $ ptsLamRankBody G D t B l a -> ptsLamPremises G D t B l $ =
+ '(!! iexe r @ ptsLamRankBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+pub theorem ptsOriginalAbstractionRule (G D t B a l: nat):
+ $ ptsJudgment G D (ptsU a) IN l /\ ptsJudgment (D : G) t B IN l ->
+   ptsOriginalRules G (ptsLam D t) (ptsPi D B) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqtr ptsFirstLam @ eqcom ptsFirstPi) @
+   sylibr (ptsLamPremiseseq eqid ptsFirstLam ptsSecondLam ptsSecondPi eqid)
+   lamPremisesWitness);
+
+theorem appTailWitness (G f x A l D B: nat) {.r: nat}:
+ $ ptsAppBody G f x A l D B -> ptsAppTail G f x A l D $ =
+ '(!! iexe r @ ptsAppBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id);
+theorem appPremisesWitness (G f x A l D B: nat) {.r: nat}:
+ $ ptsAppBody G f x A l D B -> ptsAppPremises G f x A l $ =
+ '(syl (!! iexe r @ ptsAppTaileqd eqidd eqidd eqidd eqidd eqidd id)
+   appTailWitness);
+pub theorem ptsOriginalApplicationRule (G f x D B A l: nat):
+ $ ptsJudgment G f (ptsPi D B) IN l /\
+   (ptsJudgment G x D IN l /\ ptsSubstituted 0 x B A) ->
+   ptsOriginalRules G (ptsApp f x) A l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @
+   sylibr (ptsAppPremiseseq eqid ptsFirstApp ptsSecondApp eqid eqid)
+   appPremisesWitness);
+
+theorem convTailWitness (G M A l T a: nat) {.r: nat}:
+ $ ptsConvBody G M A l T a -> ptsConvTail G M A l T $ =
+ '(!! iexe r @ ptsConvBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+pub theorem ptsOriginalConversionRule (G M A T a l: nat) {.r: nat}:
+ $ ptsJudgment G M T IN l /\
+   (ptsJudgment G A (ptsU a) IN l /\ ptsEquivalentAt (len G) T A) ->
+   ptsOriginalRules G M A l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @
+   syl (!! iexe r @ ptsConvTaileqd eqidd eqidd eqidd eqidd id)
+   convTailWitness);
+
+pub theorem ptsOriginalStep (G M A l: nat) {.e: nat}:
+ $ (ptsJudgment G M A, l) e. ptsOriginalSteps <-> ptsOriginalRule G M A l $ =
+ '(bitr (!! elabe e @ ptsOriginalRuleeqd
+     (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq)
+     (ptsTypeOfeqd fsteq) sndeq)
+   (ptsOriginalRuleeq
+     (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+     (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+     (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem ptsOriginalExtend (G M A l: nat):
+ $ ptsJudgmentScoped G M A -> ptsOriginalRules G M A l ->
+   proofTrace ptsOriginalSteps l ->
+   proofTrace ptsOriginalSteps (ptsJudgment G M A : l) $ =
+ '(exp @ syl6ibr proofTraceS @ exp @ iand
+   (anwl @ sylibr ptsOriginalStep id) anr);
+pub theorem ptsOriginalAccept (G M A l: nat) {.k: nat}:
+ $ proofTrace ptsOriginalSteps l -> ptsJudgment G M A IN l ->
+   ptsOriginalTyped G M A $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+
+-- Local-rule monotonicity and finite certificate composition are proved here
+-- for these concrete six cases, not supplied by a model or target premise.
+pub theorem ptsOriginalRulesMonotone (G M A l r: nat) {.a .b: nat}:
+ $ lmems l C_ lmems r -> ptsOriginalRules G M A l -> ptsOriginalRules G M A r $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ !! eximd a @ !! eximd b @ anim2d @ animd ssel ssel) @ orimd
+   (anim2d @ anim2d @ anim2d @ !! eximd a @ animd ssel ssel) @ orimd
+   (anim2d @ !! eximd a @ !! eximd b @ animd ssel @ anim1d ssel)
+   (!! eximd a @ !! eximd b @ animd ssel @ anim1d ssel));
+pub theorem ptsOriginalRuleMonotone (G M A l r: nat):
+ $ lmems l C_ lmems r -> ptsOriginalRule G M A l -> ptsOriginalRule G M A r $ =
+ '(anim2d ptsOriginalRulesMonotone);
+theorem originalRawStep (j l: nat) {.e: nat}:
+ $ (j, l) e. ptsOriginalSteps <->
+   ptsOriginalRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe e @ ptsOriginalRuleeqd
+     (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq)
+     (ptsTypeOfeqd fsteq) sndeq)
+   (ptsOriginalRuleeq (ptsContextOfeq fstpr)
+     (ptsSubjectOfeq fstpr) (ptsTypeOfeq fstpr) sndpr));
+theorem originalMemberAppend (a l r: nat): $ a IN l -> a IN l ++ r $ =
+ '(sylibr lmemappend orl);
+theorem originalMemberAppendRight (a l r: nat): $ a IN r -> a IN l ++ r $ =
+ '(sylibr lmemappend orr);
+theorem originalAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a originalMemberAppend);
+theorem originalStepAppend (a l r: nat):
+ $ (a, l) e. ptsOriginalSteps -> (a, l ++ r) e. ptsOriginalSteps $ =
+ '(sylibr originalRawStep @ syl (ptsOriginalRuleMonotone originalAppendSubset) @
+   bi1i originalRawStep);
+theorem originalTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsOriginalSteps l -> proofTrace ptsOriginalSteps r ->
+   proofTrace ptsOriginalSteps (l ++ r)) ->
+   proofTrace ptsOriginalSteps (a : l) -> proofTrace ptsOriginalSteps r ->
+   proofTrace ptsOriginalSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl originalStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsOriginalTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsOriginalSteps l -> proofTrace ptsOriginalSteps r ->
+   proofTrace ptsOriginalSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l
+   '(a1i @ bi2i @ proofTraceeq2 append0) 'originalTraceAppendStep);
+
+@_ def ptsScopedJudgments (.j: nat): set =
+ $ {j | ptsJudgmentScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem scopedJudgmentMember (j: nat) {.e: nat}:
+ $ j e. ptsScopedJudgments <->
+   ptsJudgmentScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsJudgmentScopedeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem originalScopeStep (j l: nat):
+ $ all ptsScopedJudgments l -> (j, l) e. ptsOriginalSteps ->
+   j e. ptsScopedJudgments $ =
+ '(a1i @ sylibr scopedJudgmentMember @ sylbi originalRawStep anl);
+pub theorem ptsOriginalScoped (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsJudgmentScoped G M A $ =
+ '(sylib (ptsJudgmentScopedeq ptsContextProjection ptsSubjectProjection ptsTypeProjection) @
+   syl (bi1i scopedJudgmentMember) @ !! proofDerivableInvariant j l originalScopeStep);
+
+pub theorem ptsOriginalUniverseTyped (G i: nat):
+ $ ptsContext G -> ptsOriginalTyped G (ptsU i) (ptsU 0) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (a1i proofTrace0) @ mpd (a1i ptsOriginalUniverseRule) @
+   syl ptsOriginalExtend @ iand id @
+   a1i @ iani ptsScopeUniverseWitness ptsScopeUniverseWitness);
+pub theorem ptsOriginalVariableTyped (G i A: nat):
+ $ ptsJudgmentScoped G (ptsV i) A -> ptsLookup G i A ->
+   ptsOriginalTyped G (ptsV i) A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (a1i proofTrace0) @ sylc ptsOriginalExtend anl
+   (syl ptsOriginalVariableRule anr));
+
+theorem originalProductTraces (G D E a b l r: nat):
+ $ ptsJudgmentScoped (G) (ptsPi D E) (ptsU (max (suc a) b)) /\
+   ((proofTrace ptsOriginalSteps l /\ ptsJudgment G D (ptsU a) IN l) /\
+    (proofTrace ptsOriginalSteps r /\ ptsJudgment (D : G) E (ptsU b) IN r)) ->
+   ptsOriginalTyped (G) (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (sylc ptsOriginalTraceAppend (syl anll anr) (syl anrl anr)) @
+   sylc ptsOriginalExtend anl (syl ptsOriginalProductRule @ iand
+     (syl originalMemberAppend @ syl anlr anr) (syl originalMemberAppendRight @ syl anrr anr)));
+pub theorem ptsOriginalProductTyped (G D E a b: nat) {.l .r: nat}:
+ $ ptsJudgmentScoped (G) (ptsPi D E) (ptsU (max (suc a) b)) -> ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsOriginalTyped (G) (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(!! eexd l @ exp @ !! eexd r @ imp @ expd @ exp originalProductTraces);
+
+theorem originalAbstractionTraces (G D t B a l r: nat):
+ $ ptsJudgmentScoped (G) (ptsLam D t) (ptsPi D B) /\
+   ((proofTrace ptsOriginalSteps l /\ ptsJudgment G D (ptsU a) IN l) /\
+    (proofTrace ptsOriginalSteps r /\ ptsJudgment (D : G) t B IN r)) ->
+   ptsOriginalTyped (G) (ptsLam D t) (ptsPi D B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (sylc ptsOriginalTraceAppend (syl anll anr) (syl anrl anr)) @
+   sylc ptsOriginalExtend anl (syl ptsOriginalAbstractionRule @ iand
+     (syl originalMemberAppend @ syl anlr anr) (syl originalMemberAppendRight @ syl anrr anr)));
+pub theorem ptsOriginalAbstractionTyped (G D t B a: nat) {.l .r: nat}:
+ $ ptsJudgmentScoped (G) (ptsLam D t) (ptsPi D B) -> ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B ->
+   ptsOriginalTyped (G) (ptsLam D t) (ptsPi D B) $ =
+ '(!! eexd l @ exp @ !! eexd r @ imp @ expd @ exp originalAbstractionTraces);
+
+theorem originalApplicationTraces (G f x D B A l r: nat):
+ $ (ptsJudgmentScoped (G) (ptsApp f x) (A) /\ ptsSubstituted 0 x B A) /\
+   ((proofTrace ptsOriginalSteps l /\ ptsJudgment G f (ptsPi D B) IN l) /\
+    (proofTrace ptsOriginalSteps r /\ ptsJudgment G x D IN r)) ->
+   ptsOriginalTyped (G) (ptsApp f x) (A) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (sylc ptsOriginalTraceAppend (syl anll anr) (syl anrl anr)) @
+   sylc ptsOriginalExtend anll (syl ptsOriginalApplicationRule @ iand
+     (syl originalMemberAppend @ syl anlr anr) @ iand
+     (syl originalMemberAppendRight @ syl anrr anr) anlr));
+pub theorem ptsOriginalApplicationTyped (G f x D B A: nat) {.l .r: nat}:
+ $ (ptsJudgmentScoped (G) (ptsApp f x) (A) /\ ptsSubstituted 0 x B A) -> ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D ->
+   ptsOriginalTyped (G) (ptsApp f x) (A) $ =
+ '(!! eexd l @ exp @ !! eexd r @ imp @ expd @ exp originalApplicationTraces);
+
+theorem originalConversionTraces (G M A T a l r: nat):
+ $ (ptsJudgmentScoped (G) (M) (A) /\ ptsEquivalentAt (len G) T A) /\
+   ((proofTrace ptsOriginalSteps l /\ ptsJudgment G M T IN l) /\
+    (proofTrace ptsOriginalSteps r /\ ptsJudgment G A (ptsU a) IN r)) ->
+   ptsOriginalTyped (G) (M) (A) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsOriginalAccept @
+   mpd (sylc ptsOriginalTraceAppend (syl anll anr) (syl anrl anr)) @
+   sylc ptsOriginalExtend anll (syl ptsOriginalConversionRule @ iand
+     (syl originalMemberAppend @ syl anlr anr) @ iand
+     (syl originalMemberAppendRight @ syl anrr anr) anlr));
+pub theorem ptsOriginalConversionTyped (G M A T a: nat) {.l .r: nat}:
+ $ (ptsJudgmentScoped (G) (M) (A) /\ ptsEquivalentAt (len G) T A) -> ptsOriginalTyped G M T -> ptsOriginalTyped G A (ptsU a) ->
+   ptsOriginalTyped (G) (M) (A) $ =
+ '(!! eexd l @ exp @ !! eexd r @ imp @ expd @ exp originalConversionTraces);
+
+-- Scope guards are recovered from the actual source certificates wherever
+-- the original constructor's intrinsic result does not use substitution.
+pub theorem ptsOriginalContext (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsContext G $ = '(syl anl ptsOriginalScoped);
+pub theorem ptsOriginalSubject (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) M $ = '(syl anrl ptsOriginalScoped);
+pub theorem ptsOriginalClassifier (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) A $ = '(syl anrr ptsOriginalScoped);
+theorem originalBinderScope (G D M: nat):
+ $ ptsScoped (len (D : G)) M <-> ptsScoped (suc (len G)) M $ =
+ '(ptsScopedeq lenS eqid);
+theorem originalProductGuard (G D E a b: nat):
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsJudgmentScoped G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(iand (syl ptsOriginalContext anl) @ iand
+   (sylc ptsScopedProduct (syl ptsOriginalSubject anl)
+     (syl (bi1i originalBinderScope) @ syl ptsOriginalSubject anr))
+   (a1i ptsScopeUniverseWitness));
+pub theorem ptsOriginalProductConstructor (G D E a b: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsOriginalTyped G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ mpd anr @ mpd anl @ syl ptsOriginalProductTyped originalProductGuard);
+theorem originalAbstractionGuard (G D t B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) t B ->
+   ptsJudgmentScoped G (ptsLam D t) (ptsPi D B) $ =
+ '(iand (syl ptsOriginalContext anl) @ iand
+   (sylc ptsScopedAbstraction (syl ptsOriginalSubject anl)
+     (syl (bi1i originalBinderScope) @ syl ptsOriginalSubject anr))
+   (sylc ptsScopedProduct (syl ptsOriginalSubject anl)
+     (syl (bi1i originalBinderScope) @ syl ptsOriginalClassifier anr)));
+pub theorem ptsOriginalAbstractionConstructor (G D t B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B ->
+   ptsOriginalTyped G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ mpd anr @ mpd anl @ syl ptsOriginalAbstractionTyped originalAbstractionGuard);
+theorem originalConversionGuard (G M T A a: nat):
+ $ ptsOriginalTyped G M T /\ ptsOriginalTyped G A (ptsU a) ->
+   ptsJudgmentScoped G M A $ =
+ '(iand (syl ptsOriginalContext anl) @ iand
+   (syl ptsOriginalSubject anl) (syl ptsOriginalSubject anr));
+theorem originalConversionFinish (G M T A a: nat):
+ $ (ptsOriginalTyped G M T /\ ptsOriginalTyped G A (ptsU a)) /\
+   ptsEquivalentAt (len G) T A -> ptsOriginalTyped G M A $ =
+ '(mpd anlr @ mpd anll @ syl ptsOriginalConversionTyped @
+   iand (syl originalConversionGuard anl) anr);
+pub theorem ptsOriginalConversionConstructor (G M T A a: nat):
+ $ ptsOriginalTyped G M T -> ptsOriginalTyped G A (ptsU a) ->
+   ptsEquivalentAt (len G) T A -> ptsOriginalTyped G M A $ =
+ '(exp @ exp originalConversionFinish);

@@ -1,0 +1,30 @@
+-- Sorting is supported coherent typing at an actual universe, not an oracle.
+import "MM0RepresentedSupport.mm1";
+import "MM0RepresentedOriginal.mm1";
+import "PTSOriginalWellFormed.mm1";
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+@_ def rtSorted (G r .a: nat): wff = $ E. a rtSupported G r (ptsU a) $;
+pub theorem rtSortedWitness (G r a: nat) {.b: nat}:
+ $ rtSupported G r (ptsU a) -> rtSorted G r $ =
+ '(!! iexe b @ rtSupportedeqd eqidd eqidd ptsUeq);
+pub theorem rtSortedFormed (G r: nat) {.a: nat}:
+ $ rtSorted G r -> rtFormed (len G) r $ = '(!! eex a rtSupportFormed);
+pub theorem rtSortedScoped (G r: nat):
+ $ rtSorted G r -> ptsScoped (len G) (rtRaw r) $ = '(syl rtScoped rtSortedFormed);
+theorem rtSupportSortBodyOriginal (G r a C: nat):
+ $ rtSupportBody G r (ptsU a) C -> ptsContext G -> ptsOriginalTyped G (rtRaw r) (ptsU a) $ =
+ '(exp @ mpd anlr @ sylc ptsOriginalConversionConstructor
+   (sylc rtCoherentOriginal anll anr) (syl ptsOriginalUniverseTyped anr));
+pub theorem rtSupportedSortOriginal (G r a: nat) {.C: nat}:
+ $ rtSupported G r (ptsU a) -> ptsContext G -> ptsOriginalTyped G (rtRaw r) (ptsU a) $ =
+ '(!! eex C rtSupportSortBodyOriginal);
+pub theorem rtSortedOriginal (G r: nat) {.a: nat}:
+ $ rtSorted G r -> ptsContext G -> ptsOriginalSorted G (rtRaw r) $ =
+ '(!! eex a @ syl6 ptsOriginalSortedWitness rtSupportedSortOriginal);
+theorem rtSortedLiftRank (G H r s k a: nat):
+ $ rtSupported G r (ptsU a) -> ptsWeakContext k G H -> rtLifted k r s -> rtSorted H s $ =
+ '(exp @ exp @ syl rtSortedWitness @ mpd (a1i ptsLiftUniverse) @ mpd anr @ sylc rtSupportLift anll anlr);
+pub theorem rtSortedLift (G H r s k: nat) {.a: nat}:
+ $ rtSorted G r -> ptsWeakContext k G H -> rtLifted k r s -> rtSorted H s $ =
+ '(!! eex a rtSortedLiftRank);

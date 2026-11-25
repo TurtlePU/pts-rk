@@ -1,0 +1,173 @@
+-- Actual parallel contraction is stable under lifting of scoped raw syntax.
+import "PTSParallelInversion.mm1";
+@_ def ptsParallelLiftAt (n k M N U V: nat): wff =
+ $ (ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V)) -> ptsParallel U V $;
+@_ def ptsParallelLiftOutputs (n k M N .U .V: nat): wff =
+ $ A. U A. V ptsParallelLiftAt n k M N U V $;
+@_ def ptsParallelLift (M N .n .k: nat): wff =
+ $ A. n A. k ptsParallelLiftOutputs n k M N $;
+theorem parallelLiftScopeCut (n k M N: nat) {.r .s: nat}:
+ $ ptsParallelLift M N -> ptsParallelLiftOutputs n k M N $ =
+ '(syl (!! eale s @ ptsParallelLiftOutputseqd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ ptsParallelLiftOutputseqd id eqidd eqidd eqidd);
+theorem parallelLiftOutputs (n k M N U V: nat) {.r .s: nat}:
+ $ ptsParallelLiftOutputs n k M N -> ptsParallelLiftAt n k M N U V $ =
+ '(syl (!! eale s @ ptsParallelLiftAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsParallelLiftAteqd eqidd eqidd eqidd eqidd id eqidd);
+theorem parallelLiftUse (n k M N U V: nat):
+ $ ptsParallelLift M N -> ptsParallelLiftAt n k M N U V $ =
+ '(syl parallelLiftOutputs parallelLiftScopeCut);
+theorem parallelLiftAt (n k M N U V: nat) (P: wff)
+ (ih: $ P -> ptsParallelLift M N $) (sc: $ P -> ptsScoped n M $)
+ (lu: $ P -> ptsLifted k M U $) (lv: $ P -> ptsLifted k N V $):
+ $ P -> ptsParallel U V $ =
+ '(mpd (iand sc (iand lu lv)) @ syl parallelLiftUse ih);
+pub theorem ptsParallelLiftReflexive (M: nat) {.n .k .U .V: nat}: $ ptsParallelLift M M $ =
+ '(!! ax_gen n @ !! ax_gen k @ !! ax_gen U @ !! ax_gen V @
+   mpbid (ptsParalleleqd eqidd (mpd anrr @ sylc ptsLiftFunctional anl anrl)) (a1i ptsParallelRefl));
+theorem parallelPiLiftViews (n k A B C D U V: nat):
+ $ (ptsParallelLift A C /\ ptsParallelLift B D) ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftPiView k A B U /\ ptsLiftPiView k C D V)) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl (syl (syl anl anl) anr) anr) (syl (syl (syl anl anr) anr) anr)) @
+   sylc ptsParallelPi
+     (parallelLiftAt anll (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (parallelLiftAt anlr (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsParallelPiLifting (A B C D: nat) {.n .k .U .V: nat}:
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsPi A B) (ptsPi C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedPiExact) (anim (bi1i ptsLiftPiExact) (bi1i ptsLiftPiExact)))
+   parallelPiLiftViews);
+theorem parallelLamLiftViews (n k A B C D U V: nat):
+ $ (ptsParallelLift A C /\ ptsParallelLift B D) ->
+   ((ptsScoped n A /\ ptsScoped (suc n) B) /\
+    (ptsLiftLamView k A B U /\ ptsLiftLamView k C D V)) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl (syl (syl anl anl) anr) anr) (syl (syl (syl anl anr) anr) anr)) @
+   sylc ptsParallelLam
+     (parallelLiftAt anll (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (parallelLiftAt anlr (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsParallelLamLifting (A B C D: nat) {.n .k .U .V: nat}:
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsLam A B) (ptsLam C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedLamExact) (anim (bi1i ptsLiftLamExact) (bi1i ptsLiftLamExact)))
+   parallelLamLiftViews);
+theorem parallelAppLiftViews (n k A B C D U V: nat):
+ $ (ptsParallelLift A C /\ ptsParallelLift B D) ->
+   ((ptsScoped n A /\ ptsScoped n B) /\
+    (ptsLiftAppView k A B U /\ ptsLiftAppView k C D V)) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl (syl (syl anl anl) anr) anr) (syl (syl (syl anl anr) anr) anr)) @
+   sylc ptsParallelApp
+     (parallelLiftAt anll (syl (syl anl anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (parallelLiftAt anlr (syl (syl anr anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsParallelAppLifting (A B C D: nat) {.n .k .U .V: nat}:
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsApp A B) (ptsApp C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald U @ !! iald V @
+   syl5 (anim (bi1i ptsScopedAppExact) (anim (bi1i ptsLiftAppExact) (bi1i ptsLiftAppExact)))
+   parallelAppLiftViews);
+-- The beta case constructs both lifted reducts and uses the proved
+-- capture-avoiding lift/substitution diagram, never a chosen transcript.
+theorem parallelBetaLiftKnown (n k A f x g y N U V G Y: nat) (P: wff)
+ (ihf: $ P -> ptsParallelLift f g $) (ihx: $ P -> ptsParallelLift x y $)
+ (fg: $ P -> ptsParallel f g $) (xy: $ P -> ptsParallel x y $)
+ (sc: $ P -> ptsScoped n (ptsApp (ptsLam A f) x) $)
+ (sub: $ P -> ptsSubstituted 0 y g N $)
+ (lu: $ P -> ptsLifted k (ptsApp (ptsLam A f) x) U $)
+ (lv: $ P -> ptsLifted k N V $)
+ (lg: $ P -> ptsLifted (suc k) g G $) (ly: $ P -> ptsLifted k y Y $):
+ $ P -> ptsParallel U V $ =
+ '(mpbird (ptsParalleleqd (eqtrd (syl anl (syl (bi1i ptsLiftAppExact) lu)) (ptsAppeqd (syl anl (syl (bi1i ptsLiftLamExact) @ syl anrl (syl (bi1i ptsLiftAppExact) lu))) eqidd)) eqidd) @
+   mpd (mpd ly @ mpd lg @ mpd lv @ mpd sub @ syl betaLiftSubstitution @ iand (sylc ptsParallelPreservesScope (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl (syl (bi1i ptsScopedAppExact) sc)) fg) (sylc ptsParallelPreservesScope (syl anr (syl (bi1i ptsScopedAppExact) sc)) xy)) @ sylc ptsParallelBeta (parallelLiftAt ihf (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl (syl (bi1i ptsScopedAppExact) sc)) (syl anrr (syl (bi1i ptsLiftLamExact) @ syl anrl (syl (bi1i ptsLiftAppExact) lu))) lg) (parallelLiftAt ihx (syl anr (syl (bi1i ptsScopedAppExact) sc)) (syl anrr (syl (bi1i ptsLiftAppExact) lu)) ly));
+@_ def ptsParallelBetaLiftData (f x g y N: nat): wff =
+ $ (ptsParallel f g /\ ptsParallelLift f g) /\
+   ((ptsParallel x y /\ ptsParallelLift x y) /\ ptsSubstituted 0 y g N) $;
+@_ def ptsParallelBetaLiftFrame (n k A f x g y N U V: nat): wff =
+ $ ptsParallelBetaLiftData f x g y N /\
+   (ptsScoped n (ptsApp (ptsLam A f) x) /\
+    (ptsLifted k (ptsApp (ptsLam A f) x) U /\ ptsLifted k N V)) $;
+theorem parallelBetaLiftBodyScope (n k A f x g y N U V: nat):
+ $ ptsParallelBetaLiftFrame n k A f x g y N U V -> ptsScoped (suc n) g $ =
+ '(sylc ptsParallelPreservesScope
+   (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl @ syl (bi1i ptsScopedAppExact) anrl)
+   (syl (syl anl anl) anl));
+theorem parallelBetaLiftArgumentScope (n k A f x g y N U V: nat):
+ $ ptsParallelBetaLiftFrame n k A f x g y N U V -> ptsScoped n y $ =
+ '(sylc ptsParallelPreservesScope (syl anr @ syl (bi1i ptsScopedAppExact) anrl) (syl (syl (syl anl anl) anr) anl));
+theorem parallelBetaLiftTwoResults (n k A f x g y N U V G Y: nat):
+ $ (ptsParallelBetaLiftFrame n k A f x g y N U V /\ ptsLiftScopedResult (suc n) (suc k) g G) ->
+   ptsLiftScopedResult n k y Y -> ptsParallel U V $ =
+ '(exp @ parallelBetaLiftKnown
+   (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anr) anl) anl) anl) (syl (syl (syl (syl anl anl) anl) anl) anl) (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl) (syl (syl (syl (syl anl anr) anr) anl) anl) (syl (syl (syl (syl anr anr) anr) anl) anl) (syl (syl anr anr) anl) (syl anr anr));
+theorem parallelBetaLiftOneResult (n k A f x g y N U V G: nat) {.Y: nat}:
+ $ ptsParallelBetaLiftFrame n k A f x g y N U V -> ptsLiftScopedResult (suc n) (suc k) g G -> ptsParallel U V $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput @ syl parallelBetaLiftArgumentScope anl) @
+   !! eexd Y parallelBetaLiftTwoResults);
+theorem parallelBetaLiftComplete (n k A f x g y N U V: nat) {.G: nat}:
+ $ ptsParallelBetaLiftFrame n k A f x g y N U V -> ptsParallel U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput parallelBetaLiftBodyScope) @
+   !! eexd G parallelBetaLiftOneResult);
+pub theorem ptsParallelBetaLifting (A f x g y N: nat) {.n .k .U .V: nat}:
+ $ ptsParallelBetaLiftData f x g y N -> ptsParallelLift (ptsApp (ptsLam A f) x) N $ =
+ '(!! iald n @ !! iald k @ !! iald U @ !! iald V @ exp parallelBetaLiftComplete);
+@_ def ptsParallelLiftCodes (.j: nat): set =
+ $ {j | ptsParallelLift (fst j) (snd j)} $;
+theorem parallelLiftMember (j: nat) {.e: nat}:
+ $ j e. ptsParallelLiftCodes <-> ptsParallelLift (fst j) (snd j) $ =
+ '(!! elabe e @ ptsParallelLifteqd fsteq sndeq);
+theorem parallelLiftPair (M N: nat):
+ $ (M, N) e. ptsParallelLiftCodes <-> ptsParallelLift M N $ =
+ '(bitr parallelLiftMember @ ptsParallelLifteq fstpr sndpr);
+theorem parallelLiftPrefix (M N l: nat):
+ $ all ptsParallelLiftCodes l -> (M, N) IN l -> ptsParallelLift M N $ =
+ '(syl6ib parallelLiftPair elall);
+theorem parallelLiftRefl (M N: nat): $ M = N -> ptsParallelLift M N $ =
+ '(mpbid (ptsParallelLifteqd eqidd id) (a1i ptsParallelLiftReflexive));
+@_ def ptsParallelLiftPrefix (l: nat): wff =
+ $ proofTrace ptsParallelSteps l /\ all ptsParallelLiftCodes l $;
+theorem parallelLiftPiRule (M N l: nat):
+ $ ptsParallelLiftPrefix l -> mm0RedPiCase M N l -> ptsParallelLift M N $ =
+ '(exp @ mpbird (ptsParallelLifteqd anrl (syl anrl anr)) @
+   sylc ptsParallelPiLifting
+     (sylc parallelLiftPrefix anlr (syl anrl anrr))
+     (sylc parallelLiftPrefix anlr (syl anrr anrr)));
+theorem parallelLiftLamRule (M N l: nat):
+ $ ptsParallelLiftPrefix l -> mm0RedLamCase M N l -> ptsParallelLift M N $ =
+ '(exp @ mpbird (ptsParallelLifteqd anrl (syl anrl anr)) @
+   sylc ptsParallelLamLifting
+     (sylc parallelLiftPrefix anlr (syl anrl anrr))
+     (sylc parallelLiftPrefix anlr (syl anrr anrr)));
+theorem parallelLiftAppRule (M N l: nat):
+ $ ptsParallelLiftPrefix l -> mm0RedAppCase M N l -> ptsParallelLift M N $ =
+ '(exp @ mpbird (ptsParallelLifteqd anrl (syl anrl anr)) @
+   sylc ptsParallelAppLifting
+     (sylc parallelLiftPrefix anlr (syl anrl anrr))
+     (sylc parallelLiftPrefix anlr (syl anrr anrr)));
+theorem parallelLiftBetaBody (M N l f x: nat):
+ $ ptsParallelLiftPrefix l -> ptsParallelBetaBody M N l f x ->
+   ptsParallelLift (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(exp @ syl ptsParallelBetaLifting @ iand
+   (iand (sylc ptsParallelAccept anll (syl anl anrl)) (sylc parallelLiftPrefix anlr (syl anl anrl))) @
+   iand (iand (sylc ptsParallelAccept anll (syl anr anrl)) (sylc parallelLiftPrefix anlr (syl anr anrl))) anrr);
+theorem parallelLiftBetaPremises (M N l: nat) {.f .x: nat}:
+ $ ptsParallelLiftPrefix l -> ptsParallelBetaPremises M N l ->
+   ptsParallelLift (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(!! eexd f @ !! eexd x parallelLiftBetaBody);
+theorem parallelLiftBetaRule (M N l: nat):
+ $ ptsParallelLiftPrefix l -> ptsParallelBetaCase M N l -> ptsParallelLift M N $ =
+ '(exp @ mpbird (ptsParallelLifteqd (eqtrd anrl (ptsAppeqd (syl anl anrr) eqidd)) eqidd) @
+   sylc parallelLiftBetaPremises anl (syl anr anrr));
+theorem parallelLiftRule (M N l: nat):
+ $ ptsParallelLiftPrefix l -> ptsParallelRule M N l -> ptsParallelLift M N $ =
+ '(eord (a1i parallelLiftRefl) @ eord parallelLiftPiRule @ eord parallelLiftLamRule @
+   eord parallelLiftAppRule parallelLiftBetaRule);
+theorem parallelLiftStep (j l: nat):
+ $ proofTrace ptsParallelSteps l -> all ptsParallelLiftCodes l ->
+   (j, l) e. ptsParallelSteps -> j e. ptsParallelLiftCodes $ =
+ '(exp @ exp @ sylibr parallelLiftMember @ sylc parallelLiftRule anl
+   (syl (bi1i parallelRawStep) anr));
+pub theorem ptsParallelLiftingInvariant (M N: nat) {.j .l: nat}:
+ $ ptsParallel M N -> ptsParallelLift M N $ =
+ '(sylib parallelLiftPair @ !! originalDerivablePrefixInduction j l parallelLiftStep);
+pub theorem ptsParallelPreservedByLift (n k M N U V: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsLifted k M U -> ptsLifted k N V -> ptsParallel U V $ =
+ '(exp @ exp @ exp @ parallelLiftAt
+   (syl ptsParallelLiftingInvariant @ syl anlr anl) (syl anll anl) anlr anr);

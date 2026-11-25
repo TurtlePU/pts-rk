@@ -1,0 +1,41 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftScope.mm0";
+
+def ptsLiftUniqueAt (k M N P: nat): wff =
+ $ (ptsLifted k M N /\ ptsLifted k M P) -> N = P $;
+
+def ptsLiftUniqueOutputs (k M .N .P: nat): wff =
+ $ A. N A. P ptsLiftUniqueAt k M N P $;
+
+def ptsLiftUnique (M .k: nat): wff =
+ $ A. k ptsLiftUniqueOutputs k M $;
+
+def ptsLiftUniqueCodes (.j: nat): set = $ {j | ptsLiftUnique (snd j)} $;
+
+theorem ptsLiftUniqueAtUse (M k N P: nat):
+ $ ptsLiftUnique M -> ptsLiftUniqueAt k M N P $;
+
+theorem ptsLiftUniverseUnique (a: nat):
+ $ ptsLiftUnique (ptsU a) $;
+
+theorem ptsLiftVariableUnique (i: nat):
+ $ ptsLiftUnique (ptsV i) $;
+
+theorem ptsLiftPiUnique (A B: nat):
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsPi A B) $;
+
+theorem ptsLiftLamUnique (A B: nat):
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsLam A B) $;
+
+theorem ptsLiftAppUnique (A B: nat):
+ $ ptsLiftUnique A -> ptsLiftUnique B -> ptsLiftUnique (ptsApp A B) $;
+
+theorem ptsScopedLiftUnique (n M: nat):
+ $ ptsScoped n M -> ptsLiftUnique M $;
+
+theorem ptsLiftFunctional (n M k N P: nat):
+ $ ptsScoped n M -> ptsLifted k M N -> ptsLifted k M P -> N = P $;
+
+theorem ptsLiftPreservesScope (n M k N: nat):
+ $ ptsScoped n M -> ptsLifted k M N -> ptsScoped (suc n) N $;

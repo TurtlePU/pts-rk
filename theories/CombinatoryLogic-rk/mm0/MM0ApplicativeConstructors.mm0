@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeReflection.mm0";
+
+theorem mm0ACTraceAppend (l t: nat):
+ $ proofTrace mm0ACSteps l -> proofTrace mm0ACSteps t -> proofTrace mm0ACSteps (l ++ t) $;
+
+def mm0ACFourTraces (G a b d e f x E1 ld le lf lx: nat): wff =
+ $ (proofTrace mm0ACSteps ld /\ (G, d) IN ld) /\
+   ((proofTrace mm0ACSteps le /\ (G, e) IN le) /\
+   ((proofTrace mm0ACSteps lf /\ (G, f) IN lf) /\
+   ((proofTrace mm0ACSteps lx /\ (G, x) IN lx) /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1)))) $;
+
+theorem mm0ACApplicationConstructor (G a b d e f x E1: nat):
+ $ mm0ACFormed G d -> mm0ACFormed G e -> mm0ACFormed G f -> mm0ACFormed G x ->
+   mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b ->
+   ptsLifted 0 (mm0ACSubject e) E1 -> mm0ACFormed G (mm0ACApplication a b d e f x) $;

@@ -1,0 +1,113 @@
+-- Actual application-code construction from an exposed family program.
+-- All four children are already formed; beta equations only align their
+-- independently available cached classifiers and the actual family subject.
+import "MM0ApplicativeIdentity.mm1";
+import "PTSConversionLifting.mm1";
+import "PTSLiftVariableRestore.mm1";
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+theorem acApplicationCommon (n X F H Q: nat):
+ $ (ptsScoped n X /\ ptsEquivalentAt n F H) -> ptsJoinBody F H Q ->
+   ptsEquivalentAt n (ptsApp F X) (ptsApp H X) $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc ptsPathOriginalEquality
+    (sylc ptsScopedApplication (syl anl @ syl ptsEquivalentAtScoped anlr) anll)
+    (syl ptsPathAppLeft anrl))
+   (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality
+    (sylc ptsScopedApplication (syl anr @ syl ptsEquivalentAtScoped anlr) anll)
+    (syl ptsPathAppLeft anrr)));
+theorem acApplicationJoin (n X F H: nat) {.Q: nat}:
+ $ (ptsScoped n X /\ ptsEquivalentAt n F H) -> ptsJoin F H ->
+   ptsEquivalentAt n (ptsApp F X) (ptsApp H X) $ =
+ '(!! eexd Q acApplicationCommon);
+pub theorem mm0ACApplicationFunctionConversion (n X F H: nat):
+ $ ptsScoped n X -> ptsEquivalentAt n F H ->
+   ptsEquivalentAt n (ptsApp F X) (ptsApp H X) $ =
+ '(exp @ mpd (syl ptsScopedChurchRosser anr) acApplicationJoin);
+@_ def mm0ACCanonicalInputs (G a b d e f x B: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) /\ (ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi (mm0ACSubject d) B) /\ (ptsEquivalentAt (len G) (mm0ACClassifier x) (mm0ACSubject d) /\ (ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam (mm0ACSubject d) B))))))))) $;
+theorem acCanonicalDForm (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> mm0ACFormed G d $ =
+ 'anl;
+theorem acCanonicalEForm (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> mm0ACFormed G e $ =
+ '(syl anl anr);
+theorem acCanonicalFForm (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> mm0ACFormed G f $ =
+ '(syl (syl anl anr) anr);
+theorem acCanonicalXForm (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> mm0ACFormed G x $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acCanonicalDClass (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acCanonicalEClass (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acCanonicalFClass (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi (mm0ACSubject d) B) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acCanonicalXClass (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsEquivalentAt (len G) (mm0ACClassifier x) (mm0ACSubject d) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+theorem acCanonicalFamily (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam (mm0ACSubject d) B) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acCanonicalScopeE (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsScoped (len G) (mm0ACSubject e) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped acCanonicalFamily);
+theorem acCanonicalScopeLambda (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsScoped (len G) (ptsLam (mm0ACSubject d) B) $ =
+ '(syl anr @ syl ptsEquivalentAtScoped acCanonicalFamily);
+theorem acCanonicalScopeD (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl anl @ syl (bi1i ptsScopedLamExact) acCanonicalScopeLambda);
+theorem acCanonicalScopeB (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B -> ptsScoped (suc (len G)) B $ =
+ '(syl anr @ syl (bi1i ptsScopedLamExact) acCanonicalScopeLambda);
+@_ def mm0ACCanonicalLifted (G a b d e f x B E1 L: nat): wff =
+ $ mm0ACCanonicalInputs G a b d e f x B /\
+   (ptsLifted 0 (mm0ACSubject e) E1 /\ ptsLifted 0 (ptsLam (mm0ACSubject d) B) L) $;
+theorem acCanonicalLiftAgreement (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L -> ptsEquivalentAt (suc (len G)) E1 L $ =
+ '(mpd anrr @ sylc ptsScopedConversionPreservedByLift (syl acCanonicalFamily anl) anrl);
+theorem acCanonicalLiftScope (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L -> ptsScoped (suc (len G)) L $ =
+ '(sylc ptsLiftPreservesScope (syl acCanonicalScopeLambda anl) anrr);
+theorem acCanonicalApplyFamily (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L ->
+   ptsEquivalentAt (suc (len G)) (ptsApp E1 (ptsV 0)) B $ =
+ '(sylc ptsEquivalentAtTrans
+   (syl (mm0ACApplicationFunctionConversion @ ptsScopeVariableWitness mm0NumericLT0) acCanonicalLiftAgreement)
+   (sylc mm0RedOriginalEquality
+    (syl (com12 ptsScopedApplication (ptsScopeVariableWitness mm0NumericLT0)) acCanonicalLiftScope)
+    (sylc ptsShiftedLambdaBeta (syl acCanonicalScopeB anl) anrr)));
+theorem acCanonicalHead (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L ->
+   ptsEquivalentAt (len G) (mm0ACClassifier f)
+    (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(sylc ptsEquivalentAtTrans (syl acCanonicalFClass anl) @
+   syl ptsEquivalentAtSym @ sylc ptsProductFamilyConversion (syl acCanonicalScopeD anl) acCanonicalApplyFamily);
+theorem acCanonicalGuards (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L ->
+   mm0ApplicationGuards G (mm0ACSubject d) E1
+    (mm0ACClassifier d) (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b $ =
+ '(iand (syl acCanonicalDClass anl) @ iand (syl acCanonicalEClass anl) @
+   iand acCanonicalHead (syl acCanonicalXClass anl));
+theorem acCanonicalAssemble (G a b d e f x B E1 L: nat):
+ $ mm0ACCanonicalLifted G a b d e f x B E1 L ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(mpd anrl @ mpd acCanonicalGuards @ mpd (syl acCanonicalXForm anl) @
+   mpd (syl acCanonicalFForm anl) @ sylc mm0ACApplicationConstructor
+    (syl acCanonicalDForm anl) (syl acCanonicalEForm anl));
+theorem acCanonicalChooseLambda (G a b d e f x B E1: nat) {.L: nat}:
+ $ (mm0ACCanonicalInputs G a b d e f x B /\ ptsLifted 0 (mm0ACSubject e) E1) ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl acCanonicalScopeLambda anl) @
+   !! eexd L @ exp @ syl acCanonicalAssemble (iand anll (iand anlr anr)));
+pub theorem mm0ACCanonicalApplication (G a b d e f x B: nat) {.E1: nat}:
+ $ mm0ACCanonicalInputs G a b d e f x B ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput acCanonicalScopeE) @
+   !! eexd E1 @ exp acCanonicalChooseLambda);

@@ -1,0 +1,51 @@
+-- Rigidity of universe codes under arbitrary scoped beta conversion.
+-- Used by original typing uniqueness, with no normalization assumption.
+import "MM0OriginalSoundness.mm1";
+@_ def ptsPathUniverseShape (M N: nat): wff =
+ $ M = ptsU (ptsFirst M) -> M = N $;
+theorem pathUniverseEquality (M N: nat): $ M = N -> ptsPathUniverseShape M N $ = '(a1d id);
+theorem pathUniverseReduction (M N: nat): $ ptsReduces M N -> ptsPathUniverseShape M N $ =
+ '(exp @ eqtrd anr @ syl (bi1i ptsParallelUExact) @
+   mpbid (ptsParalleleqd anr eqidd) (syl ptsParallelFromSingle anl));
+theorem pathUniverseTrans (M K N: nat):
+ $ ptsPathUniverseShape M K -> ptsPathUniverseShape K N -> ptsPathUniverseShape M N $ =
+ '(exp @ exp @ eqtrd (mpd anr anll) @ mpd
+   (eqtrd (eqcomd @ mpd anr anll) @ eqtrd anr @ ptsUeqd @ ptsFirsteqd @ mpd anr anll) anlr);
+@_ def ptsPathUniverseCodes (.j: nat): set = $ {j | ptsPathUniverseShape (fst j) (snd j)} $;
+theorem pathUniverseMember (j: nat) {.r: nat}:
+ $ j e. ptsPathUniverseCodes <-> ptsPathUniverseShape (fst j) (snd j) $ =
+ '(!! elabe r @ ptsPathUniverseShapeeqd fsteq sndeq);
+theorem pathUniversePair (M N: nat):
+ $ (M, N) e. ptsPathUniverseCodes <-> ptsPathUniverseShape M N $ =
+ '(bitr pathUniverseMember (ptsPathUniverseShapeeq fstpr sndpr));
+theorem pathUniversePrefix (M N l: nat):
+ $ all ptsPathUniverseCodes l -> (M, N) IN l -> ptsPathUniverseShape M N $ =
+ '(syl6ib pathUniversePair elall);
+theorem pathUniverseTransBody (M K N l: nat):
+ $ all ptsPathUniverseCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPathUniverseShape M N $ =
+ '(exp @ sylc pathUniverseTrans (sylc pathUniversePrefix anl anrl) (sylc pathUniversePrefix anl anrr));
+theorem pathUniverseTransRule (M N l: nat) {.K: nat}:
+ $ all ptsPathUniverseCodes l -> ptsPathTransCase M N l -> ptsPathUniverseShape M N $ =
+ '(!! eexd K pathUniverseTransBody);
+theorem pathUniverseRule (M N l: nat):
+ $ all ptsPathUniverseCodes l -> ptsPathRule M N l -> ptsPathUniverseShape M N $ =
+ '(eord (a1i pathUniverseEquality) @ eord (a1i pathUniverseReduction) pathUniverseTransRule);
+theorem pathUniverseStep (j l: nat):
+ $ all ptsPathUniverseCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPathUniverseCodes $ =
+ '(syl6ibr pathUniverseMember @ syl5bi pathRawStep pathUniverseRule);
+pub theorem ptsPathUniverseInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPathUniverseShape M N $ =
+ '(syl (bi1i pathUniversePair) @ !! proofDerivableInvariant j l pathUniverseStep);
+pub theorem ptsPathUniverseExact (a N: nat):
+ $ ptsPath (ptsU a) N <-> ptsU a = N $ =
+ '(ibii (mpd (a1i @ eqcom @ ptsUeq ptsFirstU) ptsPathUniverseInvariant)
+   (mpbid (ptsPatheqd eqidd id) (a1i ptsPathRefl)));
+theorem universeJoinEquality (a b Q: nat):
+ $ ptsJoinBody (ptsU a) (ptsU b) Q -> a = b $ =
+ '(syl (bi1i ptsUInjective) @ eqtrd (syl (bi1i ptsPathUniverseExact) anl)
+   (eqcomd @ syl (bi1i ptsPathUniverseExact) anr));
+theorem universeJoinInjective (a b: nat) {.Q: nat}:
+ $ ptsJoin (ptsU a) (ptsU b) -> a = b $ = '(!! eex Q universeJoinEquality);
+pub theorem ptsUniverseConversionInjective (n a b: nat):
+ $ ptsEquivalentAt n (ptsU a) (ptsU b) -> a = b $ =
+ '(syl universeJoinInjective ptsScopedChurchRosser);

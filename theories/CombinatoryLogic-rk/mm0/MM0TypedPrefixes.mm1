@@ -1,0 +1,105 @@
+-- Prefixes of actual original-typed telescopes remain original-typed.
+-- Both induction premises are literal finite certificates, not a supplied model.
+import "MM0OriginalCoreS.mm1";
+
+@_ def mm0TelEndContextCodes (.j: nat): set = $ {j | ptsContext (ptsTypeOf j)} $;
+theorem telEndMember (j: nat) {.p: nat}:
+ $ j e. mm0TelEndContextCodes <-> ptsContext (ptsTypeOf j) $ =
+ '(!! elabe p @ ptsContexteqd ptsTypeOfeq);
+theorem telEndRecord (G L H: nat):
+ $ ptsJudgment G L H e. mm0TelEndContextCodes <-> ptsContext H $ =
+ '(bitr telEndMember @ ptsContexteq ptsTypeProjection);
+theorem telEndPrefix (G L H l: nat):
+ $ all mm0TelEndContextCodes l -> ptsJudgment G L H IN l -> ptsContext H $ =
+ '(syl6ib telEndRecord elall);
+theorem telEndNil (G L H: nat):
+ $ mm0TypedTelNil G L H -> ptsContext H $ =
+ '(mpbid (ptsContexteqd anrl) anrr);
+theorem telEndRule (G L H l: nat):
+ $ all mm0TelEndContextCodes l -> mm0TypedTelRule G L H l -> ptsContext H $ =
+ '(eord (a1i telEndNil) @ exp @ sylc telEndPrefix anl (syl anrr anr));
+theorem typedTelRawStep (j l: nat) {.p: nat}:
+ $ (j, l) e. mm0TypedTelSteps <->
+   mm0TypedTelRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe p @ mm0TypedTelRuleeqd
+   (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (mm0TypedTelRuleeq (ptsContextOfeq fstpr) (ptsSubjectOfeq fstpr) (ptsTypeOfeq fstpr) sndpr));
+theorem telEndStep (j l: nat):
+ $ all mm0TelEndContextCodes l -> (j, l) e. mm0TypedTelSteps -> j e. mm0TelEndContextCodes $ =
+ '(syl6ibr telEndMember @ syl5bi typedTelRawStep telEndRule);
+pub theorem mm0TypedTelEndContext (G L H: nat) {.j .l: nat}:
+ $ mm0TypedTel G L H -> ptsContext H $ =
+ '(syl (bi1i telEndRecord) @ !! proofDerivableInvariant j l telEndStep);
+pub theorem mm0TypedTelStartContext (G L H: nat) {.l: nat}:
+ $ mm0TypedTel G L H -> ptsContext G $ =
+ '(sylbi (!! mm0TypedTelLastRule l) @ !! eex l @ syl
+   (eori anrr (syl ptsOriginalContext anrl)) anr);
+@_ def mm0TypedPrefixResult (G R .J: nat): wff = $ E. J mm0TypedTel G R J $;
+@_ def mm0TypedPrefixAt (L R G H: nat): wff =
+ $ mm0TypedTel G L H -> mm0TypedPrefixResult G R $;
+@_ def mm0TypedPrefix (L R .G .H: nat): wff =
+ $ A. G A. H mm0TypedPrefixAt L R G H $;
+theorem typedPrefixWitness (G R J: nat) {.j: nat}:
+ $ mm0TypedTel G R J -> mm0TypedPrefixResult G R $ =
+ '(!! iexe j @ mm0TypedTeleqd eqidd eqidd id);
+theorem typedPrefixFor (L R G H: nat) {.g .h: nat}:
+ $ mm0TypedPrefix L R -> mm0TypedPrefixAt L R G H $ =
+ '(syl (!! eale h @ mm0TypedPrefixAteqd eqidd eqidd eqidd id) @
+   !! eale g @ !! aleqd h @ mm0TypedPrefixAteqd eqidd eqidd id eqidd);
+theorem typedPrefixNil (L: nat) {.G .H: nat}:
+ $ mm0TypedPrefix L 0 $ =
+ '(!! ax_gen G @ !! ax_gen H @ syl typedPrefixWitness @
+   syl mm0TypedTelEmpty mm0TypedTelStartContext);
+theorem typedPrefixResultCons (G A a R: nat) {.J: nat}:
+ $ ptsOriginalTyped G A (ptsU a) -> mm0TypedPrefixResult (A : G) R ->
+   mm0TypedPrefixResult G (mm0TelCons A a R) $ =
+ '(!! eexd J @ syl6 typedPrefixWitness mm0TypedTelConsConstructor);
+theorem typedPrefixCons (A a L R: nat) {.G .H: nat}:
+ $ mm0TypedPrefix L R -> mm0TypedPrefix (mm0TelCons A a L) (mm0TelCons A a R) $ =
+ '(!! iald G @ !! iald H @ exp @ sylc typedPrefixResultCons
+   (syl anl @ syl mm0TypedTelConsInverse anr)
+   (mpd (syl anr @ syl mm0TypedTelConsInverse anr) @ syl typedPrefixFor anl));
+@_ def mm0TypedPrefixCodes (.j: nat): set =
+ $ {j | mm0TypedPrefix (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem typedPrefixMember (j: nat) {.p: nat}:
+ $ j e. mm0TypedPrefixCodes <-> mm0TypedPrefix (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe p @ mm0TypedPrefixeqd ptsSubjectOfeq ptsTypeOfeq);
+theorem typedPrefixRecord (k L R: nat):
+ $ ptsJudgment k L R e. mm0TypedPrefixCodes <-> mm0TypedPrefix L R $ =
+ '(bitr typedPrefixMember @ mm0TypedPrefixeq ptsSubjectProjection ptsTypeProjection);
+theorem typedPrefixEarlier (k L R l: nat):
+ $ all mm0TypedPrefixCodes l -> ptsJudgment k L R IN l -> mm0TypedPrefix L R $ =
+ '(syl6ib typedPrefixRecord elall);
+theorem typedPrefixZeroRule (k L R: nat):
+ $ mm0PrefixZero k R -> mm0TypedPrefix L R $ =
+ '(mpbird (mm0TypedPrefixeqd eqidd anr) (a1i typedPrefixNil));
+theorem typedPrefixSuccRule (k L R l: nat):
+ $ all mm0TypedPrefixCodes l -> mm0PrefixSucc k L R l -> mm0TypedPrefix L R $ =
+ '(exp @ mpbird (mm0TypedPrefixeqd (syl anrl anr) (syl anrl anrr)) @
+   syl typedPrefixCons @ sylc typedPrefixEarlier anl (syl anrr anrr));
+theorem typedPrefixRule (k L R l: nat):
+ $ all mm0TypedPrefixCodes l -> mm0PrefixRule k L R l -> mm0TypedPrefix L R $ =
+ '(eord (a1i typedPrefixZeroRule) typedPrefixSuccRule);
+theorem prefixRawStep (j l: nat) {.p: nat}:
+ $ (j, l) e. mm0PrefixSteps <->
+   mm0PrefixRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe p @ mm0PrefixRuleeqd
+   (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (mm0PrefixRuleeq (ptsContextOfeq fstpr) (ptsSubjectOfeq fstpr) (ptsTypeOfeq fstpr) sndpr));
+theorem typedPrefixStep (j l: nat):
+ $ all mm0TypedPrefixCodes l -> (j, l) e. mm0PrefixSteps -> j e. mm0TypedPrefixCodes $ =
+ '(syl6ibr typedPrefixMember @ syl5bi prefixRawStep typedPrefixRule);
+pub theorem mm0TypedPrefixSound (k L R: nat) {.j .l: nat}:
+ $ mm0Prefix k L R -> mm0TypedPrefix L R $ =
+ '(syl (bi1i typedPrefixRecord) @ !! proofDerivableInvariant j l typedPrefixStep);
+pub theorem mm0TypedPrefixExists (k L R G H: nat):
+ $ mm0Prefix k L R -> mm0TypedTel G L H -> mm0TypedPrefixResult G R $ =
+ '(syl typedPrefixFor mm0TypedPrefixSound);
+theorem prefixSortAt (G J R d e M T: nat):
+ $ mm0TypedTel G R J -> mm0Form e R (ptsU d) (ptsU 0) M T -> ptsOriginalTyped G M T $ =
+ '(exp @ mpd (syl ptsOriginalUniverseTyped @ syl mm0TypedTelEndContext anl) @
+   mpd anl @ syl mm0FormOriginalTyping anr);
+pub theorem mm0TypedPrefixSort (G H k L R d e M T: nat) {.J: nat}:
+ $ mm0TypedTel G L H -> mm0Prefix k L R ->
+   mm0Form e R (ptsU d) (ptsU 0) M T -> ptsOriginalTyped G M T $ =
+ '(exp @ syl (!! eex J prefixSortAt) @ sylc mm0TypedPrefixExists anr anl);

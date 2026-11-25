@@ -1,0 +1,45 @@
+-- Exact two-binder beta computation used by the literal dependent S case.
+import "MM0ContextualReducedSubstitutionAssembly.mm1";
+pub theorem ptsShiftedLambdaSingleBeta (n A B F: nat):
+ $ ptsScoped (suc n) B -> ptsLifted 0 (ptsLam A B) F -> ptsReduces (ptsApp F (ptsV 0)) B $ =
+ '(exp @ mpbird (ptsReduceseqd (ptsAppeqd (syl anl @ syl (bi1i ptsLiftLamExact) anr) eqidd) eqidd) @
+   syl ptsBeta @ sylc ptsLiftVariableRestore anl
+    (syl anrr @ syl (bi1i ptsLiftLamExact) anr));
+@_ def ptsDoubleLambdaInputs (n A B C F G: nat): wff =
+ $ ptsScoped n (ptsLam A (ptsLam B C)) /\
+   (ptsLifted 0 (ptsLam A (ptsLam B C)) F /\ ptsLifted 0 F G) $;
+@_ def ptsDoubleLambdaFrame (n A B C F G D: nat): wff =
+ $ ptsDoubleLambdaInputs n A B C F G /\ ptsLifted 0 (ptsLam B C) D $;
+theorem doubleScopeInner (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> ptsScoped (suc n) (ptsLam B C) $ =
+ '(syl anr @ syl (bi1i ptsScopedLamExact) anll);
+theorem doubleScopeBody (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> ptsScoped (suc (suc n)) C $ =
+ '(syl anr @ syl (bi1i ptsScopedLamExact) doubleScopeInner);
+theorem doubleScopeFunction (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> ptsScoped (suc n) F $ =
+ '(sylc ptsLiftPreservesScope anll (syl anrl anl));
+theorem doubleFirstBeta (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> ptsReduces (ptsApp F (ptsV 0)) (ptsLam B C) $ =
+ '(sylc ptsShiftedLambdaSingleBeta doubleScopeInner (syl anrl anl));
+theorem doubleFirstLift (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> ptsReduces (ptsApp G (ptsV 1)) D $ =
+ '(mpd anr @ mpd
+   (sylc ptsLiftAppCertified (syl anrr anl) (a1i @ ptsLiftHigh le01)) @
+   sylc ptsReductionPreservedByLift
+    (sylc ptsScopedApplication doubleScopeFunction (a1i @ ptsScopeVariableWitness mm0NumericLT0))
+    doubleFirstBeta);
+theorem doubleFrameBeta (n A B C F G D: nat):
+ $ ptsDoubleLambdaFrame n A B C F G D -> mm0Red (ptsApp (ptsApp G (ptsV 1)) (ptsV 0)) C $ =
+ '(sylc mm0RedTrans
+   (sylc mm0RedApp (syl mm0RedFromSingle doubleFirstLift) (a1i mm0RedRefl))
+   (sylc ptsShiftedLambdaBeta doubleScopeBody anr));
+theorem doubleInputBeta (n A B C F G: nat) {.D: nat}:
+ $ ptsDoubleLambdaInputs n A B C F G -> mm0Red (ptsApp (ptsApp G (ptsV 1)) (ptsV 0)) C $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl anr @ syl (bi1i ptsScopedLamExact) anl)
+   (!! eexd D @ exp doubleFrameBeta));
+pub theorem ptsDoubleShiftedLambdaBeta (n A B C F G: nat):
+ $ ptsScoped n (ptsLam A (ptsLam B C)) ->
+   ptsLifted 0 (ptsLam A (ptsLam B C)) F -> ptsLifted 0 F G ->
+   mm0Red (ptsApp (ptsApp G (ptsV 1)) (ptsV 0)) C $ =
+ '(exp @ exp @ syl doubleInputBeta (iand anll (iand anlr anr)));

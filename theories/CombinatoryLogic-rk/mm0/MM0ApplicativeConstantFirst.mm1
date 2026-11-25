@@ -1,0 +1,61 @@
+-- Actual first K application with a genuine finite typeK metadata atom.
+import "MM0ApplicativeIdentity.mm1";
+do ((register-eqd 'mm0OriginalK) 'mm0OriginalKeqd);
+do ((register-eqd 'mm0OriginalKType) 'mm0OriginalKTypeeqd);
+@_ def mm0ACKFamily (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) $;
+@_ def mm0ACKFamilyType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsU (max 1 (max (suc a) (max (suc b) a)))) $;
+@_ def mm0ACKFamilyCode (a b: nat): nat = $ mm0ACAtom (mm0ACKFamily a b) (mm0ACKFamilyType a b) $;
+@_ def mm0ACKHeadCode (a b: nat): nat = $ mm0ACAtom (mm0OriginalK a b) (mm0OriginalKType a b) $;
+@_ def mm0ACKFirst (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) (max (suc b) a))) (mm0ACUniverse a) (mm0ACKFamilyCode a b) (mm0ACKHeadCode a b) d $;
+pub theorem mm0ACKFamilyAxiom (a b: nat):
+ $ mm0Ax (mm0ACKFamily a b) (mm0ACKFamilyType a b) $ =
+ '(mm0AxTypeK @ mm0FormLamConstructor @ mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid);
+pub theorem mm0ACKHeadAxiom (a b: nat):
+ $ mm0Ax (mm0OriginalK a b) (mm0OriginalKType a b) $ =
+ '(mm0AxCoreK @ mm0FormLamConstructor @ mm0FormLamConstructor @ mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ACKFamilyFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACKFamilyCode a b) $ = '(mm0ACAtomConstructor mm0ACKFamilyAxiom);
+pub theorem mm0ACKHeadFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACKHeadCode a b) $ = '(mm0ACAtomConstructor mm0ACKHeadAxiom);
+pub theorem mm0ACKFamilyScoped (n a b: nat):
+ $ ptsScoped n (mm0ACKFamily a b) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness @ ptsScopedProduct ptsScopeUniverseWitness @ ptsScopedProduct
+    (ptsScopeVariableWitness @ mm0NumericLTS mm0NumericLT0) @ ptsScopedProduct
+    (ptsScopeVariableWitness @ mm0NumericLTS mm0NumericLT0) (ptsScopeVariableWitness @ mm0NumericLTS @ mm0NumericLTS @ mm0NumericLTS mm0NumericLT0));
+pub theorem mm0ACKFamilyLift (a b: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACKFamilyCode a b)) (mm0ACKFamily a b) $ =
+ '(mpbir (ptsLiftedeq eqid mm0ACAtomSubject eqid) @ ptsClosedLiftIdentity mm0ACKFamilyScoped);
+theorem acKFamilyBeta (a b: nat):
+ $ ptsPath (ptsApp (mm0ACKFamily a b) (ptsV 0)) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) $ =
+ '(ptsPathBeta @ ptsSubPiCertified ptsSubUniverse (ptsLiftHigh le01) @ ptsSubPiCertified ptsSubZero (ptsLiftHigh le01) @ ptsSubPiCertified (ptsSubLow @ mm0NumericLTS mm0NumericLT0) (ptsLiftHigh le01) ptsSubZero);
+theorem acKHeadGuard (n a b: nat):
+ $ ptsEquivalentAt n (mm0OriginalKType a b)
+    (ptsPi (ptsU a) (ptsApp (mm0ACKFamily a b) (ptsV 0))) $ =
+ '(ptsEquivalentAtSym @ ptsProductFamilyConversion ptsScopeUniverseWitness @
+   ptsPathOriginalEquality
+    (ptsScopedApplication mm0ACKFamilyScoped (ptsScopeVariableWitness mm0NumericLT0)) acKFamilyBeta);
+pub theorem mm0ACKFirstGuards (G a b d: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACKFamily a b)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACKFamilyCode a b))
+    (mm0ACClassifier (mm0ACKHeadCode a b)) (mm0ACClassifier d) 0 (max 1 (max (suc a) (max (suc b) a))) $ =
+ '(iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid)
+        (ptsEquivalentAtRefl ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid))
+        (ptsEquivalentAtRefl @ ptsScopedProduct ptsScopeUniverseWitness ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid)) acKHeadGuard)
+    (bi2i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject));
+pub theorem mm0ACKFirstFormed (G a b d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+    mm0ACFormed G (mm0ACKFirst a b d) $ =
+ '(exp @ mpd (a1i mm0ACKFamilyLift) @ mpd (syl mm0ACKFirstGuards anr) @
+   mpd anl (a1i @ mm0ACApplicationConstructor mm0ACUniverseConstructor mm0ACKFamilyFormed mm0ACKHeadFormed));
+pub theorem mm0ACKFirstSubject (a b d: nat):
+ $ mm0ACSubject (mm0ACKFirst a b d) = ptsApp (mm0OriginalK a b) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACKFirstClassifier (a b d: nat):
+ $ mm0ACClassifier (mm0ACKFirst a b d) = ptsApp (mm0ACKFamily a b) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationClassifier (ptsAppeq mm0ACAtomSubject eqid));

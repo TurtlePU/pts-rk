@@ -1,0 +1,79 @@
+-- Literal dependent application under one abstraction.
+-- The function/domain/codomain abstractions are explicit proper inputs;
+-- this local constructor is not the full abstraction/deduction theorem.
+import "MM0ContextualSubstitutionAssembly.mm1";
+
+@_ def mm0AbstractApplicationInputs (H a b c A B B1 C C1 C2 f x: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H B (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H C (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 B B1 /\ (ptsLifted 0 C C1 /\ (ptsLifted 0 C1 C2))))))) $;
+
+@_ def mm0AbstractApplicationFrame (H a b c A B B1 C C1 C2 f x F1 G1: nat): wff =
+ $ mm0AbstractApplicationInputs H a b c A B B1 C C1 C2 f x /\ (ptsLifted 0 (ptsLam A f) F1 /\ ptsLifted 0 (ptsLam A x) G1) $;
+
+theorem appInput0 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H A (ptsU a) $ =
+ '(syl anl anl);
+
+theorem appInput1 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H B (ptsPi A (ptsU b)) $ =
+ '(syl (syl anl anr) anl);
+
+theorem appInput2 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H C (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $ =
+ '(syl (syl (syl anl anr) anr) anl);
+
+theorem appInput3 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anl);
+
+theorem appInput4 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H (ptsLam A x) (ptsPi A (ptsApp B1 (ptsV 0))) $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl);
+
+theorem appInput5 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> ptsLifted 0 B B1 $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anl);
+
+theorem appInput6 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> ptsLifted 0 C C1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anl);
+
+theorem appInput7 (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anl);
+
+theorem appFunctionBeta (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Red (ptsApp F1 (ptsV 0)) f $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped appInput3) anrl);
+
+theorem appArgumentBeta (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Red (ptsApp G1 (ptsV 0)) x $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped appInput4) anrr);
+
+theorem appAssembled (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd anrr (mpd anrl (mpd appInput7 (mpd appInput6 (mpd appInput5 (mpd appInput4 (mpd appInput3 (mpd appInput2 (sylc mm0ContextualSubstitutionAssembly appInput0 appInput1)))))))));
+
+theorem appTermReduced (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(sylc mm0ContextSubjectConstructor appAssembled (sylc mm0RedLam (a1i mm0RedRefl) (sylc mm0RedApp appFunctionBeta appArgumentBeta)));
+
+theorem appFrameResult (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationFrame H a b c A B B1 C C1 C2 f x F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $ =
+ '(sylc mm0ContextTypeConstructor appTermReduced (sylc mm0RedPi (a1i mm0RedRefl) (sylc mm0RedApp (a1i mm0RedRefl) appArgumentBeta)));
+
+theorem appAuxResult (H a b c A B B1 C C1 C2 f x F1 G1: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 C C1 C2 f x -> ptsLifted 0 (ptsLam A f) F1 -> ptsLifted 0 (ptsLam A x) G1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $ =
+ '(exp @ exp @ syl appFrameResult (iand anll (iand anlr anr)));
+theorem appAuxF1 (H a b c A B B1 C C1 C2 f x F1: nat) {.G1: nat}:
+ $ mm0AbstractApplicationInputs H a b c A B B1 C C1 C2 f x -> ptsLifted 0 (ptsLam A f) F1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped @ syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl)
+   (!! eexd G1 @ imp appAuxResult));
+theorem appInputResult (H a b c A B B1 C C1 C2 f x: nat) {.F1: nat}:
+ $ mm0AbstractApplicationInputs H a b c A B B1 C C1 C2 f x -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr))
+   (!! eexd F1 appAuxF1));
+
+pub theorem mm0ContextualApplicationFromAbstractedFamilies (H a b c A B B1 C C1 C2 f x: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H B (ptsPi A (ptsU b)) -> mm0Contextual 1 H C (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A (ptsApp B1 (ptsV 0))) -> ptsLifted 0 B B1 -> ptsLifted 0 C C1 -> ptsLifted 0 C1 C2 ->
+   mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $ =
+ '(exp (exp (exp (exp (exp (exp (exp (syl appInputResult (iand (syl (syl (syl (syl (syl (syl (syl id anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl anr anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))))))))))))));

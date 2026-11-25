@@ -1,42 +1,30 @@
 \documentclass[preamble=combinatory-preamble.tex]{markdown}
 title: A combinatory formulation of PTS-rk
-date: October 24, 2026
+date: October 30, 2026
 
 :::Abstract
-PTS-rk admits a complete Hilbert presentation by finitely many numerically
-indexed axiom schemes, by the supersorted-system theorem of Bunder and
-Dekkers. A finite basis of fixed closed typed combinators is nevertheless
-impossible: application cannot increase the rank of its function's type.
-We give a rank-typed SK interface, an explicit Hilbert catalogue and a
-first-order algebraic presentation using quotient
-inductive-inductive-recursive syntax. Checked soundness and extraction
-are distinguished from the remaining formal completeness and adequacy
-proofs. All expansions retain the original annotations and use beta
-conversion only. The simply typed surface has canonical SK outputs for
-native beta equality, a quotient isomorphism and typed normalizing application.
-A normal-form algebra covers original dependent typing, with normalized
-substitution and computed types; a structural checker decides the original
-typing judgment in well-formed contexts. These results are not yet an
-equivalence with the combinatory QIIRT.
-Elementary bounds control native normalization and every
-intermediate term; fixing the input's universe labels gives finite syntax
-carriers and a total, typed Agda apply-and-normalize function.
-Independent certificate checking gives contextual soundness in graded finite
-carriers and external exclusion of a closed proof of Void.
-Finite Church encodings give explicit rank-bounded code-to-code
-reduction programs, separated from the proposed internal consistency proof.
-A ground-query Horn reduction with explicit Void denials excludes
-contradictory models. Finite ground fragments have exact, computable
-models; signed completion reflects all formulas in their finite atom
-language. Quantified MM0 fragments have a complete fixed-domain constructor
-search and proof-producing finite satisfaction certificates. The literal
-MM0 theory agrees with the independent catalogue; all size/depth-guarded
-schemas have finite models with empty Void. Each fixed finite fragment has
-an independent Church proof encoding and an internal soundness function
-for internally quantified queries and arbitrary proof inhabitants, with proof-type rank at most three and
-soundness-function type rank at most four. One finite,
-ungraded carrier cannot, however, support all original PTS typings and
-conversion while keeping Void empty.
+PTS-rk admits a complete Hilbert presentation by 61 numerically indexed
+axiom schemes, but no finite basis of fixed closed typed combinators.
+We give a rank-typed SK interface, an explicit catalogue with checked Agda
+soundness and closed completeness, an MM0 proof of the closed original/Hilbert
+correspondence, and a first-order QIIRT presentation.
+A direct binder-free evaluator computes canonical subjects, types and ranks,
+with original typing, beta completeness and proof-independent public values.
+Original annotated terms and contexts admit canonical quotation. A complete
+safe interpretation now validates the stronger QIIRT's constructors, computed
+classifiers and quotient paths in the original native model. Its concrete
+readout derives original typing of represented programs and a faithful
+four-sort displayed correspondence. A ranked Church certificate family
+realizes constructors and equations with typed lawful-handler elimination.
+The normal model has cumulative finite restrictions with coherent inclusions,
+all-input coverage and input-dependent application grades. Exact finite
+enumerations yield typed Church application and fibrewise native extraction.
+Guarded finite Horn models exclude Void and reflect
+their selected fragments; internal soundness accepts arbitrary inhabitants
+of independent Church proof encodings. These fixed-fragment results do not
+yet constitute a budget-polymorphic interpreter or internal consistency
+proof. All native expansions retain annotations and use beta conversion
+only.
 :::
 
 # Introduction and goals {#sec-introduction}
@@ -108,17 +96,15 @@ functions, contexts, or a codomain in an extended context. Merely returning
 combinators after normalization through native binders does not yet meet
 the direct binder-free algorithmic goal.
 
-**Development order.** First fix the common interfaces, resource indices
-and encoding contracts, then complete the natural-model and Hilbert/MM0
-correspondences. Test closed definitional computation in a small dependent
-normal-first prototype before consolidating the second source. Next derive
-the bounded hierarchy, Church compilation and native extraction; use these
-to internalize bounded soundness and indexed interpretation/CPS. Finally
-address the separate all-budget consistency obligation. Each stage requires
-safe Agda checking and the stated adequacy proofs, not only computational
-examples. The detailed milestones and acceptance criteria are recorded in
-[the second-paper plan](SECOND-PAPER-PLAN.md). Existing proofs below are
-reusable components; new construction is deferred until this plan is resumed.
+**Organization and status.** The natural-model, normal-first and bounded
+interfaces share the original typing/equality contract and explicit adequacy
+maps. The closed Hilbert/MM0 correspondence is established. Goal 5 has
+fixed-fragment internal reflection and external all-source resource bounds;
+one native proof covering the admitted domain remains open. The current
+construction and its remaining obligations are collected in
+Section <#sec-direct-consistency>. Indexed self-interpretation is a separate
+direction. The [second-paper plan](SECOND-PAPER-PLAN.md) records the full
+acceptance criteria and encoding contracts.
 
 ## The calculus and its logical reading {#sec-calculus}
 
@@ -440,13 +426,13 @@ Here $E$ expands catalogue atoms and preserves application.
 The atom-typing premise belongs to the metatheorem, not the definition of a
 Hilbert derivation. Extraction retains a code through both reduction rules;
 its expansion recovers the subject by forward beta reduction, not merely
-conversion. For the literal 65-shape catalogue below,
+conversion. For the literal catalogue below,
 atom typing is discharged: soundness and extraction hold without an
 additional premise. %proof{rocq-local:CatalogueEconomy.v}
 The extracted code represents a proof through the original typing of
 $E(c)$; types still use original annotated syntax.
 
-## The literal catalogue and its completeness boundary {#sec-catalogue}
+## The literal catalogue and closed completeness {#sec-catalogue}
 
 A literal catalogue can be described by the four core schemes, their types,
 and finite prefixes of their parameter telescopes. The types of the core
@@ -492,326 +478,396 @@ $$
 
 Removing it leaves 65 shapes and exactly the same Hilbert judgments.
 %proof{rocq-local:CatalogueEconomy.v}
-The remaining $P_4,P_5$ also have independently typed representations in
-the four-family core, with forward beta recovery.
+Two more shapes are derivable. Put
+$$
+D_{a,c}=K_{0,0}\,U_0\,U_a\,U_c.
+$$
+Then $D_{a,c}:\Pi A:U_a.U_0$ reduces to $P_4(a,c)=\lambda A:U_a.U_c$,
+and $P_{0,0}\,U_a\,D_{a,c}:U_1$ reduces to
+$P_5(a,c)=\Pi A:U_a.U_c$.
 %proof{rocq-local:ProductCatalogue.v}
+Two constant-tail wrappers are also derivable: $K_{14}$ uses
+$K_{1,0}(\Pi B:U_b.U_0)U_a(P_4(b,c))$, and $K_{12}$ uses
+$P_{0,1}U_a(K_{13}(a,b,c))$. Their original types and forward beta laws
+justify both removals. Thus **61 shapes suffice**: 9 product, 7 identity, 15 constant and 30
+substitution shapes. The compact system derives every omitted atom and has
+exactly the same Hilbert judgments as the 65- and 66-shape systems, with
+original typing soundness and applicative proof extraction. The older
+catalogues remain reference interfaces; 61 is an upper bound, not a
+minimality claim.
+%proof{rocq-local:CatalogueCompact.v}
 
 :::Corollary[Completeness of the literal catalogue]
-The 65-shape Hilbert system derives exactly the closed judgments of
-original PTS-rk. This mathematical result uses [1]; its completeness
-direction is not yet a Rocq theorem.
+The 61-shape Hilbert system derives exactly the closed judgments of
+original PTS-rk. The same holds for the reference 66-shape system.
+The equivalence is checked in Agda for the original six-rule typing
+judgment, with the identical annotated subject and classifier.
 :::
+%proof{agda-local:NativeLiteralCompleteness.agda}
 
-To prove it, first retain all 66 templates. A declared type is a universe,
-a core type, or a pure-product prefix ending in a universe. Freshening a
-repeated sort occurrence in operation (1) therefore only renames an
-independent domain slot or frees the final slot; the table contains every
-well-typed instance. Operation (2) increments $e$, and all exposures are
-present. The original functional sort rules fix each declared type.
-Thus the 66 templates contain the schematic catalogue of Definition 7.3;
-Theorem 9.4 supplies completeness by inclusion. Soundness supplies the
-reverse implication, and the checked 65/66 equivalence removes $K_{13}$.
-The symbolic template-inclusion step is not formalized in Rocq.
+The proof first compiles a closed original judgment $M:A$ into an originally
+typed applicative program reducing forward to the exact annotated $M$, and
+a separate such program for $A$.
+%proof{agda-local:CombinatoryOriginalForwardTyping.agda}
+The compiler uses a larger stage alphabet. Each stage is replaced by a
+literal-catalogue program with independently proved original typing and a
+forward reduction to that stage. Full stages and sort tails match catalogue
+entries; explicit arrow and dependent-family programs cover all 42
+domain-prefix positions, for arbitrary rank parameters.
+%proof{agda-local:NativeLiteralDomains.agda}
 
-The formalized support includes contextual start and empty-context
-equivalence, %proof{rocq-local:ContextualHilbert.v}
-internal substitution, %proof{rocq-local:ContextualSubstitution.v}
-classification of the seven variable/application-ended heads,
-%proof{rocq-local:CatalogueShapes.v}
-literal product-exposure compatibility and beta simulation,
-%proof{rocq-local:ProductExposure.v}
-$I,K,S$ abstraction and product assembly given the required family
-derivations, %proof{rocq-local:HilbertAbstraction.v}
-and the local type-preserving six-to-three $S$ contraction with shared
-premises. %proof{rocq-local:HilbertReplay.v}
-General chain shortening with a sharing-aware measure, internal type
-correctness and unconditional deduction admissibility remain unformalized.
-The badges certify the supporting results, not the completeness direction.
+The final six positions require care: unrestricted canonical expansion can
+reintroduce the atom being replaced. Their canonical programs are proved to
+contain no $S$-domain atom of index 5, including in annotation children.
+Replacing only the earlier stages therefore gives the required six literal
+programs without a recursive assumption.
+%proof{agda-local:NativeLiteralSFifthDomains.agda}
 
-## A Metamath Zero specification {#sec-mmzero}
+Structural induction on the resulting literal programs recovers Hilbert
+derivations using original typing inversion, uniqueness and confluence.
+Forward reduction then recovers the original $M:A$; the checked economy
+translation yields the 61-shape result. This construction uses only the six
+closed Hilbert rules: native typing is a proved soundness property, never
+an additional inference rule.
+%proof{agda-local:NativeApplicativeHilbert.agda}
+The Agda target has exact subject/classifier table agreement with the Rocq
+catalogue.
+%proof{agda-local:NativeLiteralCatalogue.agda}
+Here derivability means propositional existence of a derivation. The theorem
+does not expose an untruncated program extractor from an arbitrary native
+typing proof. The independent arithmetic MM0 correspondence and its native
+encoding agreement are established below.
 
-This Hilbert calculus has a first-order specification in Metamath Zero
-(MM0) [6].
-The accompanying [CombinatoryPTS-rk.mm0](CombinatoryPTS-rk.mm0) uses strict
-sorts for natural-number indices, raw de Bruijn terms, finite ranked
-telescopes and provable statements. Lambda annotations remain part of the
-term syntax; beta reduction retains capture-avoiding substitution.
-Auxiliary Horn rules compute ranks, shifts, substitutions and reductions.
-The graph `form e L D E M T` folds a ranked telescope `L` over a body/type
-pair `D:E`, exposing `e` initial lambdas and leaving products afterwards.
-Only fixed axiom rows feed Hilbert typing: they generate the 11 product,
-7 identity, 17 constant and 30 substitution shapes, without an opaque
-catalogue lookup or original-typing oracle.
+An independent paper argument uses Bunder--Dekkers [1, Definition 7.3 and
+Theorem 9.4]: the 66 templates contain the generated schematic catalogue,
+since freshening renames independent domain/final slots and exposure
+increments $e$. Rocq checks all-index fresh-sort closure
+%proof{rocq-local:CatalogueFreshening.v}
+and applicative reflection. %proof{rocq-local:HilbertApplicativeTyping.v}
+Its direct contextual development also supplies empty-context equivalence,
+%proof{rocq-local:ContextualHilbert.v}
+substitution, %proof{rocq-local:ContextualSubstitution.v}
+typed $I,K,S$ abstraction and product assembly,
+%proof{rocq-local:HilbertAbstraction.v}
+and dependent-family construction. %proof{rocq-local:HilbertFamily.v}
+Product exposure and correctness of types in that system are proved using
+original normalization as an external well-founded measure.
+%proof{rocq-local:HilbertProductGeneration.v}
+%proof{rocq-local:HilbertRegularity.v}
 
-Its Hilbert inference layer is the following literal source excerpt:
+## Metamath Zero: reference and compact theory {#sec-mmzero}
+
+The [MM0 reference theory](CombinatoryPTS-rk.mm0) [6] specifies natural
+indices, annotated de Bruijn terms and ranked telescopes. Horn rules compute
+ranks, capture-avoiding substitution and beta reduction. Its `form` relation
+folds a telescope over a body/type pair, choosing an initial lambda prefix;
+fixed catalogue rows supply the Hilbert atoms. The inference layer is:
 
 %CombinatoryHilbertListing{}
 
-Here an MM0 `axiom` declares a rule of this specified logical system;
-the arrow between dollar-delimited statements separates premises from
-conclusion. It is not a new assumption in the Rocq development. Read the
-rules by their least syntactic derivability relation, not as a claim that
-every first-order model has only the intended numbers or terms. Only the
-fixed closed templates and universe terms initialize Hilbert typing;
-application, conversion and reduction then preserve closedness.
-In `h_convert`, `C` is a common beta reduct of the two types; original
-confluence identifies this condition with beta conversion.
-An MM0 proof certifies such a derivation, while the PTS subject is the proof
-object it types. The specification and
-[ten example derivations](../../docs/direct-r-handoff/verification/combinatory-mm0-2026-10-22/CombinatoryPTS-rk-examples.mm1),
-including capture-avoiding substitution, pass the MM0 elaborator and
-reference checker.
-These checks do not establish the general Rocq correspondence or source
-completeness.
-The full source is included in Appendix <#app-mmzero>, directly from the
-same file; it is longer than one page.
+An MM0 `axiom` specifies a rule of this object theory. The intended proof
+relation is its least syntactic derivability relation; the statements do not
+assume a native typing oracle. In `h_convert`, the shared reduct `C` witnesses
+beta conversion, justified by original confluence.
+
+The compact theory removes `sortP1`, `sortK2p` and `sortK2l`: **52 rules
+instead of 55**, presenting the 61-shape catalogue. The accompanying
+[MM1 proofs](CombinatoryPTS-rk-compact.mm1) derive $P_4,P_5,K_{12},K_{14}$
+for arbitrary indices using the programs above. Both the elaborator and the
+independent MM0 checker validate their typings and reductions. A reproducible
+script generates this smaller view from the reference file, avoiding two
+copies of the computational rules.
+
+Rocq proves equivalence of the two theories' Hilbert judgments for arbitrary
+raw term/type codes and exact correspondence of the compact theory with the
+61-shape catalogue. The atom predicate itself has fewer derivations: the
+omitted atoms are recovered as Hilbert proofs.
+%proof{rocq-local:MM0Compact.v}
+This establishes correspondence between the two Hilbert presentations.
+The reference source remains available for finite-model clients in
+Appendix <#app-mmzero>.
+
+A separate [MM0 metatheory](mm0/DerivationTrace.mm1) proves induction over
+numerical proof traces and derivation translation from local rule
+simulations. Its [original typing calculus](mm0/PTSOriginal.mm1) encodes all
+six rules independently, with annotated syntax, binder-aware substitution,
+context lookup and scoped beta conversion. Constructor laws and inverse
+reconstruction apply to arbitrary accepted certificates. The literal
+reduction, telescope, catalogue and six Hilbert-rule graphs are also encoded;
+[compact/reference equivalence](mm0/MM0CompactCorrespondence.mm1) holds for
+arbitrary accepted certificates, by actual derivation induction.
+The [closed correspondence theorem](mm0/MM0OriginalCompleteness.mm1) proves,
+for every pair of numerical codes $M,A$,
+$$
+  \mathsf{ptsOriginalTyped}(0,M,A)
+  \;\Longleftrightarrow\;
+  \mathsf{mm0Hilbert}(c,M,A),\qquad c\in\{0,1\},
+$$
+where $c=0$ is the reference theory and $c=1$ its compact form. The proof
+constructs independent represented subject and classifier trees from each
+original derivation, then compiles them into finite applicative codes.
+A code stores actual domain and family programs alongside function and
+argument. Classifier programs are constructed structurally. Their use as
+domain metadata makes the finite $S$ construction independent of the 42
+Agda domain replacements. Bracket abstraction and source compilation recurse
+on the original finite traces. One derived $K_{13}$ compiler schema expands to
+its proved literal52 derivation; it adds no Hilbert axiom.
+
+The arithmetic predicates use the original annotated syntax and exactly its
+six typing rules. Rocq proves that their standard-natural-number interpretation
+agrees with original native typing, reconstructing the context, subject and
+type from arbitrary accepted codes. This includes exact numerical scoping,
+lifting, substitution, lookup and scoped conversion traces.
+%proof{rocq-local:MM0ArithmeticTyping.v}
+This adapter is separate from the MM0 proof checker: the correspondence does
+not assert a verified MM0 parser in Rocq or extraction of arithmetic proofs
+from arbitrary Rocq propositions.
+
+The [reproducible check](mm0/check-correspondence.sh) uses the pinned
+Peano-arithmetic/classical-logic foundation and independent mm0-c verification,
+with no project axiom added. Its metatheory also proves weakening,
+substitution, scoped Church--Rosser, subject preservation and typing uniqueness.
+These are arithmetic metatheorems; they do not construct an internal PTS
+consistency proof.
 
 # A first-order algebraic presentation as QIIRT {#sec-qiirt}
 
-A generalized algebraic theory (GAT) specifies dependent sorts, operations
-and equations; its initial algebra is syntax modulo those equations [3, 4].
-Here we present a contextual dependent SK signature with a product former,
-separately from the full Hilbert catalogue.
-The natural-model presentation [5] keeps the context as an index and computes
-each term's type recursively. The result is a quotient
-inductive-inductive-recursive type (QIIRT): its sorts, paths and typing
-function are defined together. The following excerpts come directly from
-the checked Cubical Agda source, [Combinatory.agda](agda/Combinatory.agda).
+A generalized algebraic theory specifies dependent sorts, operations and
+equations; its initial algebra is syntax modulo those equations [3, 4].
+For PTS-rk, the natural-model formulation [5] defines contexts, substitutions,
+ranked types, terms and computed typing simultaneously. This is a quotient
+inductive-inductive-recursive type (QIIRT). Its binder-free signature has
+dependent $S,K,P$ families and four retained Hilbert schemes described below.
+Its closed typed readouts have literal Hilbert derivations by
+Section <#sec-catalogue>.
+
+The checked Cubical Agda source begins as follows:
 
 %begin{minipage}{\linewidth}
 %CombinatoryAgdaListing{agda-signature}
 %end{minipage}
 
-Here $\operatorname{Ty}(\Gamma,r)$ represents types classified by $U_r$.
-Thus $\operatorname{RankedTy}\Gamma=\sum_r\operatorname{Ty}(\Gamma,r)$
-retains the sort of the type, and the fibre
+$\operatorname{Sub}(\Gamma,\Delta)$ assigns terms in $\Gamma$ to the variables
+of $\Delta$, and $\operatorname{Ty}(\Gamma,r)$ consists of types classified
+by $U_r$. Computed typing retains both rank and type:
+$\operatorname{RankedTy}\Gamma=\sum_r\operatorname{Ty}(\Gamma,r)$.
+The intrinsic fibre at $A:\operatorname{Ty}(\Gamma,r)$ is
 
 $$
 \operatorname{TmAt}(\Gamma,r,A)
- =\sum_{t:\operatorname{Tm}\Gamma}(\operatorname{tyOf}t=(r,A))
+ =\sum_{t:\operatorname{Tm}\Gamma}(\operatorname{tyOf}t=(r,A)).
 $$
 
-recovers terms at a specified type. Equality constraints serve in place of
-a type index: this is the Ford transformation, not untyped syntax.
+Using an equality guard instead of a type index is the Ford transformation;
+it does not make the syntax untyped.
 
-## Operations and equations
+## Operations, equations and derived guards
 
-The context operations are empty context and extension
-$\Gamma\mathbin{\triangleright}A$. Substitutions have identity, composition,
-the unique substitution to the empty context, guarded pairing, and
-projections. Write their actions as $A[\sigma]$ and $t[\sigma]$.
-In addition to the category laws, impose
+Contexts have an empty context and extension $\Gamma\triangleright A$.
+Substitutions have identity, composition, a terminal map, projections and
+pairing $(\sigma,t)$, guarded by $\operatorname{tyOf}t=(r,A[\sigma])$.
+Besides category laws, the signature imposes
 
 $$
 \begin{gathered}
-A[\mathrm{id}]=A,\qquad
-A[\sigma][\nu]=A[\sigma\circ\nu],\\
-t[\mathrm{id}]=t,\qquad
-t[\sigma][\nu]=t[\sigma\circ\nu],\\
+A[\mathrm{id}]=A,\quad A[\sigma][\nu]=A[\sigma\circ\nu],\qquad
+t[\mathrm{id}]=t,\quad t[\sigma][\nu]=t[\sigma\circ\nu],\\
 \operatorname{fst}(\sigma,t)=\sigma,\quad
 \operatorname{snd}(\sigma,t)=t,\quad
-(\operatorname{fst}\sigma,\operatorname{snd}\sigma)=\sigma,\\
+(\operatorname{fst}\sigma,\operatorname{snd}\sigma)=\sigma,\qquad
 (\sigma,t)\circ\nu=(\sigma\circ\nu,t[\nu]).
 \end{gathered}
 $$
 
-Pairing requires $\operatorname{tyOf}t=(r,A[\sigma])$.
-The singleton $\langle t\rangle=(\mathrm{id},t)$ uses the type-identity
-path; lifting a substitution through a binder uses the type-composition
-path. These structural guards are proved in the source.
-Comprehension eta is a law of substitutions, not function eta.
+Singleton substitution $\langle t\rangle=(\mathrm{id},t)$ and lifting
+$\sigma\uparrow_A$ have derived typing guards. Comprehension eta is a
+substitution law, not function eta.
 
 The logical operations are universe types $U_i:\operatorname{Ty}(\Gamma,0)$,
-universe terms $\mathrm{univ}_i:\operatorname{Tm}\Gamma$, guarded decoding
-$\mathrm{El}_r$, dependent products and application. Their types satisfy
+universe terms, guarded decoding, dependent products and application:
 
 $$
 \begin{gathered}
 \operatorname{tyOf}(\mathrm{univ}_i)=(0,U_0),\qquad
 \mathrm{El}_0(\mathrm{univ}_i)=U_i,\\
-\frac{A:\operatorname{Ty}(\Gamma,a)\quad
- B:\operatorname{Ty}(\Gamma\triangleright A,b)}
- {\Pi A B:\operatorname{Ty}(\Gamma,\max(a+1,b))}.
+A:\operatorname{Ty}(\Gamma,a),\quad
+B:\operatorname{Ty}(\Gamma\triangleright A,b)
+\quad\Longrightarrow\quad
+\Pi A B:\operatorname{Ty}(\Gamma,\max(a+1,b)).
 \end{gathered}
 $$
 
-A codomain is syntax in an extended context, not a meta-function on terms.
-Application is exported with the usual argument-type guard:
+A codomain is syntax in an extended context, not a meta-function. Application
+uses the ordinary input-type guard:
 
 %CombinatoryAgdaListing{agda-application}
 
-The primitive guard uses $A[\mathrm{id}]$ to keep recursive definitions
-strictly positive; the displayed wrapper derives it from the identity law.
-Substitution is natural for universes, decoding and products, with
+The primitive constructor uses $A[\mathrm{id}]$ for strict positivity;
+the wrapper derives that guard from the identity law. All operations commute
+with substitution, in particular
 $(\Pi A B)[\sigma]=\Pi(A[\sigma])(B[\sigma\uparrow_A])$.
-The closed atoms are $S_{a,b,c},K_{a,b}$ and $P_{a,b}$, with the dependent
-telescopes of Section <#sec-core>. Typed application spines fix the saturation
-arities of the guarded $S,K$ laws. Identity is not an additional atom.
-The derived `skk-computes` law composes the $S$ and $K$ laws for certified
-instantiation spines; constructing every needed closed polymorphic
-instantiation remains a coverage obligation. The $P$ law is
-$\mathrm{El}_{r(a,b)}(P_{a,b}AB)=\Pi x:\mathrm{El}_a(A).\mathrm{El}_b(Bx)$,
-with the displayed applications and decodings well typed.
-There is no abstraction constructor, function eta or unrestricted quotation
-$\operatorname{Ty}(\Gamma,r)\to\operatorname{TmAt}(\Gamma,0,U_r)$.
+The closed $S,K,P$ atoms have the telescopes of Section <#sec-core>.
+Their saturated equations are guarded by the types of their endpoints;
+the product equation is
 
-For a term path $L=R$, recursion must also supply a path between its types.
-The guarded path constructors therefore carry
-$e:\operatorname{tyOf}L=\operatorname{tyOf}R$, with recursive clause
+$$
+\mathrm{El}_{r(a,b)}(P_{a,b}AB)
+ =\Pi x:\mathrm{El}_a(A).\mathrm{El}_b(Bx).
+$$
+
+For a generating term path $L=R$, the constructor carries
+$e:\operatorname{tyOf}L=\operatorname{tyOf}R$ and sets
 $\operatorname{tyOf}(\mathrm{law}\ e\ i)=e(i)$.
-Only the specified laws generate paths, not arbitrary pairs of equally
-typed terms. All four sorts are sets: the term-truncation coherence guard
-is derived from the sethood of $\operatorname{RankedTy}\Gamma$.
-Structural contraction already follows from comprehension:
-in $\Gamma\triangleright A$, the substitution
-$(\mathrm{id},q_A)$ maps into
-$\Gamma\triangleright A\triangleright A[p]$. Substituting along it shares
-one variable. This is distinct from compiling every dependent term into
-closed $S,K$ atoms; ordinary contextual application itself permits
-shared variables.
+Only the specified equations generate paths. All sorts are sets;
+ranked-type sethood supplies the term-truncation guard. There is no
+abstraction constructor, function eta or unrestricted quotation of types
+as universe inhabitants. Structural contraction follows from pairing and
+is distinct from compiling arbitrary dependent syntax to closed atoms.
 
-This gives executable, intrinsically typed quotient syntax. The source
-derives the structural guards; general admissibility of the logical
-equations' coherence guards, interpretation in original annotated PTS-rk,
-equality reflection and dependent combinatory completeness remain separate
-obligations.
+The structural guards and all seven $S$ annotation guards are constructed,
+with independence from their witnesses.
+%proof{agda-local:SCanonical.agda}
+Canonical reindexing of application certificates preserves the computed
+result type, and extends to dependent annotation paths and finite spines.
+These results do not assume source product injectivity or uniqueness of
+arbitrary alternative application certificates.
+%proof{agda-local:CombinatoryApplication.agda}
+%proof{agda-local:CombinatoryTransport.agda}
 
-## Binder-free normalization and bidirectional checking {#sec-binderfree}
+Ordinarily typed inputs suffice for canonical $K/P$ instantiation and
+their beta endpoint guards.
+%proof{agda-local:CombinatoryLogical.agda}
+Type quotation is proved for universes, decoding, reindexing and products
+with an already compiled family. A shared partial $K$ spine constructs
+constant functions without an inhabitant of the discarded domain, and
+therefore quotes nondependent arrows. Arbitrary dependent family quotation requires the strong extension below.
+%proof{agda-local:CombinatoryTypeCodes.agda}
+%proof{agda-local:CombinatoryConstant.agda}
+Typed evaluation over any dependent telescope is structural: prefix
+projections recover the supplied tuple and pair reconstruction derives each
+application's result type. Opening at fresh variables is a specialization.
+This eliminates a function over a telescope; it does not construct one.
+%proof{agda-local:CombinatoryTelescope.agda}
+For $S$, a substitution into its six-variable telescope $A,B,C,f,g,x$
+supplies the arguments. The dependent naturality square for $Cx(gx)$
+then constructs the full application spine and equality in the typed fibre:
 
-A direct binder-free normalizer is possible without expanding combinators
-to lambda terms. The checked core [BinderFreeCore.agda](agda/BinderFreeCore.agda)
-uses simple types $A::=\iota\mid A\to A$, explicitly instantiated
-$S,K$, application and inert ground labels. This is an independent
-test calculus, not an extension of PTS-rk by ground constants.
-Its normal forms are unsaturated heads with normal arguments:
-$S,Sf,Sfg,K,Kx$, and ground labels. Their typing is
-intrinsic. Since types do not depend on terms, ordinary indexed induction
-suffices; induction--recursion adds no benefit here.
+%CombinatoryAgdaListing{agda-apply-s}
+%proof{agda-local:CombinatorySLogical.agda}
 
-Normalizing application contracts a head when its last argument arrives.
-Termination is proved by a computability family, recursive on simple types:
+The fixed $I_1,I_6,I_7,P_3$ source schemes have original native typings
+and forward reductions; ordinary typing derives their application guards.
+%proof{agda-local:NativeCatalogueAtoms.agda}
+%proof{agda-local:CombinatoryCatalogueLogical.agda}
+Annotated trees store domain and family children. The five-argument $S$
+prefix is typed without a final argument.
+%proof{agda-local:AnnotatedCombinatorySource.agda}
+%proof{agda-local:CombinatorySBracket.agda}
+A finite table supplies classifiers and partial exposures, with original
+typings and tuple beta laws.
+%proof{agda-local:NativeCatalogueTelescope.agda}
+Prefix typing, naturality and exact annotated realization are derived by
+induction on arguments, for original and auxiliary heads alike.
+%proof{agda-local:CombinatoryHeadTyping.agda}
+%proof{agda-local:CombinatoryCatalogueNaturality.agda}
+%proof{agda-local:CombinatoryPrefixRealization.agda}
+Reannotation recurses on shorter prefixes; bracket compilation is structural,
+and opening recovers the original annotated body.
+%proof{agda-local:CombinatoryAnnotatedBracketProofs.agda}
+%proof{agda-local:CombinatoryAnnotatedOpeningProofs.agda}
+Structural compilation maps every realized enriched body to the exact compiled
+source term, with its dependent product type and uniform beta law.
+%proof{agda-local:CombinatoryAbstraction.agda}
+%proof{agda-local:CombinatoryBracketCorrectness.agda}
+The stronger source adds congruence for literal abstraction images, fixed
+closed-head reconstruction and fixed-rank code reflection. Its representation
+witnesses retain all four annotated application children; an arbitrary beta
+law does not qualify as an image. The compiler now targets this signature,
+and equality of represented bodies gives equality of their compiled functions.
+%proof{agda-local:StrongCombinatory.agda}
+%proof{agda-local:CombinatoryStrongRepresentation.agda}
+Every strong-source value has a literal representation. This derives total
+quotient abstraction and universe coding, including substitution naturality,
+without choosing tree representatives. The complete native fold below now
+proves soundness of every quotient path. A further source law lifts the
+independent finite equality derivation between represented annotated programs,
+with actual endpoint representations and a classifier path. Its native
+interpretation follows from the structural representation proof and original
+beta soundness; it is a new sound quotient law, not a conservativity claim.
+%proof{agda-local:CombinatoryRepresentationGraph.agda}
+%proof{agda-local:CombinatoryQuotientAbstraction.agda}
+%proof{agda-local:CombinatoryQuotientTypeCodes.agda}
+
+## Binder-free normalization and its equality boundary {#sec-binderfree}
+
+For simple types $A::=\iota\mid A\to A$, normal combinator syntax has
+unsaturated heads $S,Sf,Sfg,K,Kx$ and inert ground labels, all with normal
+arguments and intrinsic typing. Normalizing application contracts a head
+when its last argument arrives. Its termination follows from a computability
+family, not from an input certificate:
 
 $$
-\begin{aligned}
-\mathsf{Good}_{\iota}(n)&=1,\\
-\mathsf{Good}_{A\to D}(f)&=
- \prod_{x:\mathsf{Nf}(A)}\bigl(\mathsf{Good}_A(x)\to
- \sum_{y:\mathsf{Nf}(D)}(f\mathbin{\bullet}x\Downarrow y)
- \times\mathsf{Good}_D(y)\bigr).
-\end{aligned}
+\mathsf{Good}_{\iota}(n)=1,\qquad
+\mathsf{Good}_{A\to B}(f)=
+ \prod_{x:\mathsf{Nf}(A)}
+ \left(\mathsf{Good}_A(x)\to
+ \sum_{y:\mathsf{Nf}(B)}
+ (f\mathbin{\bullet}x\Downarrow y)\times\mathsf{Good}_B(y)\right).
 $$
 
-Here $\Downarrow$ is independently generated by the literal combinator
-rules. Structural induction on normal forms constructs `good`; it is
-not an input termination assumption. The same construction yields both
-application and its forward reduction certificate:
+The relation $\Downarrow$ is independently generated by the combinator
+rules; induction constructs computability for every normal form.
 
 %CombinatoryAgdaListing{agda-binderfree-apply}
 
-The full normalizer folds over application trees. Every output is
-irreducible, every intermediate in its certificate retains the input type,
-and a ground normal form is a ground label. These are statements about
-weak combinatory reduction, including reduction in all saved arguments;
-they do not assert termination of every possible reduction sequence or
-transfer the PTS rank/size bounds to this encoding.
+Folding this operation normalizes application trees with typed forward
+reduction certificates and irreducible outputs.
 %proof{agda-local:BinderFreeCore.agda}
-
-The bidirectional interface synthesizes each explicitly typed head, checks
-an application's argument at the synthesized domain, and compares simple
-types structurally. `check-normalize` decides an independently defined
-declarative typing judgment and returns its elaborated normal form.
-Rejection refutes every such typing derivation; successful checking cannot
-be followed by normalization failure. No type-inference oracle or fuel is
-supplied. Inductive equality witnesses implement positive casts so that
-the executable examples compute even in Cubical Agda.
+Bidirectional checking decides an independent declarative simple typing
+judgment and returns the normal form on success.
 %proof{agda-local:BinderFreeBidirectional.agda}
-
-This also integrates with a genuine quotient. Let $\equiv_w$ be the
-equivalence generated by the two combinator rules in application contexts.
-Normalization respects every rule and reflects conversion:
+If $\equiv_w$ is contextual weak combinator conversion, then
 
 $$
-t\equiv_w u\quad\Longleftrightarrow\quad
-\mathsf{nf}(t)=\mathsf{nf}(u).
+t\equiv_w u\quad\Longleftrightarrow\quad\mathsf{nf}(t)=\mathsf{nf}(u).
 $$
 
-Decidable equality of normal forms therefore decides weak conversion.
-The set quotient by $\equiv_w$ is isomorphic to the normal-form family:
-
-%CombinatoryAgdaListing{agda-binderfree-quotient}
-
-The quotient's application uses the same `appNF` as the checker and
-normalizer, with a proof that it represents ordinary application. Thus the
-quotient requires no second normalization algorithm.
+Thus conversion is decidable and its actual set quotient is isomorphic to
+normal forms, with application induced by the same normalizer.
 %proof{agda-local:BinderFreeCoherence.agda}
 %proof{agda-local:BinderFreeEquality.agda}
 %proof{agda-local:BinderFreeQuotient.agda}
 
-**The exact PTS boundary.** This quotient cannot replace the PTS-rk QIIRT:
-at $A=U_0$, the distinct weak normal forms $SKK$ and $SK(SKK)$,
-with the appropriate independent type instances, have the same annotated
-beta-normal expansion $\lambda x:A.x$.
-Conversely, $S(K(SKK))$ has beta-normal expansion
-$\lambda g:A\to A.\lambda x:A.gx$, which is not beta-convertible to
-$SKK$ instantiated at $A\to A$, whose normal expansion is
-$\lambda g:A\to A.g$.
-Both claims, including native typing and the latter non-conversion,
-are checked in [BinderFreeBoundary.agda](agda/BinderFreeBoundary.agda).
-Thus weak normal-form comparison is too discriminating, while adding
-function eta would identify too much. Neither issue is fixed by
-bidirectional typing.
+This equality is too fine for native beta conversion: appropriately typed
+$SKK$ and $SK(SKK)$ are distinct weak normal forms but expand to
+$\lambda x:U_0.x$. Adding eta would identify too much: the expansions
+$\lambda g:A\to A.\lambda x:A.gx$ and $\lambda g:A\to A.g$ remain
+beta-distinct. These are checked counterexamples.
 %proof{agda-local:BinderFreeBoundary.agda}
 
 ## Canonical beta representatives {#sec-canonical-sk}
 
-Write $E$ for annotated SK expansion and $\operatorname{NF}_\beta$ for the
-native normalizer. Every intrinsic SK term has an originally typed
-expansion. The native normalizer computes a sufficient rank from that
-derivation, so `source-beta?` decides beta equality of expansions without
-fuel or a termination assumption. Its reference output retains original
-typing, normality and a bounded forward trace.
+Let $E$ expand SK into annotated native syntax. Native normalization decides
+beta equality of these originally typed expansions.
 %proof{agda-local:SKNativeCanonical.agda}
-
-Canonical SK outputs require retaining the compiler's source fragment.
-`Source Γ A` is intrinsic annotated simple lambda syntax, with a proof of
-original PTS typing after erasure $e$. Capture-avoiding substitution and
-the native greedy passes lift to this syntax; for every budget $d$,
-
-$$
-e(\mathsf{rounds}_{\mathrm{Source}}(d,s))
- =\mathsf{rounds}_{\mathrm{native}}(d,e(s)).
-$$
-
-The source normalizer $n$ uses a syntax-only budget: variables and ground
-labels contribute zero, abstraction keeps its body's budget, and application
-takes the maximum of its children's budgets and its head-redex rank.
-The last contribution is the simple type order of a literal lambda head,
-and zero for other heads. Simple-type annotations are already normal.
-This budget is proved sufficient for the original native rank relation;
-computing it never evaluates typing proofs. On normal source arguments,
-the application budget is exactly that head contribution.
+To return combinators, use intrinsic simple lambda syntax with injective
+erasure, lift the native greedy passes to it, and bracket-compile its normal
+form. Its sufficient rank budget is computed from syntax alone.
 %proof{agda-local:SKSourceRank.agda}
-
-Erasure is injective at each fixed context and simple type, including the
-hidden intermediate types of applications. Thus $e(ns)=\operatorname{NF}_\beta(e(s))$
-and beta-equal erasures yield literally equal normalized sources.
-No parser for arbitrary native terms, or replacement for original typing,
-is assumed.
 %proof{agda-local:SKSource.agda}
 %proof{agda-local:SKSourceEquality.agda}
 %proof{agda-local:SKSourceNormal.agda}
-
-Deterministic bracket compilation $C$ satisfies
-$E(Cs)\longrightarrow_\beta^* e(s)$. Every closed native-normal source
-compiles to an actual irreducible SK normal form. Combining expansion into
-`Source`, its normalizer, and compilation gives the checked operation
-$\kappa(c)=C(n(\mathsf{expandSource}(c)))$:
+Deterministic compilation reduces forward to the annotated source and maps
+closed normal sources to irreducible SK forms.
 %proof{agda-local:SKBracket.agda}
 %proof{agda-local:SKCanonicalNormal.agda}
+An independent strong source equality adds bracket congruence and the two
+fixed atom-reconstruction equations to $K/S$ computation. Native beta
+soundness and the source compile--expand round trip are structural proofs;
+function eta is still excluded.
+%proof{agda-local:SKStrongEquality.agda}
 
-%CombinatoryAgdaListing{agda-sk-canonical}
-
-For codes of the same simple type, the resulting laws are
+Writing $\kappa$ for expansion, normalization and recompilation gives
 
 $$
 E(\kappa c)=_\beta E(c),\qquad
@@ -819,1252 +875,936 @@ E(\kappa c)=_\beta E(c),\qquad
 \kappa c=\kappa d\ \Longleftrightarrow\ E(c)=_\beta E(d).
 $$
 
-Define the stricter family
-$\mathsf{Canonical}(A)=\sum_{c:\mathsf{Code}(A)}(\kappa c=c)$.
-Its members are irreducible SK terms with decidable equality. The actual
-set quotient of SK codes by native beta equality is isomorphic to this
-family, and the isomorphism respects application:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-sk-canonical-apply}
-%end{minipage}
-
-`check-canonical` decides the independent declarative SK typing judgment
-and returns a beta-faithful canonical elaboration. Identity, both identity
-spines, identity application and canonical application compute by `refl`
-in the checked examples; the eta pair remains provably distinct.
+The fixed-point family
+$\mathsf{Canonical}(A)=\sum_{c:\mathsf{Code}(A)}(\kappa c=c)$
+has decidable equality, is isomorphic to the native-beta quotient, and
+supports typed apply-and-normalize.
 %proof{agda-local:SKCanonical.agda}
 %proof{agda-local:SKCanonicalExamples.agda}
 
-**Scope.** Outputs are binder-free, but this reference algorithm uses
-typed lambda syntax internally. Its soundness is native beta equivalence,
-not a forward weak-SK trace from the input. Full PTS integration still
-requires dependent catalogue coverage, compatibility with all QIIRT paths,
-and soundness/completeness against the original six typing rules;
-bidirectional checking alone supplies neither. Requiring
-$E(c)$ itself to be normal is too restrictive because SK expansions have
-administrative beta redexes. Eta expansion is not permitted.
-The algebraic equivalence
-of [12] concerns the extensional simply typed/untyped case; it is not that
-missing beta-only dependent theorem. The compact core shares its normalizer,
-but covers a smaller theory: a reduction in the code needed for the full
-PTS presentation is not yet established.
+%CombinatoryAgdaListing{agda-sk-canonical-apply}
 
-## Direct evaluation and its canonical-image boundary
-
-Every weak SK step expands to a forward original annotated beta trace.
-Consequently direct weak normalization can precede $\kappa$ without
-changing its result, and the map from the weak quotient to the native-beta
-quotient preserves application. This map need not be injective.
+A dependent pair with computed type packages this simple algebra; its
+typed fibres are isomorphic to $\mathsf{Canonical}(A)$.
+%proof{agda-local:CanonicalAlgebra.agda}
+Every weak step preserves native beta meaning, so weak normalization may
+precede $\kappa$ without changing its result.
 %proof{agda-local:SKDirectSoundness.agda}
-
-At **ground output type** $\iota$, every weak normal form is a ground label,
-which $\kappa$ fixes. Thus direct normalization already equals $\kappa$
-for every ground-typed input. Weak conversion and native beta conversion
-coincide there, giving a direct conversion decision and the following
-canonical application, whose computational projection constructs no lambda
-intermediate:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-sk-direct-ground}
-%end{minipage}
+At ground output type it already equals $\kappa$, yielding direct
+binder-free canonical application.
 %proof{agda-local:SKDirectGround.agda}
-
-Function-valued results require more. With independent type instances
-understood, the canonical inputs
-$F=S(KK)(SKK)$ and $a=SKK$ represent
-$\lambda f:\iota\to\iota.\lambda x:\iota.f$ and
-$\lambda y:\iota.y$. Direct weak application yields $K(SKK)$, with four
-atoms, whereas $\kappa(Fa)=S(S(KS)(KK))(KK)$ has eight. Their inequality
-and failure of canonical-image closure are proved, not just evaluated.
-This rules out using weak application alone, not a stronger direct evaluator.
-An abstraction-sensitive closure/spine evaluator must preserve arrow-typed
-neutrals without eta expansion and prove agreement with $\kappa$.
+At function output types closure fails: canonical inputs
+$S(KK)(SKK)$ and $SKK$ weakly apply to $K(SKK)$, with four atoms, whereas
+their canonical result has eight.
 %proof{agda-local:SKDirectBoundary.agda}
+
+The reference canonicalizer therefore still uses native binders internally.
+A direct beta-faithful evaluator must preserve function neutrals without eta;
+the extensional equivalence of [12] does not supply that dependent,
+beta-only theorem. The simple algebra is not a replacement for the PTS QIIRT.
+
+The dependent runtime has direct $K/S$ steps, classified spines and twelve
+fixed $S/K/P$ function exposures, with original typing preserved by forward
+simulation. Fresh-variable opening preserves beta meaning without eta.
+%proof{agda-local:DependentCombinatoryMachine.agda}
+%proof{agda-local:DependentCombinatoryReadback.agda}
+Ten annotations have direct SKP programs.
+%proof{agda-local:DependentCombinatoryAnnotations.agda}
+The two dependent $S$ families now have programs from the extended catalogue;
+their original forward reductions are proved.
+%proof{agda-local:DependentFamilyPrograms.agda}
+The seven identity schemes have checked typings and exposure tables;
+$I_6(a,b)=\lambda A:U_a.\Pi x:A.U_b$ breaks a concrete quotation cycle.
+%proof{agda-local:NativeIdentityCatalogue.agda}
+
+Literal abstraction images open by inspecting code, yielding a strictly
+smaller body. Images with recursively normal components have normal native
+readback and forward typing preservation.
+%proof{agda-local:DependentBracketImages.agda}
+%proof{agda-local:DependentStrongImages.agda}
+A lexicographic measure supports body descent and lower argument-type ranks;
+substituted neutral spines inherit their head's rank bound.
+%proof{agda-local:DependentHereditaryMeasure.agda}
+%proof{agda-local:DependentHereditarySpines.agda}
+Neutral substitution and application are total.
+%proof{agda-local:DependentNeutralSubstitution.agda}
+All basis, classifier and stage atoms have pure compiled strong images and
+exact native readback. One finite-telescope template reconstructs their
+canonical annotations and original typing for every numerical instance,
+including dependent S.
+%proof{agda-local:CombinatoryCanonicalCatalogueProofs.agda}
+%proof{agda-local:CombinatoryNormalAllAtoms.agda}
+The direct hereditary operation opens and rebuilds function and product
+images by rank and size recursion; exact parser contracts recover their bodies.
+%proof{agda-local:CombinatoryHereditary.agda}
+%proof{agda-local:CombinatoryHereditaryViews.agda}
+Original typing and argument-rank bounds prove hereditary totality; outer
+normalization adds explicit annotation coherence and gives forward reduction.
+%proof{agda-local:CombinatoryHereditaryCorrectness.agda}
+%proof{agda-local:CombinatoryNormalization.agda}
+The full metadata worker repairs every annotation. Original metadata typing
+and rank bounds prove totality and preservation; equal normal readbacks
+determine the entire annotated code, including rank labels and inferred types.
+%proof{agda-local:CombinatoryMetadataCorrectness.agda}
+%proof{agda-local:CombinatoryMetadataUniqueness.agda}
+A strengthened induction proves source equality to the actual computed
+output, using literal-image congruence and beta. This also certifies the
+intrinsic normal algebra's dependent instantiation and application.
+%proof{agda-local:CombinatoryNormalSourceLaws.agda}
+The semantic backend stores canonical code with original metadata typing;
+deterministic checks reconstruct that evidence from code and pure telescopes.
+%proof{agda-local:CombinatoryNormalAlgebra.agda}
+%proof{agda-local:CombinatoryNormalCertificates.agda}
+%proof{agda-local:CombinatoryNormalContexts.agda}
+Checked records keep only code and irrelevant success proofs. Their direct
+hereditary substitution and composition satisfy the category, dependent action
+and context-pairing laws; proof histories do not affect computation.
+%proof{agda-local:CombinatoryCheckedNormal.agda}
+%proof{agda-local:CombinatoryCheckedActionLaws.agda}
+%proof{agda-local:CombinatoryCheckedComprehensionLaws.agda}
+Closed whole-record tests include a beta redex created by substitution.
+%proof{agda-local:CheckedSubstitutionExamples.agda}
+The outer traversal recurses on all four annotated application children.
+Pure code determines the inferred subject, type and rank; separate proofs
+establish original typing, forward reduction and source equality.
+%proof{agda-local:CombinatoryCheckedTraversal.agda}
+Structural quotation covers every original annotated term and well-formed
+context. Original beta holds exactly when quoted whole values agree. Quotation
+is an adequacy map, separate from the direct binder-free evaluator.
+%proof{agda-local:CombinatoryCheckedNativeQuotation.agda}
+
+Strong runtime-image equality includes abstraction and product congruence
+and coincides with native beta, without eta. Its connection to QIIRT paths
+remains open.
+%proof{agda-local:DependentStrongEquality.agda}
 
 ## A normal-form-first dependent algebra {#sec-normal-first}
 
-Normal forms can replace syntax modulo conversion: store canonical types
-and terms, and make application and substitution **operations returning
-normal forms**, not unrestricted constructors of that family. In the
-simply typed fragment this needs only an ordinary dependent pair:
+The principal `PTSNormal` interface uses independent generated judgments
+$\mathsf{Good}(\Gamma)$, $\mathsf{Form}(\Gamma,r,A)$ and
+$\mathsf{Has}(\Gamma,r,A,t)$ over binder-free codes. Their constructors use
+source judgments and pure code operations; original typing is proved separately.
+Contexts, types, terms and dependent substitution tuples store these deductions
+irrelevantly. Soundness and quotation completeness identify them with the
+checked carriers above, preserving every data field by `refl`.
+%proof{agda-local:CombinatoryNormalDeduction.agda}
+%proof{agda-local:CombinatoryGeneratedEquivalence.agda}
+The public algebra includes computed typing and its fibre isomorphism,
+recursive dependent application, substitution and the general beta/naturality
+laws. Readback and original quotation retract whole values; literal code
+comparison decides their equality.
+%proof{agda-local:PTSNormal.agda}
+%proof{agda-local:PTSNormalLaws.agda}
+%proof{agda-local:PTSNormalAdequacy.agda}
+A two-binder polymorphic identity computes to its argument as a whole value
+and as a decoded type by `refl`, including normalized indices and different
+typing histories.
+%proof{agda-local:PTSNormalExamples.agda}
+Elimination from the packaged carriers has constructor computation and
+uniqueness precisely under proof-history coherence; proposition-valued
+induction supplies that condition automatically. This does not assert
+initiality for every PTS algebra.
+%proof{agda-local:CombinatoryGeneratedElimination.agda}
 
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-canonical-algebra}
-%end{minipage}
-
-The computed-type fibre is proved isomorphic to `Canonical A`;
-application has its result type by computation and agrees with canonical
-application. No beta-quotient path constructor is needed in this carrier.
-This is not a dependent IIRT: simple types are independent of terms.
-%proof{agda-local:CanonicalAlgebra.agda}
-
-There is also a genuinely dependent, checked ingredient. Over original
-contexts, substitutions can store normal images and mere original typing
-evidence:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-normal-sub-carrier}
-%end{minipage}
-
-Normalize every image after composition. Reducing those images also reduces
-each substituted context lookup; original subject reduction supplies the
-sorting premise required to convert the image's dependent type.
-Normalization coherence makes the result independent of the truncated
-typing witnesses. The resulting set has proved left/right identity and
-associativity paths. These are actual carrier equalities, not equality
-constructors imposed by a quotient. Conversion of substitutions is exactly
-equality of their normalized images. Only typing witnesses are truncated.
+The native reference model provides the same operations on original normal
+terms. Subject reduction and context conversion justify normalized reindexing
+and composition; original sort uniqueness determines each classifier.
 %proof{agda-local:NormalizedSubstitution.agda}
-
-The dependent families use the original six-rule judgment directly:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-normal-families}
-%end{minipage}
-
-For a normal type $A$, its inhabitants are `NfAt` at the stored code of $A$.
-Normalize both the substituted subject and its type. This defines
-$A[\sigma]$ and $t[\sigma]$ on these families, with proved identity and
-composition paths; term equations include transport along the corresponding
-type equation. The smart cast `castNF` transports only the typing certificate,
-leaving the stored syntax definitionally unchanged. It is proved equal to
-ordinary transport of the entire record. Thus proof transport need not
-enter the normalizer's computational input.
 %proof{agda-local:NormalizedFamilies.agda}
-
-Context comprehension has terminal substitutions, projections, pairing and
-last-variable operations. Their projection, uniqueness and context-eta laws
-are literal carrier paths. Lifting targets the extension by the **normalized**
-pulled-back declaration; original context conversion proves its typing.
-Pairing is natural under composition, and the projection--lifting square
-commutes. Context eta here is not function eta.
-%proof{agda-local:NormalizedComprehension.agda}
-
-Products and abstractions of normal components are normal structurally.
-Application computes a normal dependent result type and a normal inhabitant:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-normal-application}
-%end{minipage}
-
-The result's original typing and normality are fields, not assumed closure
-laws. Annotated beta, product/abstraction/application naturality and universe
-substitution are proved. Decoding a normal inhabitant of $U_r$ is literally
-the same family as `TyNF` at rank $r$; no separate decoding quotient is needed.
-%proof{agda-local:NormalizedProducts.agda}
-
-The computed-type interface stores a normal subject and mere original
-typability, with no chosen type. Type uniqueness determines its normal
-`tyOf` and rank independently of all witnesses. Its fibre at each normal
-type is isomorphic to `NfAt`; every original derivation normalizes into this
-interface, with forward beta reduction and conversion preservation/reflection.
 %proof{agda-local:NormalizedInference.agda}
-
-Normal declarations also support an actual inductive-recursive context
-presentation:
-
-%CombinatoryAgdaListing{agda-normal-contexts}
-
-The mutual context/decoding definition is checked with positivity and
-termination enabled. Every such context is merely well formed; coherence
-allows normalization and type/term action without choosing a well-formedness
-witness from that truncation.
+Its comprehension and product laws include arbitrary valid guards.
+%proof{agda-local:NormalizedComprehension.agda}
+%proof{agda-local:NormalizedProducts.agda}
+Normal declaration telescopes cover every original well-formed context, with
+preserved and reflected typing and isomorphic normal-term fibres.
 %proof{agda-local:NormalizedContexts.agda}
+%proof{agda-local:NormalizedContextAdequacy.agda}
 
-The dependent tests include the neutral type $f\,U_0$ under
-$\sigma(f)=\lambda X:U_0.U_0$: its pulled-back type computes to $U_0$.
-The polymorphic identity $\lambda A:U_0.\lambda x:A.x$, its specialization
-at $U_0$, and subsequent application to $U_7$ test dependent type changes,
-not only simply typed application.
+%CombinatoryAgdaListing{agda-normal-model}
+
+Dependent application is total. Normal-product injectivity makes its
+certificates propositions and its output and classifier witness-independent.
+%proof{agda-local:NormalizedNaturalModel.agda}
+%proof{agda-local:NormalizedModelComprehension.agda}
+%proof{agda-local:NormalizedModelCoherence.agda}
+Literal projection-based lifting and singleton substitution agree with the
+native operations: the result type is exactly $B[\langle\mathsf{id},x\rangle]$.
+This establishes product and application naturality with arbitrary guards.
+%proof{agda-local:NormalizedModelLogical.agda}
+%proof{agda-local:NormalizedModelLifting.agda}
+%proof{agda-local:NormalizedModelLiteralLifting.agda}
+%proof{agda-local:NormalizedModelLiftLaw.agda}
+%proof{agda-local:NormalizedModelApplication.agda}
+
+Native $S/K/P$ expansions have their declared ranks, exact classifiers and
+saturated beta laws. The $P$ law opens its family with the weakened projection
+and fresh variable, retaining arbitrary decoding guards.
+%proof{agda-local:NativeCombinators.agda}
+%proof{agda-local:NormalizedModelAtoms.agda}
+%proof{agda-local:NormalizedModelAtomTypes.agda}
+%proof{agda-local:NormalizedModelBeta.agda}
+%proof{agda-local:NormalizedModelProduct.agda}
+%proof{agda-local:NormalizedModelProductLaw.agda}
+Normal-code laws construct the seven $S$ guards and identify its telescope
+with the original classifier for every valid guard tuple.
+%proof{agda-local:NormalizedModelClassifierCodes.agda}
+%proof{agda-local:NativeSClassifier.agda}
+Already-normal applications agree with normalization. Examples include
+polymorphic identity and a type redex created by substitution.
+%proof{agda-local:NormalizedModelNormalApplication.agda}
 %proof{agda-local:NormalizedExamples.agda}
-
-### Raw typing and the remaining presentation boundary
-
-For arbitrary original annotated input, structural synthesis returns either
-a normalized inferred type with original typing evidence, or a refutation
-of every original typing derivation:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-native-inference}
-%end{minipage}
-
-`infer` recurses on raw syntax, including annotations. It normalizes a type
-only after proving that type sorted. Application inspects the inferred
-normal function type and compares the normal argument type with its domain.
-Original inversion, type uniqueness and confluence prove all rejection
-branches complete. Consequently `check wf t A` decides the original
-$\Gamma\vdash t:A$ for well-formed $\Gamma$, with no certificate input or
-replacement typing relation. `check-context` also decides context validity;
-on an arbitrary raw context it decides the conjunction of well-formedness
-and typing, not bare typing in a malformed context.
+The checker decides the original six-rule judgment; rejection refutes every
+derivation. Reconstructing evidence from its affirmative branch preserves
+all data and removes proof history, as whole-record reflexivity tests verify.
 %proof{agda-local:NativeBidirectional.agda}
+%proof{agda-local:NormalizedCanonicalWitnesses.agda}
 
-This establishes the normal-form-first algebra for dependent operations and
-the original raw typing decision. It does **not** yet replace the combinatory
-QIIRT: the normalizer still uses annotated native binders. Its algebra laws
-must be assembled into an interpretation respecting every QIIRT path and
-the dependent $S/K/P$ families, with source completeness, context adequacy
-and sethood of the inductive-recursive context carrier.
-The checked mutual definition above concerns contexts and decoding, not a
-new simultaneous definition of all normal syntax and hereditary evaluation.
-The latter still needs a positive, terminating definition covering redexes
-inside annotations. No reduction in the total full-presentation code is claimed.
+### Interpreting quotient paths
 
-Normal-form-first removes conversion-quotient elimination and repeated guard
-handling; it does not remove coherence, which becomes laws of normalizing
-operations. These laws need not be judgmental on open inputs, and no function
-eta is introduced. The QIIRT paper [5, Sections 3.2, 4.3--4.4 and 5] similarly
-distinguishes deferred guards from proved laws and strictification of an
-existing model from defining initial syntax; its normalization example is
-only the substitution calculus.
+A displayed interpreter assigns source types total, functional graphs of
+native types. Structural recursion derives computed-type preservation and
+decoding guards without interpreting synthesized types. Identity and
+universe-decoding quotients validate the construction first.
+%proof{agda-local:IdentitySubstitutionInterpretation.agda}
+%proof{agda-local:IdentityQuotientInterpretation.agda}
+%proof{agda-local:UniverseQuotientInterpretation.agda}
 
-# Elementary normalization and finite syntax carriers {#sec-finite-normalization}
+%CombinatoryAgdaListing{agda-universe-quotient}
 
-## The rank parameter and the reduction strategy
+For general substitutions, take the truncated relational image
+$$
+ R_{A[\sigma]}(C)=
+ \left\|\sum_B R_A(B)\times
+   \bigl(C=B[\widehat{\sigma}]\bigr)\right\|.
+$$
+Images preserve totality and functionality and satisfy identity and
+composition; the total fibres are contractible.
+%proof{agda-local:DisplayedImages.agda}
+The contextual interpreter constructs contexts, pairing, projections and
+actual substitution. Each term carries an independently computed
+classifier graph, with separately proved coherence and native membership.
+It interprets dependent products, literal product substitution and guarded
+application, together with category/comprehension laws, type and term actions,
+universe substitution/decoding, and set truncation. A shared model signature
+separates these proofs from their original native instance. Source typing
+preservation is a theorem:
 
-Let $|t|$ count all constructors of the original annotated syntax, including
-annotations. Use Knuth's tetration notation
+%CombinatoryAgdaListing{agda-contextual-type}
+
+The unguarded identity/composition equations retain their exact computed
+classifier paths. Projection beta permits any valid endpoint path; its
+usual form derives that path from first-projection beta:
+
+%CombinatoryAgdaListing{agda-contextual-beta-snd}
+
+The decoding graph is abstract behind small membership/uniqueness lemmas.
+This keeps structural recursion explicit and prevents eager unfolding of
+native inference during quotient-boundary checking.
+%proof{agda-local:ContextualGraphInterpretation.agda}
+Nonidentity substitutions, dependent contexts and both sides of product
+substitution compute to the expected native codes. All earlier path tests
+are retained; open application and its classifier also compute by reflexivity.
+%proof{agda-local:ContextualGraphExamples.agda}
+%proof{agda-local:NativeApplicationExamples.agda}
+
+The full Strong interpretation now covers every fixed head, exposure,
+application guard and quotient equation, including the additional represented-
+equality law. It is checked with ordinary positivity, coverage, termination
+and interval-boundary checks. The weak reference signature is retained.
+%proof{agda-local:StrongContextualGraphInterpretation.agda}
+
+Products require a relational graph before selecting their values:
+$$
+ R_{\Pi A.B}(V)=
+ \left\|\sum_T\sum_{p:R_A(T)}\sum_U
+       R_B^{\gamma\cdot T,p}(U)\times\bigl(V=\Pi T.U\bigr)\right\|.
+$$
+A finite telescope introduces its supplied domain and family members directly.
+Only structural product clauses select values and prove uniqueness from their
+actual source children. Selecting a generated folded codomain inside the
+introduction rule would instead require an unjustified recursive call.
+The product-substitution proof packages the relation, chosen value and
+functionality paths together, preserving their exact dependent endpoints.
+%proof{agda-local:FunctionalDependentImage.agda}
+%proof{agda-local:NominalRelationalProduct.agda}
+
+Singleton certificates retain the old finite equation endpoints while storing
+actual classifier, residual-type, term and application children for structural
+recursion. Their canonical wrappers and endpoint comparisons are checked;
+these presentation repairs add no equation. The independently specified
+represented-equality law is distinguished from those repairs.
+%proof{agda-local:CombinatoryResidualTargets.agda}
+%proof{agda-local:CombinatoryTupleChildren.agda}
+%proof{agda-local:CombinatorySHeadTargets.agda}
+
+The concrete native instance then derives raw typing and annotation coherence
+by induction on source realization. Its ordinary target model and finite
+head proofs are defined independently of the Strong source; original typing
+is not supplied as a premise for the program being interpreted.
+%proof{agda-local:NativeFullGraphInputs.agda}
+%proof{agda-local:NativeStrongReadout.agda}
+
+### Original adequacy and ranked Church realization
+
+`PTSNatural` exposes the actual Strong contexts, substitutions, types and
+terms, with computed typing and the natural-model operations. Abstraction is
+derived by the total combinatory compiler. `PTSNaturalAdequacy` instantiates
+original quotation for all six typing rules and the displayed correspondence
+with the concrete native Readout; no soundness theorem is left as a parameter.
+%proof{agda-local:PTSNatural.agda}
+%proof{agda-local:PTSNaturalLaws.agda}
+%proof{agda-local:PTSNaturalAdequacy.agda}
+
+The displayed realization keeps the actual dependent context family and all
+four source sorts. Every source value has a represented scoped witness,
+propositionally. At well-formed, typed scoped endpoints, derivability of the
+243-rule system's equation judgments is equivalent to the corresponding
+Strong equality, for contexts, substitutions, ranked types and terms. Intermediate raw fields
+need not already be scoped. Independent endpoint context arities are handled
+by derived scope equalities.
+%proof{agda-local:CombinatoryDelayedDisplayedCoverage.agda}
+%proof{agda-local:CombinatoryDelayedDisplayedArities.agda}
+%proof{agda-local:CombinatoryDelayedRuleCorrespondence.agda}
+
+The same indexed native Church family contains the 22 point-operation
+programs, 45 law methods and the remaining finite certificate rows. At
+explicit data and proof ranks, its constructors accept arbitrary well-typed
+native fields and premise inhabitants. Its dependent certificate fold
+accepts an arbitrary native encoded judgment and proof, an actually typed
+motive and all actually typed methods. Re-encoding and classifier projection
+have explicit rank shifts and beta laws.
+%proof{agda-local:NativeChurchOperationPrograms.agda}
+%proof{agda-local:NativeChurchCertificateInterface.agda}
+%proof{agda-local:NativeChurchDelayedInterface.agda}
+
+External quotients of data and certificates have a dependent eliminator whose
+handlers respect every represented equation, including changes of proof
+history. The native lawful-handler contract states the corresponding typed
+operation: if the motive interprets an encoded equation by ranked Leibniz
+equality, folding its certificate constructs that equality and dependent
+transport. The hypothesis is the motive's beta specification, not the desired
+equality proof. Native coverage is supplied for every actual Strong sort.
+%proof{agda-local:CombinatoryDelayedQuotients.agda}
+%proof{agda-local:NativeChurchRespectfulElimination.agda}
+%proof{agda-local:NativeChurchStrongCoverage.agda}
+
+This is a rank-indexed lawful-handler certificate realization. It does not
+extract finite derivations from arbitrary native Church inhabitants, prove
+native Church no-junk or function equality, or make every fold independent
+of proof history. These stronger statements are outside the advertised
+contract. Native ranked Leibniz terms supply reflexivity, transport and
+transitivity; predicative symmetry uses a higher predicate rank.
+%proof{agda-local:NativeLeibnizSymmetry.agda}
+An arbitrary originally typed body can also be closed over a ranked
+telescope. Applying the resulting term to a typed tuple reduces forward to
+simultaneous filling, compatibly with substitution. These constructor and
+method spines support the indexed realization above.
+%proof{agda-local:NativeTelescopeFold.agda}
+
+The small principal interfaces share substantial proof libraries. The natural
+adequacy facade has a 499-module project dependency closure with 54,822
+physical source lines, including comments; its intrinsic signature has 1,265
+lines and the complete native fold 3,361. The full development retains 876
+project modules, including reference experiments. These counts disclose the
+implementation footprint; they are not a minimality or compression result.
+
+# Normalization bounds and cumulative finite fragments {#sec-finite-normalization}
+
+The cumulative fragments below restrict the canonical normal model and
+provide exact typed finite carriers. Two supporting constructions have
+different inputs: raw certificate checkers retain rejected syntax and proof
+histories, while guarded Horn models interpret rules under every finite
+valuation. They share finite coding and Church tables; their typing,
+checking and model-validity theorems remain separate.
+
+## Rank, size and finite normal forms
+
+Let $|t|$ count every original syntax constructor, including annotations,
+and write $q=\max(2,N)$. Knuth's tetration satisfies
 $a\uparrow\uparrow0=1$ and
-$a\uparrow\uparrow(h+1)=a^{a\uparrow\uparrow h}$, and put $q=\max(2,N)$.
-The relevant bound $d$ bounds the type rank of **every redex head** in $t$,
-also inside annotations. It is the repository's `RedexBound`, not merely
-the outer type rank $\rho(t)$. Indeed the closed terms
+$a\uparrow\uparrow(h+1)=a^{a\uparrow\uparrow h}$.
+The normalization parameter $d$ bounds the type rank of **every redex head**,
+also inside annotations, not merely the outer type rank. For example,
 
 $$
 t_a=(\lambda x:(\Pi A:U_a.A\to A).U_0)I_a
 $$
 
-all have type $U_0$ and $13$ nodes, while their root redex has rank $a+2$.
-This separates the two rank notions; it is not a lower bound on the cost
-of reducing these particular terms.
+has type $U_0$ and $13$ nodes for every $a$, but its root redex has rank $a+2$.
 
 :::Theorem[Normal form and intermediate-size bound]
-Suppose $\Gamma$ is well formed, $\Gamma\vdash t:A$, $|t|=N$, and
-`RedexBound` holds at $d$. There is a deterministic beta-reduction sequence
-to a normal $t^*$ with $\Gamma\vdash t^*:A$. Every intermediate term,
-including $t^*$, has at most $q\uparrow\uparrow(d+1)$ nodes and retains
-redex-rank bound $d$.
-The documented abstract normalization cost is at most
+If $\Gamma$ is well formed, $\Gamma\vdash t:A$, $|t|=N$ and the redex-rank
+bound is $d$, a deterministic beta sequence reaches normal $t^*:A$.
+Every intermediate has at most $q\uparrow\uparrow(d+1)$ nodes and retains
+rank bound $d$. The documented abstract cost is at most
 $(N+5d+2)\uparrow\uparrow(2d+2)$.
 %proof{rocq-local:QuantitativeNormalization.v}
 :::
 
-Use $d$ passes of the existing greedy normalizer [8]. Within a pass, reduce
-the annotation or left child first, then the body or right child, then
-contract the root when possible. A pass lowers the maximal redex rank;
-sequentialization bounds every single-beta intermediate by $2^{|t|}$.
-Iterating this binary exponential $d$ times gives a bound no larger than
-$q\uparrow\uparrow(d+1)$; the comparison is checked.
+One greedy pass reduces annotations before bodies, left before right, and
+then contracts the root. It lowers positive redex rank and bounds every
+single-beta intermediate by $2^{|t|}$. Put $T_0(N)=N$ and
+$T_{d+1}(N)=2^{T_d(N)}$. The checked comparison
+$T_d(N)\le q\uparrow\uparrow(d+1)$ gives the theorem.
 %proof{rocq-local:KnuthBounds.v}
-Original subject reduction and redex-rank preservation supply the typing
-and rank invariants. For fixed $d$, these functions are elementary, with
-tower heights linear in $d$.
+For fixed $d$ these bounds are elementary, with height linear in $d$.
 
-For any fixed finite set of atom shapes, including the indexed catalogue,
-expansion satisfies $|E(c)|\leq C\ell$ when $c$ has $\ell$ atoms, with a
-shape-dependent constant $C$. Thus
-$\max(2,C\ell)\uparrow\uparrow(d+1)$ bounds normalization of its expansion.
-For type-indexed atoms the bound requires fixed type shapes, as in the
-numeral family; arbitrary type-index payloads must also be charged.
-For the simply typed compiler, let $a(c)$ count SK/ground leaves, counting
-each variable as one atom on open codes, and let $s(t)$ count source
-constructors. Bracket abstraction satisfies
-$1+a([x]c)\leq4a(c)$; consequently
-$a(Ct)\leq4^{s(t)}$. Source node count is at most annotated native node count.
-For $N=|E(c)|$ and $d=\mathsf{budget}(\mathsf{expandSource}(c))$,
-normalization and compilation therefore give the output bound
+A fixed finite collection of atom shapes has $|E(c)|\le C\ell$ for $\ell$
+atoms; arbitrary type-index payloads must also be counted. For simple
+bracket compilation, source size $s$ gives at most $4^s$ output atoms.
+Consequently, for $N=|E(c)|$ and its syntax-computed budget $d$,
 
 $$
-a(\kappa(c))\leq4^{\max(2,N)\uparrow\uparrow(d+1)}.
+|\kappa(c)|_{\mathrm{atoms}}\le
+4^{\max(2,N)\uparrow\uparrow(d+1)}.
 $$
 
-The source proves the sharper executable bound `4^(tower d N)`;
-the displayed form uses the tower comparison above. This is elementary at
-fixed $d$, with one additional exponential. It bounds output **atoms**, not their type-index payloads,
-all compilation intermediates, or runtime memory. The dependent compiler
-remains open.
+The executable bound is $4^{T_d(N)}$. It bounds output atoms, not index
+payloads, all compiler intermediates or runtime storage.
 %proof{agda-local:SKBracketSize.agda}
-Numerical labels count as one node here;
-their bit lengths must be charged in a machine-level complexity claim.
+A machine-cost claim must also count the bit lengths of numerical labels.
 
-## Finite normal families and dependent application
-
-Rank and length alone do not make normal forms finite: the infinitely many
-distinct $U_i:U_0$ are all closed normal terms of size one and type rank zero.
-Fix instead a finite alphabet $\Sigma$ of universe labels. For a fixed type
-$A$, the desired family of **syntax codes** is
-
+The dependent encoder used for the uniform-normalization question accepts
+Church-style simply typed lambda syntax, including binder annotations. It
+infers apparent simple types structurally and compiles binders to the actual
+four-child combinatory grammar, without normalizing the input.
+%proof{agda-local:CombinatoryChurchSurface.agda}
+Its native expansion reduces forward to the original Church embedding;
+original beta conversion is preserved and reflected.
+%proof{agda-local:CombinatoryChurchEncodingSound.agda}
+For an input without optional ground literals, let $N$ count the original
+annotated Church nodes. Every output rank or universe field is at most
+$10(N+1)$, and the concrete prefix word satisfies
 $$
-\mathrm{NF}_{\Sigma}(\ell,r;A)=
-\{t\mid\operatorname{labels}(t)\subseteq\Sigma,
- |t|=\ell,\ t\text{ normal},\ \vdash t:A,\ \vdash A:U_r\}.
+ |\operatorname{encode}(t)|_{\rm unary}
+ \le (72+40N)\,5^{\,4+5\cdot8^{N+1}}.
 $$
+The finite-alphabet serializer counts all four children, constructor tags,
+atom parameters and unary indices, including finite exposure positions.
+%proof{agda-local:CombinatoryCodeSerialization.agda}
+%proof{agda-local:CombinatoryChurchPayload.agda}
+The actual native readout now supplies original typing and all annotation
+coherence guards for the compiled Church inputs. It constructs them forward
+from source realization; typing is never inferred backwards from reduction.
+This identifies direct binder-free normalization with the existing native
+quotation.
+%proof{agda-local:CombinatoryChurchInput.agda}
+%proof{agda-local:CombinatoryNormalizerRepresentationTransfer.agda}
 
-This is a proposition-valued fibre of finite syntax, not a collection
-counting arbitrary typing derivations. The checked Agda construction below
-uses genuine normal representatives and an injective finite encoding.
-Universe labels and de Bruijn variables range over finite alphabets;
-products and lambdas retain both their annotation and body.
+The cost bound covers construction of the annotated code and its Tree
+quotation, actual greedy normalization, the reference computation for true,
+and structural result observation. The encoder itself does not normalize.
+For any proposed fixed closed original program, a whole-program analysis
+bounds every redex head on normal Tree inputs; the outer result rank alone
+is not used as that bound. These bounds yield an explicit elementary
+expression for the complete pipeline's charged work.
+%proof{agda-local:CombinatoryChurchConstructionCost.agda}
+%proof{agda-local:NativeChurchTreeBound.agda}
+%proof{agda-local:CombinatoryFixedEvaluatorElementary.agda}
 
-:::Theorem[Finite carriers]
-Beta reduction introduces no universe labels. All closed terms of at most
-$s$ nodes over $\Sigma$, and hence all their normal subfamilies, have an
-explicit complete finite enumeration of length at most
-$(3s+|\Sigma|+4)\uparrow\uparrow3$ (duplicates are harmless). Consequently, for a closed typed
-$d$-bounded input of size $N$, every state of the preceding strategy lies
-in a finite carrier of size at most
+:::Theorem[Fixed-program obstruction for the selected encoding]
+Assume the stated deterministic-machine simulation with elementary overhead
+and the external non-elementary lower bound for closed simply typed Boolean
+beta-to-true. No single fixed closed original PTS-rk program returns the
+specified faithful Tree representation of the principal normal-form result
+for every pure typed Church input.
+%proof{agda-local:PTSNormalObstruction.agda}
+:::
 
-$$
-(4N+4)\uparrow\uparrow(d+3),\qquad \Sigma=\operatorname{labels}(t).
-$$
+The Agda theorem derives the candidate's faithful decision procedure and its
+elementary work bound. The contradiction retains two explicit external
+parameters: the language lower bound and a machine simulation of the exact
+pipeline. Nguyen's Theorem 7, closed construction in Lemma 13, and annotation
+comparison in Section 1.3 provide the mathematical lower-bound argument [13].
+The machine implementation and bit-cost simulation are not formalized here.
+This is an obstruction for the selected representation and observation cost,
+not for arbitrary encodings; it does not assert formalized TOWER-completeness.
+
+Rank and length alone do not give finite syntax: every $U_i:U_0$ is a
+distinct closed normal term of size one. Fix a finite label alphabet $\Sigma$.
+
+:::Theorem[Finite carriers and normal application]
+Terms of at most $s$ nodes over $\Sigma$ have a complete finite enumeration
+of length at most $(3s+|\Sigma|+4)\uparrow\uparrow3$.
+Reduction introduces no labels. For a closed typed input of size $N$,
+rank bound $d$ and its own label alphabet, every normalization state lies
+in a finite carrier of capacity at most
+$(4N+4)\uparrow\uparrow(d+3)$.
 
 For closed normal $f:\Pi x:A.B$ and $y:A$, with
-$\Pi x:A.B:U_r$, let $N=1+|f|+|y|$. Running $r$ passes on $fy$ returns a
-normal $z:B[y/x]$. Every intermediate has size at most
-$\max(2,N)\uparrow\uparrow(r+1)$ and lies
-in the finite raw carrier over $\operatorname{labels}(f)\cup
-\operatorname{labels}(y)$ of capacity at most $(4N+4)\uparrow\uparrow(r+3)$.
+$\Pi x:A.B:U_r$, put $N=1+|f|+|y|$. Running $r$ passes on $fy$ returns
+normal $z:B[y/x]$ within the same bound with $d=r$.
 %proof{rocq-local:FiniteNormalForms.v}
 :::
 
-The last rank bound needs no internal rank inference: normal $f,y$ have
-no internal redexes, so only the new root redex matters. Its rank is $r$.
-The algorithm can represent each term state by an index into the displayed
-finite list; the proofs check the underlying normalizer and its finite
-envelope, not an extracted finite-memory machine. They do not bound the
-storage of arbitrary typing witnesses. Nor is an externally supplied,
-possibly beta-expanded $B$ bounded by $|f|+|y|$: count supplied type syntax
-and its rank budget separately if types themselves are to be normalized.
+Normal inputs have no internal redexes, so only the new root redex matters.
+The bound covers syntax states, not arbitrary typing witnesses or an
+externally supplied, possibly beta-expanded result type $B$. Supplied types
+require their own size and rank budgets.
 
-## Inductive-inductive-recursive normal representatives
+## Native normal forms and finite raw states
 
-The quotient syntax of Section <#sec-qiirt> identifies beta-equivalent
-terms of different lengths. Length must therefore be measured on explicit
-representatives. [NormalForms.agda](agda/NormalForms.agda) defines normal
-syntax, a non-lambda-head family, and their raw interpretation together:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-normal-iir}
-%end{minipage}
-
-The occurrence of `erase` in the `non-lam` constructor makes this a genuine
-inductive-inductive-recursive definition. Here `n` is context length, while
-`erase` retains every original annotation; it forgets only the normal-form
-presentation. `NotLambda` excludes precisely lambda heads. Thus application
-cannot introduce a beta redex, and all children, including annotations,
-are normal. Conversely, every normal raw term has such a representative.
-The head witnesses are propositions and `erase` is injective.
+The supporting native normal-form family is defined mutually with its
+non-lambda-head family and annotated interpretation. The interpretation is
+injective, and every normal raw term has a representative. Length is measured
+on these explicit representatives, since beta equality can identify terms
+of different sizes.
 %proof{agda-local:NormalForms.agda}
 
-Exact and bounded node counts give the fibres
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-normal-family}
-%end{minipage}
-
-An `AtMost A k` certificate is a function `A → Fin k` together with its
-injectivity proof. Depth-bounded raw syntax has a sum/product encoding
-equivalent to `Fin (capacity a n s)`; every node-bounded term encodes and
-decodes identically. The arithmetic proof bounds this capacity by the
-displayed tetration. No normalization theorem is assumed.
+Bounded raw syntax has an explicit finite-ordinal encoding satisfying the
+capacity bound above. At a fixed type, originally typed normal forms inherit
+this bound; truncated typing and sorting witnesses add no inhabitants.
+The numerical estimate counts the label dictionary separately, and its
+normal-family rank bound concerns type rank, not the vacuous redex rank of
+a normal term.
 %proof{agda-local:FiniteCarriers.agda}
 %proof{agda-local:FiniteBounds.agda}
-
-[NativeTyping.agda](agda/NativeTyping.agda) transcribes the original six
-typing rules and annotated beta equivalence, not a bidirectional checker.
-For a fixed closed type `A`, `NormalAt labels N d A t` asserts normality,
-exactly `N` nodes, original typing at `A`, and a sort rank of `A` at most
-`d`. Typing and rank certificates are propositionally truncated so that
-different derivations do not create additional inhabitants. The resulting
-typed family and its cardinal bound are checked directly:
-
-%CombinatoryAgdaListing{agda-typed-normal}
-
-The constructor `pack-typed-normal` includes every originally typed normal
-term over the chosen alphabet. Here $a\le N$ is essential for the
-alphabet-independent numerical bound: take the labels occurring in an
-input of size `N`, not an arbitrarily large ambient alphabet. The dictionary
-`labels : Fin a → Nat` and type `A` are fixed parameters. Duplicate dictionary
-entries merely overcount representatives; they do not invalidate the bound.
-The parameter `d` bounds the type rank in this normal family; a normal
-term's redex bound alone would be vacuous.
 %proof{agda-local:TypedNormalFibres.agda}
 
-## Total typed apply-and-normalize
-
-[BoundedReduction.agda](agda/BoundedReduction.agda) implements capture-avoiding
-substitution, the greedy pass and its iteration on original annotated syntax.
-It proves forward beta reduction, decidable normality, and compatibility
-with replacing finite label indices by their original universe numbers.
-The size proof is unconditional: one pass has at most $2^{|t|}$ nodes,
-and every single-beta intermediate of $d$ passes has at most $T_d(|t|)$,
-where $T_0(N)=N$ and $T_{d+1}(N)=2^{T_d(N)}$.
-This seeded binary tower is bounded by
-$\max(2,N)\uparrow\uparrow(d+1)$.
+Capture-avoiding substitution and greedy passes retain every annotation.
+One pass has at most $2^{|t|}$ nodes; $d$ passes and every single-beta
+intermediate have at most $T_d(|t|)$. Finite-indexed traces record original
+beta steps between decoded states within that envelope.
 %proof{agda-local:RawSizeBounds.agda}
 %proof{agda-local:BoundedTrace.agda}
+%proof{agda-local:FiniteTrace.agda}
 
-In [FiniteTrace.agda](agda/FiniteTrace.agda), a state is literally
-`State a n s = Fin (capacity a n s)`. Decoding recovers the annotated term;
-`state-bound` injects the closed state type, for $s=T_d(N)$, into
-`Fin` of size $(4N+4)\uparrow\uparrow(d+3)$. The computed beta path has
-finite-indexed states and proposition-valued edge evidence:
-
-%CombinatoryAgdaListing{agda-finite-walk}
-
-Here `IndexedStep i j` is the propositional truncation of an original
-beta step between the decoded indices. `rounds-trace` computes this walk
-with the exact input and output endpoints; `walk-sound` proves forward
-reduction after decoding. Every state has the bound, not the type of
-arbitrarily long whole walks. %proof{agda-local:FiniteTrace.agda}
-
-For two closed IIR normal forms, put `N = 1 + |f| + |y|`.
-[FiniteApplication.agda](agda/FiniteApplication.agda) defines the successful
-result type and proves its entire cardinal bound, including proof-irrelevant
-reduction evidence:
-
-%CombinatoryAgdaListing{agda-finite-result}
-
-The raw function `applyWithinFinite` returns `Maybe ApplicationResult`:
-without typing premises, the selected number of passes need not normalize.
-Its successful result is an actual normal representative with a certified
-bounded forward reduction. Size cannot cause failure.
+Without typing premises, bounded application may fail the final normality
+test. For normal $f,y$ with original premises
+$f:\Pi x:X.Y$, $y:X$, $\Pi x:X.Y:U_d$, it returns the normal representative
+of $\mathsf{rounds}(d,\mathsf{app}(f,y))$, original typing at $Y[y/x]$ and
+a bounded forward trace. The whole proof-irrelevant result injects into
+$\mathsf{Fin}((4N+4)\uparrow\uparrow(d+3))$, where $N=1+|f|+|y|$.
 %proof{agda-local:FiniteApplication.agda}
-
-[TypedApplication.agda](agda/TypedApplication.agda) packages the original
-premises $f:\Pi x:X.Y$, $y:X$, and $\Pi x:X.Y:U_d$ in `TypedInputs`.
-The inputs $f,y$ are IIR normal forms; no normalization or output-typing
-certificate is an input. `TypedResult` includes the exact original output
-typing at $Y[y/x]$, the bounded forward reduction, and the same cardinal
-bound. The executable interface is total:
-
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-typed-apply}
-%end{minipage}
-
-`normal-result` constructs the normal representative of `rounds d (app f y)`;
-`output-typed` certifies its original dependent type. Typing premises are
-propositionally truncated: they justify normality and output typing, but do
-not select the computed syntax. The entire result type injects into
-`Fin` of size $(4N+4)\uparrow\uparrow(d+3)$, with $N=1+|f|+|y|$.
 %proof{agda-local:TypedApplication.agda}
 
-The Agda proof uses the original six rules throughout. Binder-aware algebra
-gives weakening and typed substitution, including annotations.
+These proofs use original annotated substitution, confluence, subject
+reduction and rank descent/preservation. Normalization is idempotent,
+independent of a sufficient budget, and classifies beta equality by normal
+outputs. Every original typing derivation computes a sufficient budget.
 %proof{agda-local:NativeSubstitution.agda}
-Parallel reduction proves confluence and uniqueness of normal forms.
 %proof{agda-local:NativeConfluence.agda}
-Typing inversion, context conversion and substitution prove type correctness
-and subject reduction. %proof{agda-local:NativePreservation.agda}
-Type-rank uniqueness and substitution safety show that one greedy pass
-lowers a positive redex bound; bound zero implies normality. Hence $d$
-passes normalize, and normal arguments give the required application bound.
+%proof{agda-local:NativePreservation.agda}
 %proof{agda-local:NativeDescent.agda}
-Every single-beta intermediate also preserves the original rank bound.
 %proof{agda-local:NativeRankPreservation.agda}
-`normalize` packages these results for any originally typed, rank-bounded
-term, including its normal form, exact typing and bounded trace. It is
-idempotent and independent of the sufficient rank budget; two normalized
-inputs are beta-convertible exactly when their normal outputs are equal.
 %proof{agda-local:NativeNormalization.agda}
 
-[NativeRankCoverage.agda](agda/NativeRankCoverage.agda) computes a sufficient
-redex bound from every original typing derivation in a well-formed context,
-recursing through the annotated subject and using type-rank uniqueness.
-Thus `normalize-typed` requires neither a supplied rank bound nor a
-termination certificate.
+## Cumulative restrictions of the direct normal model {#sec-cumulative}
 
-The finite-indexed trace certifies the syntax-state bound. Its construction
-still evaluates unrestricted `Raw` internally; neither it nor the result
-bound asserts that every host type, proof object or runtime allocation is
-bounded. The following finite-table compilation makes the executable state
-interface explicit without claiming such a whole-runtime bound.
+`PTSFragments` bounds the actual `PTSNormal` contexts, types, terms and
+substitutions. A single cofinal grade $g\in\mathbb N$ bounds unary code
+payload: every annotation child, numerical rank, universe label, finite
+index and catalogue-stage parameter is counted. For a telescope, set
+
+$$
+ w(\varnothing)=0,\qquad
+ w(\Gamma,A:U_r)=1+\max(w(\Gamma),r,|A|_{\rm payload}).
+$$
+
+Types count their rank and code; whole values count both classifier and
+subject; substitutions bound every image. Thus explicit fields and node
+counts are bounded by $g$, while the derived catalogue and product-formation
+ranks are bounded by $g+2$. Weakened declarations retain these node, label and
+rank bounds; their larger unary index payload has a separate explicit bound
+$(32+5g)g$. If scope/length and each code's node count are at most $N$,
+and every stored rank and label is at most $d$, the common grade
+$N+\max(d,(32+4d+N)N)$ covers all four sorts. This proves cofinality
+in separate finite length/rank/label bounds.
+%proof{agda-local:PTSFragmentMeasure.agda}
+%proof{agda-local:PTSFragmentsBounds.agda}
+%proof{agda-local:FragmentRankBounds.agda}
+%proof{agda-local:PTSFragmentCofinality.agda}
+
+:::Theorem[Cumulative bounded normal fragments]
+Every finite original typed input has a computed grade and a canonical
+representative. Increasing grades gives injective inclusions preserving
+contexts, computed types, subjects and substitutions, with identity and
+composition laws. Original typing and beta adequacy are inherited from the
+direct model. Bound witnesses are irrelevant: the whole-value closed
+computations, including distinct typing histories, still hold by `refl`.
+%proof{agda-local:PTSFragments.agda}
+%proof{agda-local:PTSFragmentsLaws.agda}
+%proof{agda-local:PTSFragmentsAdequacy.agda}
+%proof{agda-local:PTSFragmentsExamples.agda}
+:::
+
+The carriers have exact finite ordinals, with mutually inverse encode/decode
+maps. Complete finite lists of annotated codes and telescopes are deduplicated
+and filtered by the existing canonical checks. The proved equivalence with
+independently generated deductions recovers the actual intrinsic carriers.
+This covers contexts, types, typed fibres, whole values and substitutions;
+empty fibres have cardinality zero and require no default inhabitant.
+%proof{agda-local:FiniteCoveredEnumeration.agda}
+%proof{agda-local:PTSFragmentContexts.agda}
+%proof{agda-local:PTSFragmentFibre.agda}
+%proof{agda-local:PTSFragmentValues.agda}
+%proof{agda-local:PTSFragmentSubstitutions.agda}
+
+For application, `AppGrade(gf,gx)` is a monotone finite maximum computed
+solely from the input grades. The tabulation covers raw environments,
+function classifiers, subjects and arguments. It bounds both the actual
+hereditary result and its instantiated dependent classifier; the product
+body bound is derived from the function's classifier. The application itself
+is the unchanged direct operation and commutes definitionally with inclusion.
+This coarse envelope establishes a finite interface, without an efficiency
+claim or measuring the particular output to choose its grade.
+%proof{agda-local:FragmentOperationBounds.agda}
+%proof{agda-local:PTSFragmentsApplication.agda}
+
+Products, compiled abstraction, reindexing and substitution composition have
+analogous input-only grades. Universe codes, projections, context pairing
+and variables have elementary bounds. Reading each operation gives the
+original normal operation definitionally; its equations lift at a common
+grade by injectivity of readback. In particular, associativity, identity
+action and dependent beta retain the original model's laws.
+%proof{agda-local:PTSFragmentsOperations.agda}
 
 ## Church compilation at explicit ranks {#sec-church-finite}
 
-Fix a nonempty label alphabet of size $a\le N$, and put
-$s=T_d(N)$ and $K=\operatorname{capacity}(a,0,s)$, so
-$1\le K\le(4N+4)\uparrow\uparrow(d+3)$.
-For every positive $m$ and fixed rank $r$, define the original PTS terms
+For a finite carrier with $m$ enumerated elements and data rank $r$, use
+the original Church choice terms
 
 $$
 \begin{aligned}
 \mathsf E_m^r
- &=\Pi X:U_r.\;\Pi x_0:X.\cdots\Pi x_{m-1}:X.\;X,\\
+ &=\Pi X:U_r.\Pi x_0:X\cdots\Pi x_{m-1}:X.X,\\
 \mathsf c_i^{m,r}
- &=\lambda X:U_r.\;\lambda x_0:X.\cdots\lambda x_{m-1}:X.\;x_i
- \qquad(0\le i<m).
+ &=\lambda X:U_r.\lambda x_0:X\cdots\lambda x_{m-1}:X.x_i
+ \quad(0\le i<m).
 \end{aligned}
 $$
 
-Then $\mathsf E_m^r:U_{r+1}$ and
-$\mathsf c_i^{m,r}:\mathsf E_m^r$. Every inner arrow has rank $r+1$;
-the outer product has rank $\max(1,r+1)=r+1$ because $U_r:U_0$.
-Both the type and its canonical selectors are normal and have exactly
-$2m+3$ annotated nodes. These facts, including original typing for every
-index, are checked in [ChurchFinite.agda](agda/ChurchFinite.agda).
-%proof{agda-local:ChurchFinite.agda}
+For $m>0$, they satisfy $\mathsf E_m^r:U_{r+1}$ and
+$\mathsf c_i^{m,r}:\mathsf E_m^r$. The empty carrier is supported by
+$\mathsf E_0^r=\Pi X:U_r.X$, of rank $\max(1,r)$. An exact enumeration
+therefore supplies a native code for each represented element, with no
+filler for an empty fibre. These are codes for elements, not dependent
+elimination certificates for arbitrary Church inhabitants.
+%proof{agda-local:NativeChurchChoice.agda}
 
-The finite injections already proved give the explicit encoding
-
-$$
-\ulcorner t\urcorner_r=\mathsf c_{\iota(t)}^{K,r},
-\qquad
-\iota(t)=\operatorname{encodeState}(t).
-$$
-
-For the exact-length normal family one can use the smaller
-$K_N=\operatorname{capacity}(a,0,N)$ instead. Typing/rank proofs select an
-external subfamily of these codes; they are not additional stored data.
-This encodes the represented elements of the Agda fibres, not their Cubical
-paths or an internal dependent induction principle.
-
-For a finite table $F:\mathrm{Fin}(m)\to\mathrm{Fin}(n)$, define
+For a table $F:\mathsf{Fin}(m)\to\mathsf{Fin}(n)$, use
 
 $$
 \begin{aligned}
 \mathsf{Map}_r(F)
- &=\lambda p:\mathsf E_m^r.\;
-   \lambda X:U_r.\lambda y_0:X.\cdots\lambda y_{n-1}:X.\;
-   p\,X\,y_{F(0)}\cdots y_{F(m-1)},\\
+ &=\lambda p:\mathsf E_m^r.\lambda X:U_r.
+   \lambda y_0:X\cdots\lambda y_{n-1}:X.\,
+   pXy_{F(0)}\cdots y_{F(m-1)},\\
 \mathsf{Map}_r(F)&:\mathsf E_m^r\to\mathsf E_n^r,\qquad
-(\mathsf E_m^r\to\mathsf E_n^r):U_{r+2},\\
-\mathsf{Map}_r(F)\,\mathsf c_i^{m,r}
- &\longrightarrow_\beta^*\mathsf c_{F(i)}^{n,r}.
+\mathsf{Map}_r(F)\mathsf c_i^{m,r}
+ \longrightarrow_\beta^*\mathsf c_{F(i)}^{n,r}.
 \end{aligned}
 $$
 
-This uses the same answer type $X$ throughout: it does not instantiate
-$p$ at the higher-ranked type $\mathsf E_n^r$, and requires no cumulativity.
-The original typing, displayed ranks and forward beta computation of
-selectors, unary maps and their finite iterations are checked directly
-against the native PTS rules.
-%proof{rocq-local:ChurchFinite.v}
+For positive cardinalities the operator type has rank $r+2$. Keeping
+the answer type $X$ fixed makes the program well typed at the same data
+rank. The generic compiler proves original typing and forward computation
+for every finite table.
 
-For a binary table $F(i,j)$, abbreviate its rows by
-$R_i=q\,X\,y_{F(i,0)}\cdots y_{F(i,n-1)}$ and use
+For a binary table, put
+$R_i=qXy_{F(i,0)}\cdots y_{F(i,n-1)}$ and define
 
 $$
-\begin{aligned}
-\mathsf{Map}^{(2)}_r(F)
- &=\lambda p:\mathsf E_m^r.\lambda q:\mathsf E_n^r.\lambda X:U_r.\\
- &\qquad\lambda y_0:X.\cdots\lambda y_{\ell-1}:X.\;
- p\,X\,R_0\cdots R_{m-1}.
-\end{aligned}
+\mathsf{Map}^{(2)}_r(F)=
+\lambda p:\mathsf E_m^r.\lambda q:\mathsf E_n^r.\lambda X:U_r.
+\lambda y_0:X\cdots\lambda y_{\ell-1}:X.\,pXR_0\cdots R_{m-1}.
 $$
 
-Its type is $\mathsf E_m^r\to\mathsf E_n^r\to\mathsf E_\ell^r$,
-again of rank $r+2$, and it computes $F(i,j)$ on canonical inputs.
-Indeed each row has type $X$, and successive elimination of the two
-selectors chooses $y_{F(i,j)}$. This binary generalization is implemented
-and regression-tested in Agda; its all-index typing and computation
-theorems are not yet formalized.
-Consequently rank $1$ suffices for the finite data and rank $2$ for the
-operators, taking $r=0$. The number of branches, hence program and type
-size, grows with the external bounds; this is not a uniform fixed-interface
-encoding of all elementary computations [8].
+For positive cardinalities its type
+$\mathsf E_m^r\to\mathsf E_n^r\to\mathsf E_\ell^r$ again has rank $r+2$.
+The general operator rank, including empty carriers, is computed from
+the exact input and output ranks. At $r=0$, carrier types have rank one
+and operator types rank two, with externally growing size. Both unary and
+binary programs accept arbitrary originally typed Church inputs; their
+selector equations are actual forward beta reductions.
+%proof{agda-local:NativeFiniteChoiceTables.agda}
 
-### Compiling reduction passes
+The actual native generators retain every annotation. Their exact node counts
+are $2k+3$ for a $k$-selector/carrier, $9+4k+2\ell$ for a unary program,
+and $13+6k+2\ell+2q+2k\ell$ for a binary program with output cardinality $q$.
+These are finite-table size bounds, not machine-time bounds.
+%proof{agda-local:NativeFiniteChoiceSize.agda}
 
-Define a total finite transition $g:\mathrm{Fin}(K)\to\mathrm{Fin}(K)$
-by decoding a state, performing one greedy pass, and re-encoding when the
-result has at most $s$ nodes; otherwise leave the state unchanged.
-Similarly let $b(i,j)$ encode the application of the decoded terms when it
-fits, and return $i$ otherwise. These fallback branches make the tables
-total on the entire ambient carrier. They are never used on the intended
-bounded runs.
+Applying this construction to the exact `PTSFragments` enumerations gives
+native codes for the actual carriers and grade inclusions. Their application
+table returns the whole canonical value, including its computed rank and
+classifier, at `AppGrade(gf,gx)`. Selector computation is forward beta
+reduction; beta equality of encoded selectors reflects equality of the
+represented values. Typing accepts arbitrary inhabitants of the Church
+carrier, without asserting that every inhabitant is a selector.
+%proof{agda-local:NativeFiniteEnumeratedTables.agda}
+%proof{agda-local:PTSFragmentsChurchActual.agda}
+%proof{agda-local:PTSFragmentsFiniteChurch.agda}
 
-[FiniteMachine.agda](agda/FiniteMachine.agda) implements these functions.
-Writing $t_{ij}=\operatorname{app}(\operatorname{decode}i,\operatorname{decode}j)$,
-it proves, without a typing premise,
+Native extraction is also available in each typed fibre. If $A:U_r$ and
+$v_0,\ldots,v_{k-1}:A$ enumerate that fibre, the original program
+$\lambda p:\mathsf E_k^r.pAv_0\cdots v_{k-1}$ has type
+$\mathsf E_k^r\to A$ and computes the exact native readback on each code.
+Its type rank is $\max(\operatorname{rank}(\mathsf E_k^r)+1,r)$, and its
+annotated size is $6+3k+|A|+\sum_i|v_i|$. The exact typed enumeration
+supplies every branch at $A$; an injection into raw capacity alone would
+not suffice. Extraction commutes with inclusions, even for arbitrary native
+choice inputs.
+Types themselves are extracted at data rank zero, since every $U_r:U_0$.
+%proof{agda-local:NativeFiniteChoicePrograms.agda}
+%proof{agda-local:PTSFragmentsChurch.agda}
+%proof{agda-local:PTSFragmentsChurchTypeLaws.agda}
 
-$$
-\begin{gathered}
-|t|\le N
-\quad\Longrightarrow\quad
-\operatorname{decode}(g^d(\iota(t)))=\operatorname{rounds}(d,t),\\
-T_d(|t_{ij}|)\le s
-\quad\Longrightarrow\quad
-\operatorname{decode}(g^d(b(i,j)))=
-\operatorname{rounds}(d,t_{ij}).
-\end{gathered}
-$$
+For dependent application, the whole-value code interface is heterogeneous.
+Fixing an argument gives a homogeneous result fibre at $B[x]$ and a typed
+native apply-and-extract program into that very type. Its forward computation
+agrees with readback of the direct application; cumulative inclusion preserves
+the result. These are externally indexed fixed-grade programs, not one
+internally quantified all-grade normalizer.
+%proof{agda-local:PTSFragmentsChurchApplication.agda}
+%proof{agda-local:PTSFragmentsChurchApplicationLaws.agda}
 
+## Raw machines and certificate soundness {#sec-fragment-soundness}
+
+The raw-state machine uses the same finite-table method on an ambient
+syntax carrier. Its total transitions decode, perform one pass or form an
+application, and re-encode; overflow returns the input state. The proved
+normalization envelope excludes fallback on intended bounded runs, so $d$
+iterations decode to the actual $d$ greedy passes. For typed inputs the
+result retains the exact original type and a bounded beta trace.
 %proof{agda-local:FiniteMachine.agda}
-
-[FragmentMachineSoundness.agda](agda/FragmentMachineSoundness.agda) proves
-typed soundness of these same finite-state functions. `finite-normalize`
-decodes a normal form with the original type and rank bound; `finite-apply`
-does so at exactly $Y[y/x]$ for normal typed inputs. Both return forward
-reduction and bounded single-beta trace certificates. Their numerical
-budget premises exclude clipping, not assume normalization.
 %proof{agda-local:FragmentMachineSoundness.agda}
 
-The original PTS programs are now explicit finite terms:
-
-$$
-\begin{aligned}
-G&=\mathsf{Map}_r(g),&
-A&=\mathsf{Map}^{(2)}_r(b),\\
-\mathsf{Norm}_{a,d,N}^r
- &=\lambda p:\mathsf E_K^r.\;G^d p
- &: \mathsf E_K^r\to\mathsf E_K^r,\\
-\mathsf{Apply}_{a,d,N}^r
- &=\lambda p:\mathsf E_K^r.\lambda q:\mathsf E_K^r.\;G^d(Apq)
- &: \mathsf E_K^r\to\mathsf E_K^r\to\mathsf E_K^r .
-\end{aligned}
-$$
-
-Here $G^d p$ is a metalevel abbreviation for exactly $d$ nested applications,
-not an added recursion primitive. The compiler tabulates one pass and the
-application constructor, then emits these compositions; it does not fill a
-table with precomputed final normal forms. For a closed originally typed
-input $t$ over the chosen alphabet, with $|t|\le N$ and
-$\operatorname{RedexBound}(\varepsilon,t,d)$, the decoded output is its
-normal form. For normal
-$f:\Pi x:X.Y$ and $y:X$, take $d$ as the product's sort rank and
-$N=1+|f|+|y|$: the output decodes to a normal $z:Y[y/x]$ by the existing
-normalization and preservation theorems.
-
-The following executable generators return literal original syntax
-(`Term 0`), not host functions standing in for PTS terms.
-Here `compileMap` and `compileMap2` implement the displayed
-tables, and `repeatMap` emits the $d$ applications:
-
-%CombinatoryAgdaListing{agda-church-machine}
-
-This is code-to-code computation, distinct from the total typed Agda
-function above. It does not itself return an inhabitant of $Y[y/x]$ inside
-PTS or translate arbitrary Agda programs and quotient/truncation proofs.
-The generic native map proof and the Agda generators are separate
-formalizations, not a checked cross-language compiler-correctness bridge.
-Tabulation can be extremely large; no practical construction time or
-whole-machine memory bound is asserted. In particular, the source budget
-$N$ does not bound the generated program or its execution: even one
-canonical state code has $2K+3$ nodes.
-
-## Graded fragment soundness {#sec-fragment-soundness}
-
-For a fixed label dictionary, let $\mathcal F_s(A)$ contain closed IIR normal
-forms of at most $s$ annotated nodes with propositional original typing at
-$A$. [FragmentEmbeddings.agda](agda/FragmentEmbeddings.agda) gives an
-injection into `Fin (capacity a 0 s)`. Increasing the size budget gives
-injective embeddings satisfying identity and composition, preserving the
-decoded term and its typing. For these normal representatives,
-
-$$
-\operatorname{decode}(u)=_\beta\operatorname{decode}(v)
-\quad\Longleftrightarrow\quad
-\operatorname{decode}(u)=\operatorname{decode}(v).
-$$
-
-The right-hand side is literal equality of native annotated terms, not of
-finite codes when the dictionary repeats labels. Original type conversion
-acts on the typing fibre and commutes with the size embeddings.
+Supporting fixed-dictionary fibres of originally typed native normal forms
+have injective size/alphabet inclusions and a coherent application grade
+$T_d(1+s+t)$ for input sizes $s,t$ and product rank $d$. Finite prefix
+alphabets cover all annotated terms, contexts and valuations. These raw
+interfaces support the bounds above; the cumulative `PTSFragments` interface
+provides the direct binder-free carriers and native extraction.
 %proof{agda-local:FragmentEmbeddings.agda}
-
-Typed apply-and-normalize gives a graded application operation: for
-$f\in\mathcal F_s(\Pi x:X.Y)$ and $y\in\mathcal F_t(X)$ its output belongs
-to $\mathcal F_{T_d(1+s+t)}(Y[y/x])$, where $\Pi x:X.Y:U_d$.
-The API retains the alphabet premise $a\le1+|f|+|y|$.
-The output decodes to the unique normal form of $fy$;
-subject reduction proves its exact type. Increasing budgets does not change
-the decoded result, and beta-convertible inputs give beta-convertible
-outputs. %proof{agda-local:FragmentApplication.agda}
-These are sound closed-term operations and coherent finite inclusions, not
-closure of one fixed carrier under every operation.
-
-Alphabet inclusions preserve decoded terms and commute with normalization,
-size embeddings, conversion and application. Injective alphabet maps give
-injective carrier maps satisfying identity and composition.
+%proof{agda-local:FragmentApplication.agda}
 %proof{agda-local:FragmentAlphabet.agda}
-[AlphabetCoverage.agda](agda/AlphabetCoverage.agda) constructs finite prefix
-alphabets for arbitrary annotated terms, contexts and valuations, with exact
-decoding. A prefix alphabet's size can exceed the number of syntax nodes;
-the general interpretation therefore includes alphabet size in its seed.
 
 ### Contextual certificate soundness
 
-An independent finite proof-tree grammar records all six typing rules and
-explicit beta instructions, including reduction inside annotations.
-`Accepted` recursively checks subtrees and local syntax equalities;
-`accepted?` decides this predicate without a native typing or normalization
-oracle. Acceptance implies original `Typ`, and every original derivation
-has an accepted certificate. This is checker adequacy, not a replacement
-typing judgment. %proof{agda-local:NativeCertificates.agda}
-
-Context certificates check each declaration's sort; valuation certificates
-check every image against the substituted original context lookup. Their
-decidable acceptance predicates derive well-formedness and typed
-substitution. In particular, no native typing, well-formedness or
-normalization premise is hidden in the following input predicate:
+An independent proof-tree grammar records all six typing rules and explicit
+beta instructions. Its decidable local checker is sound and complete for
+original typing, not a replacement judgment.
+%proof{agda-local:NativeCertificates.agda}
+Context and valuation certificates similarly derive well-formedness and
+typed substitution, without a native typing oracle.
 %proof{agda-local:CertificateContexts.agda}
-
-%CombinatoryAgdaListing{agda-model-input}
-
-`model-soundness` interprets every accepted input, not merely closed terms
-or normal valuation images. It substitutes the environment into the subject
-and type, computes a common sufficient rank bound, and normalizes both:
+Every accepted input is interpreted by substituting its environment,
+computing sufficient ranks, and normalizing subject and type:
 
 %CombinatoryAgdaListing{agda-model-soundness}
-
-`ModelOutput` contains their finite normal representatives and forward
-reductions, with original typing at the normalized type. Subject reduction
-also retains exactly the substituted source type. The algorithm chooses
-the alphabet and grades from the checked data; callers supply no guessed
-budget or desired output. `check-and-interpret` returns `nothing` only for
-rejected certificates, never because an accepted input failed to normalize.
 %proof{agda-local:FragmentModelSoundness.agda}
 
-The decoded interpretation respects conversion, is independent of typing witnesses
-and sufficient budgets, and commutes with valuation composition:
+The output retains original typing at the substituted source type and at
+its normal form. Acceptance never leads to normalization failure.
+Interpretation is witness/budget independent and commutes with substitution:
 
 $$
-\operatorname{nf}\bigl(\operatorname{nf}(t[\sigma])[\tau]\bigr)
-=\operatorname{nf}\bigl(t[\tau\circ\sigma]\bigr).
+\operatorname{nf}(\operatorname{nf}(t[\sigma])[\tau])
+ =\operatorname{nf}(t[\tau\circ\sigma]).
 $$
 
-Here valuations are arbitrary well-typed syntactic substitutions, not
-arbitrary set-valued assignments. [NativeValuations.agda](agda/NativeValuations.agda)
-proves identity, composition, context comprehension and substitution laws
-for the original annotated syntax; normalization preserves those equations.
 %proof{agda-local:ContextualNormalization.agda}
+Valuations here are well-typed syntactic substitutions, not arbitrary
+set-valued assignments.
 
-Finiteness counts the context and type as data, not as unbounded external
-indices. [FragmentUniverses.agda](agda/FragmentUniverses.agda) bounds types,
-values and valuations; [FragmentInterpretation.agda](agda/FragmentInterpretation.agda)
-constructs their jointly normalized representatives. Write
-$C_{a,n}(s)=\operatorname{capacity}(a,n,s)$ and
-$D_{a,n}(s)=\prod_{j<n}C_{a,j}(s)$. The joint context/type/value package
-$\mathcal P$ and context/substitution package $\mathcal M$ admit injections
-with bounds
+Contexts and types count as data too. With
+$C_{a,n}(s)=\mathsf{capacity}(a,n,s)$ and
+$D_{a,n}(s)=\prod_{j<n}C_{a,j}(s)$, joint context/type/value and
+context/substitution packages satisfy
 
 $$
-\begin{aligned}
-|\mathcal P_{a,n,s,d}|&\le D_{a,n}(s)\,C_{a,n}(s)^2,\\
-|\mathcal M_{a,m,n,s}|&\le D_{a,m}(s)\,D_{a,n}(s)\,C_{a,n}(s)^m.
-\end{aligned}
+|\mathcal P_{a,n,s,d}|\le D_{a,n}(s)C_{a,n}(s)^2,\qquad
+|\mathcal M_{a,m,n,s}|
+ \le D_{a,m}(s)D_{a,n}(s)C_{a,n}(s)^m.
 $$
 
-Declarations retain their preceding scopes; all annotations and substitution
-images are counted, while semantic certificates are propositional fibres.
-Every typed valuation between well-formed contexts has such a package at
-computed bounds. Images may remain raw: independently normalizing the
-components of a dependent tuple is not assumed to preserve its exact type.
-These bounds concern the represented packages, not arbitrary proof trees
-or runtime allocations. %proof{agda-local:FragmentPackages.agda}
+Each declaration retains its scope; all annotations and images are counted.
+Every typed valuation has a package at computed bounds. The construction
+does not assume that independently normalizing a dependent tuple preserves
+its exact type.
+%proof{agda-local:FragmentPackages.agda}
 
-The interpretation is externally nontrivial. For
-$\mathsf{Void}=\Pi X:U_0.X$, canonical-form inversion rules out a normal
-inhabitant: a normal function must be a lambda, whose body would inhabit
-the arbitrary type variable $X$. In the context $X:U_0$, no normal neutral
-function or other normal constructor can do so. Total normalization gives
-`Void-empty` for every original closed typing derivation, hence
-`accepted-Void-rejected` and emptiness of every finite Void fibre.
-These are Agda metatheorems, not internal PTS consistency proofs.
+Canonical-form inversion excludes a normal inhabitant of
+$\mathsf{Void}=\Pi X:U_0.X$. Total normalization therefore gives external
+Void exclusion for all original closed derivations, rejection of accepted
+Void certificates and emptiness of each finite Void fibre.
 %proof{agda-local:NativeCanonicity.agda}
 
-## Fragment interpretations and internal consistency {#sec-internal-consistency}
+## Fragment models and the consistency boundary {#sec-internal-consistency}
 
-The result above is all-six-rule contextual soundness in a graded syntactic
-interpretation. Every fixed typed input has computed finite coverage, and
-larger grades cover more inputs. These graded results alone do not make each
-stage a **finite first-order model of a logical fragment**. That requires a total
-interpretation of the chosen signature on fixed finite domains, coherent
-dependent fibres, and all chosen axioms under every semantic valuation.
-Operations that increase grades do not automatically supply this closure.
-The explicitly guarded construction below supplies fixed finite domains;
-its axioms retain their bounds rather than asserting unrestricted closure.
-For example, iterating $A_0=U_0$ and $A_{k+1}=\Pi x:U_0.A_k$ gives normal
-types of rank one for $k>0$, using only label zero and $2k+1$ nodes: a fixed
-size-bounded faithful type carrier cannot contain the whole family. This
-does not rule out nonfaithful finite models.
+Graded syntactic soundness is not a finite first-order model: a fixed domain
+needs total operations satisfying every selected axiom under every semantic
+valuation. Size-increasing operations require explicit guards. For example,
+$A_0=U_0$, $A_{k+1}=\Pi x:U_0.A_k$ are distinct normal types of rank one
+for $k>0$, so one faithful size-bounded carrier cannot contain them all.
 
-There is a sharper obstruction if raw computation is interpreted as equality
-in a total, untyped applicative algebra. On a finite carrier, the equation
-$(Kx)y=x$ makes $x\mapsto Kx$ injective, hence surjective. Choose $a$ with
-$Ka=K$. Then $Kx=(Ka)x=a$ for every $x$, so injectivity makes the carrier
-a singleton. Any positive typing fact then contradicts an empty Void fibre.
-Neither extensionality nor another combinator is needed.
+An untyped finite applicative algebra with $(Kx)y=x$ must be a singleton:
+$x\mapsto Kx$ is injective, hence surjective; if $Ka=K$, then $Kx=a$ for all
+$x$. This argument concerns equational total application, not typed,
+resource-indexed application or directed reduction.
 %proof{rocq-local:FiniteModelBoundary.v}
-This theorem does not apply to typed or resource-indexed application, or
-to MM0's directed `red` predicate, which is not equality. Finite models of
-reduction and partial interpretations are a possible alternative [11];
-their dependent typing and conversion soundness for PTS-rk must still be
-established. A finite model of selected ground instances, constructed below,
-does not assert closure under all quantified instances.
 
 :::Theorem[The finite native-model boundary]
-Suppose a single term domain has total application, a compositional
-interpretation of closed terms, soundness for original closed typing and
-directed beta reduction, the Hilbert conversion and type-reduction rules,
-and an empty Void fibre. Then its interpretation of the $k$ Church selectors
-is injective for every $k$. Consequently the domain is infinite.
+A single total term domain with compositional interpretation, soundness for
+original closed typing and directed beta reduction, Hilbert conversion/type
+reduction, and empty Void must distinguish all $k$ Church selectors for
+every $k$. Hence it is infinite.
 %proof{rocq-local:FiniteNativeModelBoundary.v}
 :::
 
-To distinguish two selectors, instantiate them at $U_1$ and choose branches
-between Void and the inhabited type $\mathsf E^0_1$, both of sort $U_1$. Equal
-selector values would give one semantic test value reducing to both types.
-Conversion followed by type reduction would then transport an inhabitant
-into Void. No symmetry or antisymmetry of reduction is assumed. The finite
-version needs only these $k$ selectors and their finitely many tests, and
-forces at least $k$ semantic values. Thus this is not a prohibition on
-size-guarded fragments or growing graded carriers. It does rule out obtaining
-the full native soundness interface on one fixed finite carrier. The literal
-MM0 theory is identified with the independent catalogue below; extending
-this obstruction to it still requires the original-PTS completeness bridge.
+Instantiate selectors at $U_1$ with branches Void and the inhabited
+$\mathsf E_1^0$. Identifying two selectors makes a semantic test reduce to
+both types, so conversion and type reduction transport an inhabitant into
+Void. The finite argument uses only finitely many tests; it does not exclude
+guarded fragments or growing domains.
 
-The independent checker and its external soundness provide a precise
-starting point for internal reflection. Their translation into PTS remains
-open: equations on canonical Church codes do not give a finite-case or
-dependent induction principle for arbitrary inhabitants of $\mathsf E_K^r$.
-Compiler correctness must connect the encoded checker and interpretation
-to the specified certificate predicate, including its conversion witnesses.
+The intended consistency result is an original PTS inhabitant of the
+specified sentence in the [current consistency plan](../self_consistency/README.md),
+$\vdash c:J(\mathcal{NAT}(C))$, where $C$ says that the fixed predicate-only
+checker accepts no contradiction certificate, including its trace witnesses.
+The primary route derives bounded soundness in elementary arithmetic and
+transfers the deduction through first-order $\mathsf H$ by [9, Corollary 5.3].
+Applying the specified interpretation to that theorem avoids a comparison
+with the native resource domain $D$. The retained direct route would instead
+need both a native proof of $K(C)$ and an internal comparison with the exact
+finite-ordinal target. Neither route is complete.
 
-The intended endpoint is an original PTS proof of a specified consistency
-sentence, not a metalevel assertion that no term of type $\mathsf{Void}$
-exists. In the repository's [consistency plan](../self_consistency/README.tex),
-this is $\vdash c:J(\mathcal{NAT}(C))$, where $C$ says that the fixed
-predicate-only checker accepts no contradiction certificate, including all
-its trace witnesses. A promising route uses supplied tower resources to
-prove the checker's bounded soundness in elementary arithmetic, then
-Pakhomov's transfer for predicate-only $\Pi_1$ sentences [9]:
+Finite Church programs and external results at every fixed budget do not
+supply one internally quantified all-budget proof. Canonical-code equations
+alone also do not provide dependent case analysis for arbitrary Church
+inhabitants.
 
-$$
-\mathsf{EA}\vdash C^{2\mathcal S}
-\quad\Longrightarrow\quad
-\mathsf H\vdash\mathcal{NAT}(C)
-\quad\Longrightarrow\quad
-\vdash c:J(\mathcal{NAT}(C)).
-$$
+## Guarded finite models and internal reflection {#sec-finite-horn}
 
-Here $\mathcal S$ is the superexponential cut; the last implication requires
-an actual interpretation $J$ of the stated theory into PTS. The finite
-Church construction supplies computational ingredients, not those soundness
-and interpretation proofs. External results for every fixed budget are not
-one internal proof quantifying over all budgets. This distinction leaves
-the Pakhomov-style self-consistency objective plausible without identifying
-it with an unrestricted arithmetical consistency sentence. The external
-consistency needed by the ground models below is proved separately; it is
-not inferred from positive Horn satisfiability.
-
-## A locally finitely satisfiable target {#sec-ground-horn}
-
-There is a precise ground-query reduction, distinct from a faithful finite
-model of syntax. Ground the Hilbert inference rules, including the auxiliary
-syntax, substitution and reduction graphs. Introduce one nullary predicate
-$p_J$ for each closed judgment $J$, and, for every ground rule instance, add
+The shared finite Horn backend starts with a finite positive clause list
+$F$. Saturation from $\varnothing$ reaches its least model after at most
+$|F|$ stages, since only clause heads can be added:
 
 $$
-J_1,\ldots,J_k\Rightarrow J
-\quad\mapsto\quad
-(p_{J_1}\land\cdots\land p_{J_k})\Rightarrow p_J.
+J\in\operatorname{sat}(F)\quad\Longleftrightarrow\quad F\vdash J.
 $$
 
-Purely positive clauses allow the valuation making every atom true,
-including every alleged proof of Void. To exclude it, add the **denials**
-
-$$
-p_{\,t:\mathsf{Void}}\Rightarrow\bot
-\qquad\text{for every closed subject }t.
-$$
-
-More generally a denial forbids simultaneous truth of a finite list of
-atoms. A constrained model satisfies the positive clauses and makes every
-denial's premises false jointly. Thus every model, not merely the chosen
-least one, has an empty ground Void fibre. This is an effective Horn theory
-with constraints in a countably infinite recursive vocabulary; finite
-conversion certificates can be enumerated without deciding raw conversion.
-
-:::Theorem[Consistency-sensitive ground reduction]
-The constrained theory has a model exactly when no forbidden list is
-jointly derivable. Under this consistency condition, $J$ is derivable
-exactly when every constrained model satisfies $p_J$. The least model
-interprets $p_J$ as derivability and reflects every atom. Every finite
-ground subtheory has a one-element-domain constrained model.
-%proof{rocq-local:GroundHornConsistency.v}
-:::
-
-Soundness is induction on derivations; reflection uses the least model.
-Its satisfaction of the denials is the consistency obligation, not an
-automatic property of Horn clauses. Restricting the rules preserves this
-obligation. Conversely, every derivation uses finitely many rule instances,
-so satisfiability of all finite ground subtheories implies that no forbidden
-derivation exists. The singleton domain carries no syntax: independent
-nullary predicates retain the judgment distinctions. A singleton domain
-does not mean that these predicates are all true.
-
-For the checked Hilbert catalogue, grounding preserves and reflects its
-inductive derivations, and catalogue soundness transports them to original
-typing. %proof{rocq-local:HilbertGrounding.v}
-External Void exclusion therefore supplies the required denials; the
-Agda native theorem above separately covers all six original typing rules.
-The Rocq bridge uses the same external canonical-form argument and original
-normalization, with no consistency premise.
-%proof{rocq-local:NativeCanonicity.v}
-Original-PTS-to-catalogue completeness remains unformalized. The literal
-MM0/native catalogue correspondence, including its computational graphs,
-is established below; it does not supply that separate completeness proof.
-
-### Exact finite ground fragments
-
-For a finite list $F$ of positive ground clauses, compute
-
-$$
-S_0=\varnothing,\qquad
-S_{i+1}=S_i\cup
- \{J\mid (P\Rightarrow J)\in F,\ P\subseteq S_i\}.
-$$
-
-Only clause heads can be added. Consequently $S_{|F|}$ is closed and has
-at most $|F|$ atoms, and
-
-$$
-J\in S_{|F|}\quad\Longleftrightarrow\quad F\vdash J.
-$$
-
-Testing each retained denial against this finite saturation decides whether
-a constrained model exists and constructs one when the test succeeds.
-Every constrained model excludes the denied atoms; the constructed model
-also reflects underivability. These are executable results, not an assumed
-normalization oracle. %proof{rocq-local:FiniteHorn.v}
-
-Specializing this construction to literal closed PTS judgment pairs gives
-an unconditional model for every finite list of valid catalogue-rule
-instances. All ground Void judgments are false, including subjects outside
-the observed atom set. Saturation implies original typing and exactly
-reflects derivability within the selected fragment. The concrete models
-and universe/identity/application regressions are checked separately.
+For finite lists of valid catalogue-rule instances, the least model has all
+Void judgments false. Church query tables compute its externally constructed
+truth values; these terms do not perform uniform internal saturation.
+%proof{rocq-local:FiniteHorn.v}
 %proof{rocq-local:HilbertFiniteModels.v}
-
-Arbitrary constrained models may still assign additional, nonderivable
-atoms true. To reflect a finite fragment completely on an observed finite
-atom set $Q$, add its **signed diagram**:
-
-$$
-\{p_J\mid J\in Q\cap S_{|F|}\}
-\quad\cup\quad
-\{\neg p_J\mid J\in Q\setminus S_{|F|}\}.
-$$
-
-Every model of this completion agrees with finite saturation on every
-propositional formula over $Q$, including negation and implication. The
-canonical finite model satisfies the completion exactly when the denial
-test succeeds. Completion deliberately adds negative information; it is
-not a claim that underivability entails negation in the uncompleted Horn
-theory. Its negatives are relative to $F$ and need not survive adding more
-source rules. Neither saturation nor completion decides derivability in
-the infinite source theory.
-
-These finite models also yield literal original-PTS programs. For a finite
-nonempty query list, Church table compilation gives a rank-$r+2$ map from
-its selector carrier to rank-$r+1$ Booleans. Applied to a canonical query
-code, `query_program` reduces to true exactly for $F$-derivable atoms and
-to false exactly for underivable ones. For consistent fragments,
-`formula_program` similarly computes completed-diagram truth;
-`denial_program` returns true exactly when the
-constrained fragment has a model. Typing and these forward-beta equivalences
-are checked, with confluence distinguishing the two normal Boolean outputs.
 %proof{rocq-local:FiniteHornChurch.v}
-Saturation and table generation here occur externally. The emitted PTS
-term evaluates the resulting finite table; it is not a uniform internal
-saturation algorithm or an internal proof of its own reflection theorem.
 
-### Checking all valuations in a fixed finite candidate
-
-There is also a complete check for a specified finite candidate algebra.
-Fix a nonempty finite domain $D$ and total interpretations of the constructor
-symbols. Represent a universally quantified positive or negative rule by
-its semantic template on $D^k$. Enumerate **all** vectors in $D^k$, not just
-values named by designated source terms, and saturate the resulting finite
-clauses. `check_candidate` succeeds exactly when some predicate
-interpretation satisfies every supplied template under every valuation;
-on success its least interpretation is such a model on the same fixed $D$.
-A denial of typing at Void therefore excludes every semantic subject, not
-merely the named ones. This semantic-grounding theorem is checked, including
-a regression whose violation occurs at the second domain element.
+A finite first-order model additionally fixes finite sorted domains and total
+constructor interpretations. Every selected universal schema is grounded at
+**every** semantic valuation. Saturation then checks whether those domains
+admit a predicate interpretation satisfying the positive rules and denials;
+a universal Void denial covers every semantic subject.
 %proof{rocq-local:FiniteUniversalHorn.v}
-
-The actual MM0 signature is now represented by sorted expression trees:
-nine constructors, eleven predicates and all 55 named universal axioms.
-Selection retains whole axioms, not selected valuations. Every axiom and the
-added universal Void denial pass a proved sort/arity checker. Expression
-evaluation, semantic grounding and universal satisfaction agree; evaluation
-of well-scoped terms never uses an out-of-range-variable fallback.
+The literal reference MM0 theory has three data sorts, nine constructors,
+eleven predicates and 55 named universal axioms. Its sorted source deductions
+compile to semantic Horn proofs. The textual crosscheck is separate from
+these kernel-checked semantic theorems.
 %proof{rocq-local:MM0FiniteSignature.v}
 %proof{rocq-local:MM0FiniteAxioms.v}
-The transcription is independently compared with the expanded MM0 source;
-that textual checker is not a kernel-verified MM0 parser or native adequacy
-proof. If equality is added as a predicate, its actual finite diagram must
-still be imposed; saturation cannot choose its meaning freely.
-First-order substitution preserves sorting and commutes with evaluation.
-Independent source derivations instantiate the selected axioms with closed,
-sorted expressions; they contain no native typing premise. Their recursive
-grounding compiler produces finite semantic Horn proof trees, proving
-soundness under every interpretation satisfying the selected schemas.
 %proof{rocq-local:MM0SyntaxSoundness.v}
 
-### Total constructor search and internal certificates
+### Resource guards and source coverage {#sec-guarded-fragments}
 
-Interpret each of the three sorts on a separate copy of an $m$-element
-nonempty domain. Enumerating all operation tables gives exactly
-
-$$
-m^{\,2+3m+3m^2+m^3}
-$$
-
-candidates: the exponent counts the rows for two nullary, three unary,
-three binary and one ternary constructor. Every total constructor
-interpretation occurs pointwise. Lookup is total and every operation row
-is present, so the table fallback is never used.
-%proof{rocq-local:FiniteAlgebraSearch.v}
-%proof{rocq-local:FiniteOperationAlgebras.v}
-For each selected axiom list, exhaustive search returns a model exactly
-when one exists at these fixed sort cardinalities. Failure excludes all
-such interpretations. This is a complete decision procedure for the fixed
-domain, not an existence theorem for every fragment or an efficient search.
-The current specialization uses equal sort cardinalities.
-%proof{rocq-local:MM0FiniteSearch.v}
-
-A concrete two-element interpretation satisfies all valuations of the
-subtheory omitting `sveq` and `f0`, and has an empty Void fibre.
-%proof{rocq-local:MM0ProjectionModel.v}
-These omissions are substantial: substitution is interpreted as identity,
-and the empty `form` relation disables positive catalogue introduction.
-The example tests genuine total operations and quantified satisfaction;
-it is not a model of full PTS-rk. The full axiom list is rejected on the
-one-element domain.
-
-For internal certificates, interpret each semantic atom with truth value
-$b$ by $\top=\Pi X:U_0.\,U_0$ when $b$ is true, and by Void otherwise.
-A ground clause becomes its implication chain. Every valid clause has an
-explicit original-PTS proof: return a witness of $\top$, or a false premise
-when the conclusion is false. For all valuation instances $C_1,\ldots,C_q$,
-the generated finite satisfaction certificate has type
-
-$$
-(C_1\to\cdots\to C_q\to\mathsf{Void})\to\mathsf{Void}
-$$
-
-of rank at most four. Its closed inhabitability is equivalent to acceptance
-of the candidate checker and hence to existence of a predicate interpretation
-satisfying all selected axioms and denials under every valuation.
-%proof{rocq-local:FiniteModelRealization.v}
-The forward proof generator does not use canonicity; the external converse
-uses native Void exclusion. This is a finite continuation conjunction, not
-an unguarded quantifier over arbitrary Church inhabitants. Nor is this
-externally indexed family a single internal reflection theorem over all
-represented fragments. The finite native-model boundary above prevents
-silently extending these finite certificates to the full ungraded interface.
-
-Deduction preservation is also proof-producing: a recursive compiler applies
-each realized clause to its compiled premises, yielding an original-PTS
-inhabitant of the independently interpreted conclusion. This covers source
-derivations of arbitrary finite depth, not just a bounded list of proof
-examples. %proof{rocq-local:FiniteModelSoundness.v}
-For the literal MM0 schemas, successful constructor search supplies both
-the fixed-domain model and its native satisfaction certificate. The explicit
-two-element subtheory has an unconditional certificate and deduction
-translation: acceptance is proved from its constructor interpretation, not
-assumed. %proof{rocq-local:MM0InternalSoundness.v}
-
-### Explicit size/depth-guarded quantified fragments {#sec-guarded-fragments}
-
-Fix a finite universe alphabet $L$, annotated-node budget $N$ and syntax-depth
-budget $D$. At each required de Bruijn scope $n$, enumerate the original
-terms satisfying these bounds and adjoin an overflow value:
-
-$$
-\mathcal D_n=\{\bot\}\sqcup\operatorname{Fin}|E_n|,
-\qquad
-E_n=\{t:\operatorname{Term}\,n\mid
- |t|\le N,\ \operatorname{depth}(t)\le D,\ \operatorname{labels}(t)\subseteq L\}.
-$$
-
-The implementation stores enumeration positions, not membership proofs.
-Decoding an encoded admitted term returns that term. Its complete carrier
-enumeration has length at most $1+2^{2^{3D+n+|L|+4}}$.
-Application, product, annotated lambda and substitution are total: decode
-their arguments, perform the original constructor or substitution, and
-encode the result; failed decoding or an out-of-bounds result returns
-$\bot$. Thus a product consumes $\mathcal D_n\times\mathcal D_{n+1}$,
-and substitution consumes $\mathcal D_{n+1}\times\mathcal D_n$.
-The exact operation laws require the **output** bound as well as the input
-bounds. Neither guard mentions typing or the desired soundness conclusion.
+Fix a finite label alphabet $L$, node budget $N$ and depth budget $D$.
+At scope $n$, enumerate the original annotated terms obeying those bounds
+and add one overflow value. The enumeration length is at most
+$1+2^{2^{3D+n+|L|+4}}$. Constructors and substitution decode, compute and
+re-encode, returning overflow on failure. They are total; exact operation
+equations require bounds on outputs as well as inputs, with no typing oracle.
 %proof{rocq-local:GuardedFiniteCarriers.v}
 
-Proof height is a separate parameter. Let $P_h(M,A)$ mean that the independent
-Hilbert rules derive $M:A$ using height at most $h$, with every displayed
-judgment inside the syntax bounds. For $h<H$, a guarded inference has form
-
-$$
-\operatorname{Rule}_j(a_1,\ldots,a_j,a)\ \land
-\bigwedge_{i=1}^{j}P_h(a_i)\ \Longrightarrow\ P_{h+1}(a),
-\qquad j\in\{0,1,2\}.
-$$
-
-There are finitely many predicates $P_0,\ldots,P_H$ on the fixed finite
-judgment domain $\mathcal D_0^2$. The three rule graphs decode to the six
-original Hilbert inference forms; they do not assert that the conclusion
-is already derivable. Every semantic valuation is included. Overflow
-judgments are false. The stage increment is essential: even a one-premise
-rule on constant-size atoms can exceed a proof-height cutoff.
-Independent proof trees compute sufficient common size, depth and height
-bounds; every finite family of derivations has one common envelope.
-%proof{rocq-local:GuardedHornFragments.v}
-
-The concrete model chooses $L=\{0,\ldots,D\}$ and includes the maximum
-universe index in its depth measure. Here $D$ is a syntax/label bound, **not
-type rank**. Its predicates exactly reflect bounded catalogue derivations,
-and all six quantified inference forms preserve them. Every true $P_h$
-judgment has its original native typing, and every semantic subject has an
-empty Void fibre. For $N\ge3$ and $D\ge2$, Void itself is represented without
-overflow; the universe judgment is also inhabited when $H\ge1$.
-These are models of the stated guarded rules, not of the
-unrestricted theory. Catalogue derivations, and finite families of them,
-are covered by increasing the bounds; this does not supply the separate
-original-PTS-to-catalogue completeness theorem.
-%proof{rocq-local:GuardedHilbertModels.v}
-This qualitative model bounds displayed judgments; its original
-beta/conversion side conditions do not yet bound their intermediate states.
-
-Reduction witnesses can also be bounded explicitly. Enumerate **all**
-one-step original beta successors, including reductions in annotations.
-The Boolean graph $\operatorname{Reach}_{k,E}(t,u)$ checks a path of at most
-$k$ steps with every state in the finite syntax list $E$; conversion checks
-two such paths to a common reduct in $E$. These checks are exact for the
-specified bounded paths and sound for original reduction/conversion.
-Every original finite path or conversion has a finite numerical envelope
-covering its intermediate states. Composition adds path budgets, $k+\ell$;
-it does not make a fixed cutoff transitively closed.
+Reduction witnesses are bounded as well. The finite graph includes all
+original one-step successors, including annotation reductions, and checks
+paths of at most $k$ steps inside the syntax carrier. Conversion checks two
+paths to a common reduct. These checks are exact for bounded witnesses and
+cover every finite witness; composition adds budgets.
 %proof{rocq-local:GuardedBetaGraphs.v}
 
-An executable version fixes a finite list of numerical catalogue instances
-and a path budget $k$. Enumerate every parameter tuple for **all six**
-Hilbert rules. Retain precisely the clauses whose displayed judgments fit
-and whose reduction/common-reduct checks pass. This does not omit a rule
-form or consult a typing oracle. Finite saturation gives the least predicate
-interpretation, with exact fragment-query reflection and an empty Void
-fibre. The Boolean rule graph and its all-valuation schema correspondence
-are proved, including the actual total application/product/substitution
-operations. Its original-PTS satisfaction certificate has rank at most
-four; arbitrary deductions in the fragment compile to native proofs.
-%proof{rocq-local:GuardedHilbertTables.v}
-Here proof height is not truncated: saturation closes a finite set of
-guarded clauses. This differs from the $P_h$ presentation above. The bounds
-control represented syntax and path states, not the host evaluator's entire
-working memory or the size of its generated certificate.
-
-The executable fragments also cover the entire independent catalogue:
+Given finite numerical catalogue instances, enumerate the six Hilbert rule
+forms and retain exactly the clauses whose syntax and path checks pass.
+Saturation closes them without a proof-height cutoff. The resulting tables
+reflect fragment derivability, exclude Void, and have native satisfaction
+certificates of type rank at most four. For a budget $b$ containing syntax,
+labels, path bounds and the catalogue list,
 
 $$
 \mathsf H\vdash M:A
 \quad\Longleftrightarrow\quad
-\exists b\;\operatorname{query}_b(M,A)=\mathsf{true},
+\exists b\;\operatorname{query}_b(M,A)=\mathsf{true}.
 $$
 
-where $b$ comprises syntax, label and path bounds and a finite catalogue
-list. Enlarging these data preserves truth. Every finite collection of
-catalogue proofs has one common budget, including all intermediate beta
-witnesses; true queries have faithful finite-carrier representations.
+Larger budgets preserve truth, and every finite family of catalogue proofs
+has a common envelope containing all beta intermediates. This is coverage
+of the catalogue deduction system. At the mathematical level, original-PTS
+coverage follows by composition with the closed completeness theorem of
+Section <#sec-catalogue>, currently formalized in Agda.
+%proof{rocq-local:GuardedHilbertTables.v}
 %proof{rocq-local:GuardedHilbertCoverage.v}
-This is external coverage and soundness. Void exclusion uses the proved
-native canonicity theorem; neither the generated certificates nor their
-external coverage constitute uniform internal reflection or an independent
-consistency proof of original PTS-rk.
 
-For the literal MM0 syntax, a structural guard bounds every substituted
-metavariable value and every argument in every premise and conclusion.
-The whole source derivation computes such bounds. Guarded semantic schemas
-are compiled over **all** finite valuations; an inactive positive instance
-becomes a tautology, while universal Void denials remain unchanged. The
-finite checker is exact for this guarded theory, and accepted candidates
-produce the rank-at-most-four satisfaction certificates and deduction
-translations above. A separate exact-decoding law connects source guards to
-semantic guards; it contains no typing or consistency premise.
+For MM0, the structural guard bounds every metavariable value and every
+premise/conclusion argument. Guarded schemas still quantify over all finite
+valuations: inactive positive instances are tautologies, while Void denials
+remain unguarded. Exact source/semantic guard correspondence supplies the
+finite satisfaction certificates and deduction translations.
 %proof{rocq-local:MM0GuardedQuantification.v}
 
 ### Literal MM0 adequacy and finite models
 
-Quote each original annotated term into the MM0 constructor trees, retaining
-every de Bruijn index and universe label. Quotation is injective, has an
-exact scoped decoder, and commutes with the original renaming and
-substitution operations, including arbitrary binder cutoffs.
+Quotation of native annotated terms is injective, has an exact scoped
+decoder, and commutes with renaming/substitution at every binder cutoff.
 %proof{rocq-local:MM0NativeSyntax.v}
-The nine computational predicates---numerical comparison/maximum, lift,
-substitution, reduction, telescope formation, prefix and exposure---have
-their intended meanings **if and only if** their first-order-sorted ground instances have
-independent MM0 derivations. In particular, `form` computes syntax; it is
-not a typing oracle. %proof{rocq-local:MM0ComputationalAdequacy.v}
-A raw reduction starting at a quoted native term reconstructs a native
-reduction and a scoped endpoint; no endpoint-scoping premise is needed.
-Common-reduct conversion likewise agrees exactly with original beta
-conversion. %proof{rocq-local:MM0NativeReduction.v}
-
-The 17 numerical axiom-row families generate exactly the 65 checked
-catalogue shapes. Exposure beyond the telescope length is rejected, and
-the substitution-family prefixes have lengths three through six. Every
-source `ax` derivation yields a catalogue entry,
+All nine computational predicates have their intended meanings iff their
+sorted ground instances have independent source derivations; formation
+computes syntax, not typing.
+%proof{rocq-local:MM0ComputationalAdequacy.v}
+Reduction from a quoted input reconstructs a native reduction and a scoped
+endpoint. Common-reduct conversion agrees with original beta conversion.
+%proof{rocq-local:MM0NativeReduction.v}
+The 17 axiom-row families generate exactly the 65 catalogue shapes in both
+directions, for arbitrary numerical parameters.
 %proof{rocq-local:MM0CatalogueAdequacy.v}
-and every catalogue entry has an actual source derivation, for arbitrary
-numerical parameters. %proof{rocq-local:MM0CatalogueRealization.v}
-The six Hilbert inference rules then give
+%proof{rocq-local:MM0CatalogueRealization.v}
+Hence
 
 $$
 \mathsf{MM0}\vdash h(\ulcorner M\urcorner,\ulcorner A\urcorner)
 \quad\Longleftrightarrow\quad \mathsf H\vdash M:A.
 $$
 
-For fixed $N,D$, enumerate the closed, first-order-sorted MM0 expressions
-of size at most $N$ and depth at most $D$, and add overflow. The three
-signature sorts use copies of this fixed finite carrier. All nine
-constructors are total: malformed, wrong-sort or oversized results return
-overflow. The positive rule guard checks the declared sorts and bounds of
-**every** metavariable value and premise/conclusion argument. It includes
-every semantic valuation; failed guards make positive instances tautologies.
-The previously stated exact-decoding premise is proved for this concrete
-algebra. Here $D$ measures constructor depth, not PTS type rank; unary
-numerals count towards size. %proof{rocq-local:MM0GuardedSyntaxAlgebra.v}
-
-Finite Horn saturation reflects accepted queries into independent source
-derivations of their decoded atoms. Conversely, each source derivation has
-computed bounds at which its query is accepted and decodes exactly to the
-source atom. Thus the union of these finite fragments reflects the entire
-literal source theory, not merely selected proof examples.
+For fixed $N,D$, the concrete MM0 algebra uses bounded closed sorted
+constructor trees plus overflow. All nine constructors are total; malformed,
+wrong-sort or oversized outputs overflow. Its guard checks every schema
+argument, including unary numeral sizes, with proved exact decoding.
+%proof{rocq-local:MM0GuardedSyntaxAlgebra.v}
+Finite queries reflect to literal source derivations, and every source
+derivation has computed bounds at which its query succeeds.
 %proof{rocq-local:MM0GuardedReflection.v}
 
 :::Theorem[Consistent finite models of all guarded MM0 schemas]
-For every $N\ge5$ and $D\ge3$, the concrete finite algebra admits a predicate
-interpretation satisfying all 55 size/depth/sorting-guarded MM0 axioms under
-every semantic valuation, together with the **unguarded** universal Void
-denial. Void is represented without overflow and the universe judgment is
-true. Any subset of the 55 schemas has the same existence guarantee.
-The resulting original-PTS satisfaction certificate's type has rank at most four.
+For every $N\ge5,D\ge3$, this finite algebra has a predicate interpretation
+satisfying all 55 guarded MM0 axioms under every valuation and the unguarded
+universal Void denial. Void is represented without overflow and the universe
+judgment is true. Every selected subset also has such a model, with a native
+satisfaction certificate whose type rank is at most four.
 %proof{rocq-local:MM0HilbertAdequacy.v}
 :::
 
-The proof reflects finite queries to MM0, reconstructs native catalogue
-derivations, and applies external native canonicity. No consistency or model
-existence premise remains. This establishes models of the explicitly
-guarded axioms, not the unrestricted theory. The generated certificates are
-externally indexed native terms, not uniform internal reflection over all
-represented fragments. Original-PTS-to-catalogue completeness and an
-independent internal consistency proof remain separate obligations.
+The proof reflects queries to the source catalogue and applies external
+native canonicity. This establishes the explicitly guarded models, not the
+unrestricted theory or an independent internal consistency proof.
+The closed completeness theorem does not remove this dependence on external
+canonicity or make the family of fixed-bound certificates uniform.
 
-### Internal soundness for arbitrary fixed-fragment proofs
+### Internal soundness at a fixed fragment
 
-Fix a finite positive Horn theory $\mathcal C$ and query $q$.
-Give finite indices to the query and every atom in the clauses and denials.
-Encoding followed by decoding is the identity on this support; indexed
-derivations and Boolean queries agree exactly with their original versions.
-For guarded MM0 fragments, the support includes every semantic valuation
-instance and every Void-denial atom, including overflow subjects.
+Fix a finite positive Horn theory $\mathcal C$ and index its atom support,
+including queries, denial atoms and overflow subjects. Encoding/decoding
+and derivability agree exactly on this support.
 %proof{rocq-local:GuardedFiniteSupport.v}
-
-Write its atom indices as $0,\ldots,m-1$ and clauses as
-$c_j=(a_{j1},\ldots,a_{js_j}\Rightarrow b_j)$. Define
+For clauses $c_j=(a_{j1},\ldots,a_{js_j}\Rightarrow b_j)$ put
 
 $$
 \begin{aligned}
@@ -2075,167 +1815,115 @@ C_1(X)\to\cdots\to C_k(X)\to X_q.
 \end{aligned}
 $$
 
-This type encodes only the selected **positive inference rules**, not a
-truth table, a model, or an assumed soundness property. Its rank is at most
-three, independently of the number of atoms and rules.
+This rank-at-most-three type encodes the positive rules alone, not a model
+or assumed soundness.
 %proof{rocq-local:HornProofEncoding.v}
-Every source proof has an explicit inhabitant. Clause introduction also
-accepts arbitrary encoded premise proofs, not merely outputs of that
-source compiler. %proof{rocq-local:HornProofRealization.v}
+Source proofs compile to inhabitants, and clause introduction accepts
+arbitrary encoded premise proofs.
+%proof{rocq-local:HornProofRealization.v}
 
-For a Boolean model $v$, let $T_a$ be $\top$ or Void according to $v(a)$;
-both have rank one. Each valid clause has the explicit proof $h_j:C_j(T)$
-constructed above. Consequently the literal original-PTS term
+For a Boolean model $v$, let $T_a$ be
+$\top=\Pi X:U_0.U_0$ when $v(a)$ is true, and Void otherwise.
+Each valid clause has a native proof $h_j:C_j(T)$: return a $\top$
+witness or eliminate a false premise. The actual native term
 
 $$
 \mathsf{sound}_{\mathcal C,v,q}
- =\lambda p:\mathsf{Proof}_{\mathcal C}(q).\,
- p\,T_0\cdots T_{m-1}\,h_1\cdots h_k
+ =\lambda p:\mathsf{Proof}_{\mathcal C}(q).
+ pT_0\cdots T_{m-1}h_1\cdots h_k
  :\mathsf{Proof}_{\mathcal C}(q)\to T_q
 $$
 
-works for **every** inhabitant $p$ of the independent encoding. Its type
-has rank at most four. This typing proof uses model validity, not native
-canonicity or induction over an externally supplied proof tree. Taking the
-least Boolean model and then using external Void exclusion proves the
-separate exactness statement
-
-$$
-(\exists p\;\vdash p:\mathsf{Proof}_{\mathcal C}(q))
-\quad\Longleftrightarrow\quad \mathcal C\vdash q.
-$$
-
+has type rank at most four and accepts **every** inhabitant of the encoding.
+Its typing uses model validity, not external canonicity. The least model
+and external Void exclusion separately give closed inhabitation iff
+$\mathcal C\vdash q$.
 %proof{rocq-local:HornInternalSoundness.v}
-For each fixed guarded MM0 fragment, the least-model validity premise is
-discharged. For $N\ge5,D\ge3$, every semantic Void query has an internal
-refuter $\mathsf{Proof}_{\mathcal C}(q)\to\mathsf{Void}$; denials are
-enforced by these refuters, not added as positive proof constructors.
-Source proofs compile to the independent encoding, and its finite-fragment
-union has the same exact source/catalogue coverage, retaining faithful
-query decoding. %proof{rocq-local:MM0GuardedInternalReflection.v}
+For fixed guarded MM0 fragments with $N\ge5$ and $D\ge3$, validity is
+discharged and every semantic
+Void query has an internal refuter. The union retains exact source coverage.
+%proof{rocq-local:MM0GuardedInternalReflection.v}
 
-### Internally quantified queries and raw guard provenance
+### Internally quantified queries and decoding
 
-The query can also be internal. Fix the finite support once, using an
-arbitrary anchor atom, and put $Q_m=\mathsf{ChFin}_m(U_0)$. For an arbitrary
-$q:Q_m$, replace the separate propositions by a predicate $P:Q_m\to U_1$:
+Queries can also be internal. Set $Q_m=\mathsf E_m^0$, write $\overline i$
+for its canonical selector, and define
 
 $$
-\begin{aligned}
-\mathsf{IProof}_{\mathcal C}(q)
- &=\Pi P:(Q_m\to U_1).\,
- C_1(P\overline{0},\ldots,P\overline{m-1})\to\cdots\\
- &\hspace{25mm}\to C_k(P\overline{0},\ldots,P\overline{m-1})\to Pq.
-\end{aligned}
+\mathsf{IProof}_{\mathcal C}(q)=
+\Pi P:(Q_m\to U_1).
+ C_1(P\overline0,\ldots,P\overline{m-1})\to\cdots\to
+ C_k(P\overline0,\ldots,P\overline{m-1})\to Pq.
 $$
 
-Here $\overline{i}:Q_m$ is the canonical selector. This independent family
-has rank three and contains no model or assumed soundness property.
+This independent rank-three family has explicit translations to and from
+the separate-query encoding at canonical selectors. Source compilation,
+arbitrary-premise clause introduction and closed-inhabitation exactness
+hold; the converse uses external canonicity, not parametricity.
 %proof{rocq-local:IndexedHornEncoding.v}
-At each canonical query, explicit originally typed functions translate
-between this encoding and $\mathsf{Proof}_{\mathcal C}(i)$. Every source
-proof compiles, arbitrary encoded premises support clause introduction,
-and closed inhabitation is equivalent to finite derivability. The latter
-converse uses external canonicity; no mutual-inverse or parametricity
-principle is asserted. %proof{rocq-local:IndexedHornRealization.v}
+%proof{rocq-local:IndexedHornRealization.v}
 
-The finite truth family is the actual PTS term
-
-$$
-T_v=\lambda q:Q_m.\,q\,U_1\,T_0\cdots T_{m-1}:Q_m\to U_1.
-$$
-
-This dispatch is legal because $U_1:U_0$ in the original PTS; it reduces
-to $T_i$ at $\overline{i}$. %proof{rocq-local:FiniteTypeDispatch.v}
-Instantiating the motive with $T_v$ and supplying the valid clause handlers
-gives a closed term
+The truth family is the native term
+$T_v=\lambda q:Q_m.qU_1T_0\cdots T_{m-1}:Q_m\to U_1$,
+legal because $U_1:U_0$.
+%proof{rocq-local:FiniteTypeDispatch.v}
+Instantiating $P$ with it gives
 
 $$
 \mathsf{isound}_{\mathcal C,v}:
-\Pi q:Q_m.\,\mathsf{IProof}_{\mathcal C}(q)\to T_v(q).
+\Pi q:Q_m.\mathsf{IProof}_{\mathcal C}(q)\to T_v(q),
 $$
 
-Its type has rank four. Both arguments are internal: its typing holds for
-arbitrary typed query and proof terms, including open ones, without
-assuming that the query is a selector. %proof{rocq-local:IndexedHornSoundness.v}
-For a fixed guarded MM0 fragment, the least model discharges the model
-premise. Every supported canonical query agrees exactly with finite
-derivability, and every semantic Void query is refuted at $N\ge5,D\ge3$.
-Duplicate positions in the support are harmless for soundness; exact
-source correspondence uses the canonical index of each atom.
+of type rank four, for arbitrary open or closed query/proof inhabitants,
+without a selector premise.
+%proof{rocq-local:IndexedHornSoundness.v}
+For $N\ge5$ and $D\ge3$, the guarded MM0 least model discharges validity,
+with exact canonical-query
+reflection and refutation of every semantic Void query.
 %proof{rocq-local:MM0IndexedReflection.v}
 
-Raw instance provenance is checked independently. Its finite observations
-are either $\mathsf{None}$ (overflow) or $\mathsf{Some}(e)$ for an admitted
-closed constructor tree; overflow is not identified with zero. Direct
-tree evaluation, sorting and size/depth guards agree with every semantic
-valuation. Each active entry records a selected axiom and a sorted source
-substitution with exact arguments; an inactive entry is the tautology
-$a\Rightarrow a$. Induction on raw derivations reconstructs actual literal
-source derivations, so merging observations creates no spurious proofs.
-Every source derivation occurs at finite computed budgets.
+Raw observations are admitted constructor trees or a distinct overflow
+value. Every active semantic instance reconstructs a selected axiom and a
+sorted source substitution; inactive entries are tautologies. This provenance
+prevents merged observations from creating spurious source proofs.
 %proof{rocq-local:MM0GuardProvenance.v}
-The indexed raw proof type also reflects every closed inhabitant to a
-literal source derivation, excludes overflow and Void proofs, and has exact
-source coverage over the union of finite budgets. These are the raw-query
-endpoints of `MM0IndexedReflection`, using the external inhabitation
-converse above.
-
-The fragment, budgets and truth table remain external parameters.
-The internal constructions below realize fixed tables, not a recursive raw-tree interpreter
-or one budget-polymorphic PTS correctness theorem.
-The Void specialization still uses external canonicity; this is not an
-independent internal consistency proof. These ranks bound types, not
-generated program size or all normalization redexes.
-
-### Internal decoding and guarded computation
-
-Proof translation can preserve an independent proof type, not just truth.
-If a finite atom map $f$ sends every clause of $\mathcal C$ to a clause of
-$\mathcal D$, an explicit original-PTS term has type
+A clause-preserving atom map $f$ also has an internal proof translator
 
 $$
-\Pi q:Q_k.\,\mathsf{IProof}_{\mathcal C}(q)\to
-\mathsf{IProof}_{\mathcal D}(\mathsf{map}_f(q)).
+\Pi q:Q_k.\mathsf{IProof}_{\mathcal C}(q)\to
+\mathsf{IProof}_{\mathcal D}(\mathsf{map}_f(q)),
 $$
 
-Its type has rank four. Abstract the target predicate $P$ and instantiate
-the source proof at $\lambda x.P(\mathsf{map}_f(x))$; mapped clause handlers
-then suffice. No selector canonicity is used, and clause order or duplicates
-do not matter. %proof{rocq-local:IndexedHornTransport.v}
-For the semantic-to-raw decoder, both supports are fixed before $q$ is
-supplied. Exact guard provenance proves the required clause membership.
-Consequently arbitrary open queries and proofs translate internally to raw
-proofs at their decoded queries. Composition with raw least-model soundness
-also has type rank four. %proof{rocq-local:MM0InternalDecoder.v}
+of type rank four: instantiate the source motive with
+$\lambda x.P(\mathsf{map}_f(x))$ and supply the mapped handlers.
+%proof{rocq-local:IndexedHornTransport.v}
+Applying this to the exact semantic-to-raw decoder translates arbitrary
+open queries/proofs; composition with raw soundness stays at rank four.
+%proof{rocq-local:MM0InternalDecoder.v}
 
-Dependent finite case analysis needs a separate, property-independent
-generation certificate:
+Dependent finite case analysis needs a property-independent generation
+certificate, not merely a bare Church code:
 
 $$
-\mathsf{Enum}_r(q)=\Pi P:(Q_k\to U_r).\,
+\mathsf{Enum}_r(q)=
+\Pi P:(Q_k\to U_r).
 P\overline0\to\cdots\to P\overline{k-1}\to Pq.
 $$
 
-Each selector has an explicit constructor, and arbitrary inhabitants of
-this family eliminate dependently. Its rank is at most $\max(3,r+1)$;
-the uniform consumer's type has rank at most $\max(4,r+2)$. No such
-certificate is assumed for an arbitrary **bare** Church code, and different
-motive ranks are not related by cumulativity. %proof{rocq-local:FiniteGeneratedCodes.v}
+Selectors have explicit constructors. The certificate has rank at most
+$\max(3,r+1)$ and its uniform consumer at most $\max(4,r+2)$;
+no cumulativity between motive ranks is assumed.
+%proof{rocq-local:FiniteGeneratedCodes.v}
+With $\mathsf{Enum}_3$, finite-map composition, identity and retraction
+have internal Leibniz-equality proofs of type rank at most five. This is
+logical equality
+$\mathsf{Eq}(x,y)=\Pi P:(Q_k\to U_1).Px\to Py$,
+not native conversion of arbitrary open codes.
+%proof{rocq-local:FiniteMapCoherence.v}
 
-Using $\mathsf{Enum}_3$, pointwise equal finite-map programs have internal
-rank-one Leibniz equality
-$\mathsf{Eq}(x,y)=\Pi P:(Q_k\to U_1).P x\to P y$.
-Composition, identity and retraction laws are represented by terms whose
-types have rank at most five. This is a logical equality, not an assertion
-of native conversion for arbitrary open codes. %proof{rocq-local:FiniteMapCoherence.v}
-
-For raw guards, enumerate the selected axiom names with their complete
-valuation tuples, adding a rejected sentinel. Independently specify the
-finite graph by the facts $\varnothing\Rightarrow(i,b_i)$, where $b_i$ is
-the structural raw guard. Both Boolean answers are retained in the atom
-support, but only the correct answer is a graph fact. A graph program $g$
-and Boolean projection $\pi_b$ have internal certificates:
+Finally enumerate raw schema/valuation entries, with a rejected sentinel,
+and independently specify the Boolean guard graph by facts
+$\varnothing\Rightarrow(i,b_i)$. Its program $g$ has internal certificates
 
 $$
 \begin{aligned}
@@ -2245,46 +1933,207 @@ $$
 \end{aligned}
 $$
 
-The first consumer has type rank four; the equality consumers have type
-rank five. Their generation certificates are separate inputs, with explicit
-constructors at every canonical entry. At canonical entries, Boolean
-evaluation is exact; accepted graph proofs reconstruct a selected rule,
-sorted source substitution and all size/depth guards. Wrong answers have no
-closed graph proof, and rejected entries are inert. These last reconstruction
-and exclusion statements remain external and use the closed-inhabitation
-converse: the internal terms do not yet return raw source trees or
-substitution records. %proof{rocq-local:MM0InternalGuard.v}
+The graph consumer has type rank four and each equality consumer rank five.
+At canonical entries evaluation is exact; wrong answers have no closed graph
+proof. Reconstruction of raw source trees and substitutions remains external.
+%proof{rocq-local:MM0InternalGuard.v}
 
-# The exact typed expansion quotient {#sec-exact-quotient}
+The fragment, budgets and tables in these constructions are external
+parameters. Internally quantified queries and arbitrary proof inhabitants
+are supported, but not a budget-polymorphic source interpreter or a single
+all-budget consistency proof.
 
-Unlike the independent algebraic signature, this quotient is *relative to*
-native annotated terms $\mathrm{Raw}$, applicative codes $\mathrm{Code}$,
-expansion $E$, original typing $\mathrm{Typ}$ and beta equality $\mathrm{Beta}$;
-$\mathrm{Uraw}(r)$ denotes $U_r$. The module [Exact.agda](agda/Exact.agda)
-takes these data, not soundness or completeness proofs:
+### Quantitative normalization and the consistency route {#sec-direct-consistency}
 
-%begin{minipage}{\linewidth}
-%CombinatoryAgdaListing{agda-exact}
-%end{minipage}
+The earlier ordered-resource checker does not preserve literal classifiers
+under arbitrary contextual beta. For
+$\lambda z.(\lambda x.x\,z)z\to\lambda z.z\,z$, the accepted classifiers
+$[o,F]\Rightarrow o$ and $[F,o]\Rightarrow o$ differ, where
+$F=[o]\Rightarrow o$. Low validity alone does not repair same-classifier
+re-entry in arbitrary open contexts. These are boundaries of that auxiliary
+interface, not of original-PTS normalization.
+%proof{rocq-local:../self_consistency/ResourceSubstitutionBinderOrder.v}
+%proof{rocq-local:../self_consistency/ResourceSubstitutionReentryBoundary.v}
+The retained lifting, substitution and comparison constructions remain useful
+components; their experimental history is in the
+[route review](CONSISTENCY-ROUTES.md).
 
-Both endpoints of a term path are originally typed; type equality is
-retained alongside equality of expansions. The common rank on each path
-matches uniqueness of native sorts. The fibre of
-$\operatorname{tyOfExact}$ recovers a specified ranked type without a term
-type index. Given native beta reflexivity, the beta constructors identify
-duplicate typing witnesses; set truncation makes equality witnesses irrelevant.
+The independent full $T^e$ source includes all sixteen rules and dependent
+congruences. Its arbitrary-input checker uses the original binary codec;
+reconstruction preserves every literal field and premise, and compilation
+produces an accepted six-rule certificate for the same judgment.
+%proof{rocq-local:../self_consistency/ExplicitJudgments.v}
+%proof{rocq-local:../self_consistency/ExplicitBinaryProofs.v}
+%proof{rocq-local:../self_consistency/ExplicitProofReconstruction.v}
+%proof{rocq-local:../self_consistency/ExplicitSourceRoundtrip.v}
+The earlier contextual typed-step format remains a separate utility.
+%proof{rocq-local:../self_consistency/TypedEqualityCertificates.v}
+%proof{rocq-local:../self_consistency/TypedEqualitySerialization.v}
 
-Ordinary inductive representatives with explicit typed beta relations are
-also defined in the same file. Their type-respect lemma is checked; the
-setoid laws follow when the supplied native beta relation is an equivalence.
-Deleting quotient paths without retaining those relations would instead
-give free syntax. Quotienting untyped codes first would be unsound as a
-typing representation: a beta class can contain untypable representatives.
+A fixed 81-clause arithmetic program now implements scope, binder lifting,
+substitution, shifted lookup, rule matching, proof-tree assembly and the
+original binary codec. Its finite tables cite only earlier rows. Both
+soundness and coverage hold for arbitrary accepted judgments.
+%proof{rocq-local:../self_consistency/ArithmeticCheckerCoverage.v}
+Flattening every arithmetic expression into witnessed graphs gives a literal
+predicate-only formula $A(p,w)$: each quantifier is bounded by a variable, and
+$w$ bounds all trace witnesses. In standard arithmetic,
 
-All accompanying Agda modules are checked with Agda 2.8.0, Cubical v0.9 and
-the safe checker, without postulates, holes or disabled checks. This
-establishes well-formedness of the constructions, not an Agda-to-Rocq
-adequacy theorem or completeness of the dependent SK signature.
+$$
+\exists w\,A(p,w)\quad\Longleftrightarrow\quad
+\mathsf{proof\_of\_bottom}(p)=\mathsf{true}.
+$$
+
+An independent EA deduction derives trace acceptance implying the functional
+arithmetic checker predicate. The closed $\Pi_1$ sentence
+$C=\forall p\,\forall w\,\neg A(p,w)$ quantifies every witness; $A$ contains
+no normalization evidence. These are checker-correctness results. Deriving
+the bounded soundness and cut sentence below is the next stage.
+%proof{rocq-local:../self_consistency/ArithmeticCheckerArithmetization.v}
+
+For every accepted original source certificate in a well-formed context,
+the external producer constructs an accepted positive certificate. Its
+verifier retains annotations, product fields and weak-head expansion targets.
+Substitution at stage $r$ uses application at $r$, while application at
+$r+1$ uses substitution at $r$; the original product-rank rule justifies the
+order. Accepted certificates yield weak-head completion, and the typed Bottom
+probe excludes closed contradiction certificates externally. This is a
+verifier of supplied evidence, not a normalization decider for bare terms.
+%proof{rocq-local:../self_consistency/PositiveNormalizationSourceInterface.v}
+
+Joint native histories now include substitution and recursive application,
+including application exposed by replacing a variable. Their consumers derive
+source/output checking and conditional truth preservation. Motives remain in
+$U_4$ and history fibres in $U_{18}$; checking traces also yield generation of
+their certificate codes. Standard realization currently covers the earlier
+stage-zero interface only. Native source admission remains open.
+%proof{rocq-local:../self_consistency/PositiveNormalizationSubstitutionValidity.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationJointSignature.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationJointHistory.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationJointConstructors.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationApplicationValidity.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationJointPreservation.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationJointEndpoints.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationTraceGeneration.v}
+
+Normalization checks alone cannot establish admission. For
+$\delta=\lambda x:U_0.\,x\,x$, both input certificates pass, but every worker
+stage rejects $\delta\,\delta$ and no positive output certificate passes.
+The original source checker excludes this subject. Its context and classifier
+laws must therefore enter the native admission proof.
+%proof{rocq-local:../self_consistency/PositiveNormalizationAdmissionBoundary.v}
+
+### Quantitative resources and native execution
+
+Write $T_0(x)=x$ and $T_{h+1}(x)=2^{T_h(x)}$. The external resource
+argument uses a memory calculus retaining discarded syntax: typed descent,
+confluence and strict growth bound original reductions and accepted positive
+certificates. No final normalization theorem is a premise.
+%proof{rocq-local:../self_consistency/PositiveNormalizationTypedSourceResources.v}
+Concrete native witnesses are built from measured inputs and checking traces;
+fixed methods contribute a fixed tower-height allowance.
+%proof{rocq-local:../self_consistency/PositiveNormalizationSourceNativeResources.v}
+
+Rank compression is performed on the original source support before
+compilation. For original binary length $L$, the actual translated certificate
+has mass at most $T_{3L}(L+32)$, literal ranks at most $L+1$, and subject encoding
+size at most $4(L+1)^2$. Decoding, reconstruction, support collection, relabeling
+and compilation together take at most $T_{4L+10}(L+96)$ constructor/word
+operations. The bound includes the simple numerical codec conversion.
+%proof{rocq-local:../self_consistency/ExplicitTranslationExecution.v}
+
+The separated resource theorem allows polynomial-height tower proof expansion
+when the subject has an independently small bound.
+%proof{rocq-local:../self_consistency/PositiveNormalizationSeparatedResources.v}
+For the actual compiled output, measured source input is at most
+$T_{3L+3}(L+32)$. Translation work plus the producer's recorded resources and
+encoded history is at most
+
+$$
+T_{19(L+1)^3+151}(2).
+$$
+
+The supplied-tower comparison and fixed allowance for small inputs are
+instantiated for this bound. These are explicit constructor/word-operation
+and recorded-data bounds; bit-machine accounting and their object-language
+EA derivations belong to the bounded soundness proof.
+%proof{rocq-local:../self_consistency/ExplicitTranslationResources.v}
+
+The direct native alternative retains an independent guarded binary domain.
+Restriction from $p$ to $q\le p$ keeps the same ambient tower; standard witnesses
+and the numerical comparison $T_{\lfloor p/2\rfloor}(2)\le B$ are proved.
+%proof{rocq-local:../self_consistency/PositiveNormalizationNativeTowerSupply.v}
+%proof{rocq-local:../self_consistency/PositiveNormalizationTowerSupply.v}
+Its $U_8$ tower iterator has exact standard execution count $B$, or $B+F$ with
+the small-input allowance.
+%proof{rocq-local:../self_consistency/PositiveNormalizationTowerIterationRealization.v}
+A continuation carries generation and $U_4$ validity backwards into a fixed
+$U_6$ answer, avoiding an intermediate existential state.
+%proof{rocq-local:../self_consistency/PositiveNormalizationNativeContinuation.v}
+Uniform beta laws retain the witnesses and iteration count.
+%proof{rocq-local:../self_consistency/PositiveNormalizationContinuationRealization.v}
+The binary-checker pair constructor instantiates the loop; source-sensitive
+admission remains open.
+%proof{rocq-local:../self_consistency/PositiveNormalizationContinuationPair.v}
+
+### Remaining proof obligations
+
+Stage 1, the exact arithmetic source and compiler bounds, is complete.
+The remaining stages are:
+
+1. **Bounded soundness in EA.** Thirteen of sixteen rules produce typed normal
+   forms or common forms for equalities. Application, congruence and beta cover
+   non-lambda operands at every grade and all operands at grade zero. Beta
+   substitutes in body and codomain and follows both reductions. Neutral heads
+   need only codomain substitution. Calls and readbacks fit within $4{,}781$
+   tower rows above the checker input.
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceArgument.v}
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceApplication.v}
+
+   EA handles variable and sort lambda bodies at positive grade. Exposed heads
+   plus current classifier grade stay within the initial grade. Only lambda
+   bodies can preserve it.
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedMixedChain.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedFlatRankOne.v}
+
+   At rank one the source induction also retains the environment of a
+   computed lambda. When a strict argument is appended to that environment,
+   composition of the two rank-zero substitutions identifies the returned
+   body with the subject computed by the original application worker.
+   Typing uniqueness identifies the classifier. Both outputs survive passage
+   to a shorter insertion window.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedBody.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedProducer.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedRetarget.v}
+
+   For the remembered body, each stored value is typed at the image of the
+   declaration found by the original lookup. A single worker is chosen
+   before opening any binders. Under a product or lambda, EA transports the
+   declaration and the open body through the same insertion at successive
+   cutoffs. This also covers a terminal context larger than every funded
+   lookup bound. The product and abstraction clauses of this induction
+   have been checked.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedTerminal.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedProductBranch.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedLambdaBranch.v}
+
+   The dependent application clause requires a readback of the substituted
+   codomain at every reached context. EA transports its reduction count
+   across a single insertion. The proof must still fund the whole path,
+   assemble rank one at both original endpoints, and iterate the
+   construction at symbolic successor grade.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedApplicationCost.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedGradedReset.v}
+2. **Transfer and the literal target.** Check the resulting first-order
+   $\mathsf H$ deduction and its translation through the specified $J$,
+   constructing $c:J(\mathcal{NAT}(C))$. Published transfer and interpretation
+   theorems do not by themselves produce this checked term.
+3. **Hilbert/MM0 export and audit.** Apply the completed correspondence to
+   that term and verify the exact result.
+
+The native alternative still needs source-sensitive admission and the
+$K$-to-$J$ counterexample transport. Its conditional histories and standard
+realization are retained without treating either missing theorem as proved.
 
 # Future work {#sec-future-work}
 
@@ -2323,18 +2172,9 @@ original calculus or results established above.
      term-forming basis, in the spirit of finite bases for elementary
      recursive arithmetic. Computational completeness is a requirement on
      the intended standard interpretation, not on each finite model.
-   - Use reflexivity, transitivity and substitution, together with a suitable
-     induction rule. Substitution and induction must be sound for partiality
-     and extension. Require a finite core of axioms and one infinite scheme
-     $\mathsf{exists}_n$, whose intended meaning is: either all numbers are
-     equal, or there is an initial segment of at least $n$ distinct natural
-     numbers. This is a semantic specification to encode in the extension
-     calculus, not an addition of unrestricted first-order logic.
-   - Require local finite satisfiability: for every finite numeral $k$, the
-     finite core together with all $\mathsf{exists}_n$ for $n\le k$ has a
-     finite model validating the inference rules. Noncollapsed finite models
-     realizing the retained initial segments are a stronger, useful goal;
-     the collapse disjunct must not be mistaken for such a construction.
+   - Specify reflexivity, transitivity, substitution and an induction rule
+     sound for partiality and extension. Give their independent deduction
+     system and standard interpretation explicitly.
    - Require deterministic worst-case $O(L^2)$ derivation checking, or better,
      in the full encoded derivation length, including numerals, substitutions
      and induction certificates. Checking must not decide semantic extension
@@ -2345,12 +2185,14 @@ original calculus or results established above.
    inside the system in (2). Specify the translations of typing, explicit
    computation witnesses and contradiction, with sufficient reflection or
    model soundness to support the intended consistency application. This
-   must go beyond constrained ground-query reduction: retain contradiction
-   exclusion while interpreting the quantified signature and justifying
-   the required internal reflection. Positive finite satisfiability alone
-   does not exclude the translated contradiction.
+   requires interpretation of the quantified signature and the relevant
+   internal reflection, with contradiction exclusion proved for the specified
+   target sentence.
 
 # References
+
+%begingroup{}
+%small{}
 
 1. M. W. Bunder and W. J. M. Dekkers, *Are there Hilbert-style Pure Type Systems?*
    Logical Methods in Computer Science **4**(1:1), 2008, pp. 1--19.
@@ -2415,6 +2257,14 @@ original calculus or results established above.
     FSCD 2023, LIPIcs **260**, pp. 24:1--24:19.
     [Open-access paper](https://doi.org/10.4230/LIPIcs.FSCD.2023.24).
     Sections 1 and 7 specify the extensional equivalence and its scope.
+
+13. L. T. D. Nguyen, *Simply typed convertibility is TOWER-complete even for
+    safe lambda-terms*, Logical Methods in Computer Science **20**(3:21), 2024.
+    [Primary paper](https://arxiv.org/html/2305.12601v4), Theorem 7, Lemma 13,
+    and Sections 1.1 and 1.3. The lower-bound theorem remains external to the
+    formal development.
+
+%endgroup{}
 
 %clearpage{}
 %appendix{}

@@ -1,0 +1,30 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalRootBeta.mm0";
+
+def ptsProductGeneratedBody (G D E A a b: nat): wff =
+ $ (ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) E (ptsU b)) /\
+   ptsEquivalentAt (len G) (ptsU (max (suc a) b)) A $;
+
+def ptsProductGeneratedTail (G D E A a .b: nat): wff = $ E. b ptsProductGeneratedBody G D E A a b $;
+
+def ptsProductGenerated (G D E A .a: nat): wff = $ E. a ptsProductGeneratedTail G D E A a $;
+
+theorem ptsOriginalProductGenerated (G D E a b: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsProductGenerated G D E (ptsU (max (suc a) b)) $;
+
+theorem ptsProductGeneratedConversion (G D E A T: nat):
+ $ ptsProductGenerated G D E T -> ptsEquivalentAt (len G) T A -> ptsProductGenerated G D E A $;
+
+def ptsProductGenerationExact (G M A: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) -> ptsProductGenerated G (ptsFirst M) (ptsSecond M) A $;
+
+def ptsProductGenerationCodes (.j: nat): set =
+ $ {j | ptsProductGenerationExact (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalProductGenerationExactInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsProductGenerationExact G M A $;
+
+theorem ptsOriginalProductGenerationExact (G D E A: nat):
+ $ ptsOriginalTyped G (ptsPi D E) A -> ptsProductGenerated G D E A $;

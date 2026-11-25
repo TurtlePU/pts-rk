@@ -1,0 +1,79 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0FormOriginalTyping.mm0";
+
+theorem mm0TypedT1 (a: nat):
+ $ mm0TypedTel 0 (mm0T1 a) (ptsU a : 0) $;
+
+theorem mm0TypedTI (a: nat):
+ $ mm0TypedTel 0 (mm0TI a) (ptsV 0 : ptsU a : 0) $;
+
+theorem mm0TypedTK (a b: nat):
+ $ mm0TypedTel 0 (mm0TK a b) (ptsV 1 : ptsV 1 : ptsU b : ptsU a : 0) $;
+
+theorem mm0TypedTP (a b: nat):
+ $ mm0TypedTel 0 (mm0TP a b) (mm0PFamily b : ptsU a : 0) $;
+
+theorem mm0TypedTPX (a b: nat):
+ $ mm0TypedTel 0 (mm0TPX a b) (ptsV 1 : mm0PFamily b : ptsU a : 0) $;
+
+theorem mm0TypeIOriginal (a e M T: nat):
+ $ mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0TypeKOriginal (a b e M T: nat):
+ $ mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP1Original (a d e M T: nat):
+ $ mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP2Original (a b d e M T: nat):
+ $ mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP3Original (a b d e M T: nat):
+ $ mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortIOriginal (a d e M T: nat):
+ $ mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortK4Original (a b d e M T: nat):
+ $ mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0PrefixThreeInverse (A a B b C c L R: nat):
+ $ mm0Prefix 3 (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c L))) R ->
+   R = mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0)) $;
+
+theorem mm0SortKTwoOriginal (a b d e L M T: nat):
+ $ mm0Prefix 2 (mm0TK a b) L -> mm0Form e L (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortKThreeOriginal (a b d e L M T: nat):
+ $ mm0Prefix 3 (mm0TK a b) L -> mm0Form e L (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0TypeIRowOriginal (M T: nat):
+ $ mm0AxTypeI0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0TypeKRowOriginal (M T: nat):
+ $ mm0AxTypeK0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP1RowOriginal (M T: nat):
+ $ mm0AxSortP10 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP2RowOriginal (M T: nat):
+ $ mm0AxSortP20 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortP3RowOriginal (M T: nat):
+ $ mm0AxSortP30 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortIRowOriginal (M T: nat):
+ $ mm0AxSortI0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortK2pRowOriginal (M T: nat):
+ $ mm0AxSortK2p0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortK2lRowOriginal (M T: nat):
+ $ mm0AxSortK2l0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortK3RowOriginal (M T: nat):
+ $ mm0AxSortK30 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortK4RowOriginal (M T: nat):
+ $ mm0AxSortK40 M T -> ptsOriginalTyped 0 M T $;

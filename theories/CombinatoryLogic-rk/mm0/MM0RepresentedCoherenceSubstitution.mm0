@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceSubstitutionCases.mm0";
+
+def rtCSCodes (.j: nat): set =
+ $ {j | rtCSGood (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+def rtCSPiStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubPi k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+
+def rtCSLamStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubLam k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+
+def rtCSAppStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubApp k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+
+theorem rtCoherentSubstitutionInvariant (k z r s: nat):
+ $ rtSubstituted k z r s -> rtCSGood k z r s $;
+
+theorem rtSupportedSubstitution (G H k z r s T V: nat):
+ $ rtSupported G r T -> rtCSContext k z G H -> rtSubstituted k z r s ->
+   ptsSubstituted k (rtRaw z) T V -> rtSupported H s V $;
+
+theorem rtSupportedSubstitutionRoot (G z r s D T V: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r T ->
+   rtSubstituted 0 z r s -> ptsSubstituted 0 (rtRaw z) T V -> rtSupported G s V $;

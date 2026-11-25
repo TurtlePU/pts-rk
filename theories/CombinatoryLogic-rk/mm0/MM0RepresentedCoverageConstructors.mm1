@@ -1,0 +1,74 @@
+-- Concrete source constructors build both subject and classifier trees.
+import "MM0RepresentedCoverageBase.mm1";
+import "MM0RepresentedSortedProducts.mm1";
+do ((register-eqd 'rtTermRepresentation) 'rtTermRepresentationeqd);
+do ((register-eqd 'rtTermBody) 'rtTermBodyeqd);
+do ((register-eqd 'rtTypeRepresentation) 'rtTypeRepresentationeqd);
+do ((register-eqd 'rtTypeBody) 'rtTypeBodyeqd);
+do ((register-eqd 'rtTypedRepresentation) 'rtTypedRepresentationeqd);
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtSorted) 'rtSortedeqd);
+do ((register-eqd 'ptsSubstituted) 'ptsSubstitutedeqd);
+theorem rtCoverageProductKnown (G D E a b d e: nat) (P: wff)
+ (dom: $ P -> rtTermBody G D (ptsU a) d $)
+ (cod: $ P -> rtTermBody (D : G) E (ptsU b) e $):
+ $ P -> rtTypedRepresentation G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(iand (syl rtTermWitness @ iand
+   (mpd (a1i ptsScopeUniverseWitness) @ syl rtSupportCoherent @
+    sylc rtSupportPi (syl anl dom)
+      (mpbird (rtSupportedeqd (conseq1d @ syl anr dom) eqidd eqidd) (syl anl cod)))
+   (eqtrd (a1i rtRawNode) (ptsPieqd (syl anr dom) (syl anr cod))))
+   (a1i rtTypeUniverse));
+theorem rtCoverageProductBodies (G D E a b d e: nat):
+ $ rtTermBody G D (ptsU a) d -> rtTermBody (D : G) E (ptsU b) e ->
+   rtTypedRepresentation G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ rtCoverageProductKnown anl anr);
+theorem rtCoverageProductDomain (G D E a b d: nat) {.e: nat}:
+ $ rtTermBody G D (ptsU a) d -> rtTermRepresentation (D : G) E (ptsU b) ->
+   rtTypedRepresentation G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(!! eexd e rtCoverageProductBodies);
+pub theorem rtCoverageProduct (G D E a b: nat) {.d: nat}:
+ $ rtTermRepresentation G D (ptsU a) -> rtTermRepresentation (D : G) E (ptsU b) ->
+   rtTypedRepresentation G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(!! eex d rtCoverageProductDomain);
+theorem rtCoverageLambdaKnown (G D E M a b d e f: nat) (P: wff)
+ (dom: $ P -> rtTermBody G D (ptsU a) d $)
+ (term: $ P -> rtTermBody (D : G) M E f $)
+ (cod: $ P -> rtSupported (D : G) e (ptsU b) $)
+ (raw: $ P -> rtRaw e = E $):
+ $ P -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(iand (syl rtTermWitness @ iand
+   (mpbid (rtSupportedeqd eqidd eqidd (ptsPieqd (syl anr dom) raw)) @
+    mpd (sylc ptsScopedProduct (syl rtSupportScoped @ syl anl dom)
+      (sylib (ptsScopedeq lenS eqid) @ syl rtSupportScoped cod)) @
+    syl rtSupportCoherent @
+    mpd (mpbird (rtSupportedeqd (conseq1d @ syl anr dom) eqidd raw) (syl anl term)) @
+    sylc rtSupportLam (syl anl dom)
+      (mpbird (rtSupportedeqd (conseq1d @ syl anr dom) eqidd eqidd) cod))
+   (eqtrd (a1i rtRawNode) (ptsLameqd (syl anr dom) (syl anr term))))
+   (syl rtTermSort @ syl anl @ rtCoverageProductKnown dom (iand cod raw)));
+theorem rtCoverageLambdaRank (G D E M a b d e f: nat):
+ $ ((rtTermBody G D (ptsU a) d /\ rtTermBody (D : G) M E f) /\ rtRaw e = E) ->
+   rtSupported (D : G) e (ptsU b) -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(exp @ rtCoverageLambdaKnown (syl anll anl) (syl anlr anl) anr anlr);
+theorem rtCoverageLambdaSorted (G D E M a d e f: nat) {.b: nat}:
+ $ ((rtTermBody G D (ptsU a) d /\ rtTermBody (D : G) M E f) /\ rtRaw e = E) ->
+   rtSorted (D : G) e -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(!! eexd b rtCoverageLambdaRank);
+theorem rtCoverageLambdaBodies (G D E M a d e f: nat):
+ $ (rtTermBody G D (ptsU a) d /\ rtTermBody (D : G) M E f) ->
+   rtTypeBody (D : G) E e -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(exp @ mpd anrl @ syl rtCoverageLambdaSorted @ iand anl anrr);
+theorem rtCoverageLambdaType (G D E M a d f: nat) {.e: nat}:
+ $ (rtTermBody G D (ptsU a) d /\ rtTermBody (D : G) M E f) ->
+   rtTypeRepresentation (D : G) E -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(!! eexd e rtCoverageLambdaBodies);
+theorem rtCoverageLambdaTerm (G D E M a d: nat) {.f: nat}:
+ $ rtTermBody G D (ptsU a) d -> rtTermRepresentation (D : G) M E ->
+   rtTypeRepresentation (D : G) E -> rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(!! eexd f @ exp rtCoverageLambdaType);
+pub theorem rtCoverageLambda (G D E M a: nat) {.d: nat}:
+ $ rtTermRepresentation G D (ptsU a) -> rtTypedRepresentation (D : G) M E ->
+   rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $ =
+ '(!! eex d @ exp @ mpd anrr @ sylc rtCoverageLambdaTerm anl anrl);

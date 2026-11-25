@@ -1,0 +1,45 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceAssembly.mm0";
+
+import "MM0RepresentedCoherenceViews.mm0";
+
+import "PTSWeakContexts.mm0";
+
+def rtCLAt (k r s G H T V: nat): wff =
+ $ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)) -> rtCoherent H s V $;
+
+def rtCL (k r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCLAt k r s G H T V $;
+
+def rtCLGood (k r s: nat): wff =
+ $ ptsLifted k (rtRaw r) (rtRaw s) /\ rtCL k r s $;
+
+def rtCLPiFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohPiView G r T /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ (rtCohPiChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ ptsLifted k T V)))))) $;
+
+def rtCLLamFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohLamView G r T /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ (rtCohLamChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ (rtCLGood (suc k) (rtF r) (rtF s) /\ ptsLifted k T V))))))) $;
+
+def rtCLAppFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohAppView G r T /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ (rtCohAppChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ (rtCLGood k (rtF r) (rtF s) /\ (rtCLGood k (rtX r) (rtX s) /\ ptsLifted k T V)))))))) $;
+
+def rtCLCodes (.j: nat): set =
+ $ {j | rtCLGood (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+def rtCLPiStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftPi k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+
+def rtCLLamStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftLam k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+
+def rtCLAppStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftApp k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+
+theorem rtCoherentLiftInvariant (k r s: nat):
+ $ rtLifted k r s -> rtCLGood k r s $;
+
+theorem rtCoherentLift (G H r s T V k: nat):
+ $ rtCoherent G r T -> ptsWeakContext k G H -> rtLifted k r s ->
+   ptsLifted k T V -> rtCoherent H s V $;
+
+def rtCoherentLiftResult (H r V k s: nat): wff =
+ $ rtCoherent H s V /\ rtLifted k r s $;
+
+theorem rtCoherentLiftOutput (G H r T V k: nat) {s: nat}:
+ $ rtCoherent G r T -> ptsWeakContext k G H -> ptsLifted k T V ->
+   E. s rtCoherentLiftResult H r V k s $;

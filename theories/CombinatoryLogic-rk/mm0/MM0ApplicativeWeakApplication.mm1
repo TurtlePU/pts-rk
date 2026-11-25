@@ -1,0 +1,101 @@
+-- Actual application-code weakening closure. Every output child is already
+-- a constructed code, and raw shift certificates are retained explicitly.
+import "MM0ApplicativeNativeGuards.mm1";
+do ((register-eqd 'mm0Contextual) 'mm0Contextualeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'mm0ACApplicationData) 'mm0ACApplicationDataeqd);
+@_ def mm0ACWeakResult (G Z r s: nat): wff =
+ $ mm0ACFormed (Z : G) s /\
+   (ptsLifted 0 (mm0ACSubject r) (mm0ACSubject s) /\
+    ptsLifted 0 (mm0ACClassifier r) (mm0ACClassifier s)) $;
+@_ def mm0ACWeakApplicationFrame (G Z z a b d e f x D E F X E1 E2: nat): wff =
+ $ mm0Contextual 1 G Z (ptsU z) /\
+   (mm0ACApplicationData G a b d e f x E1 /\
+   (mm0ACFourFormed (Z : G) D E F X /\
+   (ptsLifted 0 (mm0ACSubject d) (mm0ACSubject D) /\
+   (ptsLifted 0 (mm0ACSubject e) (mm0ACSubject E) /\
+   (ptsLifted 0 (mm0ACSubject f) (mm0ACSubject F) /\
+   (ptsLifted 0 (mm0ACSubject x) (mm0ACSubject X) /\
+    ptsLifted 0 (mm0ACSubject E) E2)))))) $;
+theorem acwZ (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0Contextual 1 G Z (ptsU z) $ = 'anl;
+theorem acwData (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ACApplicationData G a b d e f x E1 $ = '(syl anl anr);
+theorem acwChildren (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ACFourFormed (Z : G) D E F X $ = '(syl (syl anl anr) anr);
+theorem acwDomainLift (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 0 (mm0ACSubject d) (mm0ACSubject D) $ = '(syl (syl (syl anl anr) anr) anr);
+theorem acwFamilyLift (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 0 (mm0ACSubject e) (mm0ACSubject E) $ = '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acwFunctionLift (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 0 (mm0ACSubject f) (mm0ACSubject F) $ = '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acwArgumentLift (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 0 (mm0ACSubject x) (mm0ACSubject X) $ = '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acwOpenedLift (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 0 (mm0ACSubject E) E2 $ = '(syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr);
+theorem acwContext (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ContextFormed 1 G $ = '(syl mm0ContextualFormation acwZ);
+theorem acwTargetContext (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ContextFormed 1 (Z : G) $ =
+ '(sylc mm0ContextFormedExtendTyped acwContext acwZ);
+theorem acwChildD (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0Contextual 1 G (mm0ACSubject d) (mm0ACClassifier d) $ =
+ '(sylc mm0ApplicativeHilbertTyping (syl anl acwData) acwContext);
+theorem acwChildE (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0Contextual 1 G (mm0ACSubject e) (mm0ACClassifier e) $ =
+ '(sylc mm0ApplicativeHilbertTyping (syl (syl anl anr) acwData) acwContext);
+theorem acwChildF (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0Contextual 1 G (mm0ACSubject f) (mm0ACClassifier f) $ =
+ '(sylc mm0ApplicativeHilbertTyping (syl (syl (syl anl anr) anr) acwData) acwContext);
+theorem acwChildX (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0Contextual 1 G (mm0ACSubject x) (mm0ACClassifier x) $ =
+ '(sylc mm0ApplicativeHilbertTyping (syl (syl (syl (syl anl anr) anr) anr) acwData) acwContext);
+theorem acwCoherence (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ApplicationCoherence G (mm0ACSubject d) (mm0ACSubject e) E1
+   (mm0ACSubject f) (mm0ACSubject x) (mm0ACClassifier d) (mm0ACClassifier e)
+   (mm0ACClassifier f) (mm0ACClassifier x) a b $ =
+ '(iand (iand acwChildD @ iand acwChildE @ iand acwChildF acwChildX)
+   (syl (syl (syl (syl (syl id anr) anr) anr) anr) acwData));
+theorem acwOpenedNaturality (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsLifted 1 E1 E2 $ =
+ '(mpd acwOpenedLift @ mpd acwFamilyLift @ sylc ptsLiftBinderReplacement
+   (syl mm0ContextualSubjectScoped acwChildE)
+   (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) acwData));
+theorem acwNativeD (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsOriginalTyped (Z : G) (mm0ACSubject D) (ptsU a) $ =
+ '(syl mm0ContextualOriginalSoundness @ mpd (a1i ptsLiftUniverse) @
+   mpd acwDomainLift @ sylc mm0ContextWeakConstructor
+    (syl coherentAppDomain acwCoherence) acwZ);
+theorem acwNativeE (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsOriginalTyped (Z : G) (mm0ACSubject E)
+   (ptsPi (mm0ACSubject D) (ptsU b)) $ =
+ '(syl mm0ContextualOriginalSoundness @
+   mpd (syl (mpi ptsLiftUniverse ptsLiftPiCertified) acwDomainLift) @
+   mpd acwFamilyLift @ sylc mm0ContextWeakConstructor
+    (syl coherentAppFamily acwCoherence) acwZ);
+theorem acwNativeF (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsOriginalTyped (Z : G) (mm0ACSubject F)
+   (ptsPi (mm0ACSubject D) (ptsApp E2 (ptsV 0))) $ =
+ '(syl mm0ContextualOriginalSoundness @
+   mpd (sylc ptsLiftPiCertified acwDomainLift
+    (syl (mpi (ptsLiftLow mm0NumericLT0) ptsLiftAppCertified) acwOpenedNaturality)) @
+   mpd acwFunctionLift @ sylc mm0ContextWeakConstructor
+    (syl coherentAppFunction acwCoherence) acwZ);
+theorem acwNativeX (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> ptsOriginalTyped (Z : G) (mm0ACSubject X) (mm0ACSubject D) $ =
+ '(syl mm0ContextualOriginalSoundness @ mpd acwDomainLift @
+   mpd acwArgumentLift @ sylc mm0ContextWeakConstructor
+    (syl coherentAppArgument acwCoherence) acwZ);
+theorem acwTarget (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 -> mm0ACFormed (Z : G) (mm0ACApplication a b D E F X) $ =
+ '(mpd acwOpenedLift @ syl mm0ACApplicationFromNative @
+   iand acwChildren @ iand acwTargetContext @
+   iand acwNativeD @ iand acwNativeE @ iand acwNativeF acwNativeX);
+pub theorem mm0ACApplicationWeakens (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 ->
+   mm0ACWeakResult G Z (mm0ACApplication a b d e f x) (mm0ACApplication a b D E F X) $ =
+ '(iand acwTarget @ iand
+   (sylibr (ptsLiftedeq eqid mm0ACApplicationSubject mm0ACApplicationSubject)
+    (sylc ptsLiftAppCertified acwFunctionLift acwArgumentLift))
+   (sylibr (ptsLiftedeq eqid mm0ACApplicationClassifier mm0ACApplicationClassifier)
+    (sylc ptsLiftAppCertified acwFamilyLift acwArgumentLift)));

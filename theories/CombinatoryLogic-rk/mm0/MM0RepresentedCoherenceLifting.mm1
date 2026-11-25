@@ -1,0 +1,325 @@
+-- Coherence transport along actual represented lifting certificates.
+-- Native operations transport scoped guards; there is no native Typ premise.
+import "MM0RepresentedCoherenceAssembly.mm1";
+import "MM0RepresentedCoherenceViews.mm1";
+import "PTSWeakContexts.mm1";
+do ((register-eqd 'rtLifted) 'rtLiftedeqd);
+do ((register-eqd 'rtLiftPi) 'rtLiftPieqd);
+do ((register-eqd 'rtLiftLam) 'rtLiftLameqd);
+do ((register-eqd 'rtLiftApp) 'rtLiftAppeqd);
+do ((register-eqd 'rtCohPiView) 'rtCohPiVieweqd);
+do ((register-eqd 'rtCohLamView) 'rtCohLamVieweqd);
+do ((register-eqd 'rtCohAppView) 'rtCohAppVieweqd);
+do ((register-eqd 'rtCohPiChildren) 'rtCohPiChildreneqd);
+do ((register-eqd 'rtCohLamChildren) 'rtCohLamChildreneqd);
+do ((register-eqd 'rtCohAppChildren) 'rtCohAppChildreneqd);
+do ((register-eqd 'ptsWeakContext) 'ptsWeakContexteqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'rtCoherent) 'rtCoherenteqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtA) 'rtAeqd);
+do ((register-eqd 'rtB) 'rtBeqd);
+do ((register-eqd 'rtD) 'rtDeqd);
+do ((register-eqd 'rtE) 'rtEeqd);
+do ((register-eqd 'rtF) 'rtFeqd);
+do ((register-eqd 'rtX) 'rtXeqd);
+do ((register-eqd 'rtPi) 'rtPieqd);
+do ((register-eqd 'rtLam) 'rtLameqd);
+do ((register-eqd 'rtApp) 'rtAppeqd);
+do ((register-eqd 'rtV) 'rtVeqd);
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtClassD) 'rtClassDeqd);
+do ((register-eqd 'rtClassE) 'rtClassEeqd);
+do ((register-eqd 'rtClassF) 'rtClassFeqd);
+do ((register-eqd 'rtClassX) 'rtClassXeqd);
+@_ def rtCLAt (k r s G H T V: nat): wff =
+ $ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)) -> rtCoherent H s V $;
+@_ def rtCL (k r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCLAt k r s G H T V $;
+@_ def rtCLGood (k r s: nat): wff =
+ $ ptsLifted k (rtRaw r) (rtRaw s) /\ rtCL k r s $;
+theorem rtCLUse (k r s G H T V: nat) {.a .b .c .d: nat}:
+ $ rtCL k r s -> rtCLAt k r s G H T V $ =
+ '(syl (!! eale d @ rtCLAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale c @ !! aleqd d @ rtCLAteqd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale b @ !! aleqd c @ !! aleqd d @ rtCLAteqd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale a @ !! aleqd b @ !! aleqd c @ !! aleqd d @ rtCLAteqd eqidd eqidd eqidd id eqidd eqidd eqidd);
+theorem rtCLApply (k r s G H T V: nat) (P: wff)
+ (ih: $ P -> rtCLGood k r s $) (coh: $ P -> rtCoherent G r T $)
+ (ctx: $ P -> ptsWeakContext k G H $) (lt: $ P -> ptsLifted k T V $):
+ $ P -> rtCoherent H s V $ =
+ '(mpd (iand coh (iand ctx lt)) @ syl rtCLUse @ syl anr ih);
+theorem rtCLBinder (k r s G H T: nat) (P: wff)
+ (ctx: $ P -> ptsWeakContext k G H $) (coh: $ P -> rtCoherent G r T $)
+ (ih: $ P -> rtCLGood k r s $):
+ $ P -> ptsWeakContext (suc k) (rtRaw r : G) (rtRaw s : H) $ =
+ '(mpd (syl anl ih) @ mpd (syl rtCoherenceScoped coh) @ syl ptsWeakContextExtend ctx);
+theorem rtCLGuard (k G H A B C D: nat) (P: wff)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (guard: $ P -> ptsEquivalentAt (len G) A B $)
+ (la: $ P -> ptsLifted k A C $) (lb: $ P -> ptsLifted k B D $):
+ $ P -> ptsEquivalentAt (len H) C D $ =
+ '(mpbird (ptsEquivalentAteqd (syl anrl ctx) eqidd eqidd) @
+   mpd lb @ mpd la @ syl ptsScopedConversionPreservedByLift guard);
+theorem rtCLPiKnown (G H k r s T V q D E: nat) (P: wff)
+ (lt: $ P -> ptsLifted k T V $)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (view: $ P -> rtCohPiView G r T $)
+ (out: $ P -> s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) $)
+ (children: $ P -> rtCohPiChildren G r q $)
+ (ihD: $ P -> rtCLGood k (rtD r) (rtD s) $)
+ (lD: $ P -> ptsLifted k (rtClassD q) D $)
+ (ihE: $ P -> rtCLGood (suc k) (rtE r) (rtE s) $)
+ (lE: $ P -> ptsLifted (suc k) (rtClassE q) E $)
+: $ P -> rtCoherent H s V $ =
+ '(mpbird (rtCoherenteqd eqidd out (syl (bi1i ptsLiftUniverseExact) @ mpbid (ptsLiftedeqd eqidd (syl anrl view) eqidd) lt)) @ syl rtCoherentPi (iand (rtCLApply ihD (syl anl @ syl anl children) ctx lD) (iand (rtCLApply ihE (syl (syl id anr) @ syl anl children) (rtCLBinder ctx (syl anl @ syl anl children) ihD) lE) (iand (rtCLGuard ctx (syl anl @ syl anr children) lD (a1i ptsLiftUniverse)) (rtCLGuard (rtCLBinder ctx (syl anl @ syl anl children) ihD) (syl anr @ syl anr children) lE (a1i ptsLiftUniverse))))));
+theorem rtCLLamKnown (G H k r s T V q D E F: nat) (P: wff)
+ (lt: $ P -> ptsLifted k T V $)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (view: $ P -> rtCohLamView G r T $)
+ (out: $ P -> s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) $)
+ (children: $ P -> rtCohLamChildren G r q $)
+ (ihD: $ P -> rtCLGood k (rtD r) (rtD s) $)
+ (lD: $ P -> ptsLifted k (rtClassD q) D $)
+ (ihE: $ P -> rtCLGood (suc k) (rtE r) (rtE s) $)
+ (lE: $ P -> ptsLifted (suc k) (rtClassE q) E $)
+ (ihF: $ P -> rtCLGood (suc k) (rtF r) (rtF s) $)
+ (lF: $ P -> ptsLifted (suc k) (rtClassF q) F $)
+: $ P -> rtCoherent H s V $ =
+ '(mpbird (rtCoherenteqd eqidd out (mpd (sylc ptsLiftPiCertified (syl anl ihD) (syl anl ihE)) @ mpd (mpbid (ptsLiftedeqd eqidd (syl anrl view) eqidd) lt) @ syl ptsLiftFunctional (sylc ptsScopedProduct (syl rtCoherenceScoped (syl anl @ syl anl children)) (sylib (ptsScopedeq lenS eqid) @ syl rtCoherenceScoped (syl (syl anl anr) @ syl anl children))))) @ syl rtCoherentLam (iand (rtCLApply ihD (syl anl @ syl anl children) ctx lD) (iand (rtCLApply ihE (syl (syl anl anr) @ syl anl children) (rtCLBinder ctx (syl anl @ syl anl children) ihD) lE) (iand (rtCLApply ihF (syl (syl (syl id anr) anr) @ syl anl children) (rtCLBinder ctx (syl anl @ syl anl children) ihD) lF) (iand (rtCLGuard ctx (syl anl @ syl anl @ syl anr children) lD (a1i ptsLiftUniverse)) (iand (rtCLGuard (rtCLBinder ctx (syl anl @ syl anl children) ihD) (syl anr @ syl anl @ syl anr children) lE (a1i ptsLiftUniverse)) (rtCLGuard (rtCLBinder ctx (syl anl @ syl anl children) ihD) (syl anr @ syl anr children) lF (syl anl ihE))))))));
+theorem rtCLAppKnown (G H k r s T V q D E F X: nat) (P: wff)
+ (lt: $ P -> ptsLifted k T V $)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (view: $ P -> rtCohAppView G r T $)
+ (out: $ P -> s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) $)
+ (children: $ P -> rtCohAppChildren G r q $)
+ (ihD: $ P -> rtCLGood k (rtD r) (rtD s) $)
+ (lD: $ P -> ptsLifted k (rtClassD q) D $)
+ (ihE: $ P -> rtCLGood (suc k) (rtE r) (rtE s) $)
+ (lE: $ P -> ptsLifted (suc k) (rtClassE q) E $)
+ (ihF: $ P -> rtCLGood k (rtF r) (rtF s) $)
+ (lF: $ P -> ptsLifted k (rtClassF q) F $)
+ (ihX: $ P -> rtCLGood k (rtX r) (rtX s) $)
+ (lX: $ P -> ptsLifted k (rtClassX q) X $)
+: $ P -> rtCoherent H s V $ =
+ '(mpbird (rtCoherenteqd eqidd out eqidd) @ syl rtCoherentApp (iand (rtCLApply ihD (syl anl @ syl anl children) ctx lD) (iand (rtCLApply ihE (syl (syl anl anr) @ syl anl children) (rtCLBinder ctx (syl anl @ syl anl children) ihD) lE) (iand (rtCLApply ihF (syl (syl (syl anl anr) anr) @ syl anl children) ctx lF) (iand (rtCLApply ihX (syl (syl (syl (syl id anr) anr) anr) @ syl anl children) ctx lX) (iand (rtCLGuard ctx (syl anl @ syl anl @ syl anr children) lD (a1i ptsLiftUniverse)) (iand (rtCLGuard (rtCLBinder ctx (syl anl @ syl anl children) ihD) (syl anr @ syl anl @ syl anr children) lE (a1i ptsLiftUniverse)) (iand (rtCLGuard ctx (syl anl @ syl anr @ syl anr children) lF (sylc ptsLiftPiCertified (syl anl ihD) (syl anl ihE))) (iand (rtCLGuard ctx (syl anr @ syl anr @ syl anr children) lX (syl anl ihD)) (mpd (syl anl ihX) (mpd (syl anl ihE) (mpd lt (mpd (syl anrl view) (mpd (a1i le01) (mpd (a1i le01) (mpd (syl rtCoherenceScoped (syl (syl (syl (syl id anr) anr) anr) @ syl anl children)) (syl ptsLiftSubstitutionComplete (sylib (ptsScopedeq lenS eqid) @ syl rtCoherenceScoped (syl (syl anl anr) @ syl anl children)))))))))))))))))));
+@_ def rtCLPiFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohPiView G r T /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ (rtCohPiChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ ptsLifted k T V)))))) $;
+theorem rtCLPiScopeD (G H k r s T V q: nat):
+ $ rtCLPiFrame G H k r s T V q -> ptsScoped (len G) (rtClassD q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anl (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLPiScopeE (G H k r s T V q: nat):
+ $ rtCLPiFrame G H k r s T V q -> ptsScoped (len (rtRaw (rtD r) : G)) (rtClassE q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anr (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLPiResults (G H k r s T V q D E: nat):
+ $ ((rtCLPiFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) -> rtCoherent H s V $ =
+ '(rtCLPiKnown (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) (syl (syl id anl) anl)) (syl anl (syl (syl id anl) anl)) (syl (syl anl anr) (syl (syl id anl) anl)) (syl (syl (syl anl anr) anr) (syl (syl id anl) anl)) (syl (syl (syl (syl anl anr) anr) anr) (syl (syl id anl) anl)) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl id anl) anl)) (syl anr (syl anr anl)) (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) (syl (syl id anl) anl)) (syl anr anr));
+theorem rtCLPiOutputs1 (G H k r s T V q D: nat) {.E: nat}:
+ $ (rtCLPiFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLPiScopeE (syl id anl)) @ !! eexd E @ exp rtCLPiResults);
+theorem rtCLPiOutputs0 (G H k r s T V q : nat) {.D: nat}:
+ $ rtCLPiFrame G H k r s T V q -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLPiScopeD id) @ !! eexd D @ exp rtCLPiOutputs1);
+@_ def rtCLLamFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohLamView G r T /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ (rtCohLamChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ (rtCLGood (suc k) (rtF r) (rtF s) /\ ptsLifted k T V))))))) $;
+theorem rtCLLamScopeD (G H k r s T V q: nat):
+ $ rtCLLamFrame G H k r s T V q -> ptsScoped (len G) (rtClassD q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anl @ syl anl (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLLamScopeE (G H k r s T V q: nat):
+ $ rtCLLamFrame G H k r s T V q -> ptsScoped (len (rtRaw (rtD r) : G)) (rtClassE q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anr @ syl anl (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLLamScopeF (G H k r s T V q: nat):
+ $ rtCLLamFrame G H k r s T V q -> ptsScoped (len (rtRaw (rtD r) : G)) (rtClassF q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anr (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLLamResults (G H k r s T V q D E F: nat):
+ $ (((rtCLLamFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassF q) F) -> rtCoherent H s V $ =
+ '(rtCLLamKnown (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) (syl (syl (syl id anl) anl) anl)) (syl anl (syl (syl (syl id anl) anl) anl)) (syl (syl anl anr) (syl (syl (syl id anl) anl) anl)) (syl (syl (syl anl anr) anr) (syl (syl (syl id anl) anl) anl)) (syl (syl (syl (syl anl anr) anr) anr) (syl (syl (syl id anl) anl) anl)) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl (syl id anl) anl) anl)) (syl anr (syl (syl anr anl) anl)) (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) (syl (syl (syl id anl) anl) anl)) (syl anr (syl anr anl)) (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) (syl (syl (syl id anl) anl) anl)) (syl anr anr));
+theorem rtCLLamOutputs2 (G H k r s T V q D E: nat) {.F: nat}:
+ $ ((rtCLLamFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLLamScopeF (syl (syl id anl) anl)) @ !! eexd F @ exp rtCLLamResults);
+theorem rtCLLamOutputs1 (G H k r s T V q D: nat) {.E: nat}:
+ $ (rtCLLamFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLLamScopeE (syl id anl)) @ !! eexd E @ exp rtCLLamOutputs2);
+theorem rtCLLamOutputs0 (G H k r s T V q : nat) {.D: nat}:
+ $ rtCLLamFrame G H k r s T V q -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLLamScopeD id) @ !! eexd D @ exp rtCLLamOutputs1);
+@_ def rtCLAppFrame (G H k r s T V q: nat): wff = $ (ptsWeakContext k G H /\ (rtCohAppView G r T /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ (rtCohAppChildren G r q /\ (rtCLGood k (rtD r) (rtD s) /\ (rtCLGood (suc k) (rtE r) (rtE s) /\ (rtCLGood k (rtF r) (rtF s) /\ (rtCLGood k (rtX r) (rtX s) /\ ptsLifted k T V)))))))) $;
+theorem rtCLAppScopeD (G H k r s T V q: nat):
+ $ rtCLAppFrame G H k r s T V q -> ptsScoped (len G) (rtClassD q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anl @ syl anl (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLAppScopeE (G H k r s T V q: nat):
+ $ rtCLAppFrame G H k r s T V q -> ptsScoped (len (rtRaw (rtD r) : G)) (rtClassE q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anr @ syl anl (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLAppScopeF (G H k r s T V q: nat):
+ $ rtCLAppFrame G H k r s T V q -> ptsScoped (len G) (rtClassF q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anl @ syl anr (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLAppScopeX (G H k r s T V q: nat):
+ $ rtCLAppFrame G H k r s T V q -> ptsScoped (len G) (rtClassX q) $ =
+ '(syl anl @ syl ptsEquivalentAtScoped (syl anr @ syl anr (syl anr (syl (syl (syl anl anr) anr) anr))));
+theorem rtCLAppResults (G H k r s T V q D E F X: nat):
+ $ ((((rtCLAppFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) /\ ptsLiftScopedResult (len G) k (rtClassF q) F) /\ ptsLiftScopedResult (len G) k (rtClassX q) X) -> rtCoherent H s V $ =
+ '(rtCLAppKnown (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl anl (syl (syl (syl (syl id anl) anl) anl) anl)) (syl (syl anl anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl (syl (syl anl anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl anr (syl (syl (syl anr anl) anl) anl)) (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl anr (syl (syl anr anl) anl)) (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl anr (syl anr anl)) (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl id anl) anl) anl) anl)) (syl anr anr));
+theorem rtCLAppOutputs3 (G H k r s T V q D E F: nat) {.X: nat}:
+ $ (((rtCLAppFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) /\ ptsLiftScopedResult (len G) k (rtClassF q) F) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLAppScopeX (syl (syl (syl id anl) anl) anl)) @ !! eexd X @ exp rtCLAppResults);
+theorem rtCLAppOutputs2 (G H k r s T V q D E: nat) {.F: nat}:
+ $ ((rtCLAppFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) /\ ptsLiftScopedResult (len (rtRaw (rtD r) : G)) (suc k) (rtClassE q) E) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLAppScopeF (syl (syl id anl) anl)) @ !! eexd F @ exp rtCLAppOutputs3);
+theorem rtCLAppOutputs1 (G H k r s T V q D: nat) {.E: nat}:
+ $ (rtCLAppFrame G H k r s T V q /\ ptsLiftScopedResult (len G) k (rtClassD q) D) -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLAppScopeE (syl id anl)) @ !! eexd E @ exp rtCLAppOutputs2);
+theorem rtCLAppOutputs0 (G H k r s T V q : nat) {.D: nat}:
+ $ rtCLAppFrame G H k r s T V q -> rtCoherent H s V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl rtCLAppScopeD id) @ !! eexd D @ exp rtCLAppOutputs1);
+theorem rtCLVExcludeU (G r T i: nat):
+ $ rtCohV G r T -> rtRaw r = ptsU i -> rtCohU r T $ =
+ '(exp @ syl (absurd syntaxVNotU) @ eqtrd (eqcomd @ syl rtCohVViewRaw anl) anr);
+theorem rtCLPiExcludeU (G r T i: nat):
+ $ rtCohPiView G r T -> rtRaw r = ptsU i -> rtCohU r T $ =
+ '(exp @ syl (absurd syntaxPiNotU) @ eqtrd (eqcomd @ syl rtCohPiViewRaw anl) anr);
+theorem rtCLLamExcludeU (G r T i: nat):
+ $ rtCohLamView G r T -> rtRaw r = ptsU i -> rtCohU r T $ =
+ '(exp @ syl (absurd syntaxLamNotU) @ eqtrd (eqcomd @ syl rtCohLamViewRaw anl) anr);
+theorem rtCLAppExcludeU (G r T i: nat):
+ $ rtCohAppView G r T -> rtRaw r = ptsU i -> rtCohU r T $ =
+ '(exp @ syl (absurd syntaxAppNotU) @ eqtrd (eqcomd @ syl rtCohAppViewRaw anl) anr);
+theorem rtCLRawUView (G r T i: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsU i -> rtCohU r T $ =
+ '(syl (eori (a1d id) (eori rtCLVExcludeU (eori rtCLPiExcludeU (eori rtCLLamExcludeU rtCLAppExcludeU)))) rtCoherenceView);
+theorem rtCLUExcludeV (G r T i: nat):
+ $ rtCohU r T -> rtRaw r = ptsV i -> rtCohV G r T $ =
+ '(exp @ syl (absurd syntaxUNotV) @ eqtrd (eqcomd @ syl rtCohUViewRaw anl) anr);
+theorem rtCLPiExcludeV (G r T i: nat):
+ $ rtCohPiView G r T -> rtRaw r = ptsV i -> rtCohV G r T $ =
+ '(exp @ syl (absurd syntaxPiNotV) @ eqtrd (eqcomd @ syl rtCohPiViewRaw anl) anr);
+theorem rtCLLamExcludeV (G r T i: nat):
+ $ rtCohLamView G r T -> rtRaw r = ptsV i -> rtCohV G r T $ =
+ '(exp @ syl (absurd syntaxLamNotV) @ eqtrd (eqcomd @ syl rtCohLamViewRaw anl) anr);
+theorem rtCLAppExcludeV (G r T i: nat):
+ $ rtCohAppView G r T -> rtRaw r = ptsV i -> rtCohV G r T $ =
+ '(exp @ syl (absurd syntaxAppNotV) @ eqtrd (eqcomd @ syl rtCohAppViewRaw anl) anr);
+theorem rtCLRawVView (G r T i: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsV i -> rtCohV G r T $ =
+ '(syl (eori rtCLUExcludeV (eori (a1d id) (eori rtCLPiExcludeV (eori rtCLLamExcludeV rtCLAppExcludeV)))) rtCoherenceView);
+@_ def rtCLCodes (.j: nat): set =
+ $ {j | rtCLGood (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtCLMember (j: nat) {.z: nat}:
+ $ j e. rtCLCodes <-> rtCLGood (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe z @ rtCLGoodeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtCLRecord (k r s: nat):
+ $ rtLift k r s e. rtCLCodes <-> rtCLGood k r s $ =
+ '(bitr rtCLMember @ rtCLGoodeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem rtCLPrefix (k r s l: nat):
+ $ all rtCLCodes l -> rtLift k r s IN l -> rtCLGood k r s $ =
+ '(syl6ib rtCLRecord elall);
+@_ def rtCLPiStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftPi k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+theorem rtCLPiSource (G H k r s T V l: nat):
+ $ rtCLPiStepFrame G H k r s T V l -> rtCohPiView G r T $ =
+ '(sylc rtCoherentRawPiView (syl (syl anl anr) anr) (eqtrd (rtRaweqd (syl anl (syl anl anr))) (a1i rtRawNode)));
+theorem rtCLPiChosen (G H k r s T V l q: nat):
+ $ rtCLPiStepFrame G H k r s T V l -> rtCohPiChildren G r q -> rtCoherent H s V $ =
+ '(exp @ syl rtCLPiOutputs0 (iand (syl (syl (syl (syl anl anr) anr) anr) anl) (iand (syl rtCLPiSource anl) (iand (syl anrl @ syl (syl anl anr) anl) (iand anr (iand (sylc rtCLPrefix (syl anl anl) (syl anl @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl id anr) @ syl anrr @ syl (syl anl anr) anl)) (syl (syl (syl (syl (syl id anr) anr) anr) anr) anl))))))));
+theorem rtCLPiComplete (G H k r s T V l: nat) {.q: nat}:
+ $ rtCLPiStepFrame G H k r s T V l -> rtCoherent H s V $ =
+ '(mpd (syl anrr rtCLPiSource) @ !! eexd q rtCLPiChosen);
+theorem rtCLPiRule (k r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCLCodes l -> rtLiftPi k r s l -> rtCLGood k r s $ =
+ '(exp @ iand (mpbird (ptsLiftedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc ptsLiftPiCertified (syl anl @ sylc rtCLPrefix anl (syl anl @ syl anrr anr)) (syl anl @ sylc rtCLPrefix anl (syl (syl id anr) @ syl anrr anr)))) (!! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCLPiComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr)))))));
+@_ def rtCLLamStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftLam k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+theorem rtCLLamSource (G H k r s T V l: nat):
+ $ rtCLLamStepFrame G H k r s T V l -> rtCohLamView G r T $ =
+ '(sylc rtCoherentRawLamView (syl (syl anl anr) anr) (eqtrd (rtRaweqd (syl anl (syl anl anr))) (a1i rtRawNode)));
+theorem rtCLLamChosen (G H k r s T V l q: nat):
+ $ rtCLLamStepFrame G H k r s T V l -> rtCohLamChildren G r q -> rtCoherent H s V $ =
+ '(exp @ syl rtCLLamOutputs0 (iand (syl (syl (syl (syl anl anr) anr) anr) anl) (iand (syl rtCLLamSource anl) (iand (syl anrl @ syl (syl anl anr) anl) (iand anr (iand (sylc rtCLPrefix (syl anl anl) (syl anl @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl anl anr) @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl (syl id anr) anr) @ syl anrr @ syl (syl anl anr) anl)) (syl (syl (syl (syl (syl id anr) anr) anr) anr) anl)))))))));
+theorem rtCLLamComplete (G H k r s T V l: nat) {.q: nat}:
+ $ rtCLLamStepFrame G H k r s T V l -> rtCoherent H s V $ =
+ '(mpd (syl anrr rtCLLamSource) @ !! eexd q rtCLLamChosen);
+theorem rtCLLamRule (k r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCLCodes l -> rtLiftLam k r s l -> rtCLGood k r s $ =
+ '(exp @ iand (mpbird (ptsLiftedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc ptsLiftLamCertified (syl anl @ sylc rtCLPrefix anl (syl anl @ syl anrr anr)) (syl anl @ sylc rtCLPrefix anl (syl (syl (syl id anr) anr) @ syl anrr anr)))) (!! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCLLamComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr)))))));
+@_ def rtCLAppStepFrame (G H k r s T V l: nat): wff = $ (all rtCLCodes l /\ (rtLiftApp k r s l /\ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)))) $;
+theorem rtCLAppSource (G H k r s T V l: nat):
+ $ rtCLAppStepFrame G H k r s T V l -> rtCohAppView G r T $ =
+ '(sylc rtCoherentRawAppView (syl (syl anl anr) anr) (eqtrd (rtRaweqd (syl anl (syl anl anr))) (a1i rtRawNode)));
+theorem rtCLAppChosen (G H k r s T V l q: nat):
+ $ rtCLAppStepFrame G H k r s T V l -> rtCohAppChildren G r q -> rtCoherent H s V $ =
+ '(exp @ syl rtCLAppOutputs0 (iand (syl (syl (syl (syl anl anr) anr) anr) anl) (iand (syl rtCLAppSource anl) (iand (syl anrl @ syl (syl anl anr) anl) (iand anr (iand (sylc rtCLPrefix (syl anl anl) (syl anl @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl anl anr) @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl (syl anl anr) anr) @ syl anrr @ syl (syl anl anr) anl)) (iand (sylc rtCLPrefix (syl anl anl) (syl (syl (syl (syl id anr) anr) anr) @ syl anrr @ syl (syl anl anr) anl)) (syl (syl (syl (syl (syl id anr) anr) anr) anr) anl))))))))));
+theorem rtCLAppComplete (G H k r s T V l: nat) {.q: nat}:
+ $ rtCLAppStepFrame G H k r s T V l -> rtCoherent H s V $ =
+ '(mpd (syl anrr rtCLAppSource) @ !! eexd q rtCLAppChosen);
+theorem rtCLAppRule (k r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCLCodes l -> rtLiftApp k r s l -> rtCLGood k r s $ =
+ '(exp @ iand (mpbird (ptsLiftedeqd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc ptsLiftAppCertified (syl anl @ sylc rtCLPrefix anl (syl (syl (syl anl anr) anr) @ syl anrr anr)) (syl anl @ sylc rtCLPrefix anl (syl (syl (syl (syl id anr) anr) anr) @ syl anrr anr)))) (!! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCLAppComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr)))))));
+theorem rtCLUKnown (k r s G H T V: nat) (P: wff)
+ (rule: $ P -> rtLiftU r s $) (coh: $ P -> rtCoherent G r T $)
+ (lt: $ P -> ptsLifted k T V $):
+ $ P -> rtCoherent H s V $ =
+ '(mpbird (rtCoherenteqd eqidd (eqtrd (syl anr rule) (syl anl rule))
+   (syl (bi1i ptsLiftUniverseExact) @ mpbid
+     (ptsLiftedeqd eqidd (syl anr @ sylc rtCLRawUView coh (syl rtUViewRaw @ syl anl rule)) eqidd) lt))
+   (a1i rtCoherenceUniverse));
+theorem rtCLURule (k r s: nat) {.G .H .T .V: nat}:
+ $ rtLiftU r s -> rtCLGood k r s $ =
+ '(iand rtLiftAgreementU @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCLUKnown anl anrl (syl anr anrr));
+theorem rtCLVariableKnown (k r s i G H T V: nat) (P: wff)
+ (rin: $ P -> r = rtV i $)
+ (out: $ P -> s = rtV (ptsWeakIndex k i) $)
+ (coh: $ P -> rtCoherent G r T $)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (lt: $ P -> ptsLifted k T V $):
+ $ P -> rtCoherent H s V $ =
+ '(mpbird (rtCoherenteqd eqidd out eqidd) @
+   mpd (mpd lt @ mpd
+     (mpbid (ptsLookupeqd eqidd (eqtrd (ptsFirsteqd (eqtrd (rtRaweqd rin) (a1i rtRawNode))) (a1i ptsFirstV)) eqidd) @
+       syl anr @ sylc rtCLRawVView coh (eqtrd (rtRaweqd rin) (a1i rtRawNode))) @ syl ptsWeakContextLookup ctx) @
+   syl rtCoherenceVariable @ syl anl @
+   mpd (mpd lt @ mpd
+     (mpbid (ptsLookupeqd eqidd (eqtrd (ptsFirsteqd (eqtrd (rtRaweqd rin) (a1i rtRawNode))) (a1i ptsFirstV)) eqidd) @
+       syl anr @ sylc rtCLRawVView coh (eqtrd (rtRaweqd rin) (a1i rtRawNode))) @ syl ptsWeakContextLookup ctx) @
+   syl ptsLookupScope @ syl anlr ctx);
+theorem rtCLLoRule (k r s: nat) {.G .H .T .V: nat}:
+ $ rtLiftLo k r s -> rtCLGood k r s $ =
+ '(iand rtLiftAgreementLo @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCLVariableKnown anll
+    (eqtrd (syl anrr anl) @ eqtrd anll @ rtVeqd @ eqcomd @ syl ptsWeakIndexLow @ syl anrl anl)
+    anrl (syl anl anrr) (syl anr anrr));
+theorem rtCLHiRule (k r s: nat) {.G .H .T .V: nat}:
+ $ rtLiftHi k r s -> rtCLGood k r s $ =
+ '(iand rtLiftAgreementHi @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCLVariableKnown anll
+    (eqtrd (syl anrr anl) @ rtVeqd @ eqcomd @ syl ptsWeakIndexHigh @ syl anrl anl)
+    anrl (syl anl anrr) (syl anr anrr));
+theorem rtCLRule (k r s l: nat):
+ $ all rtCLCodes l -> rtLiftRule k r s l -> rtCLGood k r s $ =
+ '(eord (a1i rtCLURule) @ eord (a1i rtCLLoRule) @ eord (a1i rtCLHiRule) @
+   eord rtCLPiRule @ eord rtCLLamRule rtCLAppRule);
+theorem rtCLStep (j l: nat):
+ $ all rtCLCodes l -> (j, l) e. rtLiftSteps -> j e. rtCLCodes $ =
+ '(syl6ibr rtCLMember @ syl5bi rtLiftRawStep rtCLRule);
+pub theorem rtCoherentLiftInvariant (k r s: nat) {.j .l: nat}:
+ $ rtLifted k r s -> rtCLGood k r s $ =
+ '(syl (bi1i rtCLRecord) @ !! proofDerivableInvariant j l rtCLStep);
+pub theorem rtCoherentLift (G H r s T V k: nat):
+ $ rtCoherent G r T -> ptsWeakContext k G H -> rtLifted k r s ->
+   ptsLifted k T V -> rtCoherent H s V $ =
+ '(exp @ exp @ exp @ rtCLApply
+   (syl rtCoherentLiftInvariant anlr) (syl anll anl) (syl anlr anl) anr);
+@_ def rtCoherentLiftResult (H r V k s: nat): wff =
+ $ rtCoherent H s V /\ rtLifted k r s $;
+theorem rtCoherentLiftResultWitness (H r V k s: nat) {w: nat}:
+ $ rtCoherentLiftResult H r V k s -> E. w rtCoherentLiftResult H r V k w $ =
+ '(!! iexe w @ rtCoherentLiftResulteqd eqidd eqidd eqidd eqidd id);
+theorem rtCoherentLiftOutputResult (G H r T V k s: nat) {w: nat}:
+ $ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)) ->
+   rtLiftScopedResult (len G) k r s -> E. w rtCoherentLiftResult H r V k w $ =
+ '(exp @ syl rtCoherentLiftResultWitness @ iand
+    (mpd (syl anrr anl) @ mpd anrr @ mpd (syl anrl anl) @ syl rtCoherentLift anll) anrr);
+theorem rtCoherentLiftOutputPacked (G H r T V k: nat) {s: nat} {.z: nat}:
+ $ (rtCoherent G r T /\ (ptsWeakContext k G H /\ ptsLifted k T V)) ->
+   E. s rtCoherentLiftResult H r V k s $ =
+ '(mpd (syl rtFormedLiftOutput @ syl rtCoherenceFormed anl) @
+   !! eexd z rtCoherentLiftOutputResult);
+pub theorem rtCoherentLiftOutput (G H r T V k: nat) {s: nat}:
+ $ rtCoherent G r T -> ptsWeakContext k G H -> ptsLifted k T V ->
+   E. s rtCoherentLiftResult H r V k s $ =
+ '(exp @ exp @ syl rtCoherentLiftOutputPacked (iand anll (iand anlr anr)));

@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeIdentity.mm0";
+
+def mm0ACApplicationData (G a b d e f x E1: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1)))) $;
+
+def mm0ACApplicationView (G a b d e f x .E1: nat): wff =
+ $ E. E1 mm0ACApplicationData G a b d e f x E1 $;
+
+theorem mm0ACApplicationInverse (G a b d e f x: nat):
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACApplicationView G a b d e f x $;
+
+theorem mm0ACApplicationDomainFormed (G a b d e f x: nat):
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G d $;
+
+theorem mm0ACApplicationFamilyFormed (G a b d e f x: nat):
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G e $;
+
+theorem mm0ACApplicationFunctionFormed (G a b d e f x: nat):
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G f $;
+
+theorem mm0ACApplicationArgumentFormed (G a b d e f x: nat):
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G x $;

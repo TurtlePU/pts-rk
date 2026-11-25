@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeCanonicalApplication.mm0";
+
+import "PTSConversionDomains.mm0";
+
+def mm0ACFlexibleInputs (G a b d e f x D B: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACSubject d) D /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi D (ptsU b)) /\ (ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi D B) /\ (ptsEquivalentAt (len G) (mm0ACClassifier x) D /\ (ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam D B)))))))))) $;
+
+theorem mm0ACFlexibleCanonical (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACCanonicalInputs G a b d e f x B $;
+
+theorem mm0ACFlexibleApplication (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G (mm0ACApplication a b d e f x) $;

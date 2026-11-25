@@ -1,0 +1,31 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSDoubleLambdaBeta.mm0";
+
+def mm0ExactAppState0 (H a b c A B C f x R: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A B) /\ (ptsSubstituted 0 x C R))))) $;
+
+def mm0ExactAppState1 (H a b c A B C f x R B1: nat): wff =
+ $ mm0ExactAppState0 H a b c A B C f x R /\ ptsLifted 0 (ptsLam A B) B1 $;
+
+def mm0ExactAppState2 (H a b c A B C f x R B1 C1: nat): wff =
+ $ mm0ExactAppState1 H a b c A B C f x R B1 /\ ptsLifted 0 (ptsLam A (ptsLam B C)) C1 $;
+
+def mm0ExactAppState3 (H a b c A B C f x R B1 C1 C2: nat): wff =
+ $ mm0ExactAppState2 H a b c A B C f x R B1 C1 /\ ptsLifted 0 C1 C2 $;
+
+def mm0ExactAppState4 (H a b c A B C f x R B1 C1 C2 F1: nat): wff =
+ $ mm0ExactAppState3 H a b c A B C f x R B1 C1 C2 /\ ptsLifted 0 (ptsLam A f) F1 $;
+
+def mm0ExactAppState5 (H a b c A B C f x R B1 C1 C2 F1 G1: nat): wff =
+ $ mm0ExactAppState4 H a b c A B C f x R B1 C1 C2 F1 /\ ptsLifted 0 (ptsLam A x) G1 $;
+
+theorem mm0ContextualExactApplicationAbstraction (H a b c A B C f x R: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) -> mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A B) -> ptsSubstituted 0 x C R ->
+   mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $;
+
+def mm0ExactApplicationTyping (H a b c A B C f x: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A B))))) $;
+
+theorem mm0ContextualExactApplicationOutput (H a b c A B C f x: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) -> mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A B) -> mm0AbstractApplicationOutput H A C f x $;

@@ -1,0 +1,29 @@
+-- Joint subject/classifier preservation for the annotated application node.
+-- The family E is an actual proper child, not obtained by product exposure.
+import "MM0ContextualExactApplication.mm1";
+@_ def mm0AnnotatedApplicationInputs (c H D E E1 f x b: nat): wff =
+ $ mm0Contextual c H f (ptsPi D (ptsApp E1 (ptsV 0))) /\
+   (mm0Contextual c H E (ptsPi D (ptsU b)) /\
+    (mm0Contextual c H x D /\ ptsLifted 0 E E1)) $;
+@_ def mm0SortedContextual (c H M A r: nat): wff =
+ $ mm0Contextual c H M A /\ mm0Contextual c H A (ptsU r) $;
+theorem annotatedCancel (c H D E E1 f x b: nat):
+ $ mm0AnnotatedApplicationInputs c H D E E1 f x b -> ptsSubstituted 0 x E1 E $ =
+ '(substituteLiftAt (syl mm0ContextualSubjectScoped anrl)
+   (syl mm0ContextualSubjectScoped @ syl anl anrr) (a1i le01) (syl anr anrr));
+theorem annotatedSubject (c H D E E1 f x b: nat):
+ $ mm0AnnotatedApplicationInputs c H D E E1 f x b ->
+   mm0Contextual c H (ptsApp f x) (ptsApp E x) $ =
+ '(mpd (sylc ptsSubAppCertified annotatedCancel (a1i ptsSubZero)) @
+   sylc mm0ContextApplyConstructor anl (syl anl anrr));
+theorem annotatedClassifier (c H D E E1 f x b: nat):
+ $ mm0AnnotatedApplicationInputs c H D E E1 f x b ->
+   mm0Contextual c H (ptsApp E x) (ptsU b) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc mm0ContextApplyConstructor anrl (syl anl anrr));
+pub theorem mm0ContextualAnnotatedApplication (c H D E E1 f x b: nat):
+ $ mm0Contextual c H f (ptsPi D (ptsApp E1 (ptsV 0))) ->
+   mm0Contextual c H E (ptsPi D (ptsU b)) ->
+   mm0Contextual c H x D -> ptsLifted 0 E E1 ->
+   mm0SortedContextual c H (ptsApp f x) (ptsApp E x) b $ =
+ '(exp @ exp @ exp @ syl (iand annotatedSubject annotatedClassifier) @
+   iand (syl anll anl) (iand (syl anlr anl) (iand anlr anr)));

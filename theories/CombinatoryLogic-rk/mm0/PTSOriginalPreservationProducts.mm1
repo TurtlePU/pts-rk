@@ -1,0 +1,62 @@
+-- Product congruence cases of full original subject preservation.
+import "PTSOriginalProductGeneration.mm1";
+@_ def ptsPreservationAt (M N G A: nat): wff =
+ $ (ptsOriginalTyped G M A /\ ptsWellFormed G) -> ptsOriginalTyped G N A $;
+@_ def ptsPreservesTyping (M N .G .A: nat): wff = $ A. G A. A ptsPreservationAt M N G A $;
+theorem preservationUse (M N G A: nat) {.r .s: nat}:
+ $ ptsPreservesTyping M N -> ptsPreservationAt M N G A $ =
+ '(syl (!! eale s @ ptsPreservationAteqd eqidd eqidd eqidd id)
+    (!! eale r @ !! aleqd s @ ptsPreservationAteqd eqidd eqidd id eqidd));
+theorem preservationAt (M N G A: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping M N $) (tm: $ P -> ptsOriginalTyped G M A $)
+ (wf: $ P -> ptsWellFormed G $): $ P -> ptsOriginalTyped G N A $ =
+ '(mpd (iand tm wf) @ syl preservationUse ih);
+theorem preservationPiLeftAt (G D E B A a b: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping D E $) (de: $ P -> ptsReduces D E $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsProductGeneratedBody G D B A a b $):
+ $ P -> ptsOriginalTyped G (ptsPi E B) A $ =
+ '(mpd (syl anr gen) @ sylc ptsOriginalConvertSorted
+   (sylc ptsOriginalProductConstructor
+    (preservationAt ih (syl anll gen) wf)
+    (mpd (syl anlr gen) @ sylc ptsOriginalContextConversion (syl anll gen)
+      (sylc (syl6 ptsEquivalentAtReduction ptsRawReductionAt)
+        (syl ptsOriginalSubject @ syl anll gen) de))) sorted);
+theorem preservationPiLeftGenerated (G D E B A a b: nat):
+ $ ((ptsPreservesTyping D E /\ ptsReduces D E) /\
+    (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsProductGeneratedBody G D B A a b -> ptsOriginalTyped G (ptsPi E B) A $ =
+ '(exp @ preservationPiLeftAt (syl anll anl) (syl anlr anl)
+    (syl anrl anl) (syl anrr anl) anr);
+theorem preservationPiLeftOutput (G D E B A: nat) {.a .b: nat}:
+ $ ((ptsPreservesTyping D E /\ ptsReduces D E) /\
+    (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsProductGenerated G D B A -> ptsOriginalTyped G (ptsPi E B) A $ =
+ '(!! eexd a @ !! eexd b preservationPiLeftGenerated);
+pub theorem ptsPreservesProductLeft (D E B: nat) {.G .A: nat}:
+ $ ptsPreservesTyping D E -> ptsReduces D E -> ptsPreservesTyping (ptsPi D B) (ptsPi E B) $ =
+ '(exp @ !! iald G @ !! iald A @ exp @ sylc preservationPiLeftOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalProductGenerationExact anrl));
+theorem preservationPiRightAt (G D B C A a b: nat) (P: wff)
+ (ih: $ P -> ptsPreservesTyping B C $)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (gen: $ P -> ptsProductGeneratedBody G D B A a b $):
+ $ P -> ptsOriginalTyped G (ptsPi D C) A $ =
+ '(mpd (syl anr gen) @ sylc ptsOriginalConvertSorted
+   (sylc ptsOriginalProductConstructor (syl anll gen)
+    (preservationAt ih (syl anlr gen)
+      (sylc ptsWellFormedExtendTyped wf (syl anll gen)))) sorted);
+theorem preservationPiRightGenerated (G D B C A a b: nat):
+ $ (ptsPreservesTyping B C /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsProductGeneratedBody G D B A a b -> ptsOriginalTyped G (ptsPi D C) A $ =
+ '(exp @ preservationPiRightAt anll (syl anrl anl) (syl anrr anl) anr);
+theorem preservationPiRightOutput (G D B C A: nat) {.a .b: nat}:
+ $ (ptsPreservesTyping B C /\ (ptsWellFormed G /\ ptsOriginalSorted G A)) ->
+   ptsProductGenerated G D B A -> ptsOriginalTyped G (ptsPi D C) A $ =
+ '(!! eexd a @ !! eexd b preservationPiRightGenerated);
+pub theorem ptsPreservesProductRight (D B C: nat) {.G .A: nat}:
+ $ ptsPreservesTyping B C -> ptsPreservesTyping (ptsPi D B) (ptsPi D C) $ =
+ '(!! iald G @ !! iald A @ exp @ sylc preservationPiRightOutput
+   (iand anl @ iand anrr (sylc ptsOriginalRegularity anrl anrr))
+   (syl ptsOriginalProductGenerationExact anrl));

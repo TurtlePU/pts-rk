@@ -1,0 +1,24 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationSourceClosure.mm0";
+
+def mm0ACClassifierRepresented (G r: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G (mm0ACClassifier r) $;
+
+theorem mm0ACExactTypeRepresentation (G A a c: nat):
+ $ mm0ACTypeCode G A a c -> mm0ACTypeRepresentation G A a c $;
+
+theorem mm0ACExactTypeCodeRepresentation (G A: nat):
+ $ mm0ACTypeCoded G A -> mm0ACTypeRepresented G A $;
+
+theorem mm0ACCompilerLeafClassifierRepresentation (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACTypeRepresented G A $;
+
+theorem mm0ACUniverseClassifierRepresentation (G i: nat):
+ $ mm0ACClassifierRepresented G (mm0ACUniverse i) $;
+
+theorem mm0ACAtomClassifierRepresentation (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACClassifierRepresented G (mm0ACAtom M A) $;
+
+theorem mm0ACVariableClassifierRepresentation (G i A: nat):
+ $ ptsLookup G i A -> mm0ACClassifierRepresented G (mm0ACVariable i A) $;

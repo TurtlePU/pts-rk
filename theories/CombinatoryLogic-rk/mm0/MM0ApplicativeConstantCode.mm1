@@ -1,0 +1,215 @@
+-- Seven actual annotated applications construct the full K prefix.
+-- Every metadata child is a literal finite atom or the fixed derived K13 macro.
+import "MM0ApplicativeCanonicalApplication.mm1";
+import "MM0ApplicativeConstantFirst.mm1";
+@_ def mm0ACKInputs (G a b d e t: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G t /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsU b) /\ (ptsEquivalentAt (len G) (mm0ACClassifier t) (mm0ACSubject d))))))) $;
+@_ def mm0ACKShifted (G a b d e t D1 D2 D3 E1 E2 M1: nat): wff =
+ $ mm0ACKInputs G a b d e t /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ (ptsLifted 0 D1 D2 /\ (ptsLifted 0 D2 D3 /\ (ptsLifted 0 (mm0ACSubject e) E1 /\ (ptsLifted 0 E1 E2 /\ (ptsLifted 0 (mm0ACSubject t) M1)))))) $;
+theorem kContext (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ContextFormed 1 G $ =
+ '(syl anl anl);
+theorem kDForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G d $ =
+ '(syl (syl anl anr) anl);
+theorem kEForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G e $ =
+ '(syl (syl (syl anl anr) anr) anl);
+theorem kMForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G t $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anl);
+theorem kDClass (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl);
+theorem kEClass (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsU b) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anl);
+theorem kMClass (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier t) (mm0ACSubject d) $ =
+ '(syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anl);
+theorem kD1Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject d) D1 $ =
+ '(syl anl anr);
+theorem kD2Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 D1 D2 $ =
+ '(syl (syl anl anr) anr);
+theorem kD3Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 D2 D3 $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem kE1Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject e) E1 $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem kE2Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 E1 E2 $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem kM1Shift (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject t) M1 $ =
+ '(syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr);
+theorem kD0Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kDForm kContext);
+theorem kD1Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (len G)) D1 $ =
+ '(sylc ptsLiftPreservesScope kD0Scope kD1Shift);
+theorem kD1Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject d) D1 $ =
+ 'kD1Shift;
+theorem kD2Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (suc (len G))) D2 $ =
+ '(sylc ptsLiftPreservesScope kD1Scope kD2Shift);
+theorem kD2Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 1 D1 D2 $ =
+ '(mpd kD2Shift @ mpd kD1Diagonal @ sylc ptsLiftBinderReplacement kD0Scope kD1Shift);
+theorem kD3Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (suc (suc (len G)))) D3 $ =
+ '(sylc ptsLiftPreservesScope kD2Scope kD3Shift);
+theorem kD3Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 2 D2 D3 $ =
+ '(mpd kD3Shift @ mpd kD2Diagonal @ sylc ptsLiftBinderReplacement kD1Scope kD2Shift);
+theorem kE0Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (len G) (mm0ACSubject e) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kEForm kContext);
+theorem kE1Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (len G)) E1 $ =
+ '(sylc ptsLiftPreservesScope kE0Scope kE1Shift);
+theorem kE1Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject e) E1 $ =
+ 'kE1Shift;
+theorem kE2Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (suc (len G))) E2 $ =
+ '(sylc ptsLiftPreservesScope kE1Scope kE2Shift);
+theorem kE2Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 1 E1 E2 $ =
+ '(mpd kE2Shift @ mpd kE1Diagonal @ sylc ptsLiftBinderReplacement kE0Scope kE1Shift);
+theorem kM0Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (len G) (mm0ACSubject t) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kMForm kContext);
+theorem kM1Scope (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsScoped (suc (len G)) M1 $ =
+ '(sylc ptsLiftPreservesScope kM0Scope kM1Shift);
+theorem kM1Diagonal (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsLifted 0 (mm0ACSubject t) M1 $ =
+ 'kM1Shift;
+@_ def mm0ACKHead (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) $;
+@_ def mm0ACKType1 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsU (max 1 (max (suc a) (max (suc b) a))))) $;
+@_ def mm0ACKType2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a))))) $;
+@_ def mm0ACKType3 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) $;
+@_ def mm0ACKSort1 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) (ptsPi (ptsU a) (ptsU (max 1 (max (suc a) 0)))) $;
+@_ def mm0ACKSort2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsPi (ptsV 1) (ptsU (max (suc b) a))))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) 0)))) $;
+@_ def mm0ACKMacro2 (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a))))) (ptsPi (ptsU a) (ptsU 1)) $;
+@_ def mm0ACKMacroSort (a b: nat): nat =
+ $ mm0ACAtom (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU (max (suc a) 0)))) (ptsPi (ptsU a) (ptsU 1)) $;
+@_ def mm0ACKFamily2AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 1 (mm0ACUniverse a) (mm0ACKMacro2 a b) (mm0ACKType2 a b) d $;
+theorem kFamily2AtDForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKFamily2AtD a b d) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand (a1i mm0ACK13Constructor) (iand (a1i (mm0ACAtomConstructor (mm0AxTypeK (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid)))))) (iand kDForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness)))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness))))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kDClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (a1i mm0ACK13Constructor) kContext) (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl))))))))))));
+theorem kFamily2AtDSubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKFamily2AtD a b d)) (ptsLam (ptsU b) (ptsPi D1 (ptsPi (ptsV 1) D3))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (mpd (a1i ptsSubZero) @ sylc ptsSubPiCertified (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) kD3Shift) @ sylc ptsSubPiCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubLamCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kFamily2AtDClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKFamily2AtD a b d)) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a)))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kFamily2AtDClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKFamily2AtD a b d)) (ptsPi (ptsU b) (ptsU (max (suc a) (max (suc b) a)))) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kFamily2AtDForm kContext) kFamily2AtDClassifierReduction);
+@_ def mm0ACKSort2AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 1 (mm0ACUniverse a) (mm0ACKMacroSort a b) (mm0ACKSort2 a b) d $;
+theorem kSort2AtDForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKSort2AtD a b d) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand (a1i mm0ACK13Constructor) (iand (a1i (mm0ACAtomConstructor (mm0AxSortK3 (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid)))))) (iand kDForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness)))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness))))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kDClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (a1i mm0ACK13Constructor) kContext) (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl))))))))))));
+theorem kSort2AtDSubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKSort2AtD a b d)) (ptsLam (ptsU b) (ptsPi D1 (ptsU (max (suc b) a)))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubLamCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kSort2AtDClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKSort2AtD a b d)) (ptsPi (ptsU b) (ptsU (max (suc a) 0))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kSort2AtDClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKSort2AtD a b d)) (ptsPi (ptsU b) (ptsU (max (suc a) 0))) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kSort2AtDForm kContext) kSort2AtDClassifierReduction);
+@_ def mm0ACKFamily3AtD (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) 0)) (mm0ACUniverse a) (mm0ACKSort1 a b) (mm0ACKType3 a b) d $;
+theorem kFamily3AtDForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKFamily3AtD a b d) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand (a1i (mm0ACAtomConstructor (mm0AxSortK3 (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid))))) (iand (a1i (mm0ACAtomConstructor (mm0AxTypeK (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid))))))) (iand kDForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness)))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i @ ptsScopeVariableWitness (mm0NumericLTS mm0NumericLT0)) (a1i ptsScopeUniverseWitness)))))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kDClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (a1i (mm0ACAtomConstructor (mm0AxSortK3 (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid))))) kContext) (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl))))))))))));
+theorem kFamily3AtDSubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKFamily3AtD a b d)) (ptsLam (ptsU b) (ptsLam D1 (ptsPi (ptsV 1) D3))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (mpd (a1i ptsSubZero) @ sylc ptsSubPiCertified (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) kD3Shift) @ sylc ptsSubLamCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubLamCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kFamily3AtDClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKFamily3AtD a b d)) (ptsPi (ptsU b) (ptsPi D1 (ptsU (max (suc b) a)))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubPiCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kFamily3AtDClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKFamily3AtD a b d)) (ptsPi (ptsU b) (ptsPi D1 (ptsU (max (suc b) a)))) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kFamily3AtDForm kContext) kFamily3AtDClassifierReduction);
+@_ def mm0ACKFamily3AtDE (a b d e: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) 0) (mm0ACUniverse b) (mm0ACKSort2AtD a b d) (mm0ACKFamily3AtD a b d) e $;
+theorem kFamily3AtDEForm (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKFamily3AtDE a b d e) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand kSort2AtDForm (iand kFamily3AtDForm (iand kEForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) kSort2AtDClassifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) kFamily3AtDClassifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kEClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kSort2AtDForm kContext) kSort2AtDSubjectReduction)))))))))));
+theorem kFamily3AtDESubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKFamily3AtDE a b d e)) (ptsLam (mm0ACSubject d) (ptsPi E1 D2)) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp kFamily3AtDSubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (substituteLiftAt kD2Scope kE2Scope (a1i (mm0NumericLES (mm0NumericLES mm0NumericLE0))) kD3Diagonal) @ sylc ptsSubPiCertified (a1i ptsSubZero) kE2Shift) @ sylc ptsSubLamCertified (substituteLiftAt kD0Scope kE0Scope (a1i mm0NumericLE0) kD1Diagonal) kE1Shift)));
+theorem kFamily3AtDEClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKFamily3AtDE a b d e)) (ptsPi (mm0ACSubject d) (ptsU (max (suc b) a))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp kSort2AtDSubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (substituteLiftAt kD0Scope kE0Scope (a1i mm0NumericLE0) kD1Diagonal) kE1Shift)));
+theorem kFamily3AtDEClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKFamily3AtDE a b d e)) (ptsPi (mm0ACSubject d) (ptsU (max (suc b) a))) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kFamily3AtDEForm kContext) kFamily3AtDEClassifierReduction);
+@_ def mm0ACKApply1 (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) (max (suc b) a))) (mm0ACUniverse a) (mm0ACKType1 a b) (mm0ACKHead a b) d $;
+theorem kApply1Form (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKApply1 a b d) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand (a1i (mm0ACAtomConstructor (mm0AxTypeK (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid))))) (iand (a1i (mm0ACAtomConstructor (mm0AxCoreK (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor mm0FormEmptyConstructor))))))) (iand kDForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (a1i ptsScopeUniverseWitness)))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) (mpbird (a1i @ ptsEquivalentAteq eqid mm0ACAtomClassifier eqid) @ syl ptsEquivalentAtRefl (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i ptsScopeUniverseWitness) (sylc ptsScopedProduct (a1i @ ptsScopeVariableWitness (mm0NumericLTS mm0NumericLT0)) (sylc ptsScopedProduct (a1i @ ptsScopeVariableWitness (mm0NumericLTS mm0NumericLT0)) (a1i @ ptsScopeVariableWitness (mm0NumericLTS (mm0NumericLTS (mm0NumericLTS mm0NumericLT0)))))))))) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kDClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (a1i (mm0ACAtomConstructor (mm0AxTypeK (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid))))) kContext) (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl))))))))))));
+theorem kApply1SubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKApply1 a b d)) (ptsLam (ptsU b) (ptsLam D1 (ptsLam (ptsV 1) (ptsV 1)))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (mpd (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) @ sylc ptsSubLamCertified (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) kD3Shift) @ sylc ptsSubLamCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubLamCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kApply1ClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKApply1 a b d)) (ptsPi (ptsU b) (ptsPi D1 (ptsPi (ptsV 1) D3))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp (a1i @ mpbir (mm0Redeq mm0ACAtomSubject eqid) mm0RedRefl) (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (mpd (a1i ptsSubZero) @ sylc ptsSubPiCertified (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) kD3Shift) @ sylc ptsSubPiCertified (a1i ptsSubZero) kD2Shift) @ sylc ptsSubPiCertified (a1i ptsSubUniverse) kD1Shift)));
+theorem kApply1Classifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKApply1 a b d)) (ptsPi (ptsU b) (ptsPi D1 (ptsPi (ptsV 1) D3))) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kApply1Form kContext) kApply1ClassifierReduction);
+@_ def mm0ACKApply2 (a b d e: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) (max (suc b) a)) (mm0ACUniverse b) (mm0ACKFamily2AtD a b d) (mm0ACKApply1 a b d) e $;
+theorem kApply2Form (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKApply2 a b d e) $ =
+ '(syl mm0ACCanonicalApplication (iand (a1i mm0ACUniverseConstructor) (iand kFamily2AtDForm (iand kApply1Form (iand kEForm (iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) kFamily2AtDClassifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq mm0ACUniverseSubject eqid)) kApply1Classifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) kEClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq mm0ACUniverseSubject eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kFamily2AtDForm kContext) kFamily2AtDSubjectReduction)))))))))));
+theorem kApply2SubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKApply2 a b d e)) (ptsLam (mm0ACSubject d) (ptsLam E1 (ptsV 1))) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp kApply1SubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (a1i @ ptsSubLow (mm0NumericLTS mm0NumericLT0)) @ sylc ptsSubLamCertified (a1i ptsSubZero) kE2Shift) @ sylc ptsSubLamCertified (substituteLiftAt kD0Scope kE0Scope (a1i mm0NumericLE0) kD1Diagonal) kE1Shift)));
+theorem kApply2ClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKApply2 a b d e)) (ptsPi (mm0ACSubject d) (ptsPi E1 D2)) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp kFamily2AtDSubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (mpd (substituteLiftAt kD2Scope kE2Scope (a1i (mm0NumericLES (mm0NumericLES mm0NumericLE0))) kD3Diagonal) @ sylc ptsSubPiCertified (a1i ptsSubZero) kE2Shift) @ sylc ptsSubPiCertified (substituteLiftAt kD0Scope kE0Scope (a1i mm0NumericLE0) kD1Diagonal) kE1Shift)));
+theorem kApply2Classifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKApply2 a b d e)) (ptsPi (mm0ACSubject d) (ptsPi E1 D2)) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kApply2Form kContext) kApply2ClassifierReduction);
+@_ def mm0ACKApply3 (a b d e t: nat): nat =
+ $ mm0ACApplication a (max (suc b) a) d (mm0ACKFamily3AtDE a b d e) (mm0ACKApply2 a b d e) t $;
+theorem kApply3Form (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKApply3 a b d e t) $ =
+ '(syl mm0ACCanonicalApplication (iand kDForm (iand kFamily3AtDEForm (iand kApply2Form (iand kMForm (iand kDClass (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq eqid eqid)) kFamily3AtDEClassifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsPieq eqid eqid)) kApply2Classifier) (iand (mpbird (a1i @ ptsEquivalentAteq eqid eqid eqid) kMClass) (mpbird (a1i @ ptsEquivalentAteq eqid eqid (ptsLameq eqid eqid)) (sylc mm0RedOriginalEquality (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping kFamily3AtDEForm kContext) kFamily3AtDESubjectReduction)))))))))));
+theorem kApply3SubjectReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationSubject eqid) @ sylc mm0RedTrans (sylc mm0RedApp kApply2SubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (a1i ptsSubZero) @ sylc ptsSubLamCertified (substituteLiftAt kE0Scope kM0Scope (a1i mm0NumericLE0) kE1Diagonal) kM1Shift)));
+theorem kApply3ClassifierReduction (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $ =
+ '(sylibr (mm0Redeq mm0ACApplicationClassifier eqid) @ sylc mm0RedTrans (sylc mm0RedApp kFamily3AtDESubjectReduction (a1i mm0RedRefl)) (syl mm0RedBeta (mpd (substituteLiftAt kD1Scope kM1Scope (a1i (mm0NumericLES mm0NumericLE0)) kD2Diagonal) @ sylc ptsSubPiCertified (substituteLiftAt kE0Scope kM0Scope (a1i mm0NumericLE0) kE1Diagonal) kM1Shift)));
+theorem kApply3Classifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $ =
+ '(sylc mm0RedOriginalEquality (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping kApply3Form kContext) kApply3ClassifierReduction);
+pub theorem mm0ACKShiftedFormed (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0ACFormed G (mm0ACKApply3 a b d e t) $ =
+ 'kApply3Form;
+pub theorem mm0ACKShiftedSubject (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $ =
+ 'kApply3SubjectReduction;
+pub theorem mm0ACKShiftedClassifier (G a b d e t D1 D2 D3 E1 E2 M1: nat):
+ $ mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 -> mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $ =
+ 'kApply3ClassifierReduction;

@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompactPrograms.mm0";
+
+theorem mm0CatalogueZeroExact (M A: nat):
+ $ mm0Catalogue 0 M A <-> mm0Ax M A $;
+
+theorem mm0CatalogueOneExact (M A: nat):
+ $ mm0Catalogue 1 M A <-> mm0CompactAx M A $;
+
+theorem mm0CatalogueIncluded (M A: nat):
+ $ mm0Catalogue 1 M A -> mm0Catalogue 0 M A $;
+
+def mm0ReferenceCodes (.j: nat): set = $ {j | mm0Hilbert 0 (fst j) (snd j)} $;
+
+theorem mm0CompactToReference (M A: nat):
+ $ mm0Hilbert 1 M A -> mm0Hilbert 0 M A $;

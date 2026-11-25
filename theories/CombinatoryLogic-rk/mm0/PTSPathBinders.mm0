@@ -1,0 +1,41 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSScopedChurchRosser.mm0";
+
+def ptsPathPiData (M N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsPath (ptsFirst M) (ptsFirst N) /\ ptsPath (ptsSecond M) (ptsSecond N)) $;
+
+def ptsPathPiShape (M N: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) -> ptsPathPiData M N $;
+
+def ptsPathPiShapeCodes (.j: nat): set = $ {j | ptsPathPiShape (fst j) (snd j)} $;
+
+theorem ptsPathPiShapeInvariant (M N: nat):
+ $ ptsPath M N -> ptsPathPiShape M N $;
+
+def ptsPathPiView (A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsPath A (ptsFirst N) /\ ptsPath B (ptsSecond N)) $;
+
+theorem ptsPathPiInversion (A B N: nat):
+ $ ptsPath (ptsPi A B) N -> ptsPathPiView A B N $;
+
+def ptsPathLamData (M N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsPath (ptsFirst M) (ptsFirst N) /\ ptsPath (ptsSecond M) (ptsSecond N)) $;
+
+def ptsPathLamShape (M N: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) -> ptsPathLamData M N $;
+
+def ptsPathLamShapeCodes (.j: nat): set = $ {j | ptsPathLamShape (fst j) (snd j)} $;
+
+theorem ptsPathLamShapeInvariant (M N: nat):
+ $ ptsPath M N -> ptsPathLamShape M N $;
+
+def ptsPathLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsPath A (ptsFirst N) /\ ptsPath B (ptsSecond N)) $;
+
+theorem ptsPathLamInversion (A B N: nat):
+ $ ptsPath (ptsLam A B) N -> ptsPathLamView A B N $;

@@ -1,0 +1,196 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSContext.mm0";
+
+def ptsRedRecord (n M N: nat): nat = $ ptsOpRecord 0 n 0 M N $;
+
+def ptsEqRecord (n M N: nat): nat = $ ptsOpRecord 1 n 0 M N $;
+
+def ptsConversionScoped (n M N: nat): wff =
+ $ ptsScoped n M /\ ptsScoped n N $;
+
+def ptsScopedRedPiLeft (n M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+
+def ptsScopedRedPiRight (n M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord (suc n) (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsScopedRedLamLeft (n M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+
+def ptsScopedRedLamRight (n M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord (suc n) (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsScopedRedAppLeft (n M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\
+     ptsRedRecord n (ptsFirst M) (ptsFirst N) IN l)) $;
+
+def ptsScopedRedAppRight (n M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\
+     ptsRedRecord n (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsScopedRedRule (n M N l: nat): wff =
+ $ ptsBetaRoot M N \/ (ptsScopedRedPiLeft n M N l \/ (ptsScopedRedPiRight n M N l \/ (ptsScopedRedLamLeft n M N l \/ (ptsScopedRedLamRight n M N l \/ (ptsScopedRedAppLeft n M N l \/ (ptsScopedRedAppRight n M N l)))))) $;
+
+def ptsScopedEqTrans (n M N l .K: nat): wff =
+ $ E. K (ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l) $;
+
+def ptsScopedEqRule (n M N l: nat): wff =
+ $ M = N \/ (ptsRedRecord n M N IN l \/
+   (ptsEqRecord n N M IN l \/ ptsScopedEqTrans n M N l)) $;
+
+def ptsConversionRule (j l: nat): wff =
+ $ ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+   ((j = ptsRedRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+     ptsScopedRedRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) \/
+    (j = ptsEqRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+     ptsScopedEqRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l)) $;
+
+def ptsConversionSteps (.e: nat): set =
+ $ {e | ptsConversionRule (fst e) (snd e)} $;
+
+def ptsReducesAt (n M N: nat): wff =
+ $ proofDerivable ptsConversionSteps (ptsRedRecord n M N) $;
+
+def ptsEquivalentAt (n M N: nat): wff =
+ $ proofDerivable ptsConversionSteps (ptsEqRecord n M N) $;
+
+theorem ptsScopedBetaRule (n A f x N l: nat):
+ $ ptsSubstituted 0 x f N -> ptsScopedRedRule n (ptsApp (ptsLam A f) x) N l $;
+
+theorem ptsScopedRedPiLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsPi A B) (ptsPi C B) l $;
+
+theorem ptsScopedRedPiRightRule (n A B C l: nat):
+ $ ptsRedRecord (suc n) B C IN l ->
+   ptsScopedRedRule n (ptsPi A B) (ptsPi A C) l $;
+
+theorem ptsScopedRedLamLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsLam A B) (ptsLam C B) l $;
+
+theorem ptsScopedRedLamRightRule (n A B C l: nat):
+ $ ptsRedRecord (suc n) B C IN l ->
+   ptsScopedRedRule n (ptsLam A B) (ptsLam A C) l $;
+
+theorem ptsScopedRedAppLeftRule (n A B C l: nat):
+ $ ptsRedRecord n A C IN l ->
+   ptsScopedRedRule n (ptsApp A B) (ptsApp C B) l $;
+
+theorem ptsScopedRedAppRightRule (n A B C l: nat):
+ $ ptsRedRecord n B C IN l ->
+   ptsScopedRedRule n (ptsApp A B) (ptsApp A C) l $;
+
+theorem ptsScopedEqReflRule (n M l: nat):
+ $ ptsScopedEqRule n M M l $;
+
+theorem ptsScopedEqStepRule (n M N l: nat):
+ $ ptsRedRecord n M N IN l -> ptsScopedEqRule n M N l $;
+
+theorem ptsScopedEqSymRule (n M N l: nat):
+ $ ptsEqRecord n N M IN l -> ptsScopedEqRule n M N l $;
+
+theorem ptsScopedEqTransRule (n M K N l: nat):
+ $ ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l ->
+   ptsScopedEqRule n M N l $;
+
+theorem ptsRedRecordEntry (n M N l: nat):
+ $ ptsConversionScoped n M N -> ptsScopedRedRule n M N l ->
+   ptsConversionRule (ptsRedRecord n M N) l $;
+
+theorem ptsEqRecordEntry (n M N l: nat):
+ $ ptsConversionScoped n M N -> ptsScopedEqRule n M N l ->
+   ptsConversionRule (ptsEqRecord n M N) l $;
+
+theorem ptsConversionStep (j l: nat):
+ $ (j, l) e. ptsConversionSteps <-> ptsConversionRule j l $;
+
+theorem ptsConversionExtend (j l: nat):
+ $ ptsConversionRule j l -> proofTrace ptsConversionSteps l ->
+   proofTrace ptsConversionSteps (j : l) $;
+
+theorem ptsConversionAccept (j l: nat):
+ $ proofTrace ptsConversionSteps l -> j IN l -> proofDerivable ptsConversionSteps j $;
+
+def ptsScopedConversionJudgments (.j: nat): set =
+ $ {j | ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+
+theorem ptsConversionScopedTrace (j: nat):
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j) $;
+
+theorem ptsReducesAtScoped (n M N: nat):
+ $ ptsReducesAt n M N -> ptsConversionScoped n M N $;
+
+theorem ptsEquivalentAtScoped (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsConversionScoped n M N $;
+
+theorem ptsEquivalentAtRefl (n M: nat):
+ $ ptsScoped n M -> ptsEquivalentAt n M M $;
+
+theorem ptsBetaAt (n A f x N: nat):
+ $ ptsConversionScoped n (ptsApp (ptsLam A f) x) N ->
+   ptsSubstituted 0 x f N -> ptsReducesAt n (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsEquivalentAtReduction (n M N: nat):
+ $ ptsReducesAt n M N -> ptsEquivalentAt n M N $;
+
+theorem ptsEquivalentAtSym (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsEquivalentAt n N M $;
+
+theorem ptsScopedRedMonotone (n M N l r: nat):
+ $ lmems l C_ lmems r -> ptsScopedRedRule n M N l -> ptsScopedRedRule n M N r $;
+
+theorem ptsScopedEqMonotone (n M N l r: nat):
+ $ lmems l C_ lmems r -> ptsScopedEqRule n M N l -> ptsScopedEqRule n M N r $;
+
+theorem ptsConversionMonotone (j l r: nat):
+ $ lmems l C_ lmems r -> ptsConversionRule j l -> ptsConversionRule j r $;
+
+theorem ptsConversionTraceAppend (l r: nat):
+ $ proofTrace ptsConversionSteps l -> proofTrace ptsConversionSteps r ->
+   proofTrace ptsConversionSteps (l ++ r) $;
+
+theorem ptsEquivalentAtTrans (n M K N: nat):
+ $ ptsEquivalentAt n M K -> ptsEquivalentAt n K N -> ptsEquivalentAt n M N $;
+
+theorem ptsReducesAtPiLeft (n A B C: nat):
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsPi A B) (ptsPi C B) $;
+
+theorem ptsReducesAtPiRight (n A B C: nat):
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi A C) ->
+   ptsReducesAt (suc n) B C -> ptsReducesAt n (ptsPi A B) (ptsPi A C) $;
+
+theorem ptsReducesAtLamLeft (n A B C: nat):
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsLam A B) (ptsLam C B) $;
+
+theorem ptsReducesAtLamRight (n A B C: nat):
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam A C) ->
+   ptsReducesAt (suc n) B C -> ptsReducesAt n (ptsLam A B) (ptsLam A C) $;
+
+theorem ptsReducesAtAppLeft (n A B C: nat):
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp C B) ->
+   ptsReducesAt n A C -> ptsReducesAt n (ptsApp A B) (ptsApp C B) $;
+
+theorem ptsReducesAtAppRight (n A B C: nat):
+ $ ptsConversionScoped n (ptsApp A B) (ptsApp A C) ->
+   ptsReducesAt n B C -> ptsReducesAt n (ptsApp A B) (ptsApp A C) $;

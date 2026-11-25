@@ -18,7 +18,7 @@ spec="$note_dir/CombinatoryPTS-rk.mm0"
 examples="$project_dir/docs/direct-r-handoff/verification/combinatory-mm0-2026-10-22/CombinatoryPTS-rk-examples.mm1"
 date -u '+%Y-%m-%d %H:%M:%S UTC' > "$build_dir/started.txt"
 "$compiler" --version > "$build_dir/versions.log"
-shasum -a 256 "$spec" "$examples" > "$build_dir/sources.sha256"
+shasum -a 256 "$spec" "$examples" "$note_dir/check-mm0.sh" > "$build_dir/sources.sha256"
 run_stage() {
   local label=$1
   shift
@@ -39,6 +39,7 @@ run_stage compile-spec "$compiler" compile -W "$spec" "$build_dir/spec.mmb"
 run_stage check-spec "$checker" "$build_dir/spec.mmb" < "$spec"
 run_stage compile-examples "$compiler" compile -W "$examples" "$build_dir/examples.mmb"
 run_stage check-examples "$checker" "$build_dir/examples.mmb" < "$spec"
+run_stage check-compact env MM0_RS="$compiler" MM0_C="$checker" bash "$note_dir/check-mm0-compact.sh"
 shasum -a 256 -c "$build_dir/sources.sha256" > "$build_dir/source-stability.log"
 date -u '+%Y-%m-%d %H:%M:%S UTC' > "$build_dir/finished.txt"
-printf 'All four MM0 stages passed; declarations and local proofs checked.\n'
+printf 'Reference and compact MM0 checks passed; declarations and local/universal proofs checked.\n'

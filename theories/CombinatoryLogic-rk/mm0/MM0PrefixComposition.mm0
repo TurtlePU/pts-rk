@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0FormClassifierPrefix.mm0";
+
+theorem mm0PrefixNilInverse (k R: nat):
+ $ mm0Prefix k 0 R -> k = 0 /\ R = 0 $;
+
+def mm0SubprefixAt (L R k S: nat): wff =
+ $ mm0Prefix k R S -> mm0Prefix k L S $;
+
+def mm0Subprefixes (L R .k .S: nat): wff =
+ $ A. k A. S mm0SubprefixAt L R k S $;
+
+def mm0SubprefixCodes (.j: nat): set =
+ $ {j | mm0Subprefixes (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem mm0PrefixSubprefixes (k L R: nat):
+ $ mm0Prefix k L R -> mm0Subprefixes L R $;
+
+theorem mm0PrefixComposition (k L R j S: nat):
+ $ mm0Prefix k L R -> mm0Prefix j R S -> mm0Prefix j L S $;

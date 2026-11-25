@@ -1,0 +1,13 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualSubstitutionAssembly.mm0";
+
+def mm0AbstractApplicationInputs (H a b c A B B1 C C1 C2 f x: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H B (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H C (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 B B1 /\ (ptsLifted 0 C C1 /\ (ptsLifted 0 C1 C2))))))) $;
+
+def mm0AbstractApplicationFrame (H a b c A B B1 C C1 C2 f x F1 G1: nat): wff =
+ $ mm0AbstractApplicationInputs H a b c A B B1 C C1 C2 f x /\ (ptsLifted 0 (ptsLam A f) F1 /\ ptsLifted 0 (ptsLam A x) G1) $;
+
+theorem mm0ContextualApplicationFromAbstractedFamilies (H a b c A B B1 C C1 C2 f x: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H B (ptsPi A (ptsU b)) -> mm0Contextual 1 H C (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A (ptsApp B1 (ptsV 0))) -> ptsLifted 0 B B1 -> ptsLifted 0 C C1 -> ptsLifted 0 C1 C2 ->
+   mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) x)) $;

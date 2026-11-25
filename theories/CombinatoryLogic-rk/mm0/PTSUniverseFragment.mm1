@@ -1,0 +1,89 @@
+-- First instantiated original/literal correspondence fragment.
+-- The five constructors retain lambda annotations. Only the original universe
+-- typing rule and literal h_universe are treated here, not all six PTS rules.
+import "DerivationTrace.mm1";
+
+@_ def ptsU (i: nat): nat = $ 0 : i : 0 $;
+@_ def ptsV (i: nat): nat = $ 1 : i : 0 $;
+@_ def ptsPi (A B: nat): nat = $ 2 : A : B : 0 $;
+@_ def ptsLam (A t: nat): nat = $ 3 : A : t : 0 $;
+@_ def ptsApp (f x: nat): nat = $ 4 : f : x : 0 $;
+@_ def ptsJudgment (G M A: nat): nat = $ G, M, A $;
+@_ def hilbertJudgment (M A: nat): nat = $ M, A $;
+
+pub theorem ptsUInjective (i j: nat): $ ptsU i = ptsU j <-> i = j $ =
+  '(bitr conscan2 conscan1);
+pub theorem ptsVInjective (i j: nat): $ ptsV i = ptsV j <-> i = j $ =
+  '(bitr conscan2 conscan1);
+pub theorem ptsPiInjective (A B C D: nat):
+  $ ptsPi A B = ptsPi C D <-> A = C /\ B = D $ =
+  '(bitr conscan2 @ bitr consinj @ aneq2i conscan1);
+pub theorem ptsLamInjective (A t B u: nat):
+  $ ptsLam A t = ptsLam B u <-> A = B /\ t = u $ =
+  '(bitr conscan2 @ bitr consinj @ aneq2i conscan1);
+pub theorem ptsAppInjective (f x g y: nat):
+  $ ptsApp f x = ptsApp g y <-> f = g /\ x = y $ =
+  '(bitr conscan2 @ bitr consinj @ aneq2i conscan1);
+pub theorem ptsLambdaAnnotation (A B t u: nat):
+  $ ptsLam A t = ptsLam B u -> A = B $ =
+  '(sylbi ptsLamInjective anl);
+pub theorem ptsUniverseNotVariable (i j: nat): $ ptsU i != ptsV j $ =
+  '(mt (sylbi consinj anl) (necom d1ne0));
+
+-- `0` is the empty context. These are literal one-rule fragments, with no
+-- inference principle or semantic soundness assertion hidden in a primitive.
+@_ def hUniverseLeaves (.j .i: nat): set =
+  $ {j | E. i j = hilbertJudgment (ptsU i) (ptsU 0)} $;
+@_ def originalUniverseLeaves (.j .i: nat): set =
+  $ {j | E. i j = ptsJudgment 0 (ptsU i) (ptsU 0)} $;
+@_ def hUniverseSteps: set = $ Xp hUniverseLeaves _V $;
+@_ def originalUniverseSteps: set = $ Xp originalUniverseLeaves _V $;
+
+pub theorem hUniverseLeaf (M A: nat) {i: nat} {.j: nat}:
+  $ hilbertJudgment M A e. hUniverseLeaves <->
+    E. i (M = ptsU i /\ A = ptsU 0) $ =
+  '(bitr (!! elabe j @ exeqd eqeq1) @ !! exeqi i prth);
+pub theorem originalUniverseLeaf (M A: nat) {i: nat} {.j: nat}:
+  $ ptsJudgment 0 M A e. originalUniverseLeaves <->
+    E. i (M = ptsU i /\ A = ptsU 0) $ =
+  '(bitr (!! elabe j @ exeqd eqeq1) @ !! exeqi i @
+    bitr prth @ bitr (bian1 eqid) prth);
+
+-- Axiom witnesses are actual singleton traces, and are constructed for every
+-- numerical label. This is an explicit derivation, not an assumed theorem.
+theorem leafDerivation (P: set) (j: nat) {.l: nat}:
+  $ j e. P -> proofDerivable (Xp P _V) j $ =
+  (named '(syl (!! iexe l (aneqd proofTraceeq2 lmemeq2)) @ iand
+    (sylibr proofTraceS @ iand
+      (sylibr prelxp @ iand id (a1i elv))
+      (a1i proofTrace0))
+    (a1i lmemconsid)));
+
+theorem leafDerivationExact (P: set) (j: nat) {.a .l: nat}:
+  $ proofDerivable (Xp P _V) j <-> j e. P $ =
+  '(ibii (!! proofDerivableInvariant a l @ a1i prelxp1) leafDerivation);
+
+pub theorem hUniverseExact (M A: nat) {i: nat}:
+  $ proofDerivable hUniverseSteps (hilbertJudgment M A) <->
+    E. i (M = ptsU i /\ A = ptsU 0) $ =
+  '(bitr leafDerivationExact hUniverseLeaf);
+pub theorem originalUniverseExact (M A: nat) {i: nat}:
+  $ proofDerivable originalUniverseSteps (ptsJudgment 0 M A) <->
+    E. i (M = ptsU i /\ A = ptsU 0) $ =
+  '(bitr leafDerivationExact originalUniverseLeaf);
+
+pub theorem universeFragmentCorrespondence (M A: nat):
+  $ proofDerivable hUniverseSteps (hilbertJudgment M A) <->
+    proofDerivable originalUniverseSteps (ptsJudgment 0 M A) $ =
+  (named '(bitr4 hUniverseExact originalUniverseExact));
+
+pub theorem originalUniverseWitness (i: nat) {.k: nat}:
+  $ proofDerivable originalUniverseSteps (ptsJudgment 0 (ptsU i) (ptsU 0)) $ =
+  '(mpbir (!! originalUniverseExact k) @
+    !! iexie k @ iand (eqcomd ptsUeq) (a1i eqid));
+
+pub theorem originalUniverseRank (i j: nat) {.k: nat}:
+  $ proofDerivable originalUniverseSteps
+    (ptsJudgment 0 (ptsU i) (ptsU j)) -> j = 0 $ =
+  '(sylbi (!! originalUniverseExact k) @ !! eex k @
+    syl (bi1i ptsUInjective) anr);

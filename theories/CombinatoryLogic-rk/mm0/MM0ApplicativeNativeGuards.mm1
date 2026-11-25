@@ -1,0 +1,36 @@
+-- Derive cached-classifier guards from independent original typing of an
+-- already constructed code. This never creates a code from a typing proof.
+import "MM0ApplicativeInversion.mm1";
+theorem acNativeClassifierAgreement (G M A T: nat):
+ $ mm0Contextual 1 G M A -> ptsOriginalTyped G M T -> ptsEquivalentAt (len G) A T $ =
+ '(exp @ mpd anr @ sylc ptsOriginalTypingUnique
+    (syl mm0ContextualOriginalSoundness anl) (syl mm0ContextualWellFormed anl));
+pub theorem mm0ACClassifierAgreement (G r T: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G ->
+   ptsOriginalTyped G (mm0ACSubject r) T ->
+   ptsEquivalentAt (len G) (mm0ACClassifier r) T $ =
+ '(syl6 acNativeClassifierAgreement mm0ApplicativeHilbertTyping);
+@_ def mm0ACFourFormed (G d e f x: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ mm0ACFormed G x)) $;
+@_ def mm0ACNativeExpectations (G a b d e f x E1: nat): wff =
+ $ ptsOriginalTyped G (mm0ACSubject d) (ptsU a) /\
+   (ptsOriginalTyped G (mm0ACSubject e) (ptsPi (mm0ACSubject d) (ptsU b)) /\
+   (ptsOriginalTyped G (mm0ACSubject f) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) /\
+    ptsOriginalTyped G (mm0ACSubject x) (mm0ACSubject d))) $;
+@_ def mm0ACNativeGuardFrame (G a b d e f x E1: nat): wff =
+ $ mm0ACFourFormed G d e f x /\
+   (mm0ContextFormed 1 G /\ mm0ACNativeExpectations G a b d e f x E1) $;
+pub theorem mm0ACNativeGuards (G a b d e f x E1: nat):
+ $ mm0ACNativeGuardFrame G a b d e f x E1 ->
+   mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b $ =
+ '(iand (mpd (syl anl anrr) @ sylc mm0ACClassifierAgreement anll anrl) @
+   iand (mpd (syl anrl anrr) @ sylc mm0ACClassifierAgreement (syl anrl anl) anrl) @
+   iand (mpd (syl anl @ syl anrr anrr) @ sylc mm0ACClassifierAgreement (syl anl @ syl anrr anl) anrl)
+    (mpd (syl anr @ syl anrr anrr) @ sylc mm0ACClassifierAgreement (syl anr @ syl anrr anl) anrl));
+pub theorem mm0ACApplicationFromNative (G a b d e f x E1: nat):
+ $ mm0ACNativeGuardFrame G a b d e f x E1 -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(exp @ mpd anr @ mpd (syl mm0ACNativeGuards anl) @
+   mpd (syl anr @ syl anrr anll) @ mpd (syl anl @ syl anrr anll) @
+   sylc mm0ACApplicationConstructor (syl anl anll) (syl anl @ syl anr anll));

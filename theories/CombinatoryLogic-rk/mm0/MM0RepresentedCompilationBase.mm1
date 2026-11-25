@@ -1,0 +1,64 @@
+-- Actual forward compilation data and the primitive represented-source cases.
+import "MM0ApplicativeBracketOutput.mm1";
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+@_ def mm0ACCompiled (G M A .c: nat): wff = $ E. c mm0ACCompilation G M A c $;
+pub theorem mm0ACCompiledWitness (G M A c: nat) {.s: nat}:
+ $ mm0ACCompilation G M A c -> mm0ACCompiled G M A $ =
+ '(!! iexe s @ mm0ACCompilationeqd eqidd eqidd eqidd id);
+pub theorem mm0ACCompilationConversion (G M A B c: nat):
+ $ mm0ACCompilation G M A c -> ptsEquivalentAt (len G) A B -> mm0ACCompilation G M B c $ =
+ '(exp @ iand anll @ iand (syl anrl anl) (sylc ptsEquivalentAtTrans (syl anrr anl) anr));
+pub theorem mm0ACCompiledConversion (G M A B: nat) {.c: nat}:
+ $ mm0ACCompiled G M A -> ptsEquivalentAt (len G) A B -> mm0ACCompiled G M B $ =
+ '(!! eex c @ syl6 mm0ACCompiledWitness mm0ACCompilationConversion);
+pub theorem mm0ACCompiledType (G A a: nat) {.c: nat}:
+ $ mm0ACCompiled G A (ptsU a) -> mm0ACTypeRepresentedAt G A a $ =
+ '(!! eex c mm0ACTypeRepresentationWitness);
+theorem compilationReflected (G M A c a d: nat):
+ $ mm0ContextFormed 1 G -> mm0ACCompilation G M A c -> mm0ACTypeRepresentation G A a d -> mm0Contextual 1 G M A $ =
+ '(exp @ exp @ sylc mm0ContextSubjectConstructor
+   (mpd (syl anrr anlr) @ sylc mm0ContextualBetaConversion
+    (sylc mm0ApplicativeHilbertTyping (syl anl anlr) anll)
+    (sylc mm0ACRepresentationSorted anll anr))
+   (syl mm0RedFromPath @ syl anrl anlr));
+theorem compilationReflectedAt (G M A c a: nat) {.d: nat}:
+ $ (mm0ContextFormed 1 G /\ mm0ACCompilation G M A c) -> mm0ACTypeRepresentedAt G A a -> mm0Contextual 1 G M A $ =
+ '(!! eexd d @ imp compilationReflected);
+theorem compilationReflectedType (G M A c: nat) {.a: nat}:
+ $ (mm0ContextFormed 1 G /\ mm0ACCompilation G M A c) -> mm0ACTypeRepresented G A -> mm0Contextual 1 G M A $ =
+ '(!! eexd a compilationReflectedAt);
+pub theorem mm0ACCompiledReflection (G M A: nat) {.c: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACCompiled G M A -> mm0ACTypeRepresented G A -> mm0Contextual 1 G M A $ =
+ '(!! eexd c @ exp compilationReflectedType);
+pub theorem mm0ACClosedCompiledReflection (M A: nat):
+ $ mm0ACCompiled 0 M A -> mm0ACTypeRepresented 0 A -> mm0Hilbert 1 M A $ =
+ '(syl6 mm0ContextualToLiteral @ mm0ACCompiledReflection mm0ContextFormedEmpty);
+pub theorem mm0ACUniverseCompilation (G i: nat):
+ $ mm0ACCompilation G (ptsU i) (ptsU 0) (mm0ACUniverse i) $ =
+ '(mm0ACExactTypeRepresentation mm0ACUniverseTypeCode);
+theorem compiledVariableScope (G i A: nat):
+ $ (mm0ACContext G /\ ptsLookup G i A) -> ptsScoped (len G) A $ =
+ '(mpbid (ptsScopedeqd eqidd (a1i mm0ACVariableClassifier)) @
+   syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping
+    (syl mm0ACVariableConstructor anr) (syl mm0ACContextHilbert anl));
+pub theorem mm0ACVariableCompilation (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A -> mm0ACCompilation G (ptsV i) A (mm0ACVariable i A) $ =
+ '(exp @ iand (syl mm0ACVariableConstructor anr) @ iand
+   (a1i @ mpbi (ptsPatheq eqid mm0ACVariableSubject) ptsPathRefl)
+   (mpbird (ptsEquivalentAteqd eqidd (a1i mm0ACVariableClassifier) eqidd)
+    (syl ptsEquivalentAtRefl compiledVariableScope)));
+@_ def rtCompiledAt (G r T: nat): wff =
+ $ mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $;
+pub theorem rtUniverseCompiled (G r T: nat):
+ $ rtCohU r T -> rtCompiledAt G r T $ =
+ '(a1d @ mpbird (mm0ACCompiledeqd eqidd (syl rtUViewRaw anl) anr)
+   (a1i @ mm0ACCompiledWitness mm0ACUniverseCompilation));
+theorem rtVariableRawCoh (G r T: nat):
+ $ rtCohV G r T -> rtRaw r = ptsV (ptsFirst (rtRaw r)) $ =
+ '(eqtrd (syl rtRaweq anl) (a1i rtRawNode));
+pub theorem rtVariableCompiled (G r T: nat):
+ $ rtCohV G r T -> rtCompiledAt G r T $ =
+ '(exp @ mpbird (mm0ACCompiledeqd eqidd (syl rtVariableRawCoh anl) eqidd) @
+   syl mm0ACCompiledWitness @ sylc mm0ACVariableCompilation anr anlr);

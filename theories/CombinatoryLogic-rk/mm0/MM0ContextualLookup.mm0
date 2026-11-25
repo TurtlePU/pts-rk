@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CatalogueClassifier.mm0";
+
+def mm0LookupTyped (c G i A: nat): wff =
+ $ mm0Contextual c G (ptsV i) A /\ mm0ContextSorted c G A $;
+
+def mm0LookupInContext (c G i A: nat): wff =
+ $ mm0ContextFormed c G -> mm0LookupTyped c G i A $;
+
+def mm0LookupTypedCodes (c .j: nat): set =
+ $ {j | mm0LookupInContext c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem mm0ContextualLookupInvariant (c G i A: nat):
+ $ ptsLookup G i A -> mm0LookupInContext c G i A $;
+
+theorem mm0ContextualLookupTyped (c G i A: nat):
+ $ mm0ContextFormed c G -> ptsLookup G i A ->
+   (mm0Contextual c G (ptsV i) A /\ mm0ContextSorted c G A) $;

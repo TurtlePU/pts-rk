@@ -1,0 +1,37 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedContextLookup.mm0";
+
+import "MM0RepresentedLiftMatching.mm0";
+
+import "PTSLookupInversion.mm0";
+
+def rtCtxLookupResult (H i A r: nat): wff =
+ $ rtFormed (len (rtCtxRaw H)) r /\ (rtCtxLookup H i r /\ rtRaw r = A) $;
+
+def rtCtxLookupOutput (H i A .r: nat): wff = $ E. r rtCtxLookupResult H i A r $;
+
+theorem rtCtxLookupOutputWitness (H i A r: nat):
+ $ rtCtxLookupResult H i A r -> rtCtxLookupOutput H i A $;
+
+theorem rtCtxLenExtend (d H: nat):
+ $ len (rtCtxRaw (rtCtxExtend d H)) = suc (len (rtCtxRaw H)) $;
+
+def rtCtxLookupCompleteAt (H i A: nat): wff =
+ $ ptsLookup (rtCtxRaw H) i A -> rtCtxLookupOutput H i A $;
+
+def rtCtxLookupComplete (H .i .A: nat): wff =
+ $ A. i A. A rtCtxLookupCompleteAt H i A $;
+
+theorem rtCtxLookupCompleteExtension (d H: nat):
+ $ rtFormed (len (rtCtxRaw H)) d -> rtCtxLookupComplete H -> rtCtxLookupComplete (rtCtxExtend d H) $;
+
+theorem rtCtxLookupCompleteEmpty: $ rtCtxLookupComplete rtCtxEmpty $;
+
+def rtCtxLookupCompleteCodes (.H: nat): set = $ {H | rtCtxLookupComplete H} $;
+
+theorem rtCtxLookupCompleteFormed (H: nat):
+ $ rtCtxFormed H -> rtCtxLookupComplete H $;
+
+theorem rtCtxLookupReconstruct (H i A: nat):
+ $ rtCtxFormed H -> ptsLookup (rtCtxRaw H) i A -> rtCtxLookupOutput H i A $;

@@ -1,0 +1,67 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSubstitution.mm0";
+
+def rtSubAgrees (k z r s: nat): wff = $ ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $;
+
+def rtSubAgreementCodes (.j: nat): set =
+ $ {j | rtSubAgrees (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem rtSubRawAgreement (k z r s: nat):
+ $ rtSubstituted k z r s -> ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $;
+
+def rtSubScopedResult (n k z r s: nat): wff = $ rtFormed n s /\ rtSubstituted k z r s $;
+
+def rtSubScopedOutput (n k z r .s: nat): wff = $ E. s rtSubScopedResult n k z r s $;
+
+def rtSubScopedAt (n k z r: nat): wff = $ k <= n -> rtFormed n z -> rtSubScopedOutput n k z r $;
+
+def rtSubScopedFor (n r .k .z: nat): wff = $ A. k A. z rtSubScopedAt n k z r $;
+
+def rtSubScopedTotal (m r .n: nat): wff = $ A. n (m = suc n -> rtSubScopedFor n r) $;
+
+def rtSubScopedCodes (.j: nat): set = $ {j | rtSubScopedTotal (fst j) (snd j)} $;
+
+theorem rtSubScopedWitness (n k z r s: nat):
+ $ rtSubScopedResult n k z r s -> rtSubScopedOutput n k z r $;
+
+theorem rtSubScopedForAt (n k z r: nat):
+ $ rtSubScopedFor n r -> rtSubScopedAt n k z r $;
+
+theorem rtSubScopedTotalAt (m n r: nat):
+ $ rtSubScopedTotal m r -> m = suc n -> rtSubScopedFor n r $;
+
+theorem rtSubUniverseScopedFor (n i: nat):
+ $ rtSubScopedFor n (rtU i) $;
+
+theorem rtSubUniverseScoped (m i: nat): $ rtSubScopedTotal m (rtU i) $;
+
+theorem rtSubVariableScopedFor (n i: nat):
+ $ i < suc n -> rtSubScopedFor n (rtV i) $;
+
+theorem rtSubVariableScoped (m i: nat): $ i < m -> rtSubScopedTotal m (rtV i) $;
+
+theorem rtSubPiScopedFor (n a b d e: nat):
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor n (rtPi a b d e) $;
+
+theorem rtSubPiScoped (m a b d e: nat):
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal m (rtPi a b d e) $;
+
+theorem rtSubLamScopedFor (n a b d e f: nat):
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor (suc n) f -> rtSubScopedFor n (rtLam a b d e f) $;
+
+theorem rtSubLamScoped (m a b d e f: nat):
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal (suc m) f -> rtSubScopedTotal m (rtLam a b d e f) $;
+
+theorem rtSubAppScopedFor (n a b d e f x: nat):
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor (n) f -> rtSubScopedFor (n) x -> rtSubScopedFor n (rtApp a b d e f x) $;
+
+theorem rtSubAppScoped (m a b d e f x: nat):
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal (m) f -> rtSubScopedTotal (m) x -> rtSubScopedTotal m (rtApp a b d e f x) $;
+
+theorem rtFormedSubTotal (m r: nat): $ rtFormed m r -> rtSubScopedTotal m r $;
+
+theorem rtFormedSubFor (n r: nat): $ rtFormed (suc n) r -> rtSubScopedFor n r $;
+
+theorem rtFormedSubOutput (n k z r: nat):
+ $ rtFormed (suc n) r -> k <= n -> rtFormed n z -> rtSubScopedOutput n k z r $;

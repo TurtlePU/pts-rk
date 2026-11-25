@@ -1,5 +1,17 @@
 # Combinatory formulations of PTS-rk
 
+The [consistency-route and redundancy review](CONSISTENCY-ROUTES.md) records
+why `TyExact` is optional, which finite-fragment components already share an
+implementation, and the remaining safe consolidation points. The note now
+omits TyExact and the local-finite-satisfiability detour, and presents the
+canonical typed fragments before their Church realization. Useful bounded
+Horn reflection remains. The review also
+specifies a direct code/low-rank-validity pilot without EA or set theory.
+Its [algebraic reformulation
+analysis](CONSISTENCY-ROUTES.md#essentially-algebraic-and-equational-hilbert-presentations)
+gives an exact finite essentially algebraic Hilbert presentation, and a
+four-sort equational consistency encoding with one nondegeneracy axiom.
+
 This development uses the original annotated `Syntax.Term nat`,
 `Typing.typ`, `Ranks.RankSorts`, and beta conversion. It does not extend the
 original calculus with constants or eta conversion. Combinator names denote
@@ -17,22 +29,376 @@ binder-free normal-first model, and cumulative bounded fragments),
 Hilbert/MM0 correspondence, internally sound partial finite models toward
 the specified consistency target, and indexed self-interpretation with
 source folds and CPS. The [second-paper plan](SECOND-PAPER-PLAN.md) gives
-the staged work, acceptance criteria and unresolved encoding/uniformity
-questions. These are targets, not completed results; this planning revision
-does not start new formal development.
+the staged work, acceptance criteria and encoding/uniformity contracts.
+The first two principal interfaces have concrete checked realizations:
+[PTSNatural](agda/PTSNatural.agda) with [original and displayed adequacy](agda/PTSNaturalAdequacy.agda),
+and [PTSNormal](agda/PTSNormal.agda) with the [fixed-program obstruction](agda/PTSNormalObstruction.agda).
+The natural model's Church realization uses ranked indexed certificates and
+lawful typed handlers; it does not assert arbitrary native Church no-junk.
+The obstruction retains the explicit external lower bound and machine
+simulation. The third interface, [PTSFragments](agda/PTSFragments.agda), now
+restricts the actual normal model to cofinal finite payload/telescope grades.
+It has coherent inclusions, original-input coverage, exact finite ordinals
+for all four sorts and [input-only application grades](agda/PTSFragmentsApplication.agda).
+The [native Church application](agda/PTSFragmentsChurchApplication.agda)
+computes whole canonical values; [typed fibre extraction](agda/PTSFragmentsChurchActual.agda)
+returns actual original inhabitants. Bounds are irrelevant, preserving closed
+whole-value computation. These fixed-grade families do not supply uniform
+internal soundness or an all-grade evaluator. Current verification scope is
+recorded in [EVIDENCE.md](EVIDENCE.md).
+
+The [quantitative
+construction](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/CONSTRUCTION.md)
+now combines
+all-stage worker accounting, the actual compressed source producer and bounded
+native auxiliary construction. The [acceptance
+record](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/acceptance/final.json)
+and
+[commands](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/COMMANDS.md)
+report
+573 closed public reports (1,050 total), 160 exact sources/161 objects, full
+recursive VM checking and exact fresh-pristine assumption agreement, with all 2,384
+prior proofs preserved. This is dependency-closure verification;
+[EVIDENCE.md](EVIDENCE.md) retains the earlier audits and their exact scope.
+
+For an accepted original closed source certificate of serialized size `N`,
+the actual compressed producer's recorded resources and encoded history are
+bounded by `tower(256*(N+1)^3+18, 2)`. An external memory calculus retains
+arguments and annotations discarded by beta reduction. Typed degree descent,
+confluence and strict beta size growth bound every original reduction chain;
+that independent profile bounds the accepted positive certificates. No
+output-cap premise or existing final normalization theorem supplies this bound.
+
+Concrete requests construct native operation, checking and joint-lifting
+witnesses from measured inputs and independent checking traces. For fixed
+method heads, auxiliary constants and request counts per frame, their assembly adds an
+explicit constant to the source tower height. The supplied-tower comparison
+bounds small inputs separately. These are bounds on
+recorded syntax resources and actual annotated witness terms. They do not
+prove bit-runtime bounds, native all-stage method typing or internal admission;
+the final arithmetic proof codec and domain still require comparison.
+
+The [joint native history consumers](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CONSTRUCTION.md) now include
+recursive application, both checking endpoints, conditional U4 preservation and
+certificate generation. The [counterexample](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/ADMISSION-ANALYSIS.md)
+shows why source typing/classifier information is needed for admission;
+normalization checks alone do not suffice. [Verification](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CHECKS.md).
+
+The [reassessed plan](../self_consistency/README.md#current-plan) prioritizes
+explicit EA bounded soundness, first-order H transfer and the specified
+interpretation, retaining the native route as an alternative. This avoids its
+unproved native-domain comparison; the final interpretation and transferred
+deduction still need checked implementations. The
+[full explicit-equality source](../../docs/direct-r-handoff/verification/combinatory-goal5-explicit-source-2026-11-13/CONSTRUCTION.md)
+now has an exact [predicate-only arithmetic trace](../self_consistency/ArithmeticCheckerArithmetization.v),
+standard acceptance equivalence, and an independent EA trace-correctness
+deduction. The actual compiler, reconstruction and original-support compression
+have proved size, rank and execution bounds in original binary length;
+[resource composition](../self_consistency/ExplicitTranslationResources.v)
+gives `tower(19*(L+1)^3+151,2)`. Stage 1 is complete.
+[Fresh verification](../../docs/direct-r-handoff/verification/combinatory-goal5-stage1-2026-11-13/CHECKS.md).
+The next stage is bounded EA soundness, beginning with the selected-variable
+and lambda/application type-transport arguments.
+
+The resource interface already retains generation and U4 validity through
+fixed-answer continuations, using the existing tower graph. Exact standard
+execution counts and the binary-checker constructor instance are proved.
+Goal 4 remains complete; goal 5 remains open.
+
+The [note](CombinatoryPTS-rk.tex) and [PDF](CombinatoryPTS-rk.pdf) now consolidate
+the consistency discussion around these results and obligations, retaining all
+prior proof links and the complete MM0 appendix. [Document verification](../../docs/direct-r-handoff/verification/combinatory-goal5-reassessment-2026-11-13/note/audit.json)
+and [new resource-proof verification](../../docs/direct-r-handoff/verification/combinatory-goal5-reassessment-2026-11-13/CHECKS.md) give the current evidence;
+[EVIDENCE.md](EVIDENCE.md) retains historical checkpoints.
+
+The positive-certificate route has external source admission from every accepted
+original six-rule/raw source certificate, weak-head completion and closed Bottom
+rejection. It preserves original annotations and dependent substitution.
+Native stage-zero histories cover all cutoffs and depths with independent
+replacement traces, deriving output checking and conditional truth preservation.
+Their shared guard package is U4, history fibres U18 and full consumers U19.
+Earlier beta-return terms compute literal output codes and derive rank-1 truth
+from independent child evidence; checking fibres are U16. No admission bridge
+from rank-four generation to arbitrary checking traces is proved. The numerical
+witness bounds above support the remaining native soundness construction;
+they do not assert an all-stage typed native producer.
+
+The earlier [semantic
+pilot](../../docs/direct-r-handoff/verification/combinatory-goal5-coverage-2026-11-07/SEMANTIC-BLOCKER.md)
+stopped the attempted low-Good/direct coded-stack interface at dependent
+application; that interface remains blocked. Independently,
+[typed equality certificates](../self_consistency/TypedEqualityCertificates.v)
+and their [raw codec](../self_consistency/TypedEqualitySerialization.v) pass
+[fresh
+acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-coverage-2026-11-07/acceptance/final.json):
+75 public reports closed, 20 sources/21 objects and exact pristine inventory.
+They construct external one-way erasure of arbitrary accepted raw inputs to
+the existing checker. [Source
+review](../../docs/direct-r-handoff/verification/combinatory-goal5-coverage-2026-11-07/REVIEW.md)
+keeps standard-presentation completeness and internal trace comparison open;
+[commands and retained attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-coverage-2026-11-07/COMMANDS.md)
+record this dependency-closure audit.
 
 [SK.v](SK.v) proves typing and forward native beta correctness of intrinsic
 simply typed SK codes and deterministic bracket abstraction without eta.
 The surface has only S and K; identity is derived as S K K. The note gives
 a checked linear numeral family of 10n+4 atoms, with rank and arithmetic
 computation theorems. Arbitrary dependent compilation is
-not inferred: the full 65-shape Hilbert catalogue is a separate presentation.
+not inferred: the full 61-shape Hilbert catalogue is a separate presentation.
+
+[CatalogueCompact.v](CatalogueCompact.v) reduces the reference catalogue
+from 65 to 61 shapes by deriving P4/P5/K12/K14. It proves equivalence with both
+reference catalogues, original typing soundness and applicative extraction.
+[MM0Compact.v](MM0Compact.v) proves the corresponding 52-rule MM0 view has
+exactly the reference theory's Hilbert judgments. The generated view omits
+three axiom rows; [actual universal MM1 proofs](CombinatoryPTS-rk-compact.mm1)
+derive the removed shapes. `check-mm0.sh` checks both views with the elaborator
+and independent checker. The 65-shape/55-rule sources remain reference interfaces
+for the existing finite-model development; 61 is not claimed minimal.
+
+The [goals 4–5 audit](GOALS45-AUDIT.md) records the current proof boundary.
+[NativeLiteralCompleteness](agda/NativeLiteralCompleteness.agda) now proves
+unconditional closed original six-rule typing implies literal66 and compact61
+Hilbert derivability, with soundness in the reverse direction and the exact
+annotated subject/classifier unchanged. All42 domain-prefix positions have
+actual typed forward replacements. The six S5 cases use independently proved
+[raw typing](agda/CombinatoryCanonicalSFifth.agda) and a
+[structural support invariant](agda/CombinatoryCanonicalSupport.agda) excluding
+S5 atoms before replacement; no finite table or Readout premise remains.
+Derivability is propositional existence of a finite derivation, not an
+untruncated extractor from arbitrary original typing. The independent MM0
+correspondence and Rocq arithmetic interpretation are separate results below.
+The final facade passes its bounded safe check in11.299s without warnings;
+the unchanged fresh all876 Agda check passes in1977s with zero warnings and exact copied/live hashes.
+[Independent audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/alternative/LITERAL-COMPLETENESS-REVIEW.txt).
+
+Rocq [product generation](HilbertProductGeneration.v) and
+[regularity](HilbertRegularity.v) remain independently checked. Their typed
+neutral contractions decrease original beta reduction; original normalization
+supplies only the external well-founded measure. The forward compiler and
+finite literal replacement provide the completed alternative in Agda.
+
+The actual [MM0 metatheory](mm0/DerivationTrace.mm1) proves the closed
+original/literal55 and original/literal52 equivalences in
+[MM0OriginalCompleteness](mm0/MM0OriginalCompleteness.mm1):
+`mm0OriginalReferenceExact` and `mm0OriginalCompactExact` retain the exact
+annotated subject and classifier. Source coverage constructs separate subject
+and classifier trees; whole bracket abstraction and source compilation build
+actual applicative programs. A derived K13 compiler schema has a proved
+literal52 expansion and adds no Hilbert axiom. Fresh slice44 checks 228 module
+pairs, 2912 public theorems and 31,061 MM1 lines. Strict compilation, public
+signature joining and independent mm0-c pass with zero warnings and exactly
+the inherited 26 PA/classical axioms.
+[Exact MM0 acceptance](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE44.txt).
+
+[MM0ArithmeticTyping](MM0ArithmeticTyping.v) separately identifies the literal
+numerical original-typing trace with native `Typing.typ` through
+`original_typing_exact`, and reconstructs arbitrary accepted contexts, subjects
+and classifiers through `original_typing_reconstruct`. The eight-module Rocq
+bridge retains exact scope, lifting, substitution, lookup and scoped conversion.
+Fresh acceptance checks all 295 public declarations: 424 closed assumption
+reports, 25 compiled sources, and a recursive kernel inventory equal to freshly
+checked pristine upstream. Build/kernel/pristine build/pristine kernel take
+22/12/3/6 seconds, all exit 0; source hashes match the snapshot and live files.
+[Native interpretation acceptance](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/arithmetic-acceptance/RESULT.txt).
+
+Goal4 is complete at these separately checked foundations. The Rocq bridge
+interprets the arithmetic formulas in standard natural numbers; it does not
+verify an MM0 parser or import an MM0 proof into Rocq. Neither result constructs
+an internal PTS consistency inhabitant. Goal5 has genuine internal refuters for
+every external finite bound; its exact uniform consistency sentence remains
+open. The [direct pilot](../self_consistency/LOW-VALIDITY-PILOT.md) now has
+native source-indexed resource-analysis graphs, constructive standard coverage,
+graph-derived Boolean canonicality and fixed erasure/duplication graph
+construction. Independent diagonal evidence derives actual self-comparison
+truth. Validity stays at rank1; duplication's graph, guard and two validity
+maps have full type rank13. Structural lifting now constructs both endpoint
+graphs and source generations at full type rank15, with exact standard residual
+agreement; empty-arrow wrapping supplies both validity maps at full type rank9.
+The complete native three-occurrence binder frame now passes
+[fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-triple-2026-10-30/recovery-2026-11-04/acceptance/final.json):
+both endpoint graphs, graph-derived guards and both validity maps have full
+type rank15. Its actual complete standard application retains the literal
+residual programs and their exact evaluations, including false results.
+Its separate registration release gate also passes. General external occurrence
+substitution,
+accepted root-beta certificates and finite weak-head paths now have
+[fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-substitution-2026-11-04/general-acceptance/final.json).
+They preserve the classifier with context permutation; an enclosing binder can
+change the ordered domain, and a checked example has no target certificate at
+the source classifier. A separate compatible function-head parser preserves
+both outcomes; unrestricted rejection preservation is false.
+
+The external operation is now computed: `ResourceSubstitutionTransform` consumes
+ordered proof streams without checker calls or recursion into replacement
+proofs; `ResourceSubstitutionComputedBeta` proves acceptance of its actual
+root-beta output. `ResourceSubstitutionComputedHead` executes supplied finite
+root/function-position schedules, preserving the literal classifier and context
+up to permutation. The four-module gate, including context splicing, passes
+[fresh joint acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-transform-2026-11-05/acceptance/final.json):
+106 public declarations closed, 42 compiled source matches and exact pristine
+assumptions. It does not claim general rejection
+preservation, reduction beneath binders or normalization.
+The native selected-variable clause and finite lists of its visits now have
+independent drivers, generated outputs and actual output/suffix folds. Their
+complete consumer types have ranks11/13. Standard native applications are typed
+and compute the external worker's literal result for arbitrary labelled opaque
+proofs and an untouched suffix. This selected-only component does not yet
+construct arbitrary-source Analysis or a forward Valid map.
+All ten modules pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-native-substitution-2026-11-05/acceptance/final.json),
+including 217 closed public reports, 59 compiled source matches and full
+recursive VM replay with exact pristine assumptions.
+The independent [lift chain](../self_consistency/ResourceAnalysisLiftChain.v)
+now has fibre U16 and actual base-to-final Analysis/generation consumers with
+full types in U17. [Standard coverage](../self_consistency/ResourceAnalysisLiftChainCoverage.v)
+retains one literal residual for every count and combines with selected visits
+at standard data. Its eight modules pass [fresh joint acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-lift-chain-2026-11-05/acceptance/final.json):
+145 public declarations closed, 113 compiled source matches and exact fresh
+pristine assumptions after full recursive VM checking.
+
+The native unselected-variable clause now passes [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-unselected-2026-11-05/acceptance/final.json).
+Its fibres have rank 12; the constructor has full type rank 12, and generation
+and payload consumers have full type rank 13. They derive all eight endpoint
+generations and extract actual payloads. A genuine `Lift(k,j,i)` keeps
+the proof and stream unchanged, with an empty use log and unchanged suffix.
+Standard realization proves exact original `push`/`subst_at` and worker
+agreement, with source/target scope proved separately. No Analysis/Valid
+transport or general traversal is claimed.
+
+Native annotated source substitution now passes [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-source-substitution-2026-11-06/acceptance/final.json).
+`Subst k v M M′` has a U4-valued motive and fibres U14; recursive constructors
+and consumers have full types in U15. Constructors use independent input
+generation and operation guards; consumers derive both endpoint generations
+and compute the output by folding actual payloads. Standard witnesses identify
+that computation with original `subst_at`, including product and lambda
+annotations, and construct native scope at the computed result. Arbitrary-inhabitant scope and Analysis/Valid transport
+are not claimed.
+
+The [revised interface and next obligation](../../docs/direct-r-handoff/verification/combinatory-goal5-reentry-revision-2026-11-07/REVISED-INTERFACE.md)
+replace the high output requirement with U0 observations of the same raw
+rules. Old Analysis lowers to Obs0; low Bottom fills an opened algebra.
+However, `Valid(e) -> P` has rank2 and Obs0 alone supplies no target-residual
+Can2, so this interface does not itself support repeated worker use.
+
+Three additions pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/acceptance/final.json):
+all 95 public reports are closed (409 total), with 112 sources and 113 objects
+matched. Fresh build/full recursive VM take 1915.690s/2508.916s; pristine
+build/kernel take 3.209s/6.383s, with exact inventory agreement. All 2326 prior
+proofs are preserved; the archive verifies 229 artifacts and 133 canonical
+source references. [Commands and retained attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/COMMANDS.md).
+[ResourceSubstitutionFailureCoverage](../self_consistency/ResourceSubstitutionFailureCoverage.v)
+proves external mutual Analysis/ArgumentAnalysis totality for an exact-length
+replacement prefix, retaining the literal output, ordered use log and untouched
+suffix. Raw root Analysis gives `Rewritten` even for false residuals; its
+completed target may still lack Analysis or revive acceptance.
+[ResourceFailureState](../self_consistency/ResourceFailureState.v) retains low
+Bottom and an independently canonical false status while separate data
+operations compute. That status is not the actual target residual, and its
+finite composition theorem is external, not a native iterator.
+[ResourceFailureSelected](../self_consistency/ResourceFailureSelected.v) uses
+genuine selected subject/proof/log/suffix projections; the earlier mismatch
+enters from its actual source Valid. Its operational typing inputs are closed,
+with an arbitrary open failure-proof context. Uniform native worker construction,
+compatible assembly and general re-entry remain open under the
+[current protocol](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/FAILURE-PROTOCOL.md).
+ResourceHeadTermination now proves external weak-head completion for
+resource-accepted probes and combines it with the type-sensitive criterion.
+Original-PTS resource admission, internal soundness and the exact consistency
+inhabitant remain open.
+[CONSISTENCY-ROUTES.md](CONSISTENCY-ROUTES.md) records the route comparison.
+
+The separate [ResourceConditionalObservations](../self_consistency/ResourceConditionalObservations.v)
+interface has rank-3 `Good P b` fibres and a guard consumer with full type U4. Its typed
+consumers derive `Holds(b) -> P` and combine observations at literal conjunction.
+The low payload `P:U0` cannot contain operational `C:U3` outputs. Its separate
+[fresh gate passes](../../docs/direct-r-handoff/verification/combinatory-goal5-conditional-observation-2026-11-07/acceptance/final.json):
+27 public reports closed (42 total), 29 sources/30 objects, fresh build/full
+recursive VM 58.450s/27.207s and pristine build/kernel 3.137s/6.358s with exact
+inventory agreement. All 2329 prior proofs are preserved. Six-rule closure,
+native worker realization and re-entry remain open.
+
+The following checked components support goals 1 and 2. The complete natural
+adequacy facade has a 499-module project dependency closure (54,822 physical
+lines, including comments); the small public interfaces are not a claim of
+minimal implementation size. The latest exact checking scope is in
+[EVIDENCE.md](EVIDENCE.md).
+
+| Component | Result |
+| --- | --- |
+| [Type codes](agda/CombinatoryTypeCodes.agda), [constant functions](agda/CombinatoryConstant.agda), [telescopes](agda/CombinatoryTelescope.agda) | Source quotation constructors, shared partial K application, arrow quotation, and typed elimination over arbitrary dependent telescopes. |
+| [Identity catalogue](agda/NativeIdentityCatalogue.agda) | Seven finite schemes with original typing and exact exposure/classifier tables, including the family needed to break a concrete SKP quotation cycle. |
+| [Strong SK equality](agda/SKStrongEquality.agda) | Independent simple-type equality, native beta soundness and compile–expand round trip, without eta. |
+| [Direct machine](agda/DependentCombinatoryMachine.agda), [readback](agda/DependentCombinatoryReadback.agda), [annotations](agda/DependentCombinatoryAnnotations.agda) | Scoped dependent weak steps, twelve fixed head exposures and ten binder-free annotation programs; strong normalization and its termination measure are still missing. |
+| [Canonical witnesses](agda/NormalizedCanonicalWitnesses.agda) | Deterministic reconstruction of entire native normal records, with six reflexivity tests across different proof histories; this still uses native syntax. |
+| [Fixed catalogue atoms](agda/NativeCatalogueAtoms.agda), [source application](agda/CombinatoryCatalogueLogical.agda), [annotated trees](agda/AnnotatedCombinatorySource.agda), [S prefix](agda/CombinatorySBracket.agda) | Fixed source families and bounded telescope stages have original native realizations. The pure annotated compiler, exact opening and output typing for already realized enriched bodies are checked. Original six-rule quotation is exposed by [PTSNaturalAdequacy](agda/PTSNaturalAdequacy.agda). |
+| [Prefix realization](agda/CombinatoryPrefixRealization.agda), [tuple inputs](agda/CombinatoryTupleInputs.agda) | Structural induction proves source correctness of every exact annotated prefix, including auxiliary stage heads, from independent typed arguments. |
+| [Typed bracket compiler](agda/CombinatoryBracketCorrectness.agda), [dependent S case](agda/CombinatoryAnnotatedSubstitution.agda), [abstraction law](agda/CombinatoryAbstraction.agda) | Every realized enriched open body compiles to the exact pure program with a source inhabitant, dependent Pi type and substitution-uniform beta law. Original quotation and four-sort displayed correspondence are instantiated by [PTSNaturalAdequacy](agda/PTSNaturalAdequacy.agda). |
+| [Canonical catalogue programs](agda/CombinatoryCanonicalCatalogue.agda), [proofs](agda/CombinatoryCanonicalCatalogueProofs.agda) | All seven basis families, classifiers and bounded stages have pure compiled strong images, exact native readback and forward reductions. Source typing of every generated annotation is still separate. |
+| [Strong images](agda/DependentStrongImages.agda), [source equality](agda/DependentStrongEquality.agda) | Forward normal readback and exact native-beta/source-equality correspondence on already-Strong images, without eta. |
+| [Hereditary operation](agda/CombinatoryHereditary.agda), [totality](agda/CombinatoryHereditaryCorrectness.agda), [outer normalization](agda/CombinatoryNormalization.agda) | Pure rank/size recursion succeeds on generated normal inputs under original typing and actual argument-rank bounds. Outer normalization adds explicit annotation coherence; forward reduction and readback equality are proved. The full canonical traversal and public whole-value interface below extend this earlier worker. |
+| [Full metadata worker](agda/CombinatoryMetadataHereditary.agda), [correctness](agda/CombinatoryMetadataCorrectness.agda), [uniqueness](agda/CombinatoryMetadataUniqueness.agda) | All-rank hereditary substitution repairs every annotation and preserves canonical code with original metadata typing. Equal native normal readbacks determine the entire annotated code and inferred term/type/rank data. Source equality for the actual worker and normal operations is proved in [NormalSourceLaws](agda/CombinatoryNormalSourceLaws.agda). The full canonical outer traversal below now uses this worker. |
+| [Strong source](agda/StrongCombinatory.agda), [actual compiler images](agda/CombinatoryStrongRepresentation.agda) | Literal-image congruence, fixed closed-head reconstruction and fixed-rank universe-code reflection; the typed compiler is explicitly rechecked against this signature. The [complete graph interpretation](agda/StrongContextualGraphInterpretation.agda), added finite represented-equality law, actual original quotation and ranked lawful-handler Church interface are checked. |
+| [Normal algebra](agda/CombinatoryNormalAlgebra.agda), [whole certificates](agda/CombinatoryNormalCertificates.agda), [contexts](agda/CombinatoryNormalContexts.agda) | Pure code selects dependent application and instantiation; deterministic reconstruction removes proof histories from full Type/Term/context records. The shared evidence backend supports the public checked interface below; full outer construction and general substitution laws are now proved there. |
+| [Checked carriers](agda/CombinatoryCheckedNormal.agda), [operations](agda/CombinatoryCheckedOperations.agda), [checks](agda/CheckedNormalExamples.agda) | Pure telescope/code with irrelevant deterministic-check success; relevant original typing is recovered. Open proof histories and closed whole-record beta comparisons are reflexivity. |
+| [Substitutions](agda/CombinatoryCheckedSubstitutions.agda), [composition](agda/CombinatoryCheckedComposition.agda), [laws](agda/CombinatoryCheckedActionLaws.agda), [variables](agda/CombinatoryCheckedVariables.agda) | Direct hereditary substitution/composition with source-telescope budgets; category and dependent action laws, context pairing beta/eta, and exact canonical variable classifiers. Closed substitution creating a beta redex computes by reflexivity. |
+| [All canonical atoms](agda/CombinatoryNormalAllAtoms.agda), [direct traversal](agda/CombinatoryNormalTraversal.agda), [public evaluator](agda/CombinatoryCheckedTraversal.agda) | All-index catalogue reconstruction and direct recursion on all four annotated application children; pure inferred data with original typing, forward/source equality and beta completeness. Whole-value proof-history equality is refl. |
+| [Original quotation](agda/CombinatoryNativeQuotation.agda), [contexts](agda/CombinatoryNativeContextQuotation.agda), [public adequacy](agda/CombinatoryCheckedNativeQuotation.agda) | Every original annotated term and well-formed context maps to canonical values; original beta iff equality of whole inferred values. This is an adequacy map, separate from the direct evaluator. |
+| [Ranked equality](agda/NativeLeibniz.agda), [predicative symmetry](agda/NativeLeibnizSymmetry.agda) | Original typed Leibniz reflexivity, transport and transitivity, higher-predicate-rank symmetry and actual reflexivity beta reductions. The [ranked lawful-handler interface](agda/NativeChurchDelayedInterface.agda) uses these native equality operations. |
+
+[PTSNormal](agda/PTSNormal.agda), [its laws](agda/PTSNormalLaws.agda) and
+[adequacy interface](agda/PTSNormalAdequacy.agda) collect the direct normal
+algebra, computed typing, dependent beta/substitution laws and original
+quotation. [Whole-value examples](agda/PTSNormalExamples.agda) include different
+typing histories and a two-binder polymorphic identity whose whole value and
+decoded type compute by `refl`. The carriers now use [independently generated
+normal deductions](agda/CombinatoryNormalDeduction.agda), with separately proved
+original soundness and completeness; [their equivalence](agda/CombinatoryGeneratedEquivalence.agda)
+with the checked carriers preserves all data. [Dependent elimination](agda/CombinatoryGeneratedElimination.agda)
+has explicit proof-history coherence and constructor computation/uniqueness.
+On the strong source,
+[total representation](agda/CombinatoryRepresentationGraph.agda) now supplies
+[quotient abstraction](agda/CombinatoryQuotientAbstraction.agda) and
+[type codes](agda/CombinatoryQuotientTypeCodes.agda), including substitution
+naturality. The complete native graph interpretation, original quotation,
+four-sort displayed equality/coverage and scoped finite243 certificate
+correspondence are concretely instantiated. Native certificate constructors
+and folds accept arbitrary typed fields/proofs; the [respectful target interface](agda/NativeChurchRespectfulElimination.agda)
+requires a typed motive, all methods and its equation beta specification.
+No arbitrary native proof-to-external-derivation extraction, Church-function
+equality or automatic history independence of every fold is claimed.
+
+The [original-syntax graph](agda/CombinatoryOriginalGraph.agda) interprets
+annotated products, lambdas and applications through the [derived source
+lambda algebra](agda/CombinatoryLambdaModel.agda). It preserves simultaneous
+substitution and guarded beta reduction. The [actual original comparison](agda/CombinatoryOriginalOperationComparison.agda)
+now derives six-rule typing quotation and conversion coherence from the
+concrete native Readout/Operations.
+
+The [proof-free Church encoder](agda/CombinatoryChurchSurface.agda) does not
+normalize its input. Its [concrete unary prefix serializer](agda/CombinatoryCodeSerialization.agda)
+counts all metadata and numerical fields. The [checked output bound](agda/CombinatoryChurchPayload.agda)
+is `(72+40N)*5^(4+5*8^(N+1))`, where `N` counts original annotated Church input
+nodes. [PTSNormalObstruction](agda/PTSNormalObstruction.agda) now adds actual
+raw typing/coherence, encoder/evaluation/observation work and the derived
+whole-program redex budget. The explicit external language lower bound and
+machine simulation remain parameters; neither is a formalized hardness or
+machine-level TOWER-completeness theorem.
 
 The independent [SK QIIRT](agda/Combinatory.agda) defines `Con`, `Sub`, `Ty`, `Tm`
 and computed `tyOf`/`RankedTy`, with dependent S/K/P families and guarded
-equations. The note's highlighted excerpts come directly from this source.
-Its safe checking is not a native interpretation, equality-reflection theorem
-or dependent-completeness proof. The [exact expansion quotient](agda/Exact.agda)
+equations. [SCanonical.agda](agda/SCanonical.agda) constructs all seven
+dependent S annotation guards for every numerical instance;
+[SGuardIrrelevance.agda](agda/SGuardIrrelevance.agda) proves certificate
+independence. [CombinatoryApplication.agda](agda/CombinatoryApplication.agda)
+constructs the canonical substituted application certificate and derives its
+output-type guard, application naturality and term/type identity/composition
+laws from the existing equations. No caller-supplied naturality guard remains
+for this canonical reindexing. K/P/S beta guards are also derived below;
+arbitrary source-certificate uniqueness remains a separate obligation.
+The note's highlighted excerpts come directly from the checked sources.
+Safe checking of this signature is not a native interpretation,
+equality-reflection theorem or dependent-completeness proof. The
+[exact expansion quotient](agda/Exact.agda)
 is separately parameterized by original syntax, typing and equality data.
 
 The independent binder-free experiment has a total SK normalizer in
@@ -114,6 +480,176 @@ inductive-recursive `Con`, `length` and decoded `context`, extending by normal
 dependent declarations. Its operations derive mere well-formedness and
 eliminate it using proved witness independence; no chosen certificate is
 required for normalizing type/term action or computed types.
+[NormalizedContextAdequacy.agda](agda/NormalizedContextAdequacy.agda) proves
+decoding injective, derives context sethood and decidable equality, and gives
+an isomorphism with normal well-formed native contexts. It normalizes every
+well-formed native telescope, preserving and reflecting original `Typ` with
+the subject and type unchanged. Normal typed fibres are isomorphic across
+this context change; a dependent telescope regression computes by `refl`.
+
+[NativeCombinators.agda](agda/NativeCombinators.agda) constructs the exact
+annotated native S/K/P templates at every rank instance, with original typing,
+exact sorting ranks, normal terms/types, and saturated forward beta laws.
+All seven S telescope guards have native typing derivations. The atoms and
+types enter the normal algebra directly and are unchanged by substitution.
+These realizations alone do not constitute a recursor. The complete Strong
+interpretation now uses them to cover every source point and path constructor.
+
+[NormalizedNaturalModel.agda](agda/NormalizedNaturalModel.agda) packages the
+normal carriers in the QIIRT's substitution direction, with computed
+`RankedTy` and a fibre isomorphism remembering both rank and type. It derives
+well-formedness internally by the original decision procedure, preserves
+computed types under substitution, and supplies type/term action laws,
+universe decoding and typed dependent normalizing application. Category
+associativity is available in the underlying substitution library. This is
+an assembled semantic interface, not the literal QIIRT recursor or a direct
+binder-free evaluator; closed code-projection tests do not establish
+judgmental equality of entire proof-bearing records.
+
+[NormalizedModelComprehension.agda](agda/NormalizedModelComprehension.agda)
+supplies projection, guarded pairing, last-variable typing and the
+comprehension beta/eta/uniqueness laws in this interface.
+[NormalizedModelAtoms.agda](agda/NormalizedModelAtoms.agda) embeds the exact
+native S/K/P values at their declared ranks, with definitionally unchanged
+stored subjects and proved substitution naturality for atoms and types.
+[NormalizedModelAtomTypes.agda](agda/NormalizedModelAtomTypes.agda) identifies
+the literal K/P classifier expressions with those native types, including
+literal `fstS id` weakening, and inhabits the corresponding exact fibres.
+This earlier adapter omits S; the principal route uses the checked
+`NativeSClassifier` comparison and the complete Strong interpretation below.
+[NormalizedModelCoherence.agda](agda/NormalizedModelCoherence.agda) proves
+dependent-product injectivity including hidden component ranks, and proves
+semantic `Ap` is a proposition. Thus arbitrary valid application certificates
+give equal outputs and computed result types, with original typing and beta
+soundness. This does not prove abstract QIIRT injectivity.
+
+[NormalizedModelLogical.agda](agda/NormalizedModelLogical.agda) proves
+universe, decoding, dependent-product and application naturality. Decoding
+allows arbitrary valid guards; application allows arbitrary valid target
+certificates and preserves computed rank and type.
+[NormalizedModelLifting.agda](agda/NormalizedModelLifting.agda) identifies
+native lift with pairing of projection-composition and the last variable,
+for any valid typing guard, and gives product naturality with that pairing.
+[NormalizedModelLiteralLifting.agda](agda/NormalizedModelLiteralLifting.agda)
+checks composition with literal `fstS id` versus projection, including the
+extension by the substituted family. It also proves arbitrary-guard pairing
+congruence, guard transport and product-reindexing congruence.
+[NormalizedModelLiftLaw.agda](agda/NormalizedModelLiftLaw.agda) closes the
+literal specialization: native lift equals the pair built from composition
+with `fstS id` and the last variable, and product substitution uses that
+same pair. Both laws allow arbitrary valid typing guards.
+
+[NormalizedModelApplication.agda](agda/NormalizedModelApplication.agda)
+identifies the normalized dependent application type with substitution by
+the literal identity/argument pair. The equality permits any valid primitive
+argument guard. Thus `app-guarded` has the exact QIIRT point signature and a
+proved computed-type equation, without assuming the desired result type.
+
+[NormalizedModelBeta.agda](agda/NormalizedModelBeta.agda) derives semantic
+application certificates from original typing of normal applications and
+folds typed application trees through `runAp`. Original typing is preserved;
+outputs are independent of witnesses and respect beta equality. K/S equations
+hold for arbitrary valid semantic application chains without result guards.
+P application and its decoded product equation require only a normal domain
+and typed universe-valued family; the family is normalized after opening.
+Trees have semantic leaves, so this evaluator is not the literal QIIRT
+interpretation.
+
+[NormalizedModelProduct.agda](agda/NormalizedModelProduct.agda) proves the
+first-result classifier for literal weakened P and recovers the family
+argument's type from arbitrary valid two-step application certificates.
+Literal `fstS id` weakening has exactly the shifted native subject code.
+[NormalizedModelProductLaw.agda](agda/NormalizedModelProductLaw.agda) derives
+the opened-family application certificate and universe-result guards, then
+proves the literal decoded `ElApp`/`Pi` beta-P equation. The equation permits
+arbitrary valid application certificates and guards; neither its target
+equality nor the existence of its result guards is assumed.
+
+[CombinatoryTransport.agda](agda/CombinatoryTransport.agda) supplies
+congruence along explicit dependent annotation paths, universe-result
+naturality and reindexing of finite application spines with all intermediate
+guards derived. It does not assume arbitrary source-certificate uniqueness.
+
+[CombinatoryLogical.agda](agda/CombinatoryLogical.agda) constructs canonical
+K/P application certificates and beta endpoint guards from ordinary typed
+inputs in arbitrary contexts. `applyK-beta` is equality of typed fibres;
+`applyP-beta` identifies the decoded product code.
+[CombinatorySLogical.agda](agda/CombinatorySLogical.agda) derives the dependent
+S codomain square, its saturated six-argument spine and beta equality in the
+full typed fibre. Arguments are an intrinsically typed substitution into
+the universal A/B/C/f/g/x telescope, not a desired-result guard.
+These logical lemmas alone do not supply a recursor. The complete Strong
+recursor is now checked in `StrongContextualGraphInterpretation`; the older
+weak signature remains a separate reference interface.
+The generic recursor of the cited CPP paper (Section 3.7) uses a termination
+override; this repository requires a termination-checked implementation.
+
+[IdentitySubstitutionInterpretation.agda](agda/IdentitySubstitutionInterpretation.agda)
+proves a total, functional displayed interpretation of a minimal
+universe/decoding signature with identity-substitution point constructors.
+Structural recursion builds graph witnesses; computed-type compatibility is
+extracted afterwards, avoiding a recursive call on a synthesized type.
+All target operations are instantiated by the native normal model in any
+normal context. General substitutions, context constructors, products,
+application and quotient paths are not part of this minimal source.
+
+[IdentityQuotientInterpretation.agda](agda/IdentityQuotientInterpretation.agda)
+adds genuine type/term identity paths and set truncation. Its proposition-valued
+type graphs have structurally constructed, contractible total fibres. The
+interpreter erases identity actions and proves their agreement with actual
+native identity substitution, including path coherence, computed-type and
+decoding preservation. A source-identity-guarded decoding test computes by
+`refl`.
+[UniverseQuotientInterpretation.agda](agda/UniverseQuotientInterpretation.agda)
+extends the minimal quotient signature with the genuine decoding--universe
+path `El-univ`. Its proposition-valued graphs again have structurally proved
+totality, functionality and contractible fibres. The native interpretation
+preserves computed types and realizes the source path by the semantic
+decoding law; `El-univ-coherence` computes by `refl`.
+
+[DisplayedImages.agda](agda/DisplayedImages.agda) implements truncated
+relational images, their identity/composition laws and preservation of
+totality, functionality and contractible total fibres.
+[ContextualGraphInterpretation.agda](agda/ContextualGraphInterpretation.agda)
+is the public native interface to a single independent contextual source.
+Its [generic fold](agda/NominalContextualApplication.agda) interprets generated
+contexts, substitutions, pairing/projections, universes/decoding, products,
+literal product substitution and guarded application. Each term computes a
+classifier graph, with separately derived source coherence and native membership.
+Graph totality/functionality and complete ranked-type preservation are proved;
+no recursive call interprets a synthesized source classifier.
+
+The source includes category and comprehension laws, both projection beta
+laws, type/term identity and composition, universe substitution/decoding,
+decoding substitution, Pi-sub and set truncation. Unguarded action equations
+retain their exact classifier paths. The original native operations instantiate
+the ordinary [model signature](agda/GenericNaturalModel.agda) and
+[application interface](agda/NativeNominalApplication.agda). Proof adapters
+keep native inference out of quotient-boundary checking; they add no source law.
+The native recCon/recTy/recTm/recSub/recRanked and preservation declarations
+retain their names. Target-parametric helpers now live under
+`NominalContextualApplication.ModelInterpret(model)` and its
+`Graph(composition).WithApplication(application)`.
+
+[ContextualGraphExamples.agda](agda/ContextualGraphExamples.agda) preserves
+all earlier point/path regressions and adds both nonidentity Pi-sub endpoints.
+[NativeApplicationExamples.agda](agda/NativeApplicationExamples.agda) checks
+open application and its original computed classifier by reflexivity.
+This earlier fragment omits application naturality, fixed atoms and their
+logical equations. The complete Strong interpreter now covers these cases;
+the fragment remains a smaller independent regression target.
+
+[NormalizedModelClassifierCodes.agda](agda/NormalizedModelClassifierCodes.agda)
+proves the initial code laws.
+[NativeSClassifier.agda](agda/NativeSClassifier.agda) now constructs all seven
+actual native guards and proves whole-type equality with original SType for
+arbitrary valid guards. General action/image laws avoid specializing the
+native normalizer during elaboration.
+[NormalizedModelNormalApplication.agda](agda/NormalizedModelNormalApplication.agda)
+constructs already-normal applications and proves agreement of values,
+classifiers and decoding with native normalized application. This component
+alone is not source adequacy; the complete Strong paths and the actual
+original/displayed correspondence are now exposed by `PTSNaturalAdequacy`.
 
 [NativeBidirectional.agda](agda/NativeBidirectional.agda) goes beyond certified
 normal inputs: structural inference and checking decide the ORIGINAL `Typ`
@@ -126,10 +662,10 @@ separate checking judgment replaces the original rules.
 
 This normal-form-first dependent interface retains original binders and uses
 the established native normalizer. Its IR context grammar is not a simultaneous
-IIRT of all normal syntax and hereditary evaluation. A literal interpretation
-of the independent QIIRT, dependent binder-free compilation and full-presentation
-code savings remain open; mutual definition alone does not remove termination
-or coherence obligations.
+IIRT of all normal syntax and hereditary evaluation. The later `PTSNatural`
+and `PTSNormal` developments supply the complete Strong interpretation and
+dependent combinatory compilation/evaluation. Full-presentation code savings
+remain unproved; the earlier native-normalizer interface is retained separately.
 
 [SKDirectSoundness.agda](agda/SKDirectSoundness.agda) proves that direct weak
 SK reduction expands to forward original beta reduction at every simple type.
@@ -158,9 +694,10 @@ Function eta is not a valid repair. Both SK pipelines use simple types and
 natural-number labels, interpreted as universe terms by native expansion;
 unbounded labels make fixed-length fibres infinite. The canonical construction
 does not supply dependent PTS coverage or strong normalization of every
-combinator reduction sequence. A directly binder-free native-beta canonical
-evaluator at arbitrary output types, dependent QIIRT adequacy and code savings
-for the full PTS presentation remain open.
+combinator reduction sequence. The later `PTSNormal` supplies dependent
+canonical evaluation, and `PTSNaturalAdequacy` supplies the Strong
+correspondence. These are separate developments; neither establishes
+full-presentation code savings or unrestricted reduction normalization here.
 
 The Rocq quantitative proofs bound **every single-beta intermediate** of a
 deterministic strategy while preserving original typing and global
@@ -355,9 +892,10 @@ soundness, total compositional application, semantic conversion/type reduction
 and empty Void force all Church selectors of every arity to be distinct.
 No single ungraded finite term domain meets that full interface. The finite
 test version gives an explicit lower bound for fragments containing k selector
-tests. It does not exclude size-guarded or graded models, or by itself settle
-the literal full55 MM0 theory while original-PTS-to-catalogue completeness
-is unproved. Literal MM0/catalogue adequacy is established below.
+tests. It does not exclude size-guarded or graded models. Applying this
+obstruction to another model interface still requires its explicit semantic
+operations and laws; the closed correspondence above alone is not that
+transport. Literal MM0/catalogue adequacy is established below.
 Full original-PTS soundness therefore needs a more restricted fragment
 interface; neither removing essential axioms nor adding guards is silently
 identified with the original full theory.
@@ -380,8 +918,8 @@ domains. All semantic valuations satisfy the staged rules, overflow cannot
 be typed, and every semantic Void fibre is empty. Encoded queries exactly
 reflect bounded catalogue derivability. Its qualitative auxiliary rule graphs
 retain original beta/conversion meaning; finiteness alone does not make
-those graphs executable. Coverage is for catalogue proofs, not the still-open
-original-PTS-to-catalogue completeness theorem.
+those graphs executable. This module's coverage is for catalogue proofs; the
+separately checked closed original-typing correspondence is described above.
 
 [GuardedBetaGraphs.v](GuardedBetaGraphs.v) computes all original one-beta
 successors, including annotation reductions, and exact finite bounded
@@ -402,8 +940,9 @@ syntax/path budgets and selected labels, then exact union coverage: a closed
 judgment is derivable in the independent catalogue iff one executable finite
 fragment answers true. A finite family of proofs shares one budget, including
 every reduction-witness state. True queries are represented without overflow.
-This does not prove original-PTS-to-catalogue completeness or uniform internal
-reflection; the external Void exclusion still uses native canonicity.
+This coverage theorem does not supply uniform internal reflection; the
+external Void exclusion still uses native canonicity. Closed original-typing
+completeness is a separate accepted result, not a premise hidden in this model.
 
 [MM0GuardedQuantification.v](MM0GuardedQuantification.v) separately defines
 literal MM0 size/depth guards, computed whole-proof budgets, exact guarded
@@ -443,8 +982,9 @@ the **unguarded** universal Void denial. Void is represented without overflow;
 the universe query is true. Native satisfaction-certificate types have rank<=4.
 The proof uses source reflection, native catalogue soundness and external
 canonicity. The depth d counts MM0 constructor depth, not PTS type rank.
-This is not a model of the unguarded full55 theory, original-PTS-to-catalogue
-completeness, uniform internal reflection or an independent consistency proof.
+This is not a model of the unguarded full55 theory, uniform internal reflection
+or an independent consistency proof. The closed original/Hilbert
+correspondence does not remove the fragment guards.
 
 [HornProofEncoding.v](HornProofEncoding.v) independently represents a fixed
 finite Horn theory/query by quantifying one rank-one proposition per atom,
@@ -531,28 +1071,62 @@ it is not a second source-indexed QIIRT.
 The tested Agda toolchain is 2.8.0 (`3d04bac`) with Cubical v0.9 at
 `b150186d2544e7efeddd31e5d14a8b9ecbb100f7`. With that checkout available:
 
+For incremental feedback, use the reusable development checker:
+
+```sh
+AGDA_BIN=/path/to/agda CUBICAL_DIR=/path/to/cubical \
+  bash tools/check-agda-dev.sh ContextualGraphExamples.agda
+```
+
+It retains dependency interfaces, bounds each run, reports progress and logs
+launch/completion with monotonic elapsed time. Record result retrieval
+separately when diagnosing a gap. This is not fresh acceptance.
+For the first large-target check in an empty cache, explicitly allow the
+dependency build with `PTSRK_AGDA_SECONDS=900`; later probes default to 180.
+Work on one proof obligation at a time; after repeated resource failures,
+isolate or profile the failing interface before another full candidate.
+Keep one source/driver snapshot per version and compact run records, not a
+full archive per probe. Retrieve active sessions before starting more work.
+Once the candidate stabilizes, run the unchanged fresh acceptance checker:
+
 ```sh
 AGDA_BIN=/path/to/agda CUBICAL_DIR=/path/to/cubical \
   bash theories/CombinatoryLogic-rk/check-agda.sh
 ```
+
+Build the note/PDF only when its prose or displayed source excerpts change.
+Keep handoffs concise and link to the detailed evidence.
 
 The script copies the sources into a fresh directory, isolates compiler
 data/configuration, ignores interfaces and checks the complete import closure
 with `--safe`. Cubical mode is specified in source pragmas, not globally.
 The complete import closure is checked with the pinned toolchain;
 see [EVIDENCE.md](EVIDENCE.md) for the latest source-specific result.
+The latest acceptance scope and exact times are recorded in
+[EVIDENCE.md](EVIDENCE.md), including unsuccessful compiler probes.
+The complete equality-extended native fold passed fresh676-module checking
+on28 October2026,19:59:00–20:28:39UTC (1779.006s), exit0/zero warnings.
+The later concrete Readout/Operations, obstruction and actual natural facade
+are included in the final fresh743-module check: 21:02:52–21:32:29UTC,
+1777.125s, exit0/zero warnings. Every project module was checked; all staged,
+copied and live hashes agree. These scopes are distinguished in
+[EVIDENCE.md](EVIDENCE.md); earlier raw logs retain their original paths.
 No postulates, holes, disabled termination/positivity checks or unsafe paper
-recursors are imported. The SK signature proves its structural coherence
-guards. General
-admissibility of logical beta/application-naturality guards remains open, as
-do native interpretation, equality reflection and dependent combinatory
-completeness. The supporting [dependent-core signature](agda/Combinatory.agda),
+recursors are imported. Structural coherence and S annotation guards are
+proved, as is application naturality for canonical certificate reindexing.
+K/P/S beta guards are derived from ordinary typed inputs; arbitrary semantic
+application certificates are unique. The Strong source has complete native
+interpretation and the displayed adequacy stated above. The older weak
+signature remains a reference interface. The supporting
+[dependent-core signature](agda/Combinatory.agda),
 [canonical annotation guards](agda/SCanonical.agda) and
 [guard irrelevance](agda/SGuardIrrelevance.agda) remain checked independently.
-These QIIRT signatures do not establish an interpretation in the native
+These QIIRT signatures alone do not establish an interpretation in the native
 calculus. The separate [NativeTyping.agda](agda/NativeTyping.agda) reproduces
 its syntax-based typing and rank relations; the `Native*` modules prove the
 metatheory used by the normalizer without assuming a QIIRT interpretation.
+The current aggregate and source-preservation results, exact commands and
+failed diagnostic attempts are recorded in [EVIDENCE.md](EVIDENCE.md).
 
 The [MM0 specification](CombinatoryPTS-rk.mm0) presents the full **65-shape
 Hilbert system**, not just the four-family core. It is included verbatim in
@@ -595,7 +1169,10 @@ tested upstream commit is `0d414c0bfdaaeb7fea571895127abc1fa5a3d956` of
 specification and the [local proof regressions](../../docs/direct-r-handoff/verification/combinatory-mm0-2026-10-22/CombinatoryPTS-rk-examples.mm1)
 against that same public specification. A checked axiom-only specification
 does not establish consistency, source completeness or adequacy; the local
-proof examples are regressions, not all-index correspondence proofs.
+proof examples are regressions, not all-index correspondence proofs. The
+separate full arithmetic metatheory is checked by
+`bash theories/CombinatoryLogic-rk/mm0/check-correspondence.sh`; its accepted
+closed correspondence and native interpretation are recorded above.
 MM0 highlighting uses a local `listings` language; Agda uses Pygments with
 DejaVu Sans Mono with a Latin Modern Math fallback for mathematical delimiters.
 
@@ -648,6 +1225,53 @@ DejaVu Sans Mono with a Latin Modern Math fallback for mathematical delimiters.
 - [NormalizedContexts.agda](agda/NormalizedContexts.agda): genuine IR contexts
   with decoded length/context, normal declarations, computed types and
   normalization requiring no chosen well-formedness witness.
+- [NormalizedContextAdequacy.agda](agda/NormalizedContextAdequacy.agda):
+  injective decoding, context sethood, exact normal-context correspondence,
+  arbitrary well-formed telescope normalization and original typing/fibre
+  preservation and reflection.
+- [NormalizedNaturalModel.agda](agda/NormalizedNaturalModel.agda): common
+  substitution direction, computed rank/type fibres and their isomorphism,
+  type-preserving substitution, action laws, universe decoding and dependent
+  apply-and-normalize; three closed code-projection regressions.
+- [NativeCombinators.agda](agda/NativeCombinators.agda): exact native dependent
+  S/K/P realizations, original typing/sorting, normality, all seven native S
+  telescope guards, saturated beta laws and substitution-invariant atoms.
+- [NormalizedModelAtoms.agda](agda/NormalizedModelAtoms.agda): exact typed
+  semantic atoms, code-projection computations and substitution naturality.
+- [NormalizedModelComprehension.agda](agda/NormalizedModelComprehension.agda):
+  guarded semantic comprehension and derived rank/type guards.
+- [NormalizedModelCoherence.agda](agda/NormalizedModelCoherence.agda): dependent
+  product/rank injectivity and arbitrary semantic application-certificate
+  independence, with original typing/beta soundness.
+- [NormalizedModelLogical.agda](agda/NormalizedModelLogical.agda): universe,
+  decoding, product and arbitrary-certificate application naturality,
+  including computed ranked result types.
+- [NormalizedModelLifting.agda](agda/NormalizedModelLifting.agda): equality
+  of native lifting and guarded pairing in the common interface.
+- [NormalizedModelLiftLaw.agda](agda/NormalizedModelLiftLaw.agda): exact literal
+  `fstS id` lift/pair equality and product substitution, for arbitrary guards.
+- [NormalizedModelApplication.agda](agda/NormalizedModelApplication.agda):
+  the exact singleton-substitution result formula for arbitrary valid guards.
+- [NormalizedModelBeta.agda](agda/NormalizedModelBeta.agda): derived semantic
+  application certificates, typed application-tree evaluation and K/S/P laws.
+- [NormalizedModelProductLaw.agda](agda/NormalizedModelProductLaw.agda):
+  derived opened-family guards and the literal arbitrary-certificate beta-P law.
+- [IdentitySubstitutionInterpretation.agda](agda/IdentitySubstitutionInterpretation.agda):
+  total, functional displayed interpretation of the minimal universe/decoding
+  and identity-substitution point signature, with computed-type compatibility.
+- [UniverseQuotientInterpretation.agda](agda/UniverseQuotientInterpretation.agda):
+  total native displayed interpretation of the minimal universe/identity
+  quotient including `El-univ`, with coherent interpretation of that path.
+- [DisplayedImages.agda](agda/DisplayedImages.agda): truncated relational
+  images and preservation of totality/functionality/contractible fibres.
+- [ContextualGraphInterpretation.agda](agda/ContextualGraphInterpretation.agda):
+  independent contextual structural source and its native displayed interpreter.
+- [ContextualGraphExamples.agda](agda/ContextualGraphExamples.agda):
+  nonidentity substitution and dependent context/type code computations.
+- [NormalizedModelClassifierCodes.agda](agda/NormalizedModelClassifierCodes.agda):
+  literal lifting/application code laws and the initial S telescope guard.
+- [NormalizedModelNormalApplication.agda](agda/NormalizedModelNormalApplication.agda):
+  already-normal native applications and agreement of value/type/decoding.
 - [NativeBidirectional.agda](agda/NativeBidirectional.agda): raw original-PTS
   inference, type/context checking and complete rejection, including nine
   executable dependent/conversion regressions.
@@ -656,6 +1280,16 @@ DejaVu Sans Mono with a Latin Modern Math fallback for mathematical delimiters.
 - [Combinatory.agda](agda/Combinatory.agda): independent dependent-SK/product
   QIIRT with computed types, numerical atom families and guarded equations.
   This is a signature, not a dependent-completeness theorem.
+- [CombinatoryApplication.agda](agda/CombinatoryApplication.agda): canonical
+  application-certificate reindexing, derived naturality guards and actual
+  term/type identity/composition paths, without changing the QIIRT equations.
+- [CombinatoryLogical.agda](agda/CombinatoryLogical.agda): canonical K/P
+  instantiation and beta guards derived from ordinary typed inputs.
+- [CombinatoryTransport.agda](agda/CombinatoryTransport.agda): dependent
+  annotation congruence, result-guard transport and finite spine reindexing.
+- [CombinatorySLogical.agda](agda/CombinatorySLogical.agda): derived dependent
+  codomain square, saturated S spine and full typed-fibre beta equality for
+  arbitrary typed telescope substitutions.
 - [FiniteSyntax.agda](agda/FiniteSyntax.agda) and
   [NormalForms.agda](agda/NormalForms.agda): original annotated scoped syntax,
   IIR normal forms, exact correspondence with raw normality, and exact-length
@@ -833,11 +1467,11 @@ measure, then length-controlled product exposure, internal type correctness
 and deduction admissibility. Neither ordinary tree size nor maximum proof
 height handles S's duplicated minor premise. No theorem assumes these missing
 results as its own premise. The canonical SK result covers the simply typed
-surface. Directly binder-free canonical evaluation at arbitrary output types,
-dependent SK compilation, QIIRT completeness/equality reflection and compiled
-payload/runtime bounds remain separate obligations. The checked simple SK
-atom-output bound does not settle them, nor does full native type checking
-identify the independent QIIRT with the normal-form-first algebra.
+surface. Rocq counterparts of the later Agda dependent compilation,
+canonical evaluation and Strong adequacy remain separate obligations. The
+checked simple SK atom-output bound alone does not supply those results.
+The Agda `PTSNormal`/`PTSNaturalAdequacy` interfaces and selected-encoding
+cost bounds described above should not be attributed to this older SK proof.
 
 In the pinned environment described in [DirectR-CI](../../docs/DirectR-CI.md):
 

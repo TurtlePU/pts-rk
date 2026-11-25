@@ -1,0 +1,125 @@
+-- Full original typing transport from the proved variable-only context maps.
+import "PTSOriginalContextMaps.mm1";
+@_ def ptsTypingRetypeAt (G M A H: nat): wff =
+ $ ptsRetypeContext G H -> ptsOriginalTyped H M A $;
+@_ def ptsTypingRetype (G M A .H: nat): wff = $ A. H ptsTypingRetypeAt G M A H $;
+@_ def ptsRetypeTyping (G M A: nat): wff = $ ptsJudgmentScoped G M A /\ ptsTypingRetype G M A $;
+theorem typingRetypeUse (G M A H: nat) {.r: nat}:
+ $ ptsTypingRetype G M A -> ptsTypingRetypeAt G M A H $ =
+ '(!! eale r @ ptsTypingRetypeAteqd eqidd eqidd eqidd id);
+theorem retypeTypingAt (G M A H: nat) (P: wff)
+ (ih: $ P -> ptsRetypeTyping G M A $) (ctx: $ P -> ptsRetypeContext G H $):
+ $ P -> ptsOriginalTyped H M A $ = '(mpd ctx @ syl typingRetypeUse @ syl anr ih);
+theorem retypeTypingSubject (G M A: nat): $ ptsRetypeTyping G M A -> ptsScoped (len G) M $ =
+ '(syl anrl anl);
+pub theorem ptsTypingRetypeUniverse (G i: nat) {.H: nat}: $ ptsTypingRetype G (ptsU i) (ptsU 0) $ =
+ '(!! ax_gen H @ syl ptsOriginalUniverseTyped anlr);
+pub theorem ptsTypingRetypeVariable (G i A: nat) {.H: nat}:
+ $ ptsLookup G i A -> ptsTypingRetype G (ptsV i) A $ =
+ '(!! iald H @ com12 ptsRetypeContextVariable);
+pub theorem ptsTypingRetypeProduct (G D E a b: nat) {.H: nat}:
+ $ ptsRetypeTyping G D (ptsU a) -> ptsRetypeTyping (D : G) E (ptsU b) ->
+   ptsTypingRetype G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ !! iald H @ exp @ sylc ptsOriginalProductConstructor
+   (retypeTypingAt anll anr)
+   (retypeTypingAt anlr @ sylc ptsRetypeContextExtend anr (syl retypeTypingSubject anll)));
+pub theorem ptsTypingRetypeAbstraction (G D t B a: nat) {.H: nat}:
+ $ ptsRetypeTyping G D (ptsU a) -> ptsRetypeTyping (D : G) t B ->
+   ptsTypingRetype G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ !! iald H @ exp @ sylc ptsOriginalAbstractionConstructor
+   (retypeTypingAt anll anr)
+   (retypeTypingAt anlr @ sylc ptsRetypeContextExtend anr (syl retypeTypingSubject anll)));
+pub theorem ptsTypingRetypeApplication (G f x D B A: nat) {.H: nat}:
+ $ ptsRetypeTyping G f (ptsPi D B) -> ptsRetypeTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingRetype G (ptsApp f x) A $ =
+ '(exp @ exp @ !! iald H @ exp @ mpd anlr @ sylc ptsOriginalApplicationConstructor
+   (retypeTypingAt (syl anll anl) anr) (retypeTypingAt (syl anlr anl) anr));
+pub theorem ptsTypingRetypeConversion (G M T A a: nat) {.H: nat}:
+ $ ptsRetypeTyping G M T -> ptsRetypeTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A ->
+   ptsTypingRetype G M A $ =
+ '(exp @ exp @ !! iald H @ exp @
+   mpd (mpbid (ptsEquivalentAteqd (syl anrl anr) eqidd eqidd) anlr) @
+   sylc ptsOriginalConversionConstructor
+    (retypeTypingAt (syl anll anl) anr) (retypeTypingAt (syl anlr anl) anr));
+@_ def ptsRetypeJudgments (.j: nat): set =
+ $ {j | ptsRetypeTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem retypeJudgmentMember (j: nat) {.e: nat}:
+ $ j e. ptsRetypeJudgments <-> ptsRetypeTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsRetypeTypingeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem retypeJudgmentConcrete (G M A: nat):
+ $ ptsJudgment G M A e. ptsRetypeJudgments <-> ptsRetypeTyping G M A $ =
+ '(bitr retypeJudgmentMember @ ptsRetypeTypingeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem retypeJudgmentPrefix (G M A l: nat):
+ $ all ptsRetypeJudgments l -> ptsJudgment G M A IN l -> ptsRetypeTyping G M A $ =
+ '(syl6ib retypeJudgmentConcrete elall);
+theorem retypeUniverseRule (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsTypingRetype G M A $ =
+ '(mpbird (ptsTypingRetypeeqd eqidd anl anr) (a1i ptsTypingRetypeUniverse));
+theorem retypeVariableRule (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsTypingRetype G M A $ =
+ '(mpbird (ptsTypingRetypeeqd eqidd anl eqidd) @ syl ptsTypingRetypeVariable anr);
+theorem retypeProductRanks (G D E A l a b: nat):
+ $ all ptsRetypeJudgments l -> ptsPiRankBody G D E A l a b -> ptsTypingRetype G (ptsPi D E) A $ =
+ '(exp @ mpbird (ptsTypingRetypeeqd eqidd eqidd anrl) @
+   sylc ptsTypingRetypeProduct
+     (sylc retypeJudgmentPrefix anl (syl anl anrr))
+     (sylc retypeJudgmentPrefix anl (syl anr anrr)));
+theorem retypeProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ all ptsRetypeJudgments l -> ptsPiPremises G D E A l -> ptsTypingRetype G (ptsPi D E) A $ =
+ '(!! eexd a @ !! eexd b retypeProductRanks);
+theorem retypeProductRule (G M A l: nat):
+ $ all ptsRetypeJudgments l -> ptsOriginalProduct G M A l -> ptsTypingRetype G M A $ =
+ '(exp @ mpbird (ptsTypingRetypeeqd eqidd anrl eqidd) @
+   sylc retypeProductPremises anl anrr);
+theorem retypeAbstractionRank (G D t B l a: nat):
+ $ all ptsRetypeJudgments l -> ptsLamRankBody G D t B l a ->
+   ptsTypingRetype G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ sylc ptsTypingRetypeAbstraction
+   (sylc retypeJudgmentPrefix anl anrl) (sylc retypeJudgmentPrefix anl anrr));
+theorem retypeAbstractionPremises (G D t B l: nat) {.a: nat}:
+ $ all ptsRetypeJudgments l -> ptsLamPremises G D t B l ->
+   ptsTypingRetype G (ptsLam D t) (ptsPi D B) $ =
+ '(!! eexd a retypeAbstractionRank);
+theorem retypeAbstractionRule (G M A l: nat):
+ $ all ptsRetypeJudgments l -> ptsOriginalAbstraction G M A l -> ptsTypingRetype G M A $ =
+ '(exp @ mpbird (ptsTypingRetypeeqd eqidd anrl
+    (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc retypeAbstractionPremises anl (syl anrr anrr));
+theorem retypeApplicationBody (G f x A l D B: nat):
+ $ all ptsRetypeJudgments l -> ptsAppBody G f x A l D B -> ptsTypingRetype G (ptsApp f x) A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingRetypeApplication
+     (sylc retypeJudgmentPrefix anl anrl)
+     (sylc retypeJudgmentPrefix anl (syl anl anrr)));
+theorem retypeApplicationPremises (G f x A l: nat) {.D .B: nat}:
+ $ all ptsRetypeJudgments l -> ptsAppPremises G f x A l -> ptsTypingRetype G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B retypeApplicationBody);
+theorem retypeApplicationRule (G M A l: nat):
+ $ all ptsRetypeJudgments l -> ptsOriginalApplication G M A l -> ptsTypingRetype G M A $ =
+ '(exp @ mpbird (ptsTypingRetypeeqd eqidd anrl eqidd) @
+   sylc retypeApplicationPremises anl anrr);
+theorem retypeConversionBody (G M A l T a: nat):
+ $ all ptsRetypeJudgments l -> ptsConvBody G M A l T a -> ptsTypingRetype G M A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingRetypeConversion
+     (sylc retypeJudgmentPrefix anl anrl)
+     (sylc retypeJudgmentPrefix anl (syl anl anrr)));
+theorem retypeConversionRule (G M A l: nat) {.T .a: nat}:
+ $ all ptsRetypeJudgments l -> ptsOriginalConversion G M A l -> ptsTypingRetype G M A $ =
+ '(!! eexd T @ !! eexd a retypeConversionBody);
+theorem retypeOriginalRules (G M A l: nat):
+ $ all ptsRetypeJudgments l -> ptsOriginalRules G M A l -> ptsTypingRetype G M A $ =
+ '(eord (a1i retypeUniverseRule) @ eord (a1i retypeVariableRule) @
+   eord retypeProductRule @ eord retypeAbstractionRule @
+   eord retypeApplicationRule retypeConversionRule);
+theorem retypeOriginalStep (j l: nat):
+ $ all ptsRetypeJudgments l -> (j, l) e. ptsOriginalSteps -> j e. ptsRetypeJudgments $ =
+ '(exp @ sylibr retypeJudgmentMember @ iand
+   (syl (sylbi originalRawStep anl) anr)
+   (sylc retypeOriginalRules anl (syl (sylbi originalRawStep anr) anr)));
+pub theorem ptsOriginalContextTransportInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsRetypeTyping G M A $ =
+ '(sylib retypeJudgmentConcrete @ !! proofDerivableInvariant j l retypeOriginalStep);
+pub theorem ptsOriginalContextTransport (G H M A: nat):
+ $ ptsOriginalTyped G M A -> ptsRetypeContext G H -> ptsOriginalTyped H M A $ =
+ '(exp @ retypeTypingAt (syl ptsOriginalContextTransportInvariant anl) anr);

@@ -1,0 +1,88 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeConstructors.mm0";
+
+def mm0ACTag (r: nat): nat = $ fst (snd r) $;
+
+def mm0ACPayload (r: nat): nat = $ snd (snd r) $;
+
+theorem mm0ACUniverseTag (i: nat):
+ $ mm0ACTag (mm0ACUniverse i) = 0 $;
+
+theorem mm0ACAtomTag (M A: nat):
+ $ mm0ACTag (mm0ACAtom M A) = 1 $;
+
+theorem mm0ACVariableTag (i A: nat):
+ $ mm0ACTag (mm0ACVariable i A) = 2 $;
+
+theorem mm0ACApplicationTag (a b d e f x: nat):
+ $ mm0ACTag (mm0ACApplication a b d e f x) = 3 $;
+
+theorem mm0ACApplicationPayload (a b d e f x: nat):
+ $ mm0ACPayload (mm0ACApplication a b d e f x) = a : b : d : e : f : x : 0 $;
+
+def mm0ACRankA (r: nat): nat = $ ptsHead (mm0ACPayload r) $;
+
+theorem mm0ACApplicationRankA (a b d e f x: nat):
+ $ mm0ACRankA (mm0ACApplication a b d e f x) = a $;
+
+def mm0ACRankB (r: nat): nat = $ ptsHead (ptsTail (mm0ACPayload r)) $;
+
+theorem mm0ACApplicationRankB (a b d e f x: nat):
+ $ mm0ACRankB (mm0ACApplication a b d e f x) = b $;
+
+def mm0ACDomain (r: nat): nat = $ ptsHead (ptsTail (ptsTail (mm0ACPayload r))) $;
+
+theorem mm0ACApplicationDomain (a b d e f x: nat):
+ $ mm0ACDomain (mm0ACApplication a b d e f x) = d $;
+
+theorem mm0ACDomainSmaller (a b d e f x: nat):
+ $ d < mm0ACApplication a b d e f x $;
+
+theorem mm0ACDomainInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> d = d1 $;
+
+def mm0ACFamily (r: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (mm0ACPayload r)))) $;
+
+theorem mm0ACApplicationFamily (a b d e f x: nat):
+ $ mm0ACFamily (mm0ACApplication a b d e f x) = e $;
+
+theorem mm0ACFamilySmaller (a b d e f x: nat):
+ $ e < mm0ACApplication a b d e f x $;
+
+theorem mm0ACFamilyInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> e = e1 $;
+
+def mm0ACFunction (r: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (ptsTail (mm0ACPayload r))))) $;
+
+theorem mm0ACApplicationFunction (a b d e f x: nat):
+ $ mm0ACFunction (mm0ACApplication a b d e f x) = f $;
+
+theorem mm0ACFunctionSmaller (a b d e f x: nat):
+ $ f < mm0ACApplication a b d e f x $;
+
+theorem mm0ACFunctionInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> f = f1 $;
+
+def mm0ACArgument (r: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (ptsTail (ptsTail (mm0ACPayload r)))))) $;
+
+theorem mm0ACApplicationArgument (a b d e f x: nat):
+ $ mm0ACArgument (mm0ACApplication a b d e f x) = x $;
+
+theorem mm0ACArgumentSmaller (a b d e f x: nat):
+ $ x < mm0ACApplication a b d e f x $;
+
+theorem mm0ACArgumentInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> x = x1 $;
+
+theorem mm0ACApplicationNotUniverse (a b d e f x i: nat):
+ $ mm0ACApplication a b d e f x != mm0ACUniverse i $;
+
+theorem mm0ACApplicationNotAtom (a b d e f x M A: nat):
+ $ mm0ACApplication a b d e f x != mm0ACAtom M A $;
+
+theorem mm0ACApplicationNotVariable (a b d e f x i A: nat):
+ $ mm0ACApplication a b d e f x != mm0ACVariable i A $;
+
+theorem mm0ACLastRule (G r: nat) {l: nat}:
+ $ mm0ACFormed G r <-> E. l (proofTrace mm0ACSteps l /\ mm0ACRule G r l) $;

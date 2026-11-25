@@ -1,0 +1,55 @@
+-- Arbitrary original lookup reconstructs actual compiled classifier data.
+-- The induction weakens actual codes; it never compiles a generated H proof.
+import "MM0ApplicativeContexts.mm1";
+@_ def mm0ACLookupInContext (G A: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G A $;
+theorem acLookupZero (G D A: nat):
+ $ ptsLifted 0 D A -> mm0ACLookupInContext (D : G) A $ =
+ '(exp @ mpd anl @ sylc mm0ACContextWeakensType anr (syl mm0ACContextDeclarationCode anr));
+theorem acLookupSuccessorContext (G D B A: nat):
+ $ mm0ACLookupInContext G B -> ptsLifted 0 B A -> mm0ACLookupInContext (D : G) A $ =
+ '(exp @ exp @ mpd anlr @ sylc mm0ACContextWeakensType anr
+   (mpd (syl mm0ACContextParent anr) anll));
+@_ def mm0ACLookupCodes (.j: nat): set =
+ $ {j | mm0ACLookupInContext (ptsContextOf j) (ptsTypeOf j)} $;
+theorem acLookupMember (j: nat) {.e: nat}:
+ $ j e. mm0ACLookupCodes <-> mm0ACLookupInContext (ptsContextOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ mm0ACLookupInContexteqd ptsContextOfeq ptsTypeOfeq);
+theorem acLookupJudgment (G i A: nat):
+ $ ptsJudgment G i A e. mm0ACLookupCodes <-> mm0ACLookupInContext G A $ =
+ '(bitr acLookupMember @ mm0ACLookupInContexteq ptsContextProjection ptsTypeProjection);
+theorem acLookupPrefix (G i A l: nat):
+ $ all (mm0ACLookupCodes) l -> ptsJudgment G i A IN l -> mm0ACLookupInContext G A $ =
+ '(syl6ib acLookupJudgment elall);
+theorem acLookupZeroRule (G i A: nat):
+ $ ptsLookupZeroCase G i A -> mm0ACLookupInContext G A $ =
+ '(mpbird (mm0ACLookupInContexteqd anl eqidd) (syl acLookupZero anrr));
+theorem acLookupSuccWitness (G i A B l: nat):
+ $ all (mm0ACLookupCodes) l ->
+   (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) ->
+   mm0ACLookupInContext (ptsHead G : ptsTail G) A $ =
+ '(exp @ sylc acLookupSuccessorContext (sylc acLookupPrefix anl anrl) anrr);
+theorem acLookupSuccTail (G i A l: nat) {.B: nat}:
+ $ all (mm0ACLookupCodes) l -> ptsLookupTail G i A l ->
+   mm0ACLookupInContext (ptsHead G : ptsTail G) A $ =
+ '(!! eexd B acLookupSuccWitness);
+theorem acLookupSuccRule (G i A l: nat):
+ $ all (mm0ACLookupCodes) l -> ptsLookupSuccCase G i A l -> mm0ACLookupInContext G A $ =
+ '(exp @ mpbird (mm0ACLookupInContexteqd anrl eqidd)
+   (sylc acLookupSuccTail anl (syl anr anrr)));
+theorem acLookupRule (G i A l: nat):
+ $ all (mm0ACLookupCodes) l -> ptsLookupRule G i A l -> mm0ACLookupInContext G A $ =
+ '(eord (a1i acLookupZeroRule) acLookupSuccRule);
+theorem acLookupStep (j l: nat):
+ $ all (mm0ACLookupCodes) l -> (j, l) e. ptsLookupSteps -> j e. mm0ACLookupCodes $ =
+ '(syl6ibr acLookupMember @ syl5bi lookupRawStep acLookupRule);
+pub theorem mm0ACLookupInvariant (G i A: nat) {.j .l: nat}:
+ $ ptsLookup G i A -> mm0ACLookupInContext G A $ =
+ '(syl (bi1i acLookupJudgment) @ !! proofDerivableInvariant j l acLookupStep);
+pub theorem mm0ACLookupTypeCode (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A -> mm0ACTypeRepresented G A $ =
+ '(com12 mm0ACLookupInvariant);
+pub theorem mm0ACVariableWithClassifier (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A ->
+   (mm0ACFormed G (mm0ACVariable i A) /\ mm0ACTypeRepresented G A) $ =
+ '(exp @ iand (syl mm0ACVariableConstructor anr) (sylc mm0ACLookupTypeCode anl anr));

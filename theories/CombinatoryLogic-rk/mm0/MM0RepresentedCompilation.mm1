@@ -1,0 +1,154 @@
+-- Structural compilation of EVERY independent represented coherence trace.
+import "MM0RepresentedCompilationCases.mm1";
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtCohRule) 'rtCohRuleeqd);
+do ((register-eqd 'rtCohPiBody) 'rtCohPiBodyeqd);
+do ((register-eqd 'rtCohLamBody) 'rtCohLamBodyeqd);
+do ((register-eqd 'rtCohAppBody) 'rtCohAppBodyeqd);
+do ((register-eqd 'mm0ACCompiled) 'mm0ACCompiledeqd);
+@_ def rtCompiledCodes (.j: nat): set =
+ $ {j | rtCompiledAt (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtCompileMember (j: nat) {.k: nat}:
+ $ j e. rtCompiledCodes <-> rtCompiledAt (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe k @ rtCompiledAteqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtCompileJudgment (G r T: nat):
+ $ rtCohJ G r T e. rtCompiledCodes <-> rtCompiledAt G r T $ =
+ '(bitr rtCompileMember (rtCompiledAteq ptsContextProjection ptsSubjectProjection ptsTypeProjection));
+theorem rtCompilePrefix (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohJ G r T IN l -> rtCompiledAt G r T $ =
+ '(syl6ib rtCompileJudgment elall);
+theorem rtCompileUniverse (G r T: nat):
+ $ rtCohU r T -> rtCompiledAt G r T $ =
+ 'rtUniverseCompiled;
+theorem rtCompileVariable (G r T: nat):
+ $ rtCohV G r T -> rtCompiledAt G r T $ =
+ 'rtVariableCompiled;
+theorem rtCompileToUniverse (G M T a: nat):
+ $ mm0ACCompiled G M T -> ptsEquivalentAt (len G) T (ptsU a) -> mm0ACCompiled G M (ptsU a) $ =
+ 'mm0ACCompiledConversion;
+@_ def rtCompilePiFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohPiBody G r l q) /\ mm0ACContext G $;
+theorem rtCompilePiDomain (G r l q: nat):
+ $ rtCompilePiFrame G r l q -> mm0ACCompiled G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(sylc rtCompileToUniverse
+   (mpd anr @ sylc rtCompilePrefix anll (syl anll anlr)) (syl anrl anlr));
+theorem rtCompilePiContext (G r l q: nat):
+ $ rtCompilePiFrame G r l q -> mm0ACContext (rtRaw (rtD r) : G) $ =
+ '(sylc mm0ACCompiledContext anr rtCompilePiDomain);
+theorem rtCompilePiBody (G r l q: nat):
+ $ rtCompilePiFrame G r l q -> mm0ACCompiled (rtRaw (rtD r) : G) (rtRaw (rtE r)) (ptsU (rtB r)) $ =
+ '(sylc rtCompileToUniverse
+   (mpd rtCompilePiContext @ sylc rtCompilePrefix anll (syl anlr anlr)) (syl anrr anlr));
+theorem rtCompilePiForm (G r l q: nat):
+ $ rtCompilePiFrame G r l q ->
+   mm0ACCompiled G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(mpd rtCompilePiBody @ sylc mm0ACCompiledProduct anr rtCompilePiDomain);
+theorem rtCompilePiPremiseBody (G r l q: nat):
+ $ all rtCompiledCodes l -> rtCohPiBody G r l q -> mm0ACContext G ->
+   mm0ACCompiled G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(exp @ exp rtCompilePiForm);
+theorem rtCompilePiPremises (G r l: nat) {.q: nat}:
+ $ all rtCompiledCodes l -> rtCohPiPremises G r l -> mm0ACContext G ->
+   mm0ACCompiled G (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsU (max (suc (rtA r)) (rtB r))) $ =
+ '(!! eexd q rtCompilePiPremiseBody);
+theorem rtCompilePi (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohPi G r T l -> rtCompiledAt G r T $ =
+ '(exp @ exp @ mpbird (mm0ACCompiledeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) (syl anrl anlr)) @
+   mpd anr @ sylc rtCompilePiPremises anll (syl anrr anlr));
+@_ def rtCompileLamFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohLamBody G r l q) /\ mm0ACContext G $;
+theorem rtCompileLamPiFrame (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> rtCompilePiFrame G r l q $ =
+ '(iand (iand anll @ iand
+   (iand (syl anll anlr) (syl anrl @ syl anl anlr)) (syl anrl anlr)) anr);
+theorem rtCompileLamDomain (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> mm0ACCompiled G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(syl rtCompilePiDomain rtCompileLamPiFrame);
+theorem rtCompileLamContext (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> mm0ACContext (rtRaw (rtD r) : G) $ =
+ '(syl rtCompilePiContext rtCompileLamPiFrame);
+theorem rtCompileLamClassifier (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> mm0ACCompiled (rtRaw (rtD r) : G) (rtRaw (rtE r)) (ptsU (rtB r)) $ =
+ '(syl rtCompilePiBody rtCompileLamPiFrame);
+theorem rtCompileLamBodyRaw (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> mm0ACCompiled (rtRaw (rtD r) : G) (rtRaw (rtF r)) (rtClassF q) $ =
+ '(mpd rtCompileLamContext @ sylc rtCompilePrefix anll (syl anrr @ syl anl anlr));
+theorem rtCompileLamBody (G r l q: nat):
+ $ rtCompileLamFrame G r l q -> mm0ACCompiled (rtRaw (rtD r) : G) (rtRaw (rtF r)) (rtRaw (rtE r)) $ =
+ '(sylc mm0ACCompiledConversion rtCompileLamBodyRaw (syl anrr anlr));
+theorem rtCompileLamForm (G r l q: nat):
+ $ rtCompileLamFrame G r l q ->
+   mm0ACCompiled G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(mpd rtCompileLamBody @ sylc mm0ACCompiledAbstraction anr rtCompileLamDomain);
+theorem rtCompileLamPremiseBody (G r l q: nat):
+ $ all rtCompiledCodes l -> rtCohLamBody G r l q -> mm0ACContext G ->
+   mm0ACCompiled G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(exp @ exp rtCompileLamForm);
+theorem rtCompileLamPremises (G r l: nat) {.q: nat}:
+ $ all rtCompiledCodes l -> rtCohLamPremises G r l -> mm0ACContext G ->
+   mm0ACCompiled G (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(!! eexd q rtCompileLamPremiseBody);
+theorem rtCompileLam (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohLam G r T l -> rtCompiledAt G r T $ =
+ '(exp @ exp @ mpbird (mm0ACCompiledeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) (syl anrl anlr)) @
+   mpd anr @ sylc rtCompileLamPremises anll (syl anrr anlr));
+@_ def rtCompileAppFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohAppBody G r l q) /\ mm0ACContext G $;
+theorem rtCompileAppPiFrame (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> rtCompilePiFrame G r l q $ =
+ '(iand (iand anll @ iand
+   (iand (syl anll anlr) (syl anrl @ syl anl anlr)) (syl anrl anlr)) anr);
+theorem rtCompileAppDomain (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> mm0ACCompiled G (rtRaw (rtD r)) (ptsU (rtA r)) $ =
+ '(syl rtCompilePiDomain rtCompileAppPiFrame);
+theorem rtCompileAppFunctionRaw (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> mm0ACCompiled G (rtRaw (rtF r)) (rtClassF q) $ =
+ '(mpd anr @ sylc rtCompilePrefix anll (syl anrl @ syl anlr anlr));
+theorem rtCompileAppArgumentRaw (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> mm0ACCompiled G (rtRaw (rtX r)) (rtClassX q) $ =
+ '(mpd anr @ sylc rtCompilePrefix anll (syl anrr @ syl anlr anlr));
+theorem rtCompileAppFunction (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> mm0ACCompiled G (rtRaw (rtF r)) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) $ =
+ '(sylc mm0ACCompiledConversion rtCompileAppFunctionRaw (syl anrl @ syl anr anlr));
+theorem rtCompileAppArgument (G r l q: nat):
+ $ rtCompileAppFrame G r l q -> mm0ACCompiled G (rtRaw (rtX r)) (rtRaw (rtD r)) $ =
+ '(sylc mm0ACCompiledConversion rtCompileAppArgumentRaw (syl anrr @ syl anr anlr));
+theorem rtCompileAppForm (G r l q T: nat):
+ $ rtCompileAppFrame G r l q -> ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   mm0ACCompiled G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(mpd rtCompileAppArgument @ mpd rtCompileAppFunction @
+   mpd (mpd (syl rtCompilePiBody rtCompileAppPiFrame) @ sylc mm0ACCompiledAbstraction anr rtCompileAppDomain) @
+   syl mm0ACCompiledApplicationFamily rtCompileAppDomain);
+theorem rtCompileAppPremiseBody (G r l q T: nat):
+ $ all rtCompiledCodes l -> rtCohAppBody G r l q -> mm0ACContext G ->
+   ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   mm0ACCompiled G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(exp @ exp rtCompileAppForm);
+theorem rtCompileAppPremises (G r l T: nat) {.q: nat}:
+ $ all rtCompiledCodes l -> rtCohAppPremises G r l -> mm0ACContext G ->
+   ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T ->
+   mm0ACCompiled G (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) T $ =
+ '(!! eexd q rtCompileAppPremiseBody);
+theorem rtCompileApp (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohApp G r T l -> rtCompiledAt G r T $ =
+ '(exp @ exp @ mpbird (mm0ACCompiledeqd eqidd
+   (eqtrd (rtRaweqd (syl anl anlr)) (a1i rtRawNode)) eqidd) @
+   mpd (syl anrl anlr) @ mpd anr @ sylc rtCompileAppPremises anll (syl anrr anlr));
+theorem rtCompileRules (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohRules G r T l -> rtCompiledAt G r T $ =
+ '(eord (a1i rtCompileUniverse) @ eord (a1i rtCompileVariable) @ eord rtCompilePi @ eord rtCompileLam rtCompileApp);
+theorem rtCompileRule (G r T l: nat):
+ $ all rtCompiledCodes l -> rtCohRule G r T l -> rtCompiledAt G r T $ =
+ '(syl5 anr rtCompileRules);
+theorem rtCompileRawStep (j l: nat) {.k: nat}:
+ $ (j, l) e. rtCohSteps <-> rtCohRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe k @ rtCohRuleeqd (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (rtCohRuleeq (ptsContextOfeq fstpr) (ptsSubjectOfeq fstpr) (ptsTypeOfeq fstpr) sndpr));
+theorem rtCompileStep (j l: nat):
+ $ all rtCompiledCodes l -> (j, l) e. rtCohSteps -> j e. rtCompiledCodes $ =
+ '(syl6ibr rtCompileMember @ syl5bi rtCompileRawStep rtCompileRule);
+pub theorem rtCoherentCompiled (G r T: nat) {.j .l: nat}:
+ $ rtCoherent G r T -> mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $ =
+ '(syl (bi1i rtCompileJudgment) @ !! proofDerivableInvariant j l rtCompileStep);

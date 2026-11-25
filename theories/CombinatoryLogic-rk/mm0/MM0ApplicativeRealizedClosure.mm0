@@ -1,0 +1,31 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeRealizedApplication.mm0";
+
+import "MM0ApplicativeClassifierTotal.mm0";
+
+def mm0ACPairedRealization (G M T c: nat): wff =
+ $ mm0ACRealization G M c /\ mm0ACClassifier c = T $;
+
+def mm0ACPairedRealized (G M T .c: nat): wff = $ E. c mm0ACPairedRealization G M T c $;
+
+theorem mm0ACPairedRealizationWitness (G M T c: nat):
+ $ mm0ACPairedRealization G M T c -> mm0ACPairedRealized G M T $;
+
+theorem mm0ACPairedRealizedSubject (G M T: nat):
+ $ mm0ACPairedRealized G M T -> mm0ACRealized G M $;
+
+def mm0ACSpineGuards (G b F E X D B: nat): wff =
+ $ ptsOriginalTyped G F (ptsPi D B) /\ (ptsOriginalTyped G E (ptsPi D (ptsU b)) /\
+   (ptsOriginalTyped G X D /\ mm0Red E (ptsLam D B))) $;
+
+def mm0ACSpineFrame (G q b d e f x F E X D B: nat): wff =
+ $ mm0ACContext G /\ (mm0ACSpineGuards G b F E X D B /\ (mm0ACRealization G F f /\ (mm0ACRealization G E e /\ (mm0ACRealization G X x /\ (mm0ACTypeRepresentation G (mm0ACClassifier x) q d))))) $;
+
+theorem mm0ACRealizedApplicationPair (G b F E X D B: nat):
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealized G F ->
+   mm0ACRealized G E -> mm0ACRealized G X -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $;
+
+theorem mm0ACRealizedApplicationExists (G b F E X D B: nat):
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealized G F ->
+   mm0ACRealized G E -> mm0ACRealized G X -> mm0ACRealized G (ptsApp F X) $;

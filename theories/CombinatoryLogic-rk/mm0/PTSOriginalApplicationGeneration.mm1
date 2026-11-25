@@ -1,0 +1,84 @@
+-- Application generation through arbitrary original conversion derivations.
+import "PTSOriginalAbstractionGeneration.mm1";
+@_ def ptsAppGeneratedBody (G f x A D B C: nat): wff =
+ $ (ptsOriginalTyped G f (ptsPi D B) /\ ptsOriginalTyped G x D) /\
+   (ptsSubstituted 0 x B C /\ ptsEquivalentAt (len G) C A) $;
+@_ def ptsAppGeneratedResult (G f x A D B .C: nat): wff = $ E. C ptsAppGeneratedBody G f x A D B C $;
+@_ def ptsAppGeneratedTail (G f x A D .B: nat): wff = $ E. B ptsAppGeneratedResult G f x A D B $;
+@_ def ptsAppGenerated (G f x A .D: nat): wff = $ E. D ptsAppGeneratedTail G f x A D $;
+theorem appGeneratedWitness (G f x A D B C: nat) {.r .s .t: nat}:
+ $ ptsAppGeneratedBody G f x A D B C -> ptsAppGenerated G f x A $ =
+ '(syl (!! iexe r @ ptsAppGeneratedTaileqd eqidd eqidd eqidd eqidd id) @
+   syl (!! iexe s @ ptsAppGeneratedResulteqd eqidd eqidd eqidd eqidd eqidd id)
+     (!! iexe t @ ptsAppGeneratedBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id));
+pub theorem ptsOriginalApplicationGenerated (G f x D B A: nat):
+ $ ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D -> ptsSubstituted 0 x B A ->
+   ptsAppGenerated G f x A $ =
+ '(exp @ exp @ syl appGeneratedWitness @ iand anl @ iand anr
+   (syl ptsEquivalentAtRefl @ syl ptsOriginalClassifier @ mpd anr @
+     sylc ptsOriginalApplicationConstructor anll anlr));
+theorem appGeneratedConvertBody (G f x A T D B C: nat):
+ $ ptsAppGeneratedBody G f x T D B C -> ptsEquivalentAt (len G) T A -> ptsAppGenerated G f x A $ =
+ '(exp @ syl appGeneratedWitness @ iand anll @ iand (syl anrl anl)
+   (sylc ptsEquivalentAtTrans (syl anrr anl) anr));
+pub theorem ptsAppGeneratedConversion (G f x A T: nat) {.D .B .C: nat}:
+ $ ptsAppGenerated G f x T -> ptsEquivalentAt (len G) T A -> ptsAppGenerated G f x A $ =
+ '(!! eex D @ !! eex B @ !! eex C appGeneratedConvertBody);
+@_ def ptsAppGeneration (G M A: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) -> ptsAppGenerated G (ptsFirst M) (ptsSecond M) A $;
+@_ def ptsAppGenerationCodes (.j: nat): set =
+ $ {j | ptsAppGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem appGenerationMember (j: nat) {.r: nat}:
+ $ j e. ptsAppGenerationCodes <-> ptsAppGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsAppGenerationeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem appGenerationPair (G M A: nat):
+ $ ptsJudgment G M A e. ptsAppGenerationCodes <-> ptsAppGeneration G M A $ =
+ '(bitr appGenerationMember @ ptsAppGenerationeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem appGenerationPrefix (G M A l: nat):
+ $ all ptsAppGenerationCodes l -> ptsJudgment G M A IN l -> ptsAppGeneration G M A $ =
+ '(syl6ib appGenerationPair elall);
+theorem appGenerationUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsAppGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotApp) @ eqtrd (eqcomd anll) anr);
+theorem appGenerationVariable (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsAppGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotApp) @ eqtrd (eqcomd anll) anr);
+theorem appGenerationProduct (G M A l: nat):
+ $ ptsOriginalProduct G M A l -> ptsAppGeneration G M A $ =
+ '(exp @ syl (absurd syntaxPiNotApp) @ eqtrd (eqcomd anll) anr);
+theorem appGenerationAbstraction (G M A l: nat):
+ $ ptsOriginalAbstraction G M A l -> ptsAppGeneration G M A $ =
+ '(exp @ syl (absurd syntaxLamNotApp) @ eqtrd (eqcomd anll) anr);
+theorem appGenerationPremiseBody (G f x A l D B: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsAppBody G f x A l D B -> ptsAppGenerated G f x A $ =
+ '(exp @ mpd (syl anrr anr) @ sylc ptsOriginalApplicationGenerated
+   (sylc ptsOriginalAccept anl anrl) (sylc ptsOriginalAccept anl (syl anrl anr)));
+theorem appGenerationPremises (G f x A l: nat) {.D .B: nat}:
+ $ proofTrace ptsOriginalSteps l -> ptsAppPremises G f x A l -> ptsAppGenerated G f x A $ =
+ '(!! eexd D @ !! eexd B appGenerationPremiseBody);
+theorem appGenerationApplication (G M A l: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsOriginalApplication G M A l -> ptsAppGeneration G M A $ =
+ '(exp @ a1d @ sylc appGenerationPremises anl anrr);
+theorem appGenerationConvert (G M A T: nat):
+ $ ptsAppGeneration G M T -> ptsEquivalentAt (len G) T A -> ptsAppGeneration G M A $ =
+ '(exp @ exp @ sylc ptsAppGeneratedConversion (mpd anr anll) anlr);
+theorem appGenerationConversionBody (G M A l T a: nat):
+ $ all ptsAppGenerationCodes l -> ptsConvBody G M A l T a -> ptsAppGeneration G M A $ =
+ '(exp @ sylc appGenerationConvert (sylc appGenerationPrefix anl anrl) (syl anrr anr));
+theorem appGenerationConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsAppGenerationCodes l -> ptsOriginalConversion G M A l -> ptsAppGeneration G M A $ =
+ '(!! eexd T @ !! eexd a appGenerationConversionBody);
+theorem appGenerationRules (G M A l: nat):
+ $ (proofTrace ptsOriginalSteps l /\ all ptsAppGenerationCodes l) -> ptsOriginalRules G M A l -> ptsAppGeneration G M A $ =
+ '(eord (a1i appGenerationUniverse) @ eord (a1i appGenerationVariable) @ eord (a1i appGenerationProduct) @
+   eord (a1i appGenerationAbstraction) @ eord (syl appGenerationApplication anl) (syl appGenerationConversion anr));
+theorem appGenerationStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsAppGenerationCodes l -> (j, l) e. ptsOriginalSteps -> j e. ptsAppGenerationCodes $ =
+ '(exp @ exp @ sylibr appGenerationMember @ sylc appGenerationRules anl (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalApplicationGenerationInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsAppGeneration G M A $ =
+ '(sylib appGenerationPair @ !! originalDerivablePrefixInduction j l appGenerationStep);
+pub theorem ptsOriginalApplicationGeneration (G f x A: nat):
+ $ ptsOriginalTyped G (ptsApp f x) A -> ptsAppGenerated G f x A $ =
+ '(sylib (ptsAppGeneratedeq eqid ptsFirstApp ptsSecondApp eqid) @
+   mpd (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) ptsOriginalApplicationGenerationInvariant);

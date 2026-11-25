@@ -1,0 +1,21 @@
+-- Match an arbitrary accepted original lift with a genuine represented lift.
+-- The original operation output is reconstructed using proved uniqueness.
+import "MM0RepresentedLiftClosure.mm1";
+import "PTSLiftFunction.mm1";
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtLifted) 'rtLiftedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+@_ def rtLiftMatchingResult (n k r A s: nat): wff =
+ $ rtFormed (suc n) s /\ (rtLifted k r s /\ rtRaw s = A) $;
+@_ def rtLiftMatchingOutput (n k r A .s: nat): wff =
+ $ E. s rtLiftMatchingResult n k r A s $;
+pub theorem rtLiftMatchingWitness (n k r A s: nat) {.z: nat}:
+ $ rtLiftMatchingResult n k r A s -> rtLiftMatchingOutput n k r A $ =
+ '(!! iexe z @ aneqd (rtFormedeqd eqidd id) @ aneqd (rtLiftedeqd eqidd eqidd id) (eqeq1d @ rtRaweqd id));
+theorem rtLiftMatchResult (n k r A s: nat):
+ $ (rtFormed n r /\ ptsLifted k (rtRaw r) A) -> rtLiftScopedResult n k r s -> rtLiftMatchingResult n k r A s $ =
+ '(exp @ iand anrl @ iand anrr @ mpd anlr @
+   sylc ptsLiftFunctional (syl rtScoped anll) (syl rtLiftRawAgreement anrr));
+pub theorem rtLiftMatchOriginal (n k r A: nat) {.s: nat}:
+ $ rtFormed n r -> ptsLifted k (rtRaw r) A -> rtLiftMatchingOutput n k r A $ =
+ '(exp @ mpd (syl rtFormedLiftOutput anl) @ !! eexd s @ syl6 rtLiftMatchingWitness rtLiftMatchResult);

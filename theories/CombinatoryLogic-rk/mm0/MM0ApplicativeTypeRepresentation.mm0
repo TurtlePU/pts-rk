@@ -1,0 +1,47 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSForwardPathLifting.mm0";
+
+def mm0ACTypeRepresentation (G A a c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) A /\
+   ptsEquivalentAt (len G) (mm0ACClassifier c) (ptsU a)) $;
+
+def mm0ACTypeRepresentedAt (G A a .c: nat): wff =
+ $ E. c mm0ACTypeRepresentation G A a c $;
+
+def mm0ACTypeRepresented (G A .a: nat): wff =
+ $ E. a mm0ACTypeRepresentedAt G A a $;
+
+theorem mm0ACTypeRepresentationWitness (G A a c: nat):
+ $ mm0ACTypeRepresentation G A a c -> mm0ACTypeRepresentedAt G A a $;
+
+theorem mm0ACTypeRepresentationRank (G A a: nat):
+ $ mm0ACTypeRepresentedAt G A a -> mm0ACTypeRepresented G A $;
+
+theorem mm0ACRepresentationSourceSorted (G A a c: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentation G A a c ->
+   mm0Contextual 1 G (mm0ACSubject c) (ptsU a) $;
+
+theorem mm0ACRepresentationSorted (G A a c: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentation G A a c -> mm0Contextual 1 G A (ptsU a) $;
+
+theorem mm0ACRepresentedAtSorted (G A a: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentedAt G A a -> mm0Contextual 1 G A (ptsU a) $;
+
+theorem mm0ACRepresentedSorted (G A: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresented G A -> mm0ContextSorted 1 G A $;
+
+def mm0ACTypeWeakFrame (G A a c Z z B: nat): wff =
+ $ (mm0ContextFormed 1 G /\ mm0ACTypeRepresentation G A a c) /\
+   (mm0Contextual 1 G Z (ptsU z) /\ ptsLifted 0 A B) $;
+
+theorem mm0ACTypeRepresentationWeakens (G A a c Z z B: nat):
+ $ mm0ACTypeWeakFrame G A a c Z z B -> mm0ACTypeRepresentedAt (Z : G) B a $;
+
+theorem mm0ACTypeRepresentedAtWeakens (G A a Z z B: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentedAt G A a ->
+   mm0Contextual 1 G Z (ptsU z) -> ptsLifted 0 A B -> mm0ACTypeRepresentedAt (Z : G) B a $;
+
+theorem mm0ACTypeRepresentedWeakens (G A Z z B: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresented G A ->
+   mm0Contextual 1 G Z (ptsU z) -> ptsLifted 0 A B -> mm0ACTypeRepresented (Z : G) B $;

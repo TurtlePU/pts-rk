@@ -1,6 +1,1298 @@
-# Combinatory exploration — evidence, 24 October 2026
+# Combinatory exploration — evidence, 12 November 2026
 
-## Documentation update: second-paper programme
+## 12 November: joint native preservation and the admission boundary
+
+[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/acceptance/final.json) checks 224 explicit / 331 total closed reports, 67 canonical sources / 68 objects, with complete
+recursive VM validation and exact fresh-pristine assumptions. All 2,436 prior
+proof files and Git staging are preserved; eight additions give 2,444.
+[Commands](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CHECKS.md).
+
+The [joint construction](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CONSTRUCTION.md) includes recursive application
+in native substitution histories, derives both checking endpoints and U4
+conditional preservation, and obtains certificate generation from checking
+traces. It does not construct histories from arbitrary accepted source proofs.
+The [uniform counterexample](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/ADMISSION-ANALYSIS.md) rules out admission
+from normalization checks alone. Source context/classifier laws are now explicit
+prerequisites in [checkpoint 1](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/NEXT.md). Checkpoint 1 and goal 5 remain
+open; goal 4 remains complete. This is dependency-closure acceptance, not full CI.
+The [note audit](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/note/audit.json) verifies the 33-page PDF,
+retained proof badges and appendix, local links and visual layout.
+
+## 12 November: continuation iteration and streamlined presentation
+
+[Fresh proof acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-continuation-resource-2026-11-12/acceptance/final.json)
+checks 74 public declarations, 167 total closed reports and 54 canonical
+sources / 55 objects, with full recursive VM checking and exact pristine
+assumption agreement. All 2,433 prior proofs are unchanged; three additions
+give 2,436. Generation and low validity fit the unchanged tower iterator by
+fixing the terminal answer. Uniform beta/count laws and a concrete binary-
+checker constructor are proved; full native checker admission remains open.
+
+[Document acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-continuation-resource-2026-11-12/note/audit.json)
+records 33 pages (previously 35), 1,329 fewer source words, all original proof
+badges retained, 285 current badges and all 297 local targets among 317 links
+verified. The full rendered PDF was inspected and the complete MM0 appendix
+is unchanged. The [three remaining checkpoints](../../docs/direct-r-handoff/verification/combinatory-goal5-continuation-resource-2026-11-12/NEXT.md)
+supersede historical next-step statements below. Goal 4 remains complete;
+goal 5 is open. No commit or push; proof checks cover the dependency closure,
+not full repository CI.
+
+## 9 November: quantitative step 1 complete
+
+The [36-module proof
+acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/acceptance/final.json)
+records 573 closed public reports (1,050 total), 160 exact sources/161 objects, full
+recursive VM checking and exact fresh-pristine assumption agreement, with all 2,384
+prior proofs preserved; fresh build 3389.685548s, complete recursive VM 2294.874569s
+and pristine build/kernel 3.008493s/6.418430s. Complete assumptions equal fresh
+pristine upstream `723cf2e`: inherited dependent functional extensionality
+only, with no new axiom or unsafe entry. The strict release preserves all
+2,384 prior proof files, core/ZFC, vendor, configuration and Git state; the
+36 additions give 2,420 current proof files. This is dependency-closure
+verification, not full repository CI.
+
+The [quantitative
+construction](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/CONSTRUCTION.md)
+bounds the actual compressed producer's recorded resources and encoded
+history by `tower(256*(N+1)^3+18, 2)` from original closed source acceptance,
+where N is original serialized source size. An independent typed memory
+calculus bounds all original reductions and accepted positive certificates.
+Concrete native auxiliary construction and finite assembly add a fixed
+height offset, with method heads, auxiliary constants and request counts
+fixed. Numerical supplied-tower comparison and small-input bounds are proved.
+Native all-stage method typing/admission and the exact arithmetic codec/domain
+comparison remain open; no bit-runtime or internal consistency claim follows.
+
+[Commands and retained
+evidence](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/COMMANDS.md)
+record all 209 focused attempts, 208 actual completion receipts, 17 timeouts
+and one documented recovery of a failed result after session metadata was
+lost. All final successful versions have actual receipts. The unexplained
+fresh-build UTC/monotonic discrepancy is preserved separately.
+
+The revised [note/PDF
+audit](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/note-final/audit.json)
+passes build 26.143807s and inspection 36.223482s; 35 pages, 273 proof badges (66
+Rocq/207 Agda) and all 285 local targets among 305 links verified; all 2,420 proof
+files and Git state preserved.
+The [remaining
+route](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/NEXT.md)
+first establishes independent D/K(C) and native soundness, then the exact
+sentence and its Hilbert/MM0 realization. Goal 4 remains complete; goal 5
+remains open. Earlier entries retain their historical scope.
+
+## 8 November: source resources and growth diagnosis accepted
+
+Seven modules pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/acceptance/final.json): all 83 public reports are closed
+(194 total), with 65 sources/66 objects exact. Fresh build 77.317187s, full
+recursive VM 29.161060s and pristine build/kernel 2.982303s/6.226663s pass.
+Complete assumptions equal pristine 723cf2e: inherited dependent functional
+extensionality only, no new axiom or unsafe entry. All 2366 prior proofs are
+preserved; the seven additions give 2373 current proof files. This is a
+dependency-closure audit, not full repository CI.
+[Commands and evidence](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/COMMANDS.md) retain all 27 focused/prerequisite attempts,
+including three arithmetic timeouts, plus actual final-stage receipts.
+
+The [whole-source bound](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/CONSTRUCTION.md) covers exact option execution, recorded data
+and declared primitive charges without typing or success premises. Existing
+rank compression gives the all-raw closed input cap `64*(N+1)^3` in original
+serialized certificate size. The [growth theorem](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/GROWTH.md) concerns the coarse majorant,
+not actual execution: it exceeds polynomial-height tower bounds. A first
+sharper result bounds certificates returned by stage-one application by the product of their
+input sizes (factor four). Native witness resources and internal admission
+remain open; [next separate returned data from accumulated histories](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/NEXT.md).
+Goal 4 remains complete; goal 5 remains open. Earlier entries retain their
+historical scope and next-step statements.
+
+## 8 November: all-stage execution accounting and input-only bounds accepted
+
+Eight modules pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/acceptance/final.json): all 190 explicit
+public reports are closed (248 total), with 34 sources/35 objects exact. Full
+recursive VM checking and fresh pristine comparison have identical assumption
+inventories; all 2358 prior proofs are preserved, with 2366 current proof files.
+[Commands and retained evidence](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/COMMANDS.md) give the actual stages, 143
+acceptance artifacts/55 canonical references and 58 focused attempts. This is
+dependency-closure acceptance, not full repository CI.
+
+The [construction](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/CONSTRUCTION.md) instruments the literal all-stage workers,
+retaining failure, and bounds recorded main-call histories, declared primitive
+charges and output certificates from input sizes alone. It does not establish
+native auxiliary-witness bounds, bit runtime or arithmetic-domain admission.
+The [next gate](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/NEXT.md) composes source-producer and native-witness resources
+and checks independent D/K(C) feasibility before the common native graph;
+exact predicate/domain comparison and the final consistency/MM0 construction
+follow. [Roadmap rationale](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/ROADMAP.md). Earlier records below retain their
+historical scope and proposed next steps.
+
+The revised [35-page note/PDF](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-execution-2026-11-08/note-final-v3/audit.json)
+passes build 24.895592s and inspection 36.438612s. All 271 badges and 283 local
+targets remain valid; only page 30 changes. Required pages and the complete
+MM0 appendix passed visual review, with all 2366 proof files and Git preserved.
+Earlier layout/editorial attempts and stale wording-test failures are retained
+separately; they are not presented as accepted document versions.
+
+## 8 November: stage-zero substitution and low preservation accepted
+
+The twelve-module [proof gate](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/acceptance/final.json) closes all 401 explicit
+public reports (641 total), with 91 sources/92 objects exact. Fresh build
+4029.285779s, complete recursive VM 3284.175795s and pristine
+3.027747s/6.247916s pass with actual results retrieved and exact inventory
+agreement with pristine upstream commit `723cf2e`. All 2346 prior proofs are preserved; there
+are 2358 current proof files. The archive has 173 artifacts
+and 111 canonical references. This is dependency-closure
+acceptance, not full repository CI. [Commands and retained attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/COMMANDS.md).
+
+Complete raw histories cover actual stage-zero success and failure at every
+cutoff. Successful execution derives source checking; native consumers derive
+both checking endpoints, literal annotated substitution and low truth
+preservation through a shared-algebra U4 package. An independent replacement
+checking trace supplies the genuine input to [standard external realization](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/CONSTRUCTION.md).
+No output trace or output validity is assumed. External construction of closed
+native witnesses is not internal admission; the certificate-code product bound
+is not a runtime or whole-history bound.
+
+The separate [note/PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/note-final/audit.json) passes build
+27.778890s/inspection 1.851864s: 35
+pages, 271 badges and 283 local targets. All changed
+pages 30, 31, 32 and the complete MM0 appendix pass visual review.
+Proof/configuration and Git preservation are checked separately from rendering.
+
+[Remaining work](../../docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/NEXT.md) has three stages: common native execution across
+application/substitution stages; sufficient internal resources and original
+source admission, evaluation and separation; exact predicate/domain comparison
+and the consistency inhabitant. Goal 4 is complete; goal 5 remains open.
+Earlier dated entries retain their original scope and next-step statements.
+
+## 7 November: roadmap reassessment and quantitative termination
+
+The two-module [fresh proof gate](../../docs/direct-r-handoff/verification/combinatory-goal5-roadmap-2026-11-07/acceptance/final.json)
+closes all 10 public reports (118 total), 45 sources/46 objects, with complete
+recursive assumptions equal to fresh pristine. Fresh build 56.559s, recursive VM 23.183s,
+pristine 3.027s/6.401s all pass and are retrieved; all 2330 prior proofs preserved.
+Actual successful certificate steps decrease size; an accepted resource
+certificate bounds original weak-head evaluation by its tree size. Original-
+typing admission and native internalization remain open. [Exact scope](../../docs/direct-r-handoff/verification/combinatory-goal5-roadmap-2026-11-07/COMMANDS.md).
+
+The [current PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-roadmap-2026-11-07/note-final/audit.json)
+passes build 28.785s/inspection 37.747s: 34 pages, 271 badges, 283 local targets and
+complete three-page MM0 appendix. Changed pages 29–31 and adjacent/appendix
+pages pass visual review; all 2332 proof files are preserved. The revised
+roadmap prioritizes original-context/classifier coverage and the exact proof
+predicate; general executable extraction is one implementation option.
+Earlier entries below retain their historical scope and proposed next steps.
+
+## 7 November: conditional observations accepted
+
+The separate [ResourceConditionalObservations](../self_consistency/ResourceConditionalObservations.v)
+module passes [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-conditional-observation-2026-11-07/acceptance/final.json):
+all 27 public reports closed (42 total), 29 source versions/30 objects matched.
+Fresh build 58.450102s, complete recursive VM 27.206842s and pristine build/kernel
+3.137415s/6.357567s all exit 0 with actual results retrieved. The full inventory
+exactly matches pristine 723cf2e, with inherited dependent functional
+extensionality only. All 2329 prior proofs, configuration and Git state are
+preserved; the strict release check passes and the main archive is unchanged.
+The child archive verifies 118 artifacts/49 canonical source references.
+[Commands and retained evidence](../../docs/direct-r-handoff/verification/combinatory-goal5-conditional-observation-2026-11-07/COMMANDS.md).
+The rank-3 `Good P b` fibre has a rank-4 `Can2 b` guard and typed conditional
+and literal-conjunction maps. The conditional consumer derives `Holds(b) -> P`.
+The low payload `P:U0` cannot contain operational `C:U3` outputs. Six-rule
+closure, native worker realization and re-entry remain open. This separate
+gate does not extend the accepted three-module scope below.
+
+## 7 November: raw execution and persistent failure accepted
+
+ResourceFailureState, ResourceSubstitutionFailureCoverage and ResourceFailureSelected
+pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/acceptance/final.json).
+All 95 public reports are closed (409 total); 112 source versions and 113 objects
+match. Fresh build 1915.690s, complete recursive VM 2508.916s and pristine
+build/kernel 3.209s/6.383s all pass, with actual completed results retrieved.
+The full kernel inventory exactly matches pristine 723cf2e: inherited dependent
+functional extensionality only, no new axiom or unsafe entry. All 2326 prior
+proofs and HEAD/index/staged state are preserved; outside proof delta 0.
+The archive verifies 229 artifacts and 133 canonical source references.
+[Commands and retained attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/COMMANDS.md)
+record all 24 focused attempts, including two preparation failures and the
+60.087s timeout. All sessions for this three-module gate are complete. This is
+dependency-closure acceptance, not full repository CI.
+
+External mutual Analysis/ArgumentAnalysis now guarantees the literal worker's
+Done output, ordered use log and untouched suffix for an exact-length replacement
+prefix, without acceptance or target Analysis. Every raw analysed root redex
+computes `Rewritten`, including false residuals. A completed target may still
+have no Analysis or revive acceptance. Native failure retains low Bottom and
+an independently canonical false status while separate data operations compute;
+the status is not the actual target residual. The selected adapter uses genuine
+subject/proof/log/suffix projections and enters the earlier mismatch from its
+actual source Valid, with independently constructed scope. Its operational
+inputs are closed, with an arbitrary open failure-proof context. External
+finite composition is not a native iterator. The [protocol and remaining work](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/FAILURE-PROTOCOL.md)
+leave uniform native worker construction, compatible assembly, general re-entry,
+original-typing soundness, probe termination and internal consistency open.
+
+The separate [current note/PDF acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-failure-reentry-2026-11-07/note-final/audit.json)
+passes at v2: build 29.760s and inspection 41.943s both exit 0 and their actual
+completions are retrieved. All 34 pages render, 271 badges (64 Rocq/207 Agda)
+are checked, all 283 local targets among 303 links resolve, and the complete
+three-page MM0 appendix remains. Changed pages 29–31 and pages 1, 27–28, 32–34
+pass visual review; twenty remote URLs were recorded without reachability
+claims. All 2329 proof sources and 34 pinned document/configuration inputs
+remain unchanged. The first visual-failure attempt is retained: bare inline
+TeX printed literally; the repaired math-delimited macro renders correctly.
+This document acceptance is independent of the accepted three-module proof gate.
+Earlier dated records retain their historical verification scope and next steps.
+
+## 7 November: low observations and typed weak-head separation
+
+Three additive modules pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-reentry-revision-2026-11-07/acceptance/final.json):
+LowValidityObservations, ResourceAnalysisObservations and WeakHeadBottomSeparation.
+All 96 public declarations are closed (169 total reports);55 source versions
+and56 objects match. Build470.545s, complete recursive VM 524.661s, pristine
+build 3.083s/kernel 6.430s all pass and are actually retrieved. The full inventory
+matches pristine 723cf2e exactly: inherited dependent functional extensionality
+only, no new axiom or unsafe entry. All 2323 prior proofs and HEAD/index/staged
+state are preserved; outside delta 0. [Commands and all 10 focused attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-reentry-revision-2026-11-07/COMMANDS.md).
+This is dependency-closure acceptance, not full repository CI.
+
+The literal six-rule Analysis4 interface lowers to Obs0 with U0 motives and
+U12 fibres; low Bottom fills an opened low algebra. The Boolean abort retains
+Can2 explicitly. The external original-typing probe criterion uses conversion
+and preservation without invoking normalization. These results repair the
+output interface and isolate type-sensitive separation; they do not prove
+re-entry, probe termination or internal soundness. The [next contract](../../docs/direct-r-handoff/verification/combinatory-goal5-reentry-revision-2026-11-07/REVISED-INTERFACE.md)
+reuses the U5 compatible traversal and targets failure-capable actual worker
+coverage with reusable evidence and independent child canonicality.
+
+The [separate note/PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-reentry-revision-2026-11-07/note-final/audit.json)
+passes:34 pages,271 badges,283 local targets, all changed pages 29–31 visually
+reviewed and the complete three-page MM0 appendix retained. Build27.922s and
+inspection 36.362s both complete/retrieved. Earlier dated records preserve their
+historical scope and next-step statements. Step 1 and goal 5 remain open.
+
+## 7 November: low-validity re-entry boundary
+
+The [current blocker](../../docs/direct-r-handoff/verification/combinatory-goal5-step1-boundary-2026-11-07/BLOCKER.md)
+refutes same-classifier native re-entry from raw source Analysis and low Valid.
+Five additive modules pass [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-step1-boundary-2026-11-07/acceptance/final.json):
+95 public declarations closed (292 total reports), 90 source versions and 91
+objects matched, full recursive VM inventory exactly equal to fresh pristine.
+Build 1643.763s, kernel 2133.048s, pristine build 3.278s/kernel 6.741s all pass
+and are retrieved. All 2318 prior proofs and HEAD/index/staged state are preserved;
+no new axiom or unsafe entry. [Commands and retained attempts](../../docs/direct-r-handoff/verification/combinatory-goal5-step1-boundary-2026-11-07/COMMANDS.md).
+This is dependency-closure acceptance, not full repository CI.
+Step 1 is not complete. External accepted-input substitution and the conditional
+joint consumers below remain valid; the invariant must change before assembly
+can finish.
+
+The [updated note/PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-step1-boundary-2026-11-07/note-final/audit.json)
+passes: 34 pages, 271 badges, 283 local targets, all changed pages visually
+checked. It is separate from proof acceptance. Earlier dated checkpoints retain
+their historical next-step statements and evidence.
+
+## 6 November: joint traversal and semantic consumers
+
+The current [verification record](../../docs/direct-r-handoff/verification/combinatory-goal5-native-walk-2026-11-06/COMMANDS.md)
+covers seven native modules: Walk/Arguments, constructors, both Analysis
+endpoints and forward SAME-U1 validity with three constructed Boolean guards.
+It distinguishes focused checks from the fresh source/kernel/pristine stages.
+The [current note/PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-native-walk-2026-11-06/note-final/audit.json)
+passes for the shorter 34-page note, 271 badges and 283 local links.
+Standard worker coverage, uniform native assembly and internal consistency
+remain open; see the [three combined remaining stages](../../docs/direct-r-handoff/verification/combinatory-goal5-native-walk-2026-11-06/MERGED-PLAN.md).
+Earlier dated checkpoints below preserve their historical counts and scope.
+
+## 30 October: structural lifting accepted
+
+Twenty-two new Rocq modules construct annotated source/index lifting, both
+source generations, and both Analysis/Arguments endpoints. The lifting fibre
+has rank14; endpoint and generation consumers have full type rank15. Standard
+coverage preserves one actual residual. Empty-arrow comparison wrapping and
+both Holds maps have full type rank9. The external annotated three-occurrence
+test proves complete checker-result agreement; native assembly remains next.
+
+Fresh acceptance PASS:527 explicit declarations/all closed,773 total closed
+reports,107 compiled/frozen/live matches. Build2034s, full recursive VM
+kernel2759s, pristine build3s/kernel7s: all exit0 and retrieved. Complete
+assumptions equal pristine723cf2e: inherited dependent functional extensionality
+only, no new axioms or unsafe entries. All1730 prior proof sources and
+HEAD/index/staged diff are unchanged. No staging/commit/push.
+[Accepted result](../../docs/direct-r-handoff/verification/combinatory-goal5-lifting-2026-10-30/acceptance/final.json),
+[commands and failures](../../docs/direct-r-handoff/verification/combinatory-goal5-lifting-2026-10-30/COMMANDS.md).
+
+Updated33-page note passes build28.734s, all-page rendering,64Rocq/207Agda
+badges,303links and283local-target checks; pages1,27–29,33 visually reviewed.
+[Note audit](../../docs/direct-r-handoff/verification/combinatory-goal5-lifting-2026-10-30/note/audit.json).
+No unchanged Agda/MM0 rebuild or full-repository CI; no active checker.
+General substitution, original-PTS adequacy, Bottom separation, uniform internal
+soundness and the exact consistency inhabitant remain open; see the
+[current route](../self_consistency/LOW-VALIDITY-PILOT.md#steps-to-internal-consistency).
+
+## 30 October: fixed native duplication accepted
+
+Eighteen new Rocq modules construct both exact fixed-duplication graphs,
+graph-derived canonicality and both low-validity maps at full typeU13.
+Independent diagonal traversals derive Gen4, actual self-comparison traces
+and truth; inverse validity derives domain checks from the head-type check.
+Neither domain acceptance nor self-truth is an admission premise.
+
+Fresh focused acceptance PASS: 473 explicit declarations, all closed; 680 total closed reports; 104 compiled/frozen/live source matches.
+Build 2483s, full recursive VM kernel 3893s, pristine build 3s/kernel 7s: all exit0 and retrieved.
+Complete assumptions equal pristine723cf2e: inherited dependent functional extensionality only, no new axioms or unsafe entries. All 836 other Rocq sources and all 1712 pre-turn proof sources (including Agda), HEAD/index/staged diff are unchanged. No staging, commit or push.
+[Full acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-duplication-2026-10-30/acceptance/final.json),
+[commands and earlier failures](../../docs/direct-r-handoff/verification/combinatory-goal5-duplication-2026-10-30/COMMANDS.md).
+
+Standard raw endpoint and all-raw diagonal coverage are separately checked.
+No named full final standard-spine theorem, arbitrary native inversion,
+general substitution, original-PTS adequacy or internal consistency is claimed.
+[Current contracts](../self_consistency/LOW-VALIDITY-PILOT.md).
+
+Updated32-page note passes build28.949s, all-page rendering,64Rocq/207Agda
+badges and303links; pages27–28 visually reviewed.
+[Note audit](../../docs/direct-r-handoff/verification/combinatory-goal5-duplication-2026-10-30/note/audit.json).
+No unchanged Agda/MM0 rebuild or full-repository CI; no active checker.
+
+## 30 October: goal4 correspondence accepted in Agda, MM0 and native arithmetic
+
+[NativeLiteralCompleteness](agda/NativeLiteralCompleteness.agda) now proves
+closed original six-rule typing implies literal66 and compact61 derivability,
+with reverse soundness and the exact annotated subject/classifier retained.
+All42 domain-prefix programs are actual. Canonical S5/all6 raw typing and exact
+forward paths pass check152: 9.983s; the final unconditional facade passes11.299s,
+zero warnings. No finite replacement, Readout or desired typing premise remains.
+The independent audit verifies all489 project-cone hashes against frozen3.
+[Raw acceptance](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/alternative/frozen-canonical-fifth4.json),
+[final facade](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/catalogue-bridge/frozen-literal-completeness3.json),
+[independent audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/alternative/LITERAL-COMPLETENESS-REVIEW.txt).
+
+The unchanged fresh public all876 Agda check PASSES in1977s, zero warnings,
+03:44:09–04:17:06UTC; session95308 result retrieved. All876 project modules were
+entered, every copied/live source hash matches, and all87 changed versions
+since790 have canonical archived snapshots.
+[Fresh876 audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/agda876/audit.json). `Derives` is propositional existence of finite derivations, not a general
+untruncated extractor. The MM0 and Rocq results below are independently checked.
+
+Actual MM0 slice44 is accepted: 228 module pairs, 2912 public theorems and
+31,061 MM1 lines. Strict compilation, public signature joining and independent
+mm0-c pass with zero warnings and the exact inherited PA26 axiom set.
+`mm0OriginalReferenceExact` and `mm0OriginalCompactExact` prove closed original
+typing iff literal55/52 Hilbert derivability, with the exact annotated subject
+and classifier. Independent source coverage, all-code classifier construction,
+whole I/K/P/S bracket abstraction and source compilation supply the actual
+programs. The derived K13 compiler schema expands uniformly to its proved
+literal52 derivation; the Hilbert axiom predicates are unchanged.
+[MM0 scope and acceptance](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE44.txt).
+
+The separate eight-module Rocq arithmetic bridge passes fresh acceptance:
+295 exhaustive public declarations, 424 closed assumption reports and 25
+compiled sources. Fresh build takes 22 seconds, recursive VM kernel checking
+12 seconds, pristine build/kernel 3/6 seconds; all exit 0 and are retrieved.
+The complete kernel inventory equals pristine723cf2e, and all compiled source
+hashes match frozen and live versions. `original_typing_exact` identifies the
+literal numerical six-rule trace with original `Typing.typ`;
+`original_typing_reconstruct` covers arbitrary accepted judgments. Literal
+operation projection guards, binder lifting, lookup and scoped conversion are
+included, with no new context well-formedness premise.
+[Acceptance](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/arithmetic-acceptance/RESULT.txt),
+[final audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/arithmetic-acceptance/final.json),
+[transcription review](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/arithmetic-acceptance/TRANSCRIPTION-REVIEW.txt).
+
+Goal4 is complete at separately checked foundations: Rocq interprets the MM0
+formulas in standard natural numbers, without checking an MM0 parser or
+importing the MM0 proof. No internal PTS consistency inhabitant follows.
+Goal5 now has a freshly accepted rank/identity-grammar iteration pilot,
+including constructed output generation and driver reentry:130 declarations,
+145 closed reports,22 exact sources. General resource-beta transport and
+consistency remain open. [Pilot evidence](../self_consistency/LOW-VALIDITY-PILOT.md).
+The final note adds that limited result and updates the implementation count:
+32 pages,64 Rocq/207 Agda badges,303 links,all pages rendered; build/inspection0.
+[Current PDF audit](../../docs/direct-r-handoff/verification/combinatory-goal5-low-validity-2026-10-30/note/audit.json).
+
+The revised note3/PDF passes its 24.671-second build and link inspection:
+31 pages, 64 Rocq/207 Agda proof badges and 302 links. All pages render;
+pages 1/8/9/10 pass visual review. Two retained bibliography underfull boxes
+remain; there are no overfull boxes or undefined references. The independent
+source review confirms the closed MM0 theorem, the derived K13 schema and the
+separate standard-N adapter boundary.
+[PDF audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/note3/audit.json),
+[review](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/note3/REVIEW.txt).
+
+## Earlier 30 October checkpoints: forward compiler and finite replacements
+
+The following paragraphs retain the acceptance scope at each earlier snapshot.
+Their remaining-position counts and open goal4/MM0 statements are historical,
+superseded by the current acceptance above. They do not state the live boundary.
+
+The original closed six-rule typing judgment now yields actual applicative
+subject and classifier programs with original typing and exact annotated
+forward reductions. `NativeApplicativeHilbert` recovers independent Hilbert
+derivations structurally from such programs; native typing is not a new rule.
+The literal66 Agda target agrees with the Rocq table at every numerical index,
+including subjects and declared types. The compact61 Agda theory independently
+derives the five omitted schemes and translates all six Hilbert rules.
+
+Fresh public Agda acceptance checked all790 then-live modules with
+`--safe --ignore-interfaces`, empty configuration/data, zero warnings (23:03:26
+to23:34:11UTC; result retrieved). Later controlled additions construct literal
+arrow/composition/dependent-family programs, all full/sort-tail replacements
+and all21 non-S domain-prefix replacements. Each has a safe check against
+exact live dependencies. These later checks are incremental, not part of790.
+S declaration-index2 has all3 exposure positions accepted. Subsequent shared
+product/constant constructions complete all4 index3 positions and index4's
+fully exposed position. `NativeLiteralSCompletedDomains` checks their actual
+unconditional assembly in36.897s, no warnings. Ten nonliteral S positions remain
+open; `WithDomains` exposes the finite premise.
+A subsequent fresh focused check covers27 literal/compact entries and their
+60-module project closure in152.177s, exit0, zero warnings, all source hashes
+matched. [Focused audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/literal-fresh/audit.json).
+[Fresh790 audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/agda790/audit.json),
+[construction evidence](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/alternative/RESULT.md).
+
+The subsequent fresh70-entry/104-module literal check passes in247.718s,
+--safe --ignore-interfaces with empty configuration/data and no warnings.
+All104 source references match their canonical archived versions.
+[Fresh104 audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/literal-fresh2/audit.json).
+Later safe checks complete every S4 exposure and consolidate S3/S4 folding
+through `NativeLiteralSThreePrefixFolding`;36 of42 domain positions are now
+actual certificates. Only six S5 positions remain. These later edits have
+separate incremental evidence and are not included in the frozen104 run.
+
+Fresh Rocq acceptance covers57 public declarations and2 literal-table
+equalities:324 closed reports,42 compiled sources including the audit,
+recursive kernel inventory equal to fresh pristine723cf2e. This includes
+actual H constant families and universe strengthening, occurrence-wise
+catalogue freshening closure, and limited sharing/exposure lemmas. The
+measured lemmas do not prove unrestricted deduction.
+[Audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/fresh2/audit.json).
+
+Actual MM0 now has original six-rule syntax/typing graphs, scoped operation
+totality/uniqueness, exact literal certificate graphs, and arbitrary-certificate
+reference55/compact52 equivalence by derivation induction. Its inherited PA26
+foundation is explicit and unchanged. Fresh slice15 additionally checks full
+original weakening and typed substitution, with substitution composition and
+scoped conversion transport:56 module pairs,686 public theorems; strict
+compiler, public signature join and independent mm0-c all pass, zero warnings.
+Fresh slice16 adds product generation and closed/WF regularity:59 module pairs,
+704 public theorems, the same three checks pass with no warnings or new axioms.
+At slice16, original-typing preservation and unrestricted completeness remained
+substantive obligations; preservation is discharged by slice22 below.
+[Closed regularity](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE16.txt).
+Fresh slice19 adds actual parallel substitution, complete development,
+scoped Church–Rosser and product-conversion injectivity:74 module pairs,
+824 public theorems, all three checks pass with no warnings or new axioms.
+No normalization or preservation premise supplies the confluence proof.
+[Confluence evidence](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE19.txt).
+Fresh slices22–24 add full seven-rule subject/path preservation, arbitrary
+literal55/52-to-original soundness and original typing uniqueness up to actual
+conversion. Slice24 checks93 pairs/901 public theorems/12,424 MM1 lines, zero
+warnings; strict compiler, public signature join and independent mm0-c pass.
+Exact inherited PA26, no new axioms. Reverse completeness and native decoding
+adequacy remain separate obligations.
+[Soundness](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE23.txt),
+[uniqueness and latest audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE24.txt).
+[Full substitution](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE15.txt).
+[Accepted literal equivalence](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE7.txt).
+
+Fresh slice25 checks the independent contextual Hilbert trace, exact empty-context
+correspondence with unchanged literal55/52, and actual original typing/context
+validity:99 pairs/942 public theorems/12,927 MM1 lines. All three checks pass,
+zero warnings/no new axioms. Dependent abstraction remains open.
+[Contextual boundary](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE25.txt).
+
+Fresh slice26 adds actual contextual declaration formation, closed-leaf transport,
+operation-certificate construction and I/K abstraction:106 pairs/973 public
+theorems/13,422 MM1 lines. All three checks pass, no warnings/new axioms.
+[Abstraction boundary](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/mm0/SOURCE-SLICE26.txt).
+
+The revised31-page PDF builds and all pages render; changed pages8–9 were
+visually reviewed. All66 Rocq and204 Agda proof badges resolve. The first
+build failed because the sandbox had no writable TeX font cache; temporary
+`TEXMFVAR=. TEXMFCACHE=.` fixed it. The two underfull-box diagnostics are
+retained; there are no overfull boxes or undefined-reference diagnostics.
+[Note audit](../../docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/note/audit.json).
+Goal4 remains open. The requested goal5 experiment remains ordered after it.
+No staging/commit/push; this is focused acceptance, not full repository CI.
+
+## 29 October: streamlined note and unrestricted Hilbert product exposure
+
+The note removes TyExact and the local-finite-satisfiability/search detour,
+consolidates finite fragments, and retains guarded reflection. The final
+31-page PDF builds and renders cleanly; all 64 Rocq and 201 Agda badges resolve.
+All 979 prior proof sources, including Agda, are unchanged.
+
+Eight new Rocq modules prove conversion-free typed spine extraction, exact
+head-beta postponement, typed shortening for all seven neutral heads,
+unrestricted H+ product exposure, and H+ correctness of types. Original
+normalization supplies only an external well-founded measure; all Hilbert
+premises are constructed independently. Deduction admissibility and original
+closed completeness remain open.
+
+Fresh focused acceptance passes: 164 public declarations, 878 closed reports,
+74 compiled/frozen/live source matches. Build timestamps span 52 seconds;
+recursive kernel checking spans 14 seconds. The complete Rocq assumption
+inventory equals freshly checked pristine 723cf2e, including only its inherited
+dependent functional extensionality. HEAD/staged diff are preserved.
+[Fresh audit](../../docs/direct-r-handoff/verification/combinatory-goal4-finish-2026-10-29/fresh/audit.json).
+
+Actual MM0 certificates also establish proof-trace induction and arbitrary-query
+correspondence for independently encoded one-rule universe fragments. This
+separate metatheory imports pinned upstream PA with its 26 declared axioms;
+it adds no project axiom or assumed correspondence theorem. It is neither
+the full six-rule/52-rule correspondence nor a PTS inhabitant.
+[MM0 scope](../../docs/direct-r-handoff/verification/combinatory-goal4-finish-2026-10-29/mm0/STATUS.txt).
+
+Goal 4 remains open. The coded-operational/low-rank-validity experiment has
+not begun, respecting its requested order after goal 4. No staging/commit/push.
+This is focused acceptance, not full repository CI.
+
+## 29 October: cumulative normal fragments accepted — goal 3
+
+Goal3 reuses the actual generated `PTSNormal` carriers, original adequacy,
+full-payload/level measures and native Church-choice backend. New exact
+enumerations cover Con/Ty/typed terms/whole values/Sub, including empty fibres.
+Finite raw-input maxima give monotone grades for the actual direct application
+and its dependent classifier, plus the structural model operations. Native
+unary/binary programs and fibrewise inhabitant extraction have original typing
+and forward computation; inclusion/application squares are checked. Bounds
+are irrelevant, preserving whole-value computation across typing histories.
+
+Unchanged fresh782 PASS in1892.291s, exit0/zero warnings. Every project module
+is imported; copied/live source, compiler and driver hashes match. Launch
+28Oct23:54:52UTC, completion29Oct00:26:25, retrieved/audited00:26:38.
+All743 prior files are preserved except Everything;39 new modules/3933 lines.
+Exact manifests, successful and failed feedback, source snapshots and three
+independent contract reviews are under
+[goal3 evidence](../../docs/direct-r-handoff/verification/combinatory-goal3-2026-10-29/).
+[Fresh acceptance audit](../../docs/direct-r-handoff/verification/combinatory-goal3-2026-10-29/final/audit.json).
+The updated35-page note/PDF builds cleanly; all276 badges/303 links validate,
+all pages render and changed pages pass visual review. No Rocq or MM0 source
+is changed for this goal; no staging/commit/push. These are
+externally indexed fixed-grade programs, not an internal all-grade evaluator,
+native Church no-junk theorem, or the goal5 consistency result.
+
+## 28 October: complete source fold and concrete native instances
+
+The complete base Strong interpretation passed unchanged fresh309 in1809.444s,
+exit0/zero warnings,676 modules. The added represented-equality law and its
+complete native interpretation then passed the same unchanged fresh driver in
+1779.006s, zero warnings, with all676 source hashes verified. The second law
+is a new sound quotient rule, distinct from the conservative singleton/child
+presentation repairs. All exact accepted sources are installed.
+[Base and stronger-source evidence](../../docs/direct-r-handoff/verification/combinatory-relational-core-2026-10-28/README.md).
+
+Concrete NativeStrongReadout passes8.677s and Operations passes5.662s; their
+point laws come from the full interpretation, not raw typing/GraphSound
+assumptions. PTSNormalObstruction passes6.643s and discharges its previous
+source-readout/admissibility premise. The external language lower bound and
+machine simulation remain explicit. The final `PTSNaturalAdequacy` facade
+passes7.853s, including actual original six-rule quotation, four-sort
+correspondence/coverage and the ranked lawful-handler Church contract.
+The final unchanged fresh check passes all743 modules in1777.125s,
+21:02:52–21:32:29UTC, exit0/zero warnings, retrieved/audited21:32:47UTC.
+Every project module occurs in the checked closure; staged/copied/live hashes
+and the original driver/compiler match exactly. Cached feedback10.870s is
+retained separately. The updated33-page PDF has clean TeX validation, all-page
+rendering, 250 verified proof badges and visual review of the changed pages.
+[Final fresh audit](../../docs/direct-r-handoff/verification/combinatory-relational-core-2026-10-28/final743/fresh-retrieved-audit.json),
+[note preservation and build](../../docs/direct-r-handoff/verification/combinatory-relational-core-2026-10-28/note-final743/final-preservation.json).
+[Final facade and installation](../../docs/direct-r-handoff/verification/combinatory-relational-core-2026-10-28/natural-actual1/installation.json).
+[Instances and obstruction](../../docs/direct-r-handoff/verification/combinatory-relational-core-2026-10-28/operations-obstruction1/installation.json).
+
+## Earlier checkpoint: compact Hilbert basis and dependent components
+
+The chronological snapshots below retain their original unfinished-status
+statements. They do not override the newer checked sources and entry above.
+
+
+The 61-shape Hilbert basis and 52-rule MM0 view have exactly the reference
+Hilbert judgments, with universal MM1 derivations. Fresh Rocq/kernel and
+fresh-pristine assumptions pass; the combined MM0 driver passes all stages.
+`HilbertFamily.dependent_product_family` also has fresh compile/kernel and
+pristine-assumption acceptance.
+[Hilbert ledger](../../docs/direct-r-handoff/verification/hilbert-compact-2026-10-26/COMMANDS.md),
+[family evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/hilbert-family/).
+
+Latest fresh acceptance is **472 modules**,21:31:49–21:44:48UTC (779s),
+exit0/zero warnings; copied/live hashes matched before474 changes. The actual
+four-child Church encoder has a concrete finite-alphabet unary serializer and
+checked output bound `(72+40N)*5^(4+5*8^(N+1))` in original annotated input nodes.
+The independent generated normal interface has whole-value original adequacy,
+equality decision and two-binder polymorphic whole-value/type `refl` tests.
+Live474 adds source lambda/Pi operations and the original-syntax graph with
+simultaneous substitution and guarded beta preservation. Live488 adds exact
+source realization of every pure typed Church input, independent finite literal
+equality with original-context beta reflection, forward annotation typing, and
+native dependent equality-method telescopes; incremental9.767s/no warnings.
+Live502 also supplies native finite Church data/fold, scoped context/variable
+readout, and an elementary operation-cost bound for the actual bracket compiler.
+Its source readout instance, indexed quotient proof/elimination telescope and
+native quotient adequacy remain open; conditional theorems do not
+close full source/native correspondence or the cost obstruction. Incremental502
+passes8.912s; fresh502 passed824s with exact source hashes. Live508 then passed86.748s, including the equivalent S-classifier repair and finite native Church method machinery. Full native interpretation and quotient realization remain open.
+[Fresh472](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh472/),
+[installed474](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/install474/),
+[note472](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/note472/).
+
+Previous Fresh **321-module** safe/ignore-interfaces acceptance PASS,
+17:47:17–17:56:49UTC (572s),exit0/zero warnings,all copied/live sources match.
+The complete typed compiler now targets the stronger intrinsic signature;
+actual representations prove congruence for different compiled bodies. Full
+Type/Term/context certificates have deterministic reconstruction and closed
+whole-record reflexivity checks. The actual all-rank metadata worker preserves
+source equality, including the normal algebra's instantiation/application.
+The full native fold, original quotation/Church realization, finite outer
+construction and public normal context operations remain open.
+[Fresh321 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh321/).
+
+Previous Fresh **307-module** safe/ignore-interfaces acceptance PASS,
+17:08:44–17:18:18UTC (574s),exit0/zero warnings,all copied/live sources match.
+It adds deterministic full Canonical/Proper reconstruction, intrinsic normal
+constructors, and a sound partial stronger source calculus. Full source
+interpretation/quotation/Church adequacy, canonical outer construction and
+complete intrinsic context/record operations remain open.
+[Fresh307 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh307/).
+
+Previous Fresh **283-module** safe/ignore-interfaces acceptance PASS,
+15:52:11–16:01:03UTC (532s),exit0/zero warnings,all copied/live sources equal.
+The actual full-metadata hereditary worker now has all-rank typed totality
+and Canonical/Proper preservation. Original metadata typing also yields
+entire annotated-code and inferred DATA uniqueness. The source product and
+substitution proofs and guard-independent native target adapters pass.
+Full source interpretation/quotation/Church adequacy, canonical outer
+construction and complete intrinsic normal records remain open.
+[Fresh283 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh283/).
+
+Previous Fresh **264-module** safe/ignore-interfaces acceptance PASS,
+15:14:17–15:22:41UTC (504s),exit0/zero warnings; all copied/live sources
+agree. The complete structural bracket compiler constructs the exact pure
+program's source inhabitant, dependent Pi classifier and uniform beta law
+from realized enriched bodies. It adds target tuple/naturality/decoding laws
+and full metadata size/fresh-opening proofs. Original-PTS quotation, full-C
+interpretation, strong quotient/Church adequacy and canonical metadata remain
+open. Incremental run.GrgXZc19.030s passes. Previous fresh249 also passes:
+15:04:13–15:12:37UTC,504s; finite target stage interfaces and inferred data.
+[Fresh264 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh264/),
+[typed compiler and diagnostic limits](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/workers/typed-bracket-final/).
+
+Previous Fresh **239-module** safe/ignore-interfaces acceptance PASS,
+14:47:19–14:55:41UTC (502s),exit0/zero warnings; all copied/live sources
+agree. Actual hereditary totality uses original typing and value-rank bounds;
+outer normalization adds explicit recursive annotation coherence and proves
+forward native reduction and equal readbacks for beta-equal inputs. Whole
+annotated record equality and the source-to-native typing/coherence bridge
+remain open. All fixed atom values, classifiers and the exact S typed value
+now have native interfaces. Incremental run.7AvVcJ12.455s passes.
+[Fresh239 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh239/).
+
+Previous Fresh **217-module** safe/ignore-interfaces acceptance PASS,
+14:03:21–14:11:35UTC (494s),exit0/zero warnings; all copied/live sources
+agree. This covers the single contextual fragment's literal Pi-sub and guarded
+application, all prior point/path regressions and new native computations,
+and the actual native seven-guard S classifier comparison. Incremental
+predecessor run.7Hkk4I54.618s passes. The full Combinatory source is still
+separate: its atoms, application naturality and logical equations remain open.
+[Fresh217 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh217/).
+
+Previous Fresh **186-module** safe/ignore-interfaces acceptance PASS,
+13:17:05–13:25:32UTC (507s),exit0/zero warnings; all copied/live sources
+agree. General prefix realization covers every original/auxiliary head;
+exact K/I branches have source typing and uniform beta. All catalogue atoms
+have canonical images. The executable hereditary operation and exact views
+are checked, but typed success, preservation and annotation canonicity remain
+open. Incremental predecessors run.wY7Bnt31.060s and run.HwYdfL5.298s pass.
+[Fresh186 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh186/).
+
+Previous Fresh **160-module** safe/ignore-interfaces acceptance PASS,
+12:00:29–12:08:15UTC (466s),exit0/zero warnings; all copied/live sources
+agree. It adds source tuple construction/append, uniform metadata for
+every original-head argument position, first-prefix Realizes and six
+canonical fixed-atom images. Incremental predecessors run.1g5Axr12.276s
+and run.N98H1d4.095s also pass.
+[Fresh160 evidence](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh160/).
+
+Previous Fresh **147-module** Agda acceptance PASS, 26 October 2026,
+10:56:53–11:04:34 UTC (461 s), retrieved 11:04:47 UTC; safe/ignore-interfaces,
+zero warnings, live/copied manifests equal. It covers finite catalogue
+exposures with independently typed original expansions, source head/prefix
+typing and tuple naturality, the structural annotated compiler, its exact
+opening operation, and source-defined equality complete on already-Strong
+images. Total neutral substitution/application and local hereditary measures
+are also checked. Source typing of all generated annotations and total
+function-valued hereditary normalization remain open.
+[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/fresh147/),
+[commands, failures and snapshots](../../docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/COMMANDS.md).
+
+The current PDF has31pages,75Rocq/126Agda badges and227links.
+All195note283 directives and the introduction/future are retained. Every page
+renders; changed pages10–13 were reviewed; exact evidence is in note321. No commit/push/staging. Goals1–2 remain open: original quotation,
+full C interpretation/quotient adequacy/Church realization, source typing and
+coherence, and canonical whole records.
+
+## Previous checkpoint: literal contextual term composition
+
+The core extends730→771lines with the literal unguarded source tm-comp and
+its original ty-comp classifier equation. Ordinary target composition is
+realized by independently proved M.tm-comp. Classifier image composition,
+coherence and membership are derived; no synthesized-classifier recursion,
+new guard/module/import/axiom or interpreter-preservation premise is added.
+All217preceding example lines remain verbatim;4new refl assertions give
+35assertions total (33refl,2derived). Final incremental PASS32.557s.
+
+Fresh complete106-module safe/ignore-interfaces check PASS26October2026,
+07:25:25–07:32:37UTC,432s,exit0/zero warnings. Copied/live source stability
+passes;all104other Agda modules unchanged. Note/validation PASS14s;31pages,
+182links,72Rocq/83Agda badges;all155proof directives and introduction/future
+retained. Allpages render;changedpage14 visually checked. Inherited underfull
+hbox only. No Rocq/MM0/full-CI rerun/new assumption report. HEAD/index preserved;
+no commit/push. Next: comprehension eta-pair/pair-comp, then contextual decoding;
+full-source interpretation/adequacy and Church realization remain open.
+
+Commands, failed attempts, hashes and logs:
+[term-composition ledger](../../docs/direct-r-handoff/verification/combinatory-tm-comp-2026-10-26/COMMANDS.md).
+
+## Previous checkpoint: contextual term identity and universe substitution
+
+The contextual interpreter extends 571→730 lines with literal unguarded
+source tm-id and univ-sub and their original computed-classifier paths.
+It computes a carried native classifier independently, then proves source-
+graph coherence and membership separately. This removes recursion on
+synthesized source classifiers without changing source guards. Ordinary
+term-action laws are supplied by the independently proved native operations;
+the concrete instance uses M.subTm. Graph totality/functionality, guards and
+source typing preservation remain outputs. Independent source, mathematical
+and final exposition reviews pass. No new module/import or proof escape.
+
+Examples 182→217 retain all preceding lines and 25 assertions verbatim,
+adding six reflexivity tests: 31 total, 29 refl and two derived paths.
+Ordinary combined core12 PASS 05:06:54–05:07:17 UTC, 23s; final examples02
+PASS 05:10:25–05:11:00, 35s. Both exit 0 with zero warnings.
+
+Fresh complete 106-module verification PASS 26 October 2026 UTC,
+05:11:01–05:18:44, 463s, exit 0/zero warnings, pinned Agda 2.8.0/Cubical
+v0.9, safe/ignore-interfaces, isolated configuration/data and copied source
+closure: /tmp/pts-rk-combinatory-agda.btjYWx. Every checked copy matches live;
+all 103 other preceding Agda bodies, Everything, 153 HEAD-original
+Agda/Rocq/MM0/Dune bodies and the safe driver are unchanged.
+
+Final note build/validation PASS 05:12:36–05:12:52 UTC, 16s:
+/tmp/pts-rk-combinatory-note.KkWHUK. Inspection passes: 30 pages,
+72 Rocq/83 Agda badges, 182 links, full three-page MM0 appendix. All pages
+render; pages 13–14 visually reviewed. Introduction/future are byte-identical;
+155 proof directives retained. One inherited underfull hbox only. Contextual
+exposition explains the classifier construction and the ordinary-native-law
+boundary. The earlier successful note build is archived separately.
+
+Classifier probes01/02 fail termination/elaboration;03/04 pass. Of twelve
+ordinary term-action probes, six pass, four exhaust 3GiB, two time out at180s.
+The final combined12 uses the independently passing operation interface and
+carried classifier. Four context eta-pair probes fail elaboration order and
+are not installed. All exact sources/failures are retained; resource limits
+are not mathematical impossibility results. The UTC clock jump between
+early and later checks is not compiler runtime. No Rocq/MM0/full-CI rerun
+or new assumption report is claimed. No commit/push/index-writing command.
+
+First remaining gate: literal term-substitution composition through ordinary
+native term-action composition and displayed images. Comprehension/decoding
+paths, logical constructors/application, the full S classifier, source
+completeness and equality reflection remain open.
+
+Exact commands, source snapshots, reviews and outcomes:
+[term-action integration ledger](../../docs/direct-r-handoff/verification/combinatory-term-actions-2026-10-26/COMMANDS.md).
+
+## Previous checkpoint: contextual type-substitution composition
+
+The contextual interpreter extends443→571lines with the literal nested-to-
+composite source ty-comp. The Composition interface abstracts type reindexing,
+its agreement to native M.subTy and the ordinary type-action law. Its actual
+instance uses M.subTy/refl and the proved F.pullTy-composition. Displayed-image
+composition interprets the source path without any extra guard. Graph
+totality/functionality, pairing/decoding guards and exact ranked preservation
+remain outputs, not interface assumptions. Independent read-only review passes.
+
+Examples157→182 retain all22 assertions. The generic type-unit coherence
+necessarily uses the checked Graph.action-id adapter for abstract reindexing;
+the other156 previous lines, including all11 concrete-code tests, are exact.
+Three new refl tests check action-path computation and nested/composite type
+codes. No new module/import, proof escape or compiler option is introduced.
+Ordinary final core02 PASS23:25:45–23:26:11UTC,26s; examples02 PASS
+23:28:59–23:29:43UTC,44s; both exit0/zero warnings on25 October UTC.
+
+Fresh complete106-module verification PASS23:30:04–23:37:40UTC,456s,
+exit0/zero warnings, pinned Agda2.8.0/Cubicalv0.9, safe/ignore-interfaces,
+isolated configuration/data, copied sources and full import closure:
+/tmp/pts-rk-combinatory-agda.G2lWPq. All checked copies match live sources;
+all103 other preceding Agda bodies, Everything,153 HEAD-original
+Agda/Rocq/MM0/Dune bodies and the original safe driver remain unchanged.
+Note build/validation PASS23:30:05–23:30:22UTC,17s:
+/tmp/pts-rk-combinatory-note.E8yfUa. PDF inspection passes30pages,
+72Rocq/83Agda badges,182links, complete3-page MM0 appendix. All pages render;
+13–14 visually reviewed. Introduction/future are byte-identical;155 proof
+directives retained. One inherited underfull hbox, no other box/glyph/reference
+diagnostic. Only the contextual interpretation prose changes,9524→9551words.
+
+Examples01 failed on a shadowed module alias, corrected in02; initial PDF
+inspection used the temporary PDF as a wrong relative-link base, corrected
+without changing the inspector. All failures and independent review are kept.
+Literal tm-id probes03/04 fail termination checking on synthesized-classifier
+helper arguments;05 inlines them but times out180s without a verdict.
+Universe-action01/02 time out180s;03 exhausts3GiB. All remain unaccepted;
+resource limits are not mathematical impossibility results. Next separate the
+carried classifier family from its source-graph coherence/membership proof;
+independently isolate the ordinary term-reindexing interface. Other
+comprehension/decoding paths, logical constructors, full S classifier, source
+completeness and reflection remain open. No Rocq/MM0/full-CI rerun is claimed.
+
+Exact commands, snapshots, reviews and outcomes:
+[type-action integration ledger](../../docs/direct-r-handoff/verification/combinatory-action-resume-2026-10-26/COMMANDS.md).
+
+## Previous checkpoint: contextual associativity and second-projection beta
+
+The existing contextual interpreter extends347→443lines, with genuine source
+associativity and arbitrary-guard second-projection beta. The primitive retains
+both supplied guards; beta-snd-derived obtains the extra type path from
+first-projection beta. Shared native graph endpoints preserve Cubical boundaries.
+The four-field Composition interface is concretely instantiated by native
+normalized composition and its proved laws. Graph totality/functionality and
+exact ranked type preservation remain outputs, not fields or assumptions.
+
+The examples extend110→157lines: eleven concrete-code tests remain verbatim,
+the five previous law-coherence tests remain, and six assertions are added.
+Coherence is proved generically and specialized to the actual native instance.
+Two checked opaque adapters preserve the first-projection/type-identity laws
+without externally unfolding the underlying proof objects. The new native beta
+computations are pointwise refl. This does not assert judgmental equality of
+whole proof-bearing models. No new module or aggregate import is added.
+
+Complete fresh106-module aggregate PASS15:54:52–16:03:18 UTC,506s,
+exit0/zero warnings, pinned Agda2.8.0/Cubicalv0.9, --safe --ignore-interfaces,
+isolated configuration/data and copied sources. Every live source matches its
+checked copy and occurs in the fresh log. All103 other preceding Agda bodies,
+Everything,153 HEAD-original Agda/Rocq/MM0/Dune bodies and the original driver
+are unchanged. Scratch: /tmp/pts-rk-combinatory-agda.VPCEmO.
+
+Final ordinary examples08 also checks the443-line core: PASS15:54:50–15:56:20,
+90s/zero warnings. Independent fresh beta-only12 PASS280s; combined431-line
+interpreter17 PASS278s. Final read-only review confirms noncircularity and
+literal source-guard fidelity. The two later native adapters add no axiom.
+
+Final note/PDF build PASS15:54:54–15:55:09 UTC:30pages,72Rocq/83Agda badges,
+182links, complete3-page MM0 appendix. All pages render;13–14 visually checked.
+Introduction/future work are byte-identical; all155 proof directives remain.
+The derived-beta excerpt is extracted from the accepted source and highlighted.
+One inherited underfull-hbox diagnostic remains; no overfull, missing-glyph,
+undefined-reference or minted diagnostics occur. Two earlier successful note
+builds are retained separately with their respective source manifests.
+
+Contextual El-univ probes exhaust3GiB and are not integrated. All stopped
+adapter/example probes and the superseded aggregate are archived, not accepted
+or treated as mathematical impossibilities. Interactive status alone is not a
+batch/fresh acceptance claim. No Rocq/MM0/full-repository CI rerun is claimed.
+First remaining gate: source type-action composition via independently realized
+native compatibility and the displayed image-composition path. Term action,
+other comprehension/decoding paths, logical constructors, the full S classifier,
+source completeness and equality reflection remain open.
+
+Exact commands, source snapshots, reviews and diagnostics:
+[contextual action ledger](../../docs/direct-r-handoff/verification/combinatory-contextual-actions-2026-10-25/COMMANDS.md).
+
+## Previous checkpoint: contextual quotient laws
+
+The existing contextual interpreter now includes five genuine source quotient
+laws: substitution terminality, both substitution units, first-projection beta
+and type identity. Its graph totality/functionality and exact ranked
+computed-type preservation remain derived, not assumed. Original guards,
+all prior constructors and public endpoints are preserved. The347-line source
+extends the previous310-line module; five new reflexivity tests extend the
+examples from80to110lines, retaining the old eleven tests verbatim.
+
+NormalizedModelNormalApplication (70lines) directly constructs already-normal
+applications from original typing and raw normality. It proves equality with
+actual guarded application, the full singleton-substitution classifier and
+literal universe decoding. It is not a new normalization algorithm or a
+complete S-classifier theorem. Everything adds one import.
+
+Complete fresh106-module aggregate PASS14:45:25–14:53:03 UTC,458s,
+exit0/zero warnings. Every live source matches the checked copy and occurs
+in the fresh checking log. All102 unaffected preceding Agda bodies and all153
+HEAD-original Agda/Rocq/MM0/Dune bodies are preserved; the original check
+driver is unchanged. Scratch: /tmp/pts-rk-combinatory-agda.p4q5Sw.
+
+Independent fresh safe checks: interpreter13 PASS14:45:07–14:49:36 UTC,269s;
+normal-application05 PASS14:44:21–14:48:55,274s. Both exit0/zero warnings with
+pinned Agda2.8.0/Cubicalv0.9, copied sources, isolated configuration/data and
+--ignore-interfaces. Examples02 PASS14:45:22–14:46:15,53s, incremental; all
+five path-coherence equations are refl. No unsafe proof escape is added.
+
+The note/PDF build passes14:45:25–14:45:41 UTC:30pages,72Rocq/83Agda badges,
+182links, full3-page MM0 appendix. All pages render;13–14 visually reviewed.
+Introduction/future work are byte-identical; all154 old proof directives
+remain and one is added. One inherited underfull-hbox diagnostic is unchanged;
+no overfull, missing-glyph, undefined-reference or minted diagnostics occur.
+
+Associativity, remaining comprehension/type/term action laws, contextual
+decoding paths, logical constructors/application and the full literal S
+classifier remain open. Stopped probes are archived, not accepted or called
+impossible. The earlier category timeout was confounded by missing explicit
+preservation arguments. Independent review confirms this checkpoint's guard
+fidelity and noncircularity. No Rocq/MM0/full-repository CI rerun is claimed.
+
+Exact commands, all20 individual attempts and final-source evidence:
+[contextual quotient ledger](../../docs/direct-r-handoff/verification/combinatory-contextual-laws-2026-10-25/COMMANDS.md).
+
+## Previous checkpoint: contextual displayed interpretation
+
+Four additive safe Cubical modules, 646 lines:
+
+- DisplayedImages (80): truncated relational images, identity/composition
+  and congruence laws, preservation of totality/functionality, and
+  contractibility of their total fibres.
+- ContextualGraphInterpretation (310): an independent contextual source with
+  generated dependent contexts, general substitutions, pairing/projections,
+  universes and decoding. Source paths are U-sub and set truncation.
+  A structural mutual interpreter derives native pairing/decoding guards;
+  type graphs have proved totality/functionality and contractible fibres.
+  Exact ranked computed-type preservation is proved afterwards, and type
+  substitution preservation is refl. No target interpreter/totality premise
+  or termination override is used.
+- ContextualGraphExamples (80): eleven reflexivity equations test dependent
+  context codes and variable types, nonidentity closed substitution, decoding
+  and dependent pairing. Native substitution is actually performed.
+- NormalizedModelClassifierCodes (176): computed variable/weakening codes,
+  literal arbitrary-guard lifted-pair code laws, normal application codes,
+  and the first derived S telescope annotation guard.
+
+Fresh complete 105-module aggregate PASS13:58:06–14:04:56 UTC (410 seconds),
+exit0/zero warnings, pinned Agda2.8.0-3d04bac/Cubicalv0.9. Every live source
+matches its checked copy. All100 preceding Agda bodies,153 HEAD-original
+Agda/Rocq/MM0/Dune sources and the safe-check driver remain unchanged;
+Everything only adds four imports. Isolated fresh contextual16 and classifier20
+pass in239s and254s respectively; image03 passes in18s. All43 attempts,
+including stopped candidates and two explicitly documented wrapper recording
+failures, are retained. Missing exit/end observations are not fabricated.
+
+Final note build/validation PASS13:59:08–13:59:23 UTC. It remains30 pages,
+with introduction/future sections byte-identical, all150 preceding proof
+directives retained and four added,72Rocq/82Agda badges,181links and the full
+3-page MM0 appendix. Every page renders;13–14 visually reviewed. Actual
+source excerpts have Pygments highlighting and the complete Agda source
+manifest matches the frozen files. Provisional TeX failure and superseded
+build evidence are retained. Source words9326→9441 (wc -w).
+
+The contextual core is not the full source QIIRT. Category/comprehension,
+type/term identity/composition and El-univ/El-sub paths remain unintegrated
+there; the separate fixed-context universe quotient remains checked.
+Products/application, the complete literal S classifier, source adequacy/
+reflection, directly binder-free evaluation, whole-record judgmental beta,
+Church realization and uniform internal soundness remain open. Larger
+quotient/S candidates stopped on resource limits are not accepted proofs
+or evidence of mathematical impossibility.
+
+Exact commands, unsuccessful probes, source snapshots and final acceptance:
+[contextual integration ledger](../../docs/direct-r-handoff/verification/combinatory-contexts-2026-10-25/COMMANDS.md).
+No Rocq/MM0/full-repository CI rerun or new Rocq assumption report is claimed.
+No commit, push or index-writing command was issued by this task; concurrent
+intent-to-add entries are not a whole-index stability assertion.
+
+## Previous checkpoint: streamlined note and literal QIIRT integration
+
+Three additive safe Cubical modules, 554 lines:
+
+- NormalizedModelLiftLaw (96): exact literal fstS-id lift-as-pair and
+  product substitution, for every valid pairing guard. The actual normalized
+  target declaration and its beta witness are derived, not assumed equal
+  to the desired result.
+- NormalizedModelProductLaw (168): opened-family application typing and
+  certificate, universe guards and the exact literal decoded beta-P equation.
+  The public instance takes the ordinary domain guard and arbitrary two
+  P application certificates; all opened/result guards are derived.
+- UniverseQuotientInterpretation (290): genuine source El/univ quotient path
+  in the independent universe/decoding signature, in addition to identity
+  and truncation. hProp graphs have structural totality, functionality and
+  contractible fibres. Computed typing, decoding and path preservation are
+  derived; El-univ-coherence is refl. The native normal algebra realizes
+  the semantic laws. No interpretation-totality premise is added.
+
+All three isolated fresh checks pass, pinned Agda2.8.0-3d04bac/Cubical v0.9,
+--safe --no-default-libraries --ignore-interfaces, copied sources and isolated
+configuration/data: quotient12:25:40–12:29:07; product12:33:54–12:37:58;
+lifting12:36:48–12:40:19 UTC, each exit0/zero warnings. The34 attempts,
+including errors, prefix probes and deliberate slow stops, are retained.
+
+The complete fresh 101-module aggregate passes 12:51:43–12:58:01 UTC
+(378 seconds), exit 0/zero warnings. All live modules match the checked
+copies. The source audit preserves all 97 preceding Agda bodies, all 153
+HEAD-original Agda/Rocq/MM0/Dune sources and the safe-check driver.
+Everything adds three imports; no preceding proof body changes.
+
+The note is reduced from46 to30 pages and from15961 to9326 whitespace words.
+The entire introduction and future-work sections are byte-identical;
+all147 previous proof directives are retained and three are added.
+Final build/validation PASS12:54:54–12:55:09 UTC. Inspection passes:
+72Rocq/78Agda badges,177links, complete3-page MM0 appendix, all pages rendered.
+Final pages13/17/22/23 visually reviewed; earlier pages9/12 were reviewed
+before the last one-sentence shortening. The highlighted excerpt is extracted
+from the actual checked universe-quotient source. A first build was rejected
+for three overfull displays; the second passed and was superseded to remove
+a one-line page spill. A new PDF inspection initially expected selectable
+Rocq badge text, but those badges are vector icons; correcting that inspection
+left all count/target requirements intact. All diagnostics are archived.
+
+The semantic literal lift and P adapters are now closed. Full interpretation
+of source contexts/general substitutions and all remaining source paths,
+the literal S classifier, adequacy/reflection, directly binder-free evaluation,
+whole-record judgmental beta, Church realization and uniform internal
+soundness remain open. These operation laws are not a full QIIRT recursor.
+No original rule, preceding proof body, postulate or unsafe pragma is changed.
+No Rocq/MM0/full-repository CI rerun is claimed.
+
+Exact commands and frozen evidence:
+[integration ledger](../../docs/direct-r-handoff/verification/combinatory-integration-2026-10-25/COMMANDS.md).
+No commit, push or index-writing command was issued by this task; concurrent
+intent-to-add entries are not a whole-index stability assertion.
+
+## Previous checkpoint: identity quotient paths and literal classifiers
+
+Four additive safe Cubical modules, 496 lines:
+
+- NormalizedModelAtomTypes (103): literal K/P classifier expressions agree
+  with native types, at all contexts/ranks, including fstS-id weakening.
+  The same atoms inhabit the literal full ranked fibres by transport.
+- IdentityQuotientInterpretation (242): genuine identity paths and set
+  truncation in an independent minimal universe/decoding signature.
+  Proposition-valued type graphs have structurally constructed, contractible
+  total fibres. Native computed-type/decoding preservation and identity-path
+  coherence are proved, not assumed. Identity actions are erased and compared
+  with actual native substitution by paths. A guarded decoding test is refl.
+- NormalizedModelLiteralLifting (60): composition with literal fstS id equals
+  composition with projection, including over the substituted extension.
+  Generic arbitrary-guard pairing, guard transport and product-reindexing
+  congruences are checked; the full literal lift/product adapter remains open.
+- NormalizedModelProduct (91): literal weakening has shifted native code;
+  arbitrary two-step applications of literal weakened P determine the first
+  result classifier and the family's exact dependent type. The opened-family
+  ElApp/beta-P adapter remains open, not an exported assumed result.
+
+All four isolated fresh checks pass with pinned Agda 2.8.0-3d04bac,
+Cubical v0.9, --safe --no-default-libraries --ignore-interfaces, copied sources
+and isolated configuration/data, exit 0/zero warnings: classifiers
+11:43:57–11:48:27; quotient 11:44:37–11:48:41; lifting 11:52:57–11:58:22;
+product 11:54:09–11:57:58 UTC. All failed and deliberately interrupted
+formulations retain exact commands, snapshots, logs and numeric statuses.
+Slow elaboration is not evidence of a mathematical obstruction.
+
+Fresh complete 98-module aggregate PASS11:55:26–12:01:21 UTC (355s), exit0,
+zero warnings. Every live module matches its checked copy. All93 preceding
+Agda bodies,153 HEAD-original Agda/Rocq/MM0/Dune files and the safe-check
+driver are unchanged; Everything only adds four imports. The source audit
+passes. Final note build/validation PASS11:58:10–11:58:27;46 pages, complete
+3-page MM0 appendix,72 Rocq/75 Agda badges,192 links. All pages render;
+18–21 visually reviewed. Highlighted quotient recursion, proof links and
+the complete note Agda-source manifest pass inspection. The earlier successful
+note build is retained; its redundant point-only excerpt was removed.
+
+The small quotient excludes contexts, general substitutions, products,
+application and the El/univ equation. Full QIIRT interpretation, S classifier
+agreement, source completeness/reflection, direct binder-free normalization,
+whole-record definitional beta, Church realization and internal soundness
+remain open. No Rocq/MM0/full-repository CI rerun is claimed.
+
+Exact commands and frozen evidence:
+[quotient laws ledger](../../docs/direct-r-handoff/verification/combinatory-quotient-laws-2026-10-25/COMMANDS.md).
+No commit, push or index-writing command was issued by this task. Concurrent
+intent-to-add entries are not covered by a cached-diff stability assertion.
+
+## Previous checkpoint: exact application, semantic beta and displayed interpretation
+
+Four additive safe Cubical modules, 639 lines:
+
+- NormalizedModelApplication (66): dependent application result equals
+  substitution by the literal identity/argument pair, for arbitrary valid
+  primitive guards; exact app-guarded signature and computed-type equation.
+- NormalizedModelLifting (78): native lift equals projection-derived pairing
+  for arbitrary valid guards; product naturality with that pairing. The
+  final adapter using literal fstS id remains open.
+- NormalizedModelBeta (308): semantic application certificates derived from
+  ORIGINAL Typ; typed application-tree evaluation through actual runAp,
+  original type preservation, witness independence and beta invariance.
+  K/S equations hold for arbitrary valid certificates, without result guards.
+  P's source typing, universe guard and decoded product law are constructed
+  from a normal domain and typed family. Its exact opened-ElApp adapter is open.
+- IdentitySubstitutionInterpretation (187): structural displayed graphs,
+  proved totality/functionality and computed-type compatibility, instantiated
+  by the actual native normal model. The minimal source has universe/decoding
+  and identity-substitution POINT constructors, not quotient paths, contexts,
+  general substitutions, products or application.
+
+Final isolated fresh worker checks pass with pinned Agda 2.8.0-3d04bac,
+Cubical v0.9, --safe --no-default-libraries --ignore-interfaces, copied
+sources and isolated configuration/data, each exit 0/zero warnings:
+application 11:12:51–11:16:34 UTC; lifting 11:18:26–11:23:33;
+beta 11:06:45–11:10:49; displayed interpretation 11:05:45–11:09:30.
+
+Fresh complete 94-module aggregate PASS 11:18:57–11:24:53 UTC (356s),
+exit 0/zero warnings. Every live source matches its checked copy. All 89
+preceding Agda proof bodies, all 153 HEAD-original Agda/Rocq/MM0/Dune
+sources and the safe-check driver are unchanged. Only Everything gains
+four imports among preceding Agda files. Source-preservation checks pass.
+
+Note build/validation passes 11:18:57–11:19:14 UTC. Final PDF inspection:
+45 pages, full three-page MM0 appendix, 72 Rocq/71 Agda badges, 188 links.
+Every page renders; final pages 19/20 visually reviewed. The displayed
+totality excerpt is extracted from the accepted source with Pygments
+highlighting. The note's complete Agda source manifest matches live sources.
+
+The displayed construction closes the minimal identity-substitution recursion
+test, not the full literal QIIRT recursor. All semantic equations are paths,
+not a new whole-record judgmental beta contract. The evaluator has semantic
+normal leaves and retains the native normalizer. Dependent completeness,
+equality reflection, direct binder-free normalization, Church realization
+and internal soundness/consistency remain open. No original rule, preceding
+proof body, unsafe pragma or target-theorem hypothesis is introduced.
+
+Exact commands, all failed/interrupted/superseded attempts and frozen sources:
+[model laws ledger](../../docs/direct-r-handoff/verification/combinatory-model-laws-2026-10-25/COMMANDS.md).
+No Rocq/MM0/full-repository CI rerun is claimed. Prior and concurrent work
+is preserved; this task performs no commit, push or index write.
+
+## Previous checkpoint: saturated dependent S and logical naturality
+
+Three new safe Cubical modules, 615 lines, preserve all 86 preceding Agda
+proof bodies (Everything adds three imports):
+
+- CombinatorySLogical (345): the dependent C-application naturality square,
+  six saturated S applications and applyS-beta in the full typed fibre.
+  Arguments are only a substitution into the A/B/C/f/g/x telescope; every
+  intermediate application and final result-type guard is derived. The
+  generic proof uses arbitrary valid annotation guards, discharged canonically
+  in the public interface. No arbitrary source Ap uniqueness is assumed.
+- CombinatoryTransport (143): congruence along explicit dependent annotation
+  paths, universe-result naturality, endpoint transport and finite-spine
+  reindexing with all intermediate guards derived.
+- NormalizedModelLogical (127): universe, decoding, product and application
+  naturality, derived substituted application certificates, and computed
+  ranked-result naturality for arbitrary valid target certificates. Pi-sub
+  uses native lift; its identification with derived pairing remains open.
+
+Final isolated fresh checks pass with pinned Agda 2.8.0-3d04bac/Cubical v0.9,
+--safe --no-default-libraries --ignore-interfaces and copied isolated sources:
+transport 07:02:36–07:02:58 UTC; semantic laws 07:08:46–07:12:44;
+dependent S 07:38:25–07:38:49. Each exits 0 with zero warnings.
+Fresh complete 90-module aggregate PASS 07:38:33–07:42:30 UTC (237s),
+exit 0/zero warnings. All live sources match their checked copies; all 86
+preceding Agda bodies and 153 original Agda/Rocq/MM0/Dune sources are
+unchanged. The fresh-check driver is unchanged.
+
+Note build/validation PASS 07:38:34–07:38:51 UTC. PDF inspection passes:
+45 pages, full three-page MM0 appendix, 72 Rocq/67 Agda badges, 184 links.
+Every page renders; pages 10/11/19/20 visually reviewed. The S interface
+excerpt is extracted from the checked source with Pygments highlighting.
+
+Safe recursor diagnostics isolate failures in the tested direct/bundled
+computed-type interpretations already with identity substitution and no
+quotient paths. Fresh positive controls pass: literal context-length
+recursion and a separate minimal universe/El interpretation in the native
+model. These tests neither implement the full recursor nor prove it
+impossible. No termination override or target-theorem hypothesis is used.
+Literal source interpretation, dependent completeness/equality reflection,
+direct binder-free normalization, the stronger definitional-equality
+contract, Church realization and internal soundness/consistency remain open.
+
+Exact commands, all failed/interrupted/probe attempts and frozen sources:
+[S integration ledger](../../docs/direct-r-handoff/verification/combinatory-s-integration-2026-10-24/COMMANDS.md).
+No Rocq/MM0/full-repository CI rerun is claimed; prior and concurrent work is
+preserved. Raw logs retain their original bytes.
+
+## Previous checkpoint: logical guards and semantic coherence
+
+Four further safe Cubical modules, 734 lines, are added without changing any
+of the preceding 82 proof modules (Everything adds four imports):
+
+- CombinatoryLogical (231): canonical K/P instantiation from ordinary typed
+  inputs, every application/beta guard derived; applyK-beta is equality of
+  full typed fibres, applyP-beta is the decoded dependent-product law.
+- NormalizedModelCoherence (184): normal dependent-product injectivity,
+  including both hidden ranks; semantic Ap is a proposition, with arbitrary
+  certificate-independent output/type and original typing/beta soundness.
+- NormalizedModelComprehension (225): terminal substitution, projection,
+  guarded pairing, derived last-variable rank/type, beta/eta/uniqueness,
+  singleton/lift, fst/snd/pair naturality and arbitrary-guard pairing law.
+  Variable and singleton code tests compute by refl. Redundant expensive
+  projection/lift-as-pair adapters are omitted; existing native laws remain.
+- NormalizedModelAtoms (94): exact S/K/P typed fibres, three stored-code refl
+  tests, and substitution naturality of all three atoms and declared types.
+
+Fresh complete 87-module closure PASS 06:40:44–06:44:50 UTC, exit 0,
+zero warnings: pinned Agda 2.8.0-3d04bac/Cubical v0.9, --safe
+--no-default-libraries --ignore-interfaces, copied sources and isolated
+config/data. Source and original-rule preservation checks pass. No Rocq,
+MM0 or full-repository CI rerun is claimed. Earlier uncommitted work remains.
+
+Note build/validation PASS 06:38:48–06:39:05 UTC; 44 pages, complete
+three-page MM0 appendix, 72 Rocq/64 Agda badges and 181 links. Every page
+renders; pages 10/18/19 visually reviewed. The new certificate excerpt is
+extracted from the checked source and highlighted by Pygments.
+
+The dependent S beta endpoint remains a two-stage application naturality
+square in the abstract QIIRT. Semantic certificate uniqueness does not prove
+source uniqueness. Literal constructor/path interpretation and its safe
+mutual recursor, dependent completeness/equality reflection, direct binder-free
+normalization and the stronger definitional-equality contract remain open.
+The cited CPP paper's Section 3.7 uses a termination override for its generic
+recursor; none is adopted here. No Church realization or uniform internal
+soundness/consistency theorem is claimed.
+
+Exact commands, successful/failed/interrupted attempts and source snapshots:
+[logical integration ledger](../../docs/direct-r-handoff/verification/combinatory-logical-integration-2026-10-24/COMMANDS.md).
+Raw logs retain their original bytes; authored whitespace is checked separately.
+
+## Previous checkpoint: natural-model integration components
+
+Four new safe Cubical modules (963 lines) establish:
+
+- NativeCombinators: exact annotated dependent S/K/P terms and types,
+  all-index original typing/sorting, normality, saturated forward beta laws,
+  substitution invariance and seven native S telescope typing certificates.
+- NormalizedContextAdequacy: injective IR context decoding, decidable equality,
+  sethood and exact normal-context correspondence; arbitrary well-formed
+  telescope normalization preserving and reflecting original Typ at unchanged
+  subjects/types, with isomorphic normal fibres and a dependent refl test.
+- CombinatoryApplication: canonical reindexed Ap certificates, derived
+  output-type guards, application naturality and identity/composition paths.
+- NormalizedNaturalModel: common categorical substitution direction, computed
+  rank-and-type fibres and their isomorphism with NfAt, internal constructive
+  well-formedness recovery, type-preserving substitution, type/term action
+  laws, universe decoding and typed dependent normalizing application.
+  Three closed code-projection tests compute by refl.
+
+Fresh complete 83-module Agda check PASS 06:09:17–06:12:54 UTC, exit 0,
+zero warnings, pinned Agda 2.8.0-3d04bac / Cubical v0.9. Copied sources,
+isolated config/data, --safe --no-default-libraries --ignore-interfaces.
+Every live module occurs in the checked closure and matches its copied
+source. All 153 preceding proof/configuration sources (78 Agda excluding
+Everything, 73 Rocq, Dune/MM0) and the safe-check driver match HEAD 0b1bba84.
+Everything adds only four imports. No Rocq/MM0/full-CI rerun is claimed.
+
+Final PDF build/validation PASS 06:10:49–06:11:05 UTC: 43 pages,
+three-page MM0 appendix, 72 Rocq / 60 Agda proof badges, 177 links.
+All pages render; final pages 3/17/18 visually reviewed, and unchanged
+layout pages 10/43 reviewed in the preceding build. Source excerpts are
+extracted from the checked modules with Pygments highlighting.
+
+The literal QIIRT interpretation, arbitrary Ap-certificate coherence,
+remaining logical beta guards, source completeness, direct dependent
+binder-free evaluation and the stronger whole-record definitional equality
+contract remain open. This is not a Church realization or an internal
+all-budget soundness/consistency theorem. SCanonical's annotation guards
+were already proved; no duplicate construction is claimed. The underlying
+substitution associativity theorem remains available without a redundant
+adapter re-export. No original rule, annotation, eta or cumulativity change
+is introduced, and no code-economy or new runtime bound is claimed.
+
+Exact commands, all 43 worker attempts (including interruptions, prefix probes
+and driver failures), snapshots and hashes:
+[integration ledger](../../docs/direct-r-handoff/verification/combinatory-natural-integration-2026-10-24/COMMANDS.md).
+Raw command/compiler logs remain byte-exact, including their whitespace;
+authored source/prose whitespace checks pass separately.
+
+## Previous documentation update: second-paper programme
 
 The introduction and [second-paper plan](SECOND-PAPER-PLAN.md) state six
 research goals and staged acceptance criteria. No formal development was
@@ -14,7 +1306,7 @@ All pages rendered; introduction pages 1–3 and appendix page 42 visually
 reviewed. All six goals and the development order are present.
 Exact evidence: [planning ledger](../../docs/direct-r-handoff/verification/combinatory-paper-plan-2026-10-24/COMMANDS.md).
 
-## Current checkpoint: dependent normal algebra and raw original checking
+## Previous checkpoint: dependent normal algebra and raw original checking
 
 Seven new safe Cubical modules (1,523 lines) extend the normal-first
 presentation to original dependent types and inhabitants, normalized
@@ -1862,3 +3154,15 @@ auxiliary product-exposure/type-family catalogue in the proposed telescope
 grammar, before claiming four-family completeness. The independent strong
 equational presentation remains a separate question. Next exact verification
 command is the fresh audit script above.
+
+Live513 additionally proves complete proof-free Church encoder construction cost in the explicit word-operation model, and a uniform whole-redex budget for each fixed typed evaluator on actual normal Church tree quotations. Incremental513 passed8.705s. Greedy runtime and the concrete lower-bound transfer remain separate; latest fresh acceptance is502.
+
+Live536: finite Church rule quotation/elimination now instantiated for all seven literal Image rules. The independently specified fixed-evaluator interface has a checked decision/work/elementary transfer and faithful output encoding. Its external machine/hardness premises are explicit. Deriving the interface from PTSNormal operations still requires the compiled-input admissibility/native Readout bridge. Full Eq/QIIRT Church realization and goals1–2 remain open. Incremental536 passed9.583s; fresh5360GQhxT is running, not yet accepted.
+
+Fresh5360GQhxT passed814s with all536 live/copied hashes matching before edits; evidence archived. Candidate539 adds three isolated checked helpers but aggregate run.5cEwol hit the3GiB heap limit in CatalogueGraph after21.509s; repair pending, no539 acceptance claim. Root pure fixed-head Shape/native agreement133/135 checked in scratch; full original quotation and native source fold remain open.
+
+Live556 incremental: complete finite67-schema Church Eq proof quotation/elimination and pure fixed head reconstruction, plus generic singleton relation paths. NativeChurchLiteralEquality passed11.009s; aggregate9.781s.539 CatalogueGraph checked separately16.369s before cached aggregate8.277s; earlier aggregate heap failures retained, no memory-fix or fresh539/556 claim. Latest fresh536814s. Full source fold, semantic Church handler/QIIRT correspondence, original Typ quotation and normalizer admissibility transfer remain open.
+
+Live566: actual native indexed equality setoid and constructor methods now instantiated, including higher-level self-handler replay and literal-Eq realization into the selected relation. Incremental realization157.760s and aggregate9.164s passed without warnings. Latest fresh536814s. Source/Church carrier correspondence, original Typ quotation and full normalizer admissibility remain open. Tuple/decoder scratch milestones are body diagnostics, not whole-recursion acceptance.
+
+27 October 2026: incremental571 passes (native inputs2.508s, readout assembly3.948s, aggregate8.517s), exact evidence under docs/direct-r-handoff/verification/combinatory-goals12-2026-10-26/install571. Full source fold, concrete Readout and goals1/2 remain open. Fresh acceptance remains536.

@@ -1,0 +1,30 @@
+-- Every ORIGINAL well-formed context has actual supported declaration trees.
+-- This is proved after source typing coverage, by an independent context induction.
+import "MM0RepresentedOriginalCoverage.mm1";
+do ((register-eqd 'rtContextRepresentation) 'rtContextRepresentationeqd);
+do ((register-eqd 'ptsWellFormed) 'ptsWellFormedeqd);
+theorem rtContextRepresentationTypedExtend (G D a: nat):
+ $ rtContextRepresentation G -> ptsOriginalTyped G D (ptsU a) -> rtContextRepresentation (D : G) $ =
+ '(exp @ sylc rtContextRepresentationExtend anl
+   (syl anl @ mpd anl @ syl rtOriginalRepresented anr));
+theorem rtContextRepresentationSortedExtend (G D: nat) {.a: nat}:
+ $ rtContextRepresentation G -> ptsOriginalSorted G D -> rtContextRepresentation (D : G) $ =
+ '(!! eexd a rtContextRepresentationTypedExtend);
+pub theorem rtOriginalWellFormedRepresented (G: nat) {.x .D .H: nat}:
+ $ ptsWellFormed G -> rtContextRepresentation G $ =
+ (induct '(!! listind x D H) 'G '(a1i rtContextRepresentationEmpty)
+  '(exp @ sylc rtContextRepresentationSortedExtend
+    (mpd (syl (sylbi ptsWellFormedCons anr) anr) anl)
+    (syl (sylbi ptsWellFormedCons anl) anr)));
+theorem rtContextRepresentationWellFormedBody (G H: nat):
+ $ rtContextBody G H -> ptsWellFormed G $ =
+ '(mpbid (ptsWellFormedeqd anr) (syl rtCoherentContextWellFormed anl));
+pub theorem rtContextRepresentationWellFormed (G: nat) {.H: nat}:
+ $ rtContextRepresentation G -> ptsWellFormed G $ =
+ '(!! eex H rtContextRepresentationWellFormedBody);
+pub theorem rtRepresentedContextIffOriginal (G: nat):
+ $ rtContextRepresentation G <-> ptsWellFormed G $ =
+ '(ibii rtContextRepresentationWellFormed rtOriginalWellFormedRepresented);
+pub theorem rtWellFormedOriginalRepresented (G M A: nat):
+ $ ptsWellFormed G -> ptsOriginalTyped G M A -> rtTypedRepresentation G M A $ =
+ '(exp @ mpd (syl rtOriginalWellFormedRepresented anl) (syl rtOriginalRepresented anr));

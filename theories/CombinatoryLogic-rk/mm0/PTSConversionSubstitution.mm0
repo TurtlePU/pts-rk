@@ -1,0 +1,49 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSReductionSubstitution.mm0";
+
+def ptsEqualitySubAt (n M N m k X U V: nat): wff =
+ $ (((n = suc m /\ ptsScoped m X) /\ k <= m) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) -> ptsEquivalentAt m U V $;
+
+def ptsEqualitySub (n M N .m .k .X .U .V: nat): wff =
+ $ A. m A. k A. X A. U A. V ptsEqualitySubAt n M N m k X U V $;
+
+theorem ptsEqualitySubReflexive (n M: nat):
+ $ ptsScoped n M -> ptsEqualitySub n M M $;
+
+theorem ptsEqualitySubReduction (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsEqualitySub n M N $;
+
+theorem ptsEqualitySubSymmetric (n M N: nat):
+ $ ptsEqualitySub n M N -> ptsEqualitySub n N M $;
+
+def ptsEqualitySubTransFrame (n M K N m k X U V: nat): wff =
+ $ (ptsScoped n K /\ (ptsEqualitySub n M K /\ ptsEqualitySub n K N)) /\
+   (((n = suc m /\ ptsScoped m X) /\ k <= m) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) $;
+
+theorem ptsEqualitySubTransitive (n M K N: nat):
+ $ ptsScoped n K -> ptsEqualitySub n M K -> ptsEqualitySub n K N -> ptsEqualitySub n M N $;
+
+def ptsConversionSubData (j n M N: nat): wff =
+ $ ptsConversionScoped n M N /\
+   ((j = ptsRedRecord n M N /\ ptsReduces M N) \/
+    (j = ptsEqRecord n M N /\ ptsEqualitySub n M N)) $;
+
+def ptsConversionSubCodes (.j: nat): set =
+ $ {j | ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+
+theorem ptsConversionSubAccepted (j: nat):
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $;
+
+theorem ptsScopedReductionSubErasure (n M N: nat):
+ $ ptsReducesAt n M N -> ptsReduces M N $;
+
+theorem ptsScopedEqualitySub (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsEqualitySub n M N $;
+
+theorem ptsScopedConversionPreservedBySubstitution (n k X M N U V: nat):
+ $ ptsEquivalentAt (suc n) M N -> ptsScoped n X -> k <= n ->
+   ptsSubstituted k X M U -> ptsSubstituted k X N V -> ptsEquivalentAt n U V $;

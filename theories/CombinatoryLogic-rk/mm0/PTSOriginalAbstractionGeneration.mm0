@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalContextConversion.mm0";
+
+def ptsLamGeneratedBody (G D t A B: nat): wff =
+ $ ptsOriginalSorted G D /\ (ptsOriginalTyped (D : G) t B /\ ptsEquivalentAt (len G) (ptsPi D B) A) $;
+
+def ptsLamGenerated (G D t A .B: nat): wff = $ E. B ptsLamGeneratedBody G D t A B $;
+
+theorem ptsOriginalAbstractionGenerated (G D t B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B -> ptsLamGenerated G D t (ptsPi D B) $;
+
+theorem ptsLamGeneratedConversion (G D t A T: nat):
+ $ ptsLamGenerated G D t T -> ptsEquivalentAt (len G) T A -> ptsLamGenerated G D t A $;
+
+def ptsLamGeneration (G M A: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) -> ptsLamGenerated G (ptsFirst M) (ptsSecond M) A $;
+
+def ptsLamGenerationCodes (.j: nat): set =
+ $ {j | ptsLamGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalAbstractionGenerationInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsLamGeneration G M A $;
+
+theorem ptsOriginalAbstractionGeneration (G D t A: nat):
+ $ ptsOriginalTyped G (ptsLam D t) A -> ptsLamGenerated G D t A $;

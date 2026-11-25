@@ -1,0 +1,49 @@
+-- Independent compiled declaration contexts. Each actual finite prefix has
+-- code/rank witnesses, a forward subject path and a scoped classifier guard.
+-- No Hilbert or original typing judgment occurs in the validity predicate.
+import "MM0ApplicativeTypeRepresentation.mm1";
+@_ def mm0ACContextDeclarations (.j: nat): set =
+ $ {j | mm0ACTypeRepresented (snd j) (fst j)} $;
+@_ def mm0ACContext (G: nat): wff = $ proofTrace mm0ACContextDeclarations G $;
+theorem acContextDeclaration (G A: nat) {.j: nat}:
+ $ (A, G) e. mm0ACContextDeclarations <-> mm0ACTypeRepresented G A $ =
+ '(bitr (!! elabe j @ mm0ACTypeRepresentedeqd sndeq fsteq) @ mm0ACTypeRepresentedeq sndpr fstpr);
+pub theorem mm0ACContextEmpty: $ mm0ACContext 0 $ = 'proofTrace0;
+pub theorem mm0ACContextCons (G A: nat):
+ $ mm0ACContext (A : G) <-> (mm0ACTypeRepresented G A /\ mm0ACContext G) $ =
+ '(bitr proofTraceS @ aneq1i acContextDeclaration);
+pub theorem mm0ACContextExtend (G A: nat):
+ $ mm0ACContext G -> mm0ACTypeRepresented G A -> mm0ACContext (A : G) $ =
+ '(exp @ sylibr mm0ACContextCons @ iand anr anl);
+pub theorem mm0ACContextExtendCode (G A a c: nat):
+ $ mm0ACContext G -> mm0ACTypeRepresentation G A a c -> mm0ACContext (A : G) $ =
+ '(syl5 (syl mm0ACTypeRepresentationRank mm0ACTypeRepresentationWitness) mm0ACContextExtend);
+@_ def mm0ACContextFormation (G: nat): wff =
+ $ mm0ACContext G -> mm0ContextFormed 1 G $;
+theorem acContextFormationExtend (G A: nat):
+ $ mm0ACContextFormation G -> mm0ACContextFormation (A : G) $ =
+ '(exp @ sylc mm0ContextFormedExtend
+    (mpd (syl (sylbi mm0ACContextCons anr) anr) anl)
+    (sylc mm0ACRepresentedSorted
+      (mpd (syl (sylbi mm0ACContextCons anr) anr) anl)
+      (syl (sylbi mm0ACContextCons anl) anr)));
+pub theorem mm0ACContextHilbert (G: nat) {.g .A .H: nat}:
+ $ mm0ACContextFormation G $ =
+ (induct '(!! listind g A H) 'G '(a1i mm0ContextFormedEmpty) 'acContextFormationExtend);
+pub theorem mm0ACContextParent (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ACContext G $ = '(sylbi mm0ACContextCons anr);
+pub theorem mm0ACContextDeclarationCode (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ACTypeRepresented G A $ = '(sylbi mm0ACContextCons anl);
+pub theorem mm0ACContextDeclarationSorted (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ContextSorted 1 G A $ =
+ '(sylc mm0ACRepresentedSorted (syl mm0ACContextHilbert mm0ACContextParent) mm0ACContextDeclarationCode);
+theorem acRepresentedWeakSorted (G A Z B: nat) {.z: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresented G A ->
+   mm0ContextSorted 1 G Z -> ptsLifted 0 A B -> mm0ACTypeRepresented (Z : G) B $ =
+ '(exp @ !! eexd z @ imp mm0ACTypeRepresentedWeakens);
+pub theorem mm0ACContextWeakensType (G Z A B: nat):
+ $ mm0ACContext (Z : G) -> mm0ACTypeRepresented G A ->
+   ptsLifted 0 A B -> mm0ACTypeRepresented (Z : G) B $ =
+ '(exp @ mpd (syl mm0ACContextDeclarationSorted anl) @
+   sylc acRepresentedWeakSorted
+    (syl mm0ACContextHilbert @ syl mm0ACContextParent anl) anr);

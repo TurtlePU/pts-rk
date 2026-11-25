@@ -1,0 +1,35 @@
+-- Literal closed proofs transport into every actually formed H+ context.
+-- No arbitrary-context catalogue axiom or Original completeness is assumed.
+import "PTSLiftOutsideScope.mm1";
+@_ def mm0ContextClosedAt (c G M A: nat): wff =
+ $ mm0Hilbert c M A -> mm0ContextFormed c G -> mm0Contextual c G M A $;
+theorem contextClosedExtendRank (c G M A D a: nat):
+ $ mm0ContextClosedAt c G M A -> mm0Contextual c G D (ptsU a) ->
+   mm0ContextFormed c G -> mm0Hilbert c M A -> mm0Contextual c (D : G) M A $ =
+ '(exp @ exp @ exp @
+   mpd (syl ptsClosedLiftIdentity @ syl mm0HilbertClassifierScoped anr) @
+   mpd (syl ptsClosedLiftIdentity @ syl mm0HilbertSubjectScoped anr) @
+   sylc mm0ContextWeakConstructor
+    (mpd anlr @ mpd anr @ syl anll anl)
+    (syl anlr anl));
+theorem contextClosedExtendSorted (c G M A D: nat) {.a: nat}:
+ $ mm0ContextClosedAt c G M A -> mm0ContextSorted c G D ->
+   mm0ContextFormed c G -> mm0Hilbert c M A -> mm0Contextual c (D : G) M A $ =
+ '(!! eexd a contextClosedExtendRank);
+theorem contextClosedExtend (c G M A D: nat):
+ $ mm0ContextClosedAt c G M A -> mm0ContextClosedAt c (D : G) M A $ =
+ '(exp @ exp @ mpd anlr @
+   mpd (syl (sylbi mm0ContextFormedCons anr) anr) @
+   sylc contextClosedExtendSorted anll (syl (sylbi mm0ContextFormedCons anl) anr));
+pub theorem mm0ContextualClosedTransport (c G M A: nat) {.x .D .H: nat}:
+ $ mm0ContextClosedAt c G M A $ =
+ (induct '(!! listind x D H) 'G '(a1d mm0LiteralToContextual) 'contextClosedExtend);
+pub theorem mm0ContextualUniverseInContext (c G i: nat):
+ $ mm0ContextFormed c G -> mm0Contextual c G (ptsU i) (ptsU 0) $ =
+ '(mm0ContextualClosedTransport mm0HUniverseConstructor);
+pub theorem mm0ContextualSchemeInContext (c G M A: nat):
+ $ mm0Catalogue c M A -> mm0ContextFormed c G -> mm0Contextual c G M A $ =
+ '(syl mm0ContextualClosedTransport mm0HSchemeConstructor);
+pub theorem mm0ContextualLeafAtDerivation (c G N B M A: nat):
+ $ mm0Contextual c G N B -> mm0Hilbert c M A -> mm0Contextual c G M A $ =
+ '(exp @ mpd (syl mm0ContextualFormation anl) @ syl mm0ContextualClosedTransport anr);

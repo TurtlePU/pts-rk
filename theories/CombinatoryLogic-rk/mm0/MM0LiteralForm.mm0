@@ -1,0 +1,89 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0LiteralTelescopes.mm0";
+
+def mm0Field5 (j: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (ptsTail (ptsTail j))))) $;
+
+def mm0FormRecord (e L D E M T: nat): nat = $ e : L : D : E : M : T : 0 $;
+
+theorem mm0FormField0 (e L D E M T: nat):
+ $ ptsHead (mm0FormRecord e L D E M T) = e $;
+
+theorem mm0FormField1 (e L D E M T: nat):
+ $ ptsFirst (mm0FormRecord e L D E M T) = L $;
+
+theorem mm0FormField2 (e L D E M T: nat):
+ $ ptsSecond (mm0FormRecord e L D E M T) = D $;
+
+theorem mm0FormField3 (e L D E M T: nat):
+ $ ptsField3 (mm0FormRecord e L D E M T) = E $;
+
+theorem mm0FormField4 (e L D E M T: nat):
+ $ ptsField4 (mm0FormRecord e L D E M T) = M $;
+
+theorem mm0FormField5 (e L D E M T: nat):
+ $ mm0Field5 (mm0FormRecord e L D E M T) = T $;
+
+def mm0FormEmpty (e L D E M T: nat): wff =
+ $ e = 0 /\ (L = 0 /\ (M = D /\ T = E)) $;
+
+def mm0FormPiBody (L D E M T l b: nat): wff =
+ $ max (suc (mm0TelRank L)) b = ptsFirst T /\
+   mm0FormRecord 0 (ptsTail L) D E (ptsSecond M) (ptsU b) IN l $;
+
+def mm0FormPiPremises (L D E M T l .b: nat): wff =
+ $ E. b mm0FormPiBody L D E M T l b $;
+
+def mm0FormPiCase (e L D E M T l: nat): wff =
+ $ e = 0 /\ (L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (M = ptsPi (mm0TelType L) (ptsSecond M) /\
+   (T = ptsU (ptsFirst T) /\ mm0FormPiPremises L D E M T l))) $;
+
+def mm0FormLamCase (e L D E M T l: nat): wff =
+ $ e = suc (e - 1) /\ (L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (M = ptsLam (mm0TelType L) (ptsSecond M) /\
+   (T = ptsPi (mm0TelType L) (ptsSecond T) /\
+    mm0FormRecord (e - 1) (ptsTail L) D E (ptsSecond M) (ptsSecond T) IN l))) $;
+
+def mm0FormRule (e L D E M T l: nat): wff =
+ $ mm0FormEmpty e L D E M T \/ (mm0FormPiCase e L D E M T l \/ mm0FormLamCase e L D E M T l) $;
+
+def mm0FormSteps (.p: nat): set =
+ $ {p | mm0FormRule (ptsHead (fst p)) (ptsFirst (fst p)) (ptsSecond (fst p))
+   (ptsField3 (fst p)) (ptsField4 (fst p)) (mm0Field5 (fst p)) (snd p)} $;
+
+def mm0Form (e L D E M T: nat): wff =
+ $ proofDerivable mm0FormSteps (mm0FormRecord e L D E M T) $;
+
+theorem mm0FormF0 (D E l: nat): $ mm0FormRule 0 0 D E D E l $;
+
+theorem mm0FormFP (a b c A D E M L l: nat):
+ $ mm0FormRecord 0 L D E M (ptsU b) IN l -> max (suc a) b = c ->
+   mm0FormRule 0 (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) l $;
+
+theorem mm0FormFL (e a A D E M T L l: nat):
+ $ mm0FormRecord e L D E M T IN l ->
+   mm0FormRule (suc e) (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) l $;
+
+theorem mm0FormStep (e L D E M T l: nat):
+ $ (mm0FormRecord e L D E M T, l) e. mm0FormSteps <-> mm0FormRule e L D E M T l $;
+
+theorem mm0FormExtend (e L D E M T l: nat):
+ $ mm0FormRule e L D E M T l -> proofTrace mm0FormSteps l ->
+   proofTrace mm0FormSteps (mm0FormRecord e L D E M T : l) $;
+
+theorem mm0FormAccept (e L D E M T l: nat):
+ $ proofTrace mm0FormSteps l -> mm0FormRecord e L D E M T IN l -> mm0Form e L D E M T $;
+
+theorem mm0FormEmptyConstructor (D E: nat): $ mm0Form 0 0 D E D E $;
+
+theorem mm0FormPiConstructor (a b c A D E M L: nat):
+ $ mm0Form 0 L D E M (ptsU b) -> max (suc a) b = c ->
+   mm0Form 0 (mm0TelCons A a L) D E (ptsPi A M) (ptsU c) $;
+
+theorem mm0FormLamConstructor (e a A D E M T L: nat):
+ $ mm0Form e L D E M T ->
+   mm0Form (suc e) (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) $;
+
+theorem mm0FormLastRule (e L D E M T: nat) {l: nat}:
+ $ mm0Form e L D E M T <-> E. l (proofTrace mm0FormSteps l /\ mm0FormRule e L D E M T l) $;

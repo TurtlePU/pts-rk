@@ -1,0 +1,78 @@
+-- Actual four-premise construction of independent applicative certificates.
+-- Different child traces are combined by proved positive rule monotonicity.
+import "MM0ApplicativeReflection.mm1";
+theorem acRuleMonotone (G r l t: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ lmems l C_ lmems t -> mm0ACRule G r l -> mm0ACRule G r t $ =
+ '(orim2d @ orim2d @ orim2d @
+   !! eximd a @ !! eximd b @ !! eximd d @ !! eximd e @ !! eximd f @ !! eximd x @ !! eximd E1 @
+   anim2d @ animd ssel @ animd ssel @ animd ssel @ anim1d ssel);
+theorem acStepAppend (j l t: nat):
+ $ (j, l) e. mm0ACSteps -> (j, l ++ t) e. mm0ACSteps $ =
+ '(sylibr acRawStep @ syl (acRuleMonotone pathAppendSubset) @ bi1i acRawStep);
+theorem acTraceAppendStep (a l t: nat):
+ $ (proofTrace mm0ACSteps l -> proofTrace mm0ACSteps t -> proofTrace mm0ACSteps (l ++ t)) ->
+   proofTrace mm0ACSteps (a : l) -> proofTrace mm0ACSteps t ->
+   proofTrace mm0ACSteps ((a : l) ++ t) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl acStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem mm0ACTraceAppend (l t: nat) {.z .a .b: nat}:
+ $ proofTrace mm0ACSteps l -> proofTrace mm0ACSteps t -> proofTrace mm0ACSteps (l ++ t) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'acTraceAppendStep);
+@_ def mm0ACFourTraces (G a b d e f x E1 ld le lf lx: nat): wff =
+ $ (proofTrace mm0ACSteps ld /\ (G, d) IN ld) /\
+   ((proofTrace mm0ACSteps le /\ (G, e) IN le) /\
+   ((proofTrace mm0ACSteps lf /\ (G, f) IN lf) /\
+   ((proofTrace mm0ACSteps lx /\ (G, x) IN lx) /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1)))) $;
+theorem acFourDTrace (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> proofTrace mm0ACSteps ld $ =
+ '(syl anl anl);
+theorem acFourDMember (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> (G, d) IN ld $ =
+ '(syl anr anl);
+theorem acFourETrace (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> proofTrace mm0ACSteps le $ =
+ '(syl anl (syl anl anr));
+theorem acFourEMember (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> (G, e) IN le $ =
+ '(syl anr (syl anl anr));
+theorem acFourFTrace (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> proofTrace mm0ACSteps lf $ =
+ '(syl anl (syl (syl anl anr) anr));
+theorem acFourFMember (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> (G, f) IN lf $ =
+ '(syl anr (syl (syl anl anr) anr));
+theorem acFourXTrace (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> proofTrace mm0ACSteps lx $ =
+ '(syl anl (syl (syl (syl anl anr) anr) anr));
+theorem acFourXMember (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> (G, x) IN lx $ =
+ '(syl anr (syl (syl (syl anl anr) anr) anr));
+theorem acFourPrefix (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> proofTrace mm0ACSteps (ld ++ (le ++ (lf ++ lx))) $ =
+ '(sylc mm0ACTraceAppend acFourDTrace @
+   sylc mm0ACTraceAppend acFourETrace (sylc mm0ACTraceAppend acFourFTrace acFourXTrace));
+theorem acFourBody (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx ->
+   mm0ACApplicationBody G (mm0ACApplication a b d e f x) (ld ++ (le ++ (lf ++ lx))) a b d e f x E1 $ =
+ '(iand (a1i eqid) @
+   iand (syl pathMemberAppend acFourDMember) @
+   iand (syl pathMemberAppendRight @ syl pathMemberAppend acFourEMember) @
+   iand (syl pathMemberAppendRight @ syl pathMemberAppendRight @ syl pathMemberAppend acFourFMember) @
+   iand (syl pathMemberAppendRight @ syl pathMemberAppendRight @ syl pathMemberAppendRight acFourXMember) @
+   iand (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr));
+theorem acFourConstructed (G a b d e f x E1 ld le lf lx: nat):
+ $ mm0ACFourTraces G a b d e f x E1 ld le lf lx -> mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(sylc mm0ACApplicationInTrace acFourPrefix acFourBody);
+pub theorem mm0ACApplicationConstructor (G a b d e f x E1: nat) {.ld .le .lf .lx: nat}:
+ $ mm0ACFormed G d -> mm0ACFormed G e -> mm0ACFormed G f -> mm0ACFormed G x ->
+   mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b ->
+   ptsLifted 0 (mm0ACSubject e) E1 -> mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(!! eex ld @ !! eexd le @ exp @ !! eexd lf @ exp @ !! eexd lx @ exp @ exp @ exp @
+   syl acFourConstructed @ iand (syl anll @ syl anl @ syl anl anl) @
+   iand (syl anlr @ syl anl @ syl anl anl) @
+   iand (syl anlr @ syl anl anl) @ iand (syl anlr anl) @ iand anlr anr);

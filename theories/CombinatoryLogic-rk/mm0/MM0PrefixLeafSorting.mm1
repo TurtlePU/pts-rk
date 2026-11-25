@@ -1,0 +1,75 @@
+-- Strong finite prefix closure: the sorting witness is an actual U/AX leaf.
+-- No arbitrary Hilbert derivation is traversed to obtain that leaf.
+-- The input prefix/form certificates are arbitrary accepted derivations.
+import "MM0FinitePrefixShapes.mm1";
+do ((register-eqd 'mm0Prefix) 'mm0Prefixeqd);
+do ((register-eqd 'mm0Form) 'mm0Formeqd);
+do ((register-eqd 'mm0Ax) 'mm0Axeqd);
+do ((register-eqd 'mm0HUniverse) 'mm0HUniverseeqd);
+@_ def mm0LeafTyped (M T: nat): wff = $ mm0HUniverse M T \/ mm0Ax M T $;
+pub theorem mm0LeafUniverse (i: nat): $ mm0LeafTyped (ptsU i) (ptsU 0) $ =
+ '(orl @ iani (eqcom @ ptsUeq ptsFirstU) eqid);
+pub theorem mm0LeafAxiom (M T: nat): $ mm0Ax M T -> mm0LeafTyped M T $ = 'orr;
+@_ def mm0LeafSortedTelAt (L d M T: nat): wff =
+ $ mm0Form 0 L (ptsU d) (ptsU 0) M T -> mm0LeafTyped M T $;
+@_ def mm0LeafSortedTel (L .d .M .T: nat): wff =
+ $ A. d A. M A. T mm0LeafSortedTelAt L d M T $;
+theorem leafSortedTelFor (L d M T: nat) {.q .X .Y: nat}:
+ $ mm0LeafSortedTel L -> mm0LeafSortedTelAt L d M T $ =
+ '(syl (!! eale Y @ mm0LeafSortedTelAteqd eqidd eqidd eqidd id) @
+   syl (!! eale X @ !! aleqd Y @ mm0LeafSortedTelAteqd eqidd eqidd id eqidd) @
+   !! eale q @ !! aleqd X @ !! aleqd Y @ mm0LeafSortedTelAteqd eqidd id eqidd eqidd);
+theorem leafSortedTelNil {.d .M .T: nat}: $ mm0LeafSortedTel 0 $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @
+   mpbird (mm0LeafTypedeqd (syl anrl mm0FormNilInverse) (syl anrr mm0FormNilInverse))
+     (a1i mm0LeafUniverse));
+theorem leafSortedTelP1 (a: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0T1 a) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom mm0AxSortP1);
+theorem leafSortedTelP2 (a b: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TP a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom mm0AxSortP2);
+theorem leafSortedTelP3 (a b: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TPX a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom mm0AxSortP3);
+theorem leafSortedTelI (a: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TI a) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom mm0AxSortI);
+theorem leafSortedTelK2 (a b: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortK2p (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))));
+theorem leafSortedTelK3 (a b: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 (mm0TelCons (ptsV 1) a 0))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortK3 (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))));
+theorem leafSortedTelK4 (a b: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TK a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom mm0AxSortK4);
+theorem leafSortedTelS3 (a b c: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) 0))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))));
+theorem leafSortedTelS4 (a b c: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) 0)))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))));
+theorem leafSortedTelS5 (a b c: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) 0))))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))))));
+theorem leafSortedTelS6 (a b c: nat) {.d .M .T: nat}: $ mm0LeafSortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0LeafAxiom (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))))));
+@_ def mm0LeafSortedPrefixesAt (L k R: nat): wff =
+ $ mm0Prefix k L R -> mm0LeafSortedTel R $;
+@_ def mm0LeafSortedPrefixes (L .k .R: nat): wff =
+ $ A. k A. R mm0LeafSortedPrefixesAt L k R $;
+theorem leafSortedPrefixesFor (L k R: nat) {.j .S: nat}:
+ $ mm0LeafSortedPrefixes L -> mm0LeafSortedPrefixesAt L k R $ =
+ '(syl (!! eale S @ mm0LeafSortedPrefixesAteqd eqidd eqidd id) @
+   !! eale j @ !! aleqd S @ mm0LeafSortedPrefixesAteqd eqidd id eqidd);
+pub theorem mm0LeafSortedPrefixesP1 (a: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0T1 a) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes1 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1))));
+pub theorem mm0LeafSortedPrefixesP2 (a b: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0TP a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes2 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP2)))));
+pub theorem mm0LeafSortedPrefixesP3 (a b: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0TPX a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes3 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP2)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP3))))));
+pub theorem mm0LeafSortedPrefixesI (a: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0TI a) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes2 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelI)))));
+pub theorem mm0LeafSortedPrefixesK (a b: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0TK a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes4 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelK2)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelK3)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelK4)))))));
+pub theorem mm0LeafSortedPrefixesS (a b c: nat) {.k .R: nat}: $ mm0LeafSortedPrefixes (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes6 (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelNil)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP1)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelP2)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelS3)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelS4)) (eori (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelS5)) (mpbird (mm0LeafSortedTeleqd id) (a1i leafSortedTelS6)))))))));
+pub theorem mm0LeafSortedPrefixesRestrict (L k R: nat) {.j .S: nat}:
+ $ mm0LeafSortedPrefixes L -> mm0Prefix k L R -> mm0LeafSortedPrefixes R $ =
+ '(exp @ !! iald j @ !! iald S @ exp @
+   mpd (sylc mm0PrefixComposition anlr anr) (syl leafSortedPrefixesFor anll));
+pub theorem mm0LeafSortedPrefixForm (L k R d M T: nat):
+ $ mm0LeafSortedPrefixes L -> mm0Prefix k L R ->
+   mm0Form 0 R (ptsU d) (ptsU 0) M T -> mm0LeafTyped M T $ =
+ '(syl6 leafSortedTelFor leafSortedPrefixesFor);

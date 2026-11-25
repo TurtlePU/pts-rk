@@ -1,0 +1,29 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0PrefixLeafSorting.mm0";
+
+def mm0LeafSorted (T .r: nat): wff = $ E. r mm0LeafTyped T (ptsU r) $;
+
+theorem mm0FormClassifierLeafSorted (L e D d M T: nat):
+ $ mm0LeafSortedPrefixes L -> mm0Form e L D (ptsU d) M T -> mm0LeafSorted T $;
+
+theorem mm0ReferenceAxiomLeafSorted (M T: nat):
+ $ mm0Ax M T -> mm0LeafSorted T $;
+
+def mm0ClassifierUniverseBody (T r i: nat): wff = $ T = ptsU i /\ r = 0 $;
+
+def mm0ClassifierUniverse (T r .i: nat): wff = $ E. i mm0ClassifierUniverseBody T r i $;
+
+def mm0ClassifierLeaf (T r: nat): wff =
+ $ mm0ClassifierUniverse T r \/ mm0Ax T (ptsU r) $;
+
+def mm0ClassifierLeaves (T .r: nat): wff = $ E. r mm0ClassifierLeaf T r $;
+
+theorem mm0LeafTypedClassifier (T r: nat):
+ $ mm0LeafTyped T (ptsU r) -> mm0ClassifierLeaf T r $;
+
+theorem mm0ReferenceAxiomLeaf (M T: nat):
+ $ mm0Ax M T -> mm0ClassifierLeaves T $;
+
+theorem mm0CompactAxiomReferenceLeaf (M T: nat):
+ $ mm0CompactAx M T -> mm0ClassifierLeaves T $;

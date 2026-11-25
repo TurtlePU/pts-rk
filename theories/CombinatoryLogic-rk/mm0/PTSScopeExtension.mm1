@@ -1,0 +1,41 @@
+-- Actual scope extension for unchanged annotated raw codes.
+-- Needed to instantiate earlier parameters under deeper S binders.
+import "MM0ContextualProductAssembly.mm1";
+@_ def ptsScopeGrowCodes (.j: nat): set = $ {j | ptsScoped (suc (fst j)) (snd j)} $;
+theorem scopeGrowMember (j: nat) {.r: nat}:
+ $ j e. ptsScopeGrowCodes <-> ptsScoped (suc (fst j)) (snd j) $ =
+ '(!! elabe r @ ptsScopedeqd (suceqd fsteq) sndeq);
+theorem scopeGrowPair (n M: nat):
+ $ (n, M) e. ptsScopeGrowCodes <-> ptsScoped (suc n) M $ =
+ '(bitr scopeGrowMember @ ptsScopedeq (suceq fstpr) sndpr);
+theorem scopeGrowPrefix (n M l: nat):
+ $ all ptsScopeGrowCodes l -> (n, M) IN l -> ptsScoped (suc n) M $ =
+ '(syl6ib scopeGrowPair elall);
+theorem scopeGrowUniverse (n M: nat):
+ $ ptsScopeU M -> ptsScoped (suc n) M $ =
+ '(mpbird (ptsScopedeqd eqidd id) (a1i ptsScopeUniverseWitness));
+theorem scopeGrowVariable (n M: nat):
+ $ ptsScopeV n M -> ptsScoped (suc n) M $ =
+ '(mpbird (ptsScopedeqd eqidd anl) @ syl ptsScopeVariableWitness (ltletrd anr (a1i lesucid)));
+theorem scopeGrowPi (n M l: nat):
+ $ all ptsScopeGrowCodes l -> ptsScopePi n M l -> ptsScoped (suc n) M $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd anrl) @ sylc ptsScopedProduct
+   (sylc scopeGrowPrefix anl (syl anl anrr)) (sylc scopeGrowPrefix anl (syl anr anrr)));
+theorem scopeGrowLam (n M l: nat):
+ $ all ptsScopeGrowCodes l -> ptsScopeLam n M l -> ptsScoped (suc n) M $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd anrl) @ sylc ptsScopedAbstraction
+   (sylc scopeGrowPrefix anl (syl anl anrr)) (sylc scopeGrowPrefix anl (syl anr anrr)));
+theorem scopeGrowApp (n M l: nat):
+ $ all ptsScopeGrowCodes l -> ptsScopeApp n M l -> ptsScoped (suc n) M $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd anrl) @ sylc ptsScopedApplication
+   (sylc scopeGrowPrefix anl (syl anl anrr)) (sylc scopeGrowPrefix anl (syl anr anrr)));
+theorem scopeGrowRule (n M l: nat):
+ $ all ptsScopeGrowCodes l -> ptsScopeRule n M l -> ptsScoped (suc n) M $ =
+ '(eord (a1i scopeGrowUniverse) @ eord (a1i scopeGrowVariable) @
+   eord scopeGrowPi @ eord scopeGrowLam scopeGrowApp);
+theorem scopeGrowStep (j l: nat):
+ $ all ptsScopeGrowCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsScopeGrowCodes $ =
+ '(syl6ibr scopeGrowMember @ syl5bi scopeRawStep scopeGrowRule);
+pub theorem ptsScopedGrow (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsScoped (suc n) M $ =
+ '(sylib scopeGrowPair @ !! proofDerivableInvariant j l scopeGrowStep);

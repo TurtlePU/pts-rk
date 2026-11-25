@@ -1,0 +1,36 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0LiteralReduction.mm0";
+
+def mm0RedPathCodes (.j: nat): set = $ {j | ptsPath (fst j) (snd j)} $;
+
+theorem mm0RedToPath (M N: nat):
+ $ mm0Red M N -> ptsPath M N $;
+
+def mm0ReductionCodes (.j: nat): set = $ {j | mm0Red (fst j) (snd j)} $;
+
+theorem mm0RedPiLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsPi M B) (ptsPi N B) $;
+
+theorem mm0RedPiRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsPi B M) (ptsPi B N) $;
+
+theorem mm0RedLamLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsLam M B) (ptsLam N B) $;
+
+theorem mm0RedLamRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsLam B M) (ptsLam B N) $;
+
+theorem mm0RedAppLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsApp M B) (ptsApp N B) $;
+
+theorem mm0RedAppRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsApp B M) (ptsApp B N) $;
+
+theorem mm0RedFromSingle (M N: nat):
+ $ ptsReduces M N -> mm0Red M N $;
+
+theorem mm0RedFromPath (M N: nat):
+ $ ptsPath M N -> mm0Red M N $;
+
+theorem mm0RedExact (M N: nat): $ mm0Red M N <-> ptsPath M N $;

@@ -1,0 +1,40 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalContextMaps.mm0";
+
+def ptsTypingRetypeAt (G M A H: nat): wff =
+ $ ptsRetypeContext G H -> ptsOriginalTyped H M A $;
+
+def ptsTypingRetype (G M A .H: nat): wff = $ A. H ptsTypingRetypeAt G M A H $;
+
+def ptsRetypeTyping (G M A: nat): wff = $ ptsJudgmentScoped G M A /\ ptsTypingRetype G M A $;
+
+theorem ptsTypingRetypeUniverse (G i: nat): $ ptsTypingRetype G (ptsU i) (ptsU 0) $;
+
+theorem ptsTypingRetypeVariable (G i A: nat):
+ $ ptsLookup G i A -> ptsTypingRetype G (ptsV i) A $;
+
+theorem ptsTypingRetypeProduct (G D E a b: nat):
+ $ ptsRetypeTyping G D (ptsU a) -> ptsRetypeTyping (D : G) E (ptsU b) ->
+   ptsTypingRetype G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+theorem ptsTypingRetypeAbstraction (G D t B a: nat):
+ $ ptsRetypeTyping G D (ptsU a) -> ptsRetypeTyping (D : G) t B ->
+   ptsTypingRetype G (ptsLam D t) (ptsPi D B) $;
+
+theorem ptsTypingRetypeApplication (G f x D B A: nat):
+ $ ptsRetypeTyping G f (ptsPi D B) -> ptsRetypeTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingRetype G (ptsApp f x) A $;
+
+theorem ptsTypingRetypeConversion (G M T A a: nat):
+ $ ptsRetypeTyping G M T -> ptsRetypeTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A ->
+   ptsTypingRetype G M A $;
+
+def ptsRetypeJudgments (.j: nat): set =
+ $ {j | ptsRetypeTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalContextTransportInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsRetypeTyping G M A $;
+
+theorem ptsOriginalContextTransport (G H M A: nat):
+ $ ptsOriginalTyped G M A -> ptsRetypeContext G H -> ptsOriginalTyped H M A $;

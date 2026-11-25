@@ -1,0 +1,76 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedViews.mm0";
+
+def rtLift (k r s: nat): nat = $ ptsJudgment k r s $;
+
+def rtLiftU (r s: nat): wff = $ rtURule r /\ s = r $;
+
+def rtLiftLo (k r s: nat): wff =
+ $ r = rtV (ptsFirst (rtRaw r)) /\ (ptsFirst (rtRaw r) < k /\ s = r) $;
+
+def rtLiftHi (k r s: nat): wff =
+ $ r = rtV (ptsFirst (rtRaw r)) /\ (k <= ptsFirst (rtRaw r) /\ s = rtV (suc (ptsFirst (rtRaw r)))) $;
+
+def rtLiftPi (k r s l: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ rtLift (suc k) (rtE r) (rtE s) IN l)) $;
+
+def rtLiftLam (k r s l: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ (rtLift (suc k) (rtE r) (rtE s) IN l /\ rtLift (suc k) (rtF r) (rtF s) IN l))) $;
+
+def rtLiftApp (k r s l: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ (rtLift (suc k) (rtE r) (rtE s) IN l /\ (rtLift (k) (rtF r) (rtF s) IN l /\ rtLift (k) (rtX r) (rtX s) IN l)))) $;
+
+def rtLiftRule (k r s l: nat): wff =
+ $ rtLiftU r s \/ (rtLiftLo k r s \/ (rtLiftHi k r s \/
+   (rtLiftPi k r s l \/ (rtLiftLam k r s l \/ rtLiftApp k r s l)))) $;
+
+def rtLiftSteps (.j: nat): set =
+ $ {j | rtLiftRule (ptsContextOf (fst j)) (ptsSubjectOf (fst j)) (ptsTypeOf (fst j)) (snd j)} $;
+
+def rtLifted (k r s: nat): wff = $ proofDerivable rtLiftSteps (rtLift k r s) $;
+
+theorem rtLiftStep (k r s l: nat):
+ $ (rtLift k r s, l) e. rtLiftSteps <-> rtLiftRule k r s l $;
+
+theorem rtLiftUniverseRule (k i l: nat): $ rtLiftRule k (rtU i) (rtU i) l $;
+
+theorem rtLiftLowRule (k i l: nat): $ i < k -> rtLiftRule k (rtV i) (rtV i) l $;
+
+theorem rtLiftHighRule (k i l: nat): $ k <= i -> rtLiftRule k (rtV i) (rtV (suc i)) l $;
+
+theorem rtLiftPiRule (k a b d e D E l: nat):
+ $ (rtLift (k) d D IN l /\ rtLift (suc k) e E IN l) -> rtLiftRule k (rtPi a b d e) (rtPi a b D E) l $;
+
+theorem rtLiftLamRule (k a b d e f D E F l: nat):
+ $ (rtLift (k) d D IN l /\ (rtLift (suc k) e E IN l /\ rtLift (suc k) f F IN l)) -> rtLiftRule k (rtLam a b d e f) (rtLam a b D E F) l $;
+
+theorem rtLiftAppRule (k a b d e f x D E F X l: nat):
+ $ (rtLift (k) d D IN l /\ (rtLift (suc k) e E IN l /\ (rtLift (k) f F IN l /\ rtLift (k) x X IN l))) -> rtLiftRule k (rtApp a b d e f x) (rtApp a b D E F X) l $;
+
+theorem rtLiftExtend (k r s l: nat):
+ $ rtLiftRule k r s l -> proofTrace rtLiftSteps l -> proofTrace rtLiftSteps (rtLift k r s : l) $;
+
+theorem rtLiftAccept (k r s l: nat):
+ $ proofTrace rtLiftSteps l -> rtLift k r s IN l -> rtLifted k r s $;
+
+theorem rtLiftUniverse (k i: nat): $ rtLifted k (rtU i) (rtU i) $;
+
+theorem rtLiftLow (k i: nat): $ i < k -> rtLifted k (rtV i) (rtV i) $;
+
+theorem rtLiftHigh (k i: nat): $ k <= i -> rtLifted k (rtV i) (rtV (suc i)) $;
+
+theorem rtLiftRuleMonotone (k t s l r: nat):
+ $ lmems l C_ lmems r -> rtLiftRule k t s l -> rtLiftRule k t s r $;
+
+theorem rtLiftTraceAppend (l r: nat):
+ $ proofTrace rtLiftSteps l -> proofTrace rtLiftSteps r -> proofTrace rtLiftSteps (l ++ r) $;
+
+theorem rtLiftPiCertified (k a b d e D E: nat):
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted k (rtPi a b d e) (rtPi a b D E) $;
+
+theorem rtLiftLamCertified (k a b d e f D E F: nat):
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted (suc k) f F -> rtLifted k (rtLam a b d e f) (rtLam a b D E F) $;
+
+theorem rtLiftAppCertified (k a b d e f x D E F X: nat):
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted (k) f F -> rtLifted (k) x X -> rtLifted k (rtApp a b d e f x) (rtApp a b D E F X) $;

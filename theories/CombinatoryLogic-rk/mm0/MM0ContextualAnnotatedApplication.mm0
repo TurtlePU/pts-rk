@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualExactApplication.mm0";
+
+def mm0AnnotatedApplicationInputs (c H D E E1 f x b: nat): wff =
+ $ mm0Contextual c H f (ptsPi D (ptsApp E1 (ptsV 0))) /\
+   (mm0Contextual c H E (ptsPi D (ptsU b)) /\
+    (mm0Contextual c H x D /\ ptsLifted 0 E E1)) $;
+
+def mm0SortedContextual (c H M A r: nat): wff =
+ $ mm0Contextual c H M A /\ mm0Contextual c H A (ptsU r) $;
+
+theorem mm0ContextualAnnotatedApplication (c H D E E1 f x b: nat):
+ $ mm0Contextual c H f (ptsPi D (ptsApp E1 (ptsV 0))) ->
+   mm0Contextual c H E (ptsPi D (ptsU b)) ->
+   mm0Contextual c H x D -> ptsLifted 0 E E1 ->
+   mm0SortedContextual c H (ptsApp f x) (ptsApp E x) b $;

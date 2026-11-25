@@ -1,0 +1,65 @@
+-- Inversion of arbitrary accepted annotated application certificates.
+-- The four earlier children are recovered as actual accepted certificates.
+import "MM0ApplicativeIdentity.mm1";
+do ((register-eqd 'mm0ApplicationGuards) 'mm0ApplicationGuardseqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+theorem acRankAInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> a = a1 $ =
+ '(eqtrd (eqtrd (a1i @ eqcom mm0ACApplicationRankA) mm0ACRankAeq) (a1i mm0ACApplicationRankA));
+theorem acRankBInjective (a b d e f x a1 b1 d1 e1 f1 x1: nat):
+ $ mm0ACApplication a b d e f x = mm0ACApplication a1 b1 d1 e1 f1 x1 -> b = b1 $ =
+ '(eqtrd (eqtrd (a1i @ eqcom mm0ACApplicationRankB) mm0ACRankBeq) (a1i mm0ACApplicationRankB));
+@_ def mm0ACApplicationData (G a b d e f x E1: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1)))) $;
+@_ def mm0ACApplicationView (G a b d e f x .E1: nat): wff =
+ $ E. E1 mm0ACApplicationData G a b d e f x E1 $;
+theorem acDataWitness (G a b d e f x E1: nat) {.L: nat}:
+ $ mm0ACApplicationData G a b d e f x E1 -> mm0ACApplicationView G a b d e f x $ =
+ '(!! iexe L @ mm0ACApplicationDataeqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id);
+theorem acBodyData (G r l a b d e f x E1: nat):
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACApplicationData G a b d e f x E1 $ =
+ '(exp @ iand (sylc mm0ACAccept anl (syl (syl anl anr) anr)) @
+   iand (sylc mm0ACAccept anl (syl (syl (syl anl anr) anr) anr)) @
+   iand (sylc mm0ACAccept anl (syl (syl (syl (syl anl anr) anr) anr) anr)) @
+   iand (sylc mm0ACAccept anl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr)) @
+   iand (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr));
+theorem acAppOrigin (G l a b d e f x a1 b1 d1 e1 f1 x1 E1: nat):
+ $ proofTrace mm0ACSteps l ->
+   mm0ACApplicationBody G (mm0ACApplication a b d e f x) l a1 b1 d1 e1 f1 x1 E1 ->
+   mm0ACApplicationView G a b d e f x $ =
+ '(exp @ mpbird (mm0ACApplicationVieweqd eqidd
+    (syl acRankAInjective anrl) (syl acRankBInjective anrl)
+    (syl mm0ACDomainInjective anrl) (syl mm0ACFamilyInjective anrl)
+    (syl mm0ACFunctionInjective anrl) (syl mm0ACArgumentInjective anrl))
+    (syl acDataWitness @ sylc acBodyData anl anr));
+theorem acAppCaseOrigin (G l a b d e f x: nat) {.a1 .b1 .d1 .e1 .f1 .x1 .E1: nat}:
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationCase G (mm0ACApplication a b d e f x) l ->
+   mm0ACApplicationView G a b d e f x $ =
+ '(!! eexd a1 @ !! eexd b1 @ !! eexd d1 @ !! eexd e1 @ !! eexd f1 @ !! eexd x1 @ !! eexd E1 acAppOrigin);
+theorem acAppRuleCase (G l a b d e f x: nat) {.i .M .A: nat}:
+ $ mm0ACRule G (mm0ACApplication a b d e f x) l ->
+   mm0ACApplicationCase G (mm0ACApplication a b d e f x) l $ =
+ '(eori (!! eex i @ absurd mm0ACApplicationNotUniverse) @
+   eori (!! eex M @ !! eex A @ syl (absurd mm0ACApplicationNotAtom) anl) @
+   eori (!! eex i @ !! eex A @ syl (absurd mm0ACApplicationNotVariable) anl) id);
+pub theorem mm0ACApplicationInverse (G a b d e f x: nat) {.l: nat}:
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACApplicationView G a b d e f x $ =
+ '(sylbi (!! mm0ACLastRule l) @ !! eex l @
+   sylc acAppCaseOrigin anl (syl acAppRuleCase anr));
+pub theorem mm0ACApplicationDomainFormed (G a b d e f x: nat) {.E1: nat}:
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G d $ =
+ '(syl (!! eex E1 anl) mm0ACApplicationInverse);
+pub theorem mm0ACApplicationFamilyFormed (G a b d e f x: nat) {.E1: nat}:
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G e $ =
+ '(syl (!! eex E1 (syl anl anr)) mm0ACApplicationInverse);
+pub theorem mm0ACApplicationFunctionFormed (G a b d e f x: nat) {.E1: nat}:
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G f $ =
+ '(syl (!! eex E1 (syl (syl anl anr) anr)) mm0ACApplicationInverse);
+pub theorem mm0ACApplicationArgumentFormed (G a b d e f x: nat) {.E1: nat}:
+ $ mm0ACFormed G (mm0ACApplication a b d e f x) -> mm0ACFormed G x $ =
+ '(syl (!! eex E1 (syl (syl (syl anl anr) anr) anr)) mm0ACApplicationInverse);

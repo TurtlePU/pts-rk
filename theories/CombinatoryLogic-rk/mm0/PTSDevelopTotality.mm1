@@ -1,0 +1,102 @@
+-- Total scoped complete development; outputs and computation certificates are constructed.
+import "PTSCompleteDevelopment.mm1";
+@_ def ptsDevelopResult (n M N: nat): wff = $ ptsScoped n N /\ ptsDevelop M N $;
+@_ def ptsDevelopOutput (n M .N: nat): wff = $ E. N ptsDevelopResult n M N $;
+pub theorem ptsDevelopWitness (n M N: nat) {.r: nat}:
+ $ ptsDevelopResult n M N -> ptsDevelopOutput n M $ =
+ '(!! iexe r @ ptsDevelopResulteqd eqidd eqidd id);
+pub theorem ptsDevelopUniverseOutput (n a: nat): $ ptsDevelopOutput n (ptsU a) $ =
+ '(ptsDevelopWitness @ iani ptsScopeUniverseWitness ptsDevelopUniverse);
+pub theorem ptsDevelopVariableOutput (n a: nat): $ a < n -> ptsDevelopOutput n (ptsV a) $ =
+ '(syl ptsDevelopWitness @ iand (syl ptsScopeVariableWitness id) (a1i ptsDevelopVariable));
+theorem developPiResults (n A B C D: nat):
+ $ ptsDevelopResult n A C /\ ptsDevelopResult (suc n) B D -> ptsDevelopOutput n (ptsPi A B) $ =
+ '(syl ptsDevelopWitness @ iand (sylc ptsScopedProduct anll anrl) (sylc ptsDevelopPi anlr anrr));
+pub theorem ptsDevelopPiOutput (n A B: nat) {.C .D: nat}:
+ $ ptsDevelopOutput n A -> ptsDevelopOutput (suc n) B -> ptsDevelopOutput n (ptsPi A B) $ =
+ '(!! eex C @ !! eexd D @ exp developPiResults);
+theorem developLamResults (n A B C D: nat):
+ $ ptsDevelopResult n A C /\ ptsDevelopResult (suc n) B D -> ptsDevelopOutput n (ptsLam A B) $ =
+ '(syl ptsDevelopWitness @ iand (sylc ptsScopedAbstraction anll anrl) (sylc ptsDevelopLam anlr anrr));
+pub theorem ptsDevelopLamOutput (n A B: nat) {.C .D: nat}:
+ $ ptsDevelopOutput n A -> ptsDevelopOutput (suc n) B -> ptsDevelopOutput n (ptsLam A B) $ =
+ '(!! eex C @ !! eexd D @ exp developLamResults);
+theorem developLamBodyResult (n A B F: nat):
+ $ ptsDevelopResult n (ptsLam A B) F -> ptsDevelopResult (suc n) B (ptsSecond F) $ =
+ '(iand
+   (syl (sylbi ptsScopedLamExact anr) @
+    mpbid (ptsScopedeqd eqidd (syl anl @ syl ptsDevelopLamInversion anr)) anl)
+   (syl anrr @ syl ptsDevelopLamInversion anr));
+theorem developBetaSubOutput (n A f x g y N: nat):
+ $ (ptsDevelopResult (suc n) f g /\ ptsDevelopResult n x y) ->
+   ptsSubScopedResult n 0 y g N -> ptsDevelopOutput n (ptsApp (ptsLam A f) x) $ =
+ '(exp @ syl ptsDevelopWitness @ iand anrl
+    (mpd anrr @ sylc ptsDevelopBeta (syl anlr anl) (syl anrr anl)));
+theorem developBetaOutput (n A f x g y: nat) {.N: nat}:
+ $ ptsDevelopResult (suc n) f g /\ ptsDevelopResult n x y ->
+   ptsDevelopOutput n (ptsApp (ptsLam A f) x) $ =
+ '(mpd (sylc (mpi le01 ptsScopedSubScopedOutput) anll anrl) @
+   !! eexd N developBetaSubOutput);
+theorem developAppLamResults (n A B x F X: nat):
+ $ ptsDevelopResult n (ptsLam A B) F /\ ptsDevelopResult n x X ->
+   ptsDevelopOutput n (ptsApp (ptsLam A B) x) $ =
+ '(syl developBetaOutput @ iand (syl developLamBodyResult anl) anr);
+theorem developAppHeadResults (n f x F X: nat):
+ $ (ptsDevelopResult n f F /\ ptsDevelopResult n x X) ->
+   f = ptsLam (ptsFirst f) (ptsSecond f) -> ptsDevelopOutput n (ptsApp f x) $ =
+ '(exp @ mpbird (ptsDevelopOutputeqd eqidd (ptsAppeqd anr eqidd)) @
+   syl developAppLamResults @ iand
+    (mpbid (ptsDevelopResulteqd eqidd anr eqidd) anll) anlr);
+theorem developAppOtherResults (n f x F X: nat):
+ $ (ptsDevelopResult n f F /\ ptsDevelopResult n x X) ->
+   f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsDevelopOutput n (ptsApp f x) $ =
+ '(exp @ syl ptsDevelopWitness @ iand
+   (sylc ptsScopedApplication (syl anll anl) (syl anrl anl))
+   (mpd anr @ sylc ptsDevelopApp (syl anlr anl) (syl anrr anl)));
+theorem developAppResults (n f x F X: nat):
+ $ ptsDevelopResult n f F /\ ptsDevelopResult n x X -> ptsDevelopOutput n (ptsApp f x) $ =
+ '(casesd developAppHeadResults developAppOtherResults);
+pub theorem ptsDevelopAppOutput (n f x: nat) {.F .X: nat}:
+ $ ptsDevelopOutput n f -> ptsDevelopOutput n x -> ptsDevelopOutput n (ptsApp f x) $ =
+ '(!! eex F @ !! eexd X @ exp developAppResults);
+@_ def ptsDevelopOutputCodes (.j: nat): set = $ {j | ptsDevelopOutput (fst j) (snd j)} $;
+theorem developOutputMember (j: nat) {.r: nat}:
+ $ j e. ptsDevelopOutputCodes <-> ptsDevelopOutput (fst j) (snd j) $ =
+ '(!! elabe r @ ptsDevelopOutputeqd fsteq sndeq);
+theorem developOutputPairMember (n M: nat):
+ $ (n, M) e. ptsDevelopOutputCodes <-> ptsDevelopOutput n M $ =
+ '(bitr developOutputMember (ptsDevelopOutputeq fstpr sndpr));
+theorem developOutputPrefix (n M l: nat):
+ $ all ptsDevelopOutputCodes l -> (n, M) IN l -> ptsDevelopOutput n M $ =
+ '(syl6ib developOutputPairMember elall);
+theorem developScopeUniverse (n t: nat):
+ $ ptsScopeU t -> ptsDevelopOutput n t $ =
+ '(mpbird (ptsDevelopOutputeqd eqidd id) (a1i ptsDevelopUniverseOutput));
+theorem developScopeVariable (n t: nat):
+ $ ptsScopeV n t -> ptsDevelopOutput n t $ =
+ '(mpbird (ptsDevelopOutputeqd eqidd anl) (syl ptsDevelopVariableOutput anr));
+theorem developScopePi (n t l: nat):
+ $ all ptsDevelopOutputCodes l -> ptsScopePi n t l -> ptsDevelopOutput n t $ =
+ '(exp @ mpbird (ptsDevelopOutputeqd eqidd anrl) @ sylc ptsDevelopPiOutput
+   (sylc developOutputPrefix anl (syl anl anrr))
+   (sylc developOutputPrefix anl (syl anr anrr)));
+theorem developScopeLam (n t l: nat):
+ $ all ptsDevelopOutputCodes l -> ptsScopeLam n t l -> ptsDevelopOutput n t $ =
+ '(exp @ mpbird (ptsDevelopOutputeqd eqidd anrl) @ sylc ptsDevelopLamOutput
+   (sylc developOutputPrefix anl (syl anl anrr))
+   (sylc developOutputPrefix anl (syl anr anrr)));
+theorem developScopeApp (n t l: nat):
+ $ all ptsDevelopOutputCodes l -> ptsScopeApp n t l -> ptsDevelopOutput n t $ =
+ '(exp @ mpbird (ptsDevelopOutputeqd eqidd anrl) @ sylc ptsDevelopAppOutput
+   (sylc developOutputPrefix anl (syl anl anrr))
+   (sylc developOutputPrefix anl (syl anr anrr)));
+theorem developScopeRule (n t l: nat):
+ $ all ptsDevelopOutputCodes l -> ptsScopeRule n t l -> ptsDevelopOutput n t $ =
+ '(eord (a1i developScopeUniverse) @ eord (a1i developScopeVariable) @
+   eord developScopePi @ eord developScopeLam developScopeApp);
+theorem developScopeStep (j l: nat):
+ $ all ptsDevelopOutputCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsDevelopOutputCodes $ =
+ '(syl6ibr developOutputMember @ syl5bi scopeRawStep developScopeRule);
+pub theorem ptsScopedDevelopmentTotal (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsDevelopOutput n M $ =
+ '(syl (bi1i developOutputPairMember) @ !! proofDerivableInvariant j l developScopeStep);

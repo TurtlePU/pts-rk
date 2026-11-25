@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeContexts.mm0";
+
+def mm0ACLookupInContext (G A: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G A $;
+
+def mm0ACLookupCodes (.j: nat): set =
+ $ {j | mm0ACLookupInContext (ptsContextOf j) (ptsTypeOf j)} $;
+
+theorem mm0ACLookupInvariant (G i A: nat):
+ $ ptsLookup G i A -> mm0ACLookupInContext G A $;
+
+theorem mm0ACLookupTypeCode (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A -> mm0ACTypeRepresented G A $;
+
+theorem mm0ACVariableWithClassifier (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A ->
+   (mm0ACFormed G (mm0ACVariable i A) /\ mm0ACTypeRepresented G A) $;

@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeConstantUniverse.mm0";
+
+def mm0ACApplicationTypeCode (a b d e x: nat): nat =
+ $ mm0ACApplication a 0 d (mm0ACUniverseFamily a b d) e x $;
+
+def mm0ACApplicationTypeInput (G a b d e f x E1: nat): wff =
+ $ mm0ContextFormed 1 G /\ mm0ACApplicationData G a b d e f x E1 $;
+
+theorem mm0ACApplicationTypeFormed (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACFormed G (mm0ACApplicationTypeCode a b d e x) $;
+
+theorem mm0ACApplicationTypeSubject (a b d e f x: nat):
+ $ mm0ACSubject (mm0ACApplicationTypeCode a b d e x) = mm0ACClassifier (mm0ACApplication a b d e f x) $;
+
+theorem mm0ACApplicationTypeRepresents (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 ->
+   mm0ACTypeRepresentation G (mm0ACClassifier (mm0ACApplication a b d e f x)) b (mm0ACApplicationTypeCode a b d e x) $;

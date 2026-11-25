@@ -1,0 +1,49 @@
+-- A genuine code for the constant universe family, from the checked K3 code.
+import "MM0CompilationOriginalInputs.mm1";
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'mm0ACKApply3) 'mm0ACKApply3eqd);
+do ((register-eqd 'mm0Red) 'mm0Redeqd);
+@_ def mm0ACUniverseFamily (a b d: nat): nat =
+ $ mm0ACKApply3 0 a (mm0ACUniverse 0) d (mm0ACUniverse b) $;
+@_ def mm0ACUniverseFamilyInput (G a d: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G d /\ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a)) $;
+theorem acUniverseClassGuard (G b: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACUniverse b)) (ptsU 0) $ =
+ '(mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid) @ ptsEquivalentAtRefl ptsScopeUniverseWitness);
+theorem acUniverseValueGuard (G b: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACUniverse b)) (mm0ACSubject (mm0ACUniverse 0)) $ =
+ '(mpbir (ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) acUniverseClassGuard);
+theorem acUniverseFamilyKInput (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0ACKInputs G 0 a (mm0ACUniverse 0) d (mm0ACUniverse b) $ =
+ '(iand anl @ iand (a1i mm0ACUniverseConstructor) @ iand anrl @
+   iand (a1i mm0ACUniverseConstructor) @ iand (a1i acUniverseClassGuard) @
+   iand anrr (a1i acUniverseValueGuard));
+theorem acUniverseSubjectLift (k b: nat):
+ $ ptsLifted k (mm0ACSubject (mm0ACUniverse b)) (ptsU b) $ =
+ '(mpbir (ptsLiftedeq eqid mm0ACUniverseSubject eqid) ptsLiftUniverse);
+pub theorem mm0ACUniverseFamilyFormed (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0ACFormed G (mm0ACUniverseFamily a b d) $ =
+ '(syl mm0ACKFormed acUniverseFamilyKInput);
+pub theorem mm0ACUniverseFamilySubjectForward (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (mm0ACSubject (mm0ACUniverseFamily a b d)) (ptsLam (mm0ACSubject d) (ptsU b)) $ =
+ '(mpd (a1i acUniverseSubjectLift) @ syl mm0ACKSubjectForward acUniverseFamilyKInput);
+pub theorem mm0ACUniverseFamilyClassifierForward (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (mm0ACClassifier (mm0ACUniverseFamily a b d)) (ptsPi (mm0ACSubject d) (ptsU 0)) $ =
+ '(mpd (a1i acUniverseSubjectLift) @ syl mm0ACKClassifierForward acUniverseFamilyKInput);
+pub theorem mm0ACUniverseFamilySubjectGuard (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> ptsEquivalentAt (len G) (mm0ACSubject (mm0ACUniverseFamily a b d)) (ptsLam (mm0ACSubject d) (ptsU b)) $ =
+ '(sylc mm0RedOriginalEquality
+   (syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping mm0ACUniverseFamilyFormed anl)
+   mm0ACUniverseFamilySubjectForward);
+pub theorem mm0ACUniverseFamilyClassifierGuard (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACUniverseFamily a b d)) (ptsPi (mm0ACSubject d) (ptsU 0)) $ =
+ '(sylc mm0RedOriginalEquality
+   (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping mm0ACUniverseFamilyFormed anl)
+   mm0ACUniverseFamilyClassifierForward);
+pub theorem mm0ACUniverseFamilyApplied (G a b d X: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (ptsApp (mm0ACSubject (mm0ACUniverseFamily a b d)) X) (ptsU b) $ =
+ '(syl (com12 mm0RedTrans @ mm0RedBeta ptsSubUniverse)
+    (syl (com12 mm0RedApp mm0RedRefl) mm0ACUniverseFamilySubjectForward));

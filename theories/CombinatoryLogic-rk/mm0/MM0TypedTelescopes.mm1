@@ -1,0 +1,80 @@
+-- Original-PTS typed telescope certificates. The domain rules are the actual
+-- independent six-rule source judgment, never literal H soundness.
+import "MM0OriginalLocalRules.mm1";
+
+@_ def mm0TypedTelNil (G L H: nat): wff =
+ $ L = 0 /\ (G = H /\ ptsContext G) $;
+@_ def mm0TypedTelConsCase (G L H l: nat): wff =
+ $ L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (ptsOriginalTyped G (mm0TelType L) (ptsU (mm0TelRank L)) /\
+    ptsJudgment (mm0TelType L : G) (ptsTail L) H IN l) $;
+@_ def mm0TypedTelRule (G L H l: nat): wff =
+ $ mm0TypedTelNil G L H \/ mm0TypedTelConsCase G L H l $;
+@_ def mm0TypedTelSteps (.p: nat): set =
+ $ {p | mm0TypedTelRule (ptsContextOf (fst p)) (ptsSubjectOf (fst p))
+   (ptsTypeOf (fst p)) (snd p)} $;
+@_ def mm0TypedTel (G L H: nat): wff =
+ $ proofDerivable mm0TypedTelSteps (ptsJudgment G L H) $;
+pub theorem mm0TypedTelNilRule (G l: nat):
+ $ ptsContext G -> mm0TypedTelRule G 0 G l $ =
+ '(syl orl @ iand (a1i eqid) @ iand (a1i eqid) id);
+pub theorem mm0TypedTelConsRule (G A a L H l: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsJudgment (A : G) L H IN l ->
+   mm0TypedTelRule G (mm0TelCons A a L) H l $ =
+ '(exp @ syl orr @ iand
+   (a1i @ eqcom @ mm0TelConseq mm0TelTypeCons mm0TelRankCons mm0TelTailCons) @ iand
+   (sylibr (ptsOriginalTypedeq eqid mm0TelTypeCons (ptsUeq mm0TelRankCons)) anl)
+   (sylibr (lmemeq1 @ ptsJudgmenteq (conseq1 mm0TelTypeCons) mm0TelTailCons eqid) anr));
+pub theorem mm0TypedTelStep (G L H l: nat) {.p: nat}:
+ $ (ptsJudgment G L H, l) e. mm0TypedTelSteps <-> mm0TypedTelRule G L H l $ =
+ '(bitr (!! elabe p @ mm0TypedTelRuleeqd
+   (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (mm0TypedTelRuleeq (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+     (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+     (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem mm0TypedTelExtend (G L H l: nat):
+ $ mm0TypedTelRule G L H l -> proofTrace mm0TypedTelSteps l ->
+   proofTrace mm0TypedTelSteps (ptsJudgment G L H : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0TypedTelStep) anr);
+pub theorem mm0TypedTelAccept (G L H l: nat) {.k: nat}:
+ $ proofTrace mm0TypedTelSteps l -> ptsJudgment G L H IN l -> mm0TypedTel G L H $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem mm0TypedTelEmpty (G: nat):
+ $ ptsContext G -> mm0TypedTel G 0 G $ =
+ '(mpd (a1i lmemconsid) @ syl mm0TypedTelAccept @
+   mpd (a1i proofTrace0) @ syl mm0TypedTelExtend mm0TypedTelNilRule);
+theorem typedTelConsTrace (G A a L H l: nat):
+ $ ptsOriginalTyped G A (ptsU a) ->
+   (proofTrace mm0TypedTelSteps l /\ ptsJudgment (A : G) L H IN l) ->
+   mm0TypedTel G (mm0TelCons A a L) H $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0TypedTelAccept @
+   sylc mm0TypedTelExtend (sylc mm0TypedTelConsRule anl anrr) anrl);
+pub theorem mm0TypedTelConsConstructor (G A a L H: nat) {.l: nat}:
+ $ ptsOriginalTyped G A (ptsU a) -> mm0TypedTel (A : G) L H ->
+   mm0TypedTel G (mm0TelCons A a L) H $ =
+ '(!! eexd l typedTelConsTrace);
+pub theorem mm0TypedTelLastRule (G L H: nat) {l: nat}:
+ $ mm0TypedTel G L H <-> E. l (proofTrace mm0TypedTelSteps l /\ mm0TypedTelRule G L H l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i mm0TypedTelStep);
+theorem typedTelNilRuleInverse (G H l: nat):
+ $ mm0TypedTelRule G 0 H l -> G = H $ =
+ '(eori anrl (syl (absurd @ necom consne0) anl));
+pub theorem mm0TypedTelEmptyInverse (G H: nat) {.l: nat}:
+ $ mm0TypedTel G 0 H -> G = H $ =
+ '(sylbi (!! mm0TypedTelLastRule l) @ !! eex l @ syl typedTelNilRuleInverse anr);
+theorem typedTelConsRuleOnly (G A a L H l: nat):
+ $ mm0TypedTelRule G (mm0TelCons A a L) H l ->
+   mm0TypedTelConsCase G (mm0TelCons A a L) H l $ =
+ '(eori (syl (absurd consne0) anl) id);
+theorem typedTelConsTraceView (G A a L H l: nat):
+ $ proofTrace mm0TypedTelSteps l /\ mm0TypedTelConsCase G (mm0TelCons A a L) H l ->
+   ptsOriginalTyped G A (ptsU a) /\ mm0TypedTel (A : G) L H $ =
+ '(iand
+   (sylib (ptsOriginalTypedeq eqid mm0TelTypeCons (ptsUeq mm0TelRankCons)) @ syl anrl anr)
+   (sylib (mm0TypedTeleq (conseq1 mm0TelTypeCons) mm0TelTailCons eqid) @
+     sylc mm0TypedTelAccept anl (syl anrr anr)));
+pub theorem mm0TypedTelConsInverse (G A a L H: nat) {.l: nat}:
+ $ mm0TypedTel G (mm0TelCons A a L) H ->
+   ptsOriginalTyped G A (ptsU a) /\ mm0TypedTel (A : G) L H $ =
+ '(sylbi (!! mm0TypedTelLastRule l) @ !! eex l @
+   syl typedTelConsTraceView (anim2 typedTelConsRuleOnly));

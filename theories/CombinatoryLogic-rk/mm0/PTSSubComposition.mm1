@@ -1,0 +1,389 @@
+-- Composition of actual capture-avoiding substitution certificates.
+import "PTSLiftSubBelow.mm1";
+@_ def ptsSubComposeSquare (j k X Y M A B Z C W D: nat): wff =
+ $ (ptsSubstituted j Y M A /\ ptsSubstituted k X A B) /\
+   (ptsLifted j X Z /\ (ptsSubstituted (suc k) Z M C /\
+    (ptsSubstituted k X Y W /\ ptsSubstituted j W C D))) $;
+@_ def ptsSubComposeAt (n X Y M j k A B Z C W D: nat): wff =
+ $ ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n)) ->
+   ptsSubComposeSquare j k X Y M A B Z C W D -> B = D $;
+@_ def ptsSubCompose (M .n .X .Y .j .k .A .B .Z .C .W .D: nat): wff =
+ $ A. n A. X A. Y A. j A. k A. A A. B A. Z A. C A. W A. D
+   ptsSubComposeAt n X Y M j k A B Z C W D $;
+@_ def ptsSubComposeCodes (.j: nat): set = $ {j | ptsSubCompose (snd j)} $;
+theorem composeUse (n X Y M j k A B Z C W D: nat) {.r0 .r1 .r2 .r3 .r4 .r5 .r6 .r7 .r8 .r9 .r10 : nat}:
+ $ ptsSubCompose M -> ptsSubComposeAt n X Y M j k A B Z C W D $ =
+ '(syl (!! eale r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @ syl (!! eale r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @ syl (!! eale r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @ syl (!! eale r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd) @ syl (!! eale r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd) @ syl (!! eale r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd eqidd) @ syl (!! eale r4 @ !! aleqd r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd eqidd eqidd) @ syl (!! eale r3 @ !! aleqd r4 @ !! aleqd r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd eqidd eqidd eqidd) @ syl (!! eale r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd eqidd id eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd) @ syl (!! eale r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd eqidd id eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd) (!! eale r0 @ !! aleqd r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ !! aleqd r6 @ !! aleqd r7 @ !! aleqd r8 @ !! aleqd r9 @ !! aleqd r10 @ ptsSubComposeAteqd id eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd));
+theorem composeAt (n X Y M j k A B Z C W D: nat) (P: wff)
+ (ih: $ P -> ptsSubCompose M $) (hx: $ P -> ptsScoped n X $)
+ (hy: $ P -> ptsScoped (suc n) Y $) (jk: $ P -> j <= k $) (kn: $ P -> k <= n $)
+ (sa: $ P -> ptsSubstituted j Y M A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (lz: $ P -> ptsLifted j X Z $) (sc: $ P -> ptsSubstituted (suc k) Z M C $)
+ (sw: $ P -> ptsSubstituted k X Y W $) (sd: $ P -> ptsSubstituted j W C D $):
+ $ P -> B = D $ =
+ '(mpd (iand (iand sa sb) (iand lz (iand sc (iand sw sd)))) @
+   mpd (iand (iand hx hy) (iand jk kn)) @ syl composeUse ih);
+theorem composeUniverseChain (j k X Y i A B: nat) (P: wff)
+ (sa: $ P -> ptsSubstituted j Y (ptsU i) A $)
+ (sb: $ P -> ptsSubstituted k X A B $): $ P -> B = ptsU i $ =
+ '(syl (bi1i ptsSubUniverseExact) @
+   mpbid (ptsSubstitutedeqd eqidd eqidd (syl (bi1i ptsSubUniverseExact) sa) eqidd) sb);
+pub theorem ptsSubComposeUniverse (i: nat) {.n .X .Y .j .k .A .B .Z .C .W .D: nat}:
+ $ ptsSubCompose (ptsU i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ !! ax_gen Y @ !! ax_gen j @ !! ax_gen k @
+   !! ax_gen A @ !! ax_gen B @ !! ax_gen Z @ !! ax_gen C @ !! ax_gen W @ !! ax_gen D @
+   a1i @ eqtr4d (composeUniverseChain anll anlr)
+     (composeUniverseChain (syl anl anrr) (syl anrr anrr)));
+theorem composeVariableChain (j k X Y i h q A B: nat) (P: wff)
+ (sa: $ P -> ptsSubstituted j Y (ptsV i) A $)
+ (sb: $ P -> ptsSubstituted k X A B $)
+ (sh: $ P -> ptsSubstituted j Y (ptsV i) (ptsV h) $)
+ (sq: $ P -> ptsSubstituted k X (ptsV h) (ptsV q) $): $ P -> B = ptsV q $ =
+ '(mpd sq @ syl ptsSubVariableFunctionalRaw @
+   mpbid (ptsSubstitutedeqd eqidd eqidd
+     (mpd sh @ syl ptsSubVariableFunctionalRaw sa) eqidd) sb);
+theorem composeVariableLowKnown (j k X Y i A B Z C W D: nat) (P: wff)
+ (ij: $ P -> i < j $) (jk: $ P -> j <= k $)
+ (sa: $ P -> ptsSubstituted j Y (ptsV i) A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (sc: $ P -> ptsSubstituted (suc k) Z (ptsV i) C $) (sd: $ P -> ptsSubstituted j W C D $):
+ $ P -> B = D $ =
+ '(eqtr4d
+   (composeVariableChain sa sb (syl ptsSubLow ij) (syl ptsSubLow @ sylc ltletr ij jk))
+   (composeVariableChain sc sd
+     (syl ptsSubLow @ syl (bi1i leltsuc) @ syl ltle @ sylc ltletr ij jk)
+     (syl ptsSubLow ij)));
+theorem composeVariableEqualKnown (n j k X Y A B Z C W D: nat) (P: wff)
+ (hx: $ P -> ptsScoped n X $) (hy: $ P -> ptsScoped (suc n) Y $) (jk: $ P -> j <= k $)
+ (sa: $ P -> ptsSubstituted j Y (ptsV j) A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (sc: $ P -> ptsSubstituted (suc k) Z (ptsV j) C $)
+ (sw: $ P -> ptsSubstituted k X Y W $) (sd: $ P -> ptsSubstituted j W C D $):
+ $ P -> B = D $ =
+ '(eqtr4d
+   (mpd sw @ mpd (mpbid (ptsSubstitutedeqd eqidd eqidd
+      (syl ptsSubVariableEqualExact sa) eqidd) sb) @ mpd hx @ syl ptsSubFunctional hy)
+   (syl ptsSubVariableEqualExact @ mpbid (ptsSubstitutedeqd eqidd eqidd
+      (mpd (syl ptsSubLow @ syl (bi1i leltsuc) jk) @ syl ptsSubVariableFunctionalRaw sc) eqidd) sd));
+theorem composeVariableHighLowKnown (j k X Y h A B Z C W D: nat) (P: wff)
+ (jh: $ P -> j <= h $) (hk: $ P -> h < k $)
+ (sa: $ P -> ptsSubstituted j Y (ptsV (suc h)) A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (sc: $ P -> ptsSubstituted (suc k) Z (ptsV (suc h)) C $) (sd: $ P -> ptsSubstituted j W C D $):
+ $ P -> B = D $ =
+ '(eqtr4d
+   (composeVariableChain sa sb (syl ptsSubHigh jh) (syl ptsSubLow hk))
+   (composeVariableChain sc sd (syl ptsSubLow @ syl (bi1i ltsuc) hk) (syl ptsSubHigh jh)));
+theorem composeVariableHighEqualKnown (n j k X Y A B Z C W D: nat) (P: wff)
+ (hx: $ P -> ptsScoped n X $) (jk: $ P -> j <= k $)
+ (sa: $ P -> ptsSubstituted j Y (ptsV (suc k)) A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (lz: $ P -> ptsLifted j X Z $)
+ (sc: $ P -> ptsSubstituted (suc k) Z (ptsV (suc k)) C $)
+ (sd: $ P -> ptsSubstituted j W C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (syl ptsSubVariableEqualExact @ mpbid (ptsSubstitutedeqd eqidd eqidd
+      (mpd sa @ syl ptsSubVariableHighExact jk) eqidd) sb)
+   (mpd (mpbid (ptsSubstitutedeqd eqidd eqidd
+      (syl ptsSubVariableEqualExact sc) eqidd) sd) @ mpd lz @ syl ptsLiftSubCancellation hx));
+theorem composeVariableHighHighKnown (j k X Y h A B Z C W D: nat) (P: wff)
+ (jk: $ P -> j <= k $) (kh: $ P -> k <= h $)
+ (sa: $ P -> ptsSubstituted j Y (ptsV (suc (suc h))) A $) (sb: $ P -> ptsSubstituted k X A B $)
+ (sc: $ P -> ptsSubstituted (suc k) Z (ptsV (suc (suc h))) C $)
+ (sd: $ P -> ptsSubstituted j W C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (composeVariableChain sa sb
+     (syl ptsSubHigh @ syl ltle @ syl (bi1i leltsuc) @ sylc letr jk kh)
+     (syl ptsSubHigh kh))
+   (composeVariableChain sc sd (syl ptsSubHigh @ syl (bi1i lesuc) kh)
+     (syl ptsSubHigh @ sylc letr jk kh)));
+-- Arbitrary variable certificate views.
+@_ def ptsComposeVariableFrame (n j k X Y i A B Z C W D: nat): wff =
+ $ ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n)) /\
+   ptsSubComposeSquare j k X Y (ptsV i) A B Z C W D $;
+theorem composeVariableLowView (n j k X Y i A B Z C W D: nat):
+ $ ptsComposeVariableFrame n j k X Y i A B Z C W D -> ptsSubLowView j i A -> B = D $ =
+ '(exp @ composeVariableLowKnown anrl (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anl anl) anr) anl) (syl (syl (syl anr anl) anr) anl) (syl (syl (syl (syl anl anr) anr) anr) anl) (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anl));
+theorem composeVariableEqualView (n j k X Y i A B Z C W D: nat):
+ $ ptsComposeVariableFrame n j k X Y i A B Z C W D -> ptsSubEqualView j Y i A -> B = D $ =
+ '(exp @ composeVariableEqualKnown (syl (syl (syl anl anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl (syl (syl anl anr) anl) anl)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd anrl) eqidd) (syl (syl (syl anl anl) anr) anl)) (syl (syl (syl anr anl) anr) anl)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd anrl) eqidd) (syl (syl (syl (syl anl anr) anr) anr) anl)) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anl));
+@_ def ptsComposeHighFrame (n j k X Y h A B Z C W D: nat): wff =
+ $ ptsComposeVariableFrame n j k X Y (suc h) A B Z C W D /\ j <= h $;
+theorem composeHighLowView (n j k X Y h A B Z C W D: nat):
+ $ ptsComposeHighFrame n j k X Y h A B Z C W D -> ptsSubLowView k h B -> B = D $ =
+ '(exp @ composeVariableHighLowKnown (syl anr anl) anrl (syl (syl (syl (syl anl anl) anr) anl) anl) (syl (syl (syl (syl anr anl) anr) anl) anl) (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) (syl (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anl) anl));
+theorem composeHighEqualView (n j k X Y h A B Z C W D: nat):
+ $ ptsComposeHighFrame n j k X Y h A B Z C W D -> ptsSubEqualView k X h B -> B = D $ =
+ '(exp @ composeVariableHighEqualKnown (syl (syl (syl (syl anl anl) anl) anl) anl) (syl (syl (syl (syl anl anr) anl) anl) anl)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd (suceqd anrl)) eqidd) (syl (syl (syl (syl anl anl) anr) anl) anl))
+   (syl (syl (syl (syl anr anl) anr) anl) anl) (syl (syl (syl (syl anl anr) anr) anl) anl)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd (suceqd anrl)) eqidd) (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl)) (syl (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anl) anl));
+theorem composeHighHighView (n j k X Y h A B Z C W D: nat):
+ $ ptsComposeHighFrame n j k X Y h A B Z C W D -> ptsSubHighView k h B -> B = D $ =
+ '(exp @ composeVariableHighHighKnown (syl (syl (syl (syl anl anr) anl) anl) anl) (syl anrr anr)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd (suceqd anrl)) eqidd) (syl (syl (syl (syl anl anl) anr) anl) anl)) (syl (syl (syl (syl anr anl) anr) anl) anl)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd (suceqd anrl)) eqidd) (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl)) (syl (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anl) anl));
+theorem composeHighView (n j k X Y h A B Z C W D: nat):
+ $ ptsComposeHighFrame n j k X Y h A B Z C W D -> ptsSubVariableView k X h B -> B = D $ =
+ '(eord composeHighLowView @ eord composeHighEqualView composeHighHighView);
+theorem composeHighComplete (n j k X Y h A B Z C W D: nat):
+ $ ptsComposeHighFrame n j k X Y h A B Z C W D -> B = D $ =
+ '(mpd (syl (bi1i ptsSubVariableExact) @
+   mpbid (ptsSubstitutedeqd eqidd eqidd
+     (mpd (syl (syl (syl anl anl) anr) anl) @ syl ptsSubVariableHighExact anr) eqidd) (syl (syl (syl anr anl) anr) anl)) composeHighView);
+theorem composeVariableHighView (n j k X Y i A B Z C W D: nat):
+ $ ptsComposeVariableFrame n j k X Y i A B Z C W D -> ptsSubHighView j i A -> B = D $ =
+ '(exp @ syl composeHighComplete @ iand
+   (mpbid (ptsComposeVariableFrameeqd eqidd eqidd eqidd eqidd eqidd anrl
+     eqidd eqidd eqidd eqidd eqidd eqidd) anl) (syl anrr anr));
+theorem composeVariableView (n j k X Y i A B Z C W D: nat):
+ $ ptsComposeVariableFrame n j k X Y i A B Z C W D -> ptsSubVariableView j Y i A -> B = D $ =
+ '(eord composeVariableLowView @ eord composeVariableEqualView composeVariableHighView);
+pub theorem ptsSubComposeVariable (i: nat) {.n .X .Y .j .k .A .B .Z .C .W .D: nat}:
+ $ ptsSubCompose (ptsV i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ !! ax_gen Y @ !! ax_gen j @ !! ax_gen k @
+   !! ax_gen A @ !! ax_gen B @ !! ax_gen Z @ !! ax_gen C @ !! ax_gen W @ !! ax_gen D @
+   exp @ mpd (syl (bi1i ptsSubVariableExact) @ syl anll anr) composeVariableView);
+-- Four independent binder replacement certificates. Their equality and
+-- transport are proved, not imposed by sharing a generated witness.
+@_ def ptsComposeBinderSide (j Y A B C D W: nat): wff =
+ $ ptsSubstituted j Y A C /\ (ptsLifted 0 Y W /\ ptsSubstituted (suc j) W B D) $;
+@_ def ptsComposeBinderExists (j Y A B C D .W: nat): wff =
+ $ E. W ptsComposeBinderSide j Y A B C D W $;
+theorem composeBinderExists (j Y A B C D: nat) {.W: nat}:
+ $ ptsSubBinderView j Y A B C D -> ptsComposeBinderExists j Y A B C D $ =
+ '(bi2i @ !! exan1 W);
+@_ def ptsComposeBinderFrame (n j k X Y Z W A B: nat): wff =
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) /\
+   (ptsLifted j X Z /\ ptsSubstituted k X Y W) $;
+theorem composeBinderConcrete (n j k X Y Z W X0 Y0 Z0 W0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat):
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsComposeBinderSide j Y A B A0 B0 Y0 ->
+   ptsComposeBinderSide k X A0 B0 A1 B1 X0 ->
+   ptsComposeBinderSide (suc k) Z A B A2 B2 Z0 ->
+   ptsComposeBinderSide j W A2 B2 A3 B3 W0 -> (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ exp @ exp @ exp @ iand
+   (composeAt (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anl) anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anl) anl) anl) anl)
+     (syl (syl (syl (syl anl anr) anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) (syl (syl anl anr) anl) (syl (syl (syl (syl (syl anr anr) anl) anl) anl) anl) (syl anl anr))
+   (composeAt (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl)
+     (mpd (syl (syl (syl (syl anl anr) anr) anl) anl) @ syl ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) anl) anl))
+     (mpd (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) @ syl ptsLiftPreservesScope (syl (syl (syl (syl (syl (syl (syl anr anl) anr) anl) anl) anl) anl) anl))
+     (syl (bi1i lesuc) (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl)) (syl (bi1i lesuc) (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anl) anl) anl) anl))
+     (syl (syl (syl (syl (syl anr anr) anr) anl) anl) anl) (syl (syl (syl (syl anr anr) anr) anl) anl)
+     (mpd (syl (syl (syl anl anr) anr) anl) @ mpd (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) @ mpd (syl (syl (syl (syl anl anr) anr) anl) anl) @ syl ptsLiftBinderReplacement (syl (syl (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) anl) anl))
+     (syl (syl (syl anr anr) anr) anl)
+     (mpd (syl (syl (syl (syl anl anr) anr) anl) anl) @ mpd (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) @ mpd (syl (syl anl anr) anr) @ mpd (syl (syl (syl (syl (syl anr anr) anl) anl) anl) anl) @
+      mpd (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anl) anl) anl) anl) @ mpd (syl (syl (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) anl) anl) @ syl ptsSubstitutionLiftedBinder (syl (syl (syl (syl (syl (syl (syl anr anl) anr) anl) anl) anl) anl) anl))
+     (syl (syl anr anr) anr)));
+theorem composeBinderEx3 (n j k X Y Z W X0 Y0 Z0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.W0: nat}:
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsComposeBinderSide j Y A B A0 B0 Y0 ->
+   ptsComposeBinderSide k X A0 B0 A1 B1 X0 ->
+   ptsComposeBinderSide (suc k) Z A B A2 B2 Z0 ->
+   ptsComposeBinderExists j W A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ exp @ exp @ !! eexd W0 @ imp @ imp @ imp @ composeBinderConcrete);
+theorem composeBinderEx2 (n j k X Y Z W X0 Y0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.Z0: nat}:
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsComposeBinderSide j Y A B A0 B0 Y0 ->
+   ptsComposeBinderSide k X A0 B0 A1 B1 X0 ->
+   ptsComposeBinderExists (suc k) Z A B A2 B2 ->
+   ptsComposeBinderExists j W A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ exp @ !! eexd Z0 @ imp @ imp @ composeBinderEx3);
+theorem composeBinderEx1 (n j k X Y Z W Y0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.X0: nat}:
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsComposeBinderSide j Y A B A0 B0 Y0 ->
+   ptsComposeBinderExists k X A0 B0 A1 B1 ->
+   ptsComposeBinderExists (suc k) Z A B A2 B2 ->
+   ptsComposeBinderExists j W A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ !! eexd X0 @ imp @ composeBinderEx2);
+theorem composeBinderEx0 (n j k X Y Z W A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.Y0: nat}:
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsComposeBinderExists j Y A B A0 B0 ->
+   ptsComposeBinderExists k X A0 B0 A1 B1 ->
+   ptsComposeBinderExists (suc k) Z A B A2 B2 ->
+   ptsComposeBinderExists j W A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(!! eexd Y0 @ composeBinderEx1);
+theorem composeBinderViews (n j k X Y Z W A B A0 B0 A1 B1 A2 B2 A3 B3: nat):
+ $ ptsComposeBinderFrame n j k X Y Z W A B ->
+   ptsSubBinderView j Y A B A0 B0 -> ptsSubBinderView k X A0 B0 A1 B1 ->
+   ptsSubBinderView (suc k) Z A B A2 B2 -> ptsSubBinderView j W A2 B2 A3 B3 ->
+   (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ exp @ exp @ exp @ mpd (syl composeBinderExists anr) @ mpd (syl composeBinderExists (syl anr anl)) @ mpd (syl composeBinderExists (syl (syl anr anl) anl)) @ mpd (syl composeBinderExists (syl (syl (syl anr anl) anl) anl)) @ syl composeBinderEx0 (syl (syl (syl anl anl) anl) anl));
+-- Whole annotated constructors and actual scope induction.
+theorem composePiFirstViews (j k X Y A B M0 M1: nat):
+ $ (ptsSubstituted j Y (ptsPi A B) M0 /\ ptsSubstituted k X M0 M1) ->
+   (ptsSubPiView j Y A B M0 /\ ptsSubPiView k X (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubPiExact) anl)
+   (syl (bi1i ptsSubPiExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubPiExact) anl) eqidd) anr));
+theorem composePiSecondViews (j k Z W A B M2 M3: nat):
+ $ (ptsSubstituted (suc k) Z (ptsPi A B) M2 /\ ptsSubstituted j W M2 M3) ->
+   (ptsSubPiView (suc k) Z A B M2 /\ ptsSubPiView j W (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsSubPiExact) anl)
+   (syl (bi1i ptsSubPiExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubPiExact) anl) eqidd) anr));
+theorem composePiViews (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ((ptsSubPiView j Y A B M0 /\ ptsSubPiView k X (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLifted j X Z /\ (ptsSubPiView (suc k) Z A B M2 /\
+     (ptsSubstituted k X Y W /\ ptsSubPiView j W (ptsFirst M2) (ptsSecond M2) M3)))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsPiInjective) (mpd (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anr anl) anr) anr) anr) @ mpd (syl (syl (syl anr anr) anl) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ syl composeBinderViews (iand anl (iand (syl (syl anl anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))))) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr));
+theorem composePiSquare (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ptsSubComposeSquare j k X Y (ptsPi A B) M0 M1 Z M2 W M3 -> M1 = M3 $ =
+ '(exp @ sylc composePiViews anl @ iand
+   (syl composePiFirstViews anrl) @ iand (syl (syl anl anr) anr) @ iand
+   (syl anl @ syl composePiSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)) @ iand
+   (syl (syl (syl (syl anl anr) anr) anr) anr) (syl anr @ syl composePiSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsSubComposePi (A B: nat) {.n .X .Y .j .k .M0 .M1 .Z .M2 .W .M3: nat}:
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsPi A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald Z @ !! iald M2 @ !! iald W @ !! iald M3 @
+   exp @ syl composePiSquare @ iand anl anr);
+theorem composeLamFirstViews (j k X Y A B M0 M1: nat):
+ $ (ptsSubstituted j Y (ptsLam A B) M0 /\ ptsSubstituted k X M0 M1) ->
+   (ptsSubLamView j Y A B M0 /\ ptsSubLamView k X (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubLamExact) anl)
+   (syl (bi1i ptsSubLamExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubLamExact) anl) eqidd) anr));
+theorem composeLamSecondViews (j k Z W A B M2 M3: nat):
+ $ (ptsSubstituted (suc k) Z (ptsLam A B) M2 /\ ptsSubstituted j W M2 M3) ->
+   (ptsSubLamView (suc k) Z A B M2 /\ ptsSubLamView j W (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsSubLamExact) anl)
+   (syl (bi1i ptsSubLamExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubLamExact) anl) eqidd) anr));
+theorem composeLamViews (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ((ptsSubLamView j Y A B M0 /\ ptsSubLamView k X (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLifted j X Z /\ (ptsSubLamView (suc k) Z A B M2 /\
+     (ptsSubstituted k X Y W /\ ptsSubLamView j W (ptsFirst M2) (ptsSecond M2) M3)))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsLamInjective) (mpd (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anr anl) anr) anr) anr) @ mpd (syl (syl (syl anr anr) anl) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ syl composeBinderViews (iand anl (iand (syl (syl anl anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))))) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr));
+theorem composeLamSquare (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ptsSubComposeSquare j k X Y (ptsLam A B) M0 M1 Z M2 W M3 -> M1 = M3 $ =
+ '(exp @ sylc composeLamViews anl @ iand
+   (syl composeLamFirstViews anrl) @ iand (syl (syl anl anr) anr) @ iand
+   (syl anl @ syl composeLamSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)) @ iand
+   (syl (syl (syl (syl anl anr) anr) anr) anr) (syl anr @ syl composeLamSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsSubComposeLam (A B: nat) {.n .X .Y .j .k .M0 .M1 .Z .M2 .W .M3: nat}:
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsLam A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald Z @ !! iald M2 @ !! iald W @ !! iald M3 @
+   exp @ syl composeLamSquare @ iand anl anr);
+theorem composeAppFirstViews (j k X Y A B M0 M1: nat):
+ $ (ptsSubstituted j Y (ptsApp A B) M0 /\ ptsSubstituted k X M0 M1) ->
+   (ptsSubAppView j Y A B M0 /\ ptsSubAppView k X (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubAppExact) anl)
+   (syl (bi1i ptsSubAppExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubAppExact) anl) eqidd) anr));
+theorem composeAppSecondViews (j k Z W A B M2 M3: nat):
+ $ (ptsSubstituted (suc k) Z (ptsApp A B) M2 /\ ptsSubstituted j W M2 M3) ->
+   (ptsSubAppView (suc k) Z A B M2 /\ ptsSubAppView j W (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsSubAppExact) anl)
+   (syl (bi1i ptsSubAppExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsSubAppExact) anl) eqidd) anr));
+theorem composeAppViews (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ((ptsSubAppView j Y A B M0 /\ ptsSubAppView k X (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLifted j X Z /\ (ptsSubAppView (suc k) Z A B M2 /\
+     (ptsSubstituted k X Y W /\ ptsSubAppView j W (ptsFirst M2) (ptsSecond M2) M3)))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsAppInjective) (iand (composeAt (syl (syl anl anl) anl) (syl (syl (syl anl anl) anr) anl) (syl (syl (syl anr anl) anr) anl) (syl (syl (syl anl anr) anr) anl) (syl (syl (syl anr anr) anr) anl) (syl (syl (syl (syl anl anr) anl) anl) anr) (syl (syl (syl (syl anl anr) anr) anl) anr) (syl (syl anl anr) anr) (syl (syl (syl (syl (syl anl anr) anl) anr) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr)) (composeAt (syl (syl anr anl) anl) (syl (syl (syl anl anl) anr) anl) (syl (syl (syl anr anl) anr) anl) (syl (syl (syl anl anr) anr) anl) (syl (syl (syl anr anr) anr) anl) (syl (syl (syl (syl anr anr) anl) anl) anr) (syl (syl (syl (syl anr anr) anr) anl) anr) (syl (syl anl anr) anr) (syl (syl (syl (syl (syl anr anr) anl) anr) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr) (syl (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr) anr)))) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr));
+theorem composeAppSquare (n j k X Y Z W A B M0 M1 M2 M3: nat):
+ $ ((ptsSubCompose A /\ ptsSubCompose B) /\
+    ((ptsScoped n X /\ ptsScoped (suc n) Y) /\ (j <= k /\ k <= n))) ->
+   ptsSubComposeSquare j k X Y (ptsApp A B) M0 M1 Z M2 W M3 -> M1 = M3 $ =
+ '(exp @ sylc composeAppViews anl @ iand
+   (syl composeAppFirstViews anrl) @ iand (syl (syl anl anr) anr) @ iand
+   (syl anl @ syl composeAppSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)) @ iand
+   (syl (syl (syl (syl anl anr) anr) anr) anr) (syl anr @ syl composeAppSecondViews @ iand (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)));
+pub theorem ptsSubComposeApp (A B: nat) {.n .X .Y .j .k .M0 .M1 .Z .M2 .W .M3: nat}:
+ $ ptsSubCompose A -> ptsSubCompose B -> ptsSubCompose (ptsApp A B) $ =
+ '(exp @ !! iald n @ !! iald X @ !! iald Y @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald Z @ !! iald M2 @ !! iald W @ !! iald M3 @
+   exp @ syl composeAppSquare @ iand anl anr);
+theorem composeCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsSubComposeCodes <-> ptsSubCompose (snd j) $ =
+ '(!! elabe r @ ptsSubComposeeqd sndeq);
+theorem composePairMember (n M: nat):
+ $ (n, M) e. ptsSubComposeCodes <-> ptsSubCompose M $ =
+ '(bitr composeCodeMember (ptsSubComposeeq sndpr));
+theorem composeFromPrefix (n M l: nat):
+ $ all ptsSubComposeCodes l -> (n, M) IN l -> ptsSubCompose M $ =
+ '(syl6ib composePairMember elall);
+theorem scopeComposeUniverse (t: nat):
+ $ ptsScopeU t -> ptsSubCompose t $ =
+ '(mpbird (ptsSubComposeeqd id) (a1i ptsSubComposeUniverse));
+theorem scopeComposeVariable (n t: nat):
+ $ ptsScopeV n t -> ptsSubCompose t $ =
+ '(mpbird (ptsSubComposeeqd anl) (a1i ptsSubComposeVariable));
+theorem scopeComposePi (n t l: nat):
+ $ all ptsSubComposeCodes l -> ptsScopePi n t l -> ptsSubCompose t $ =
+ '(exp @ mpbird (ptsSubComposeeqd anrl) @ sylc ptsSubComposePi
+   (sylc composeFromPrefix anl (syl anl anrr))
+   (sylc composeFromPrefix anl (syl anr anrr)));
+theorem scopeComposeLam (n t l: nat):
+ $ all ptsSubComposeCodes l -> ptsScopeLam n t l -> ptsSubCompose t $ =
+ '(exp @ mpbird (ptsSubComposeeqd anrl) @ sylc ptsSubComposeLam
+   (sylc composeFromPrefix anl (syl anl anrr))
+   (sylc composeFromPrefix anl (syl anr anrr)));
+theorem scopeComposeApp (n t l: nat):
+ $ all ptsSubComposeCodes l -> ptsScopeApp n t l -> ptsSubCompose t $ =
+ '(exp @ mpbird (ptsSubComposeeqd anrl) @ sylc ptsSubComposeApp
+   (sylc composeFromPrefix anl (syl anl anrr))
+   (sylc composeFromPrefix anl (syl anr anrr)));
+theorem scopeComposeRule (n t l: nat):
+ $ all ptsSubComposeCodes l -> ptsScopeRule n t l -> ptsSubCompose t $ =
+ '(eord (a1i scopeComposeUniverse) @ eord (a1i scopeComposeVariable) @
+   eord scopeComposePi @ eord scopeComposeLam scopeComposeApp);
+theorem scopeComposeStep (j l: nat):
+ $ all ptsSubComposeCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsSubComposeCodes $ =
+ '(syl6ibr composeCodeMember @ syl5bi scopeRawStep scopeComposeRule);
+pub theorem ptsScopedSubCompose (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsSubCompose M $ =
+ '(syl (bi1i composePairMember) @ !! proofDerivableInvariant j l scopeComposeStep);
+pub theorem ptsSubstitutionComposition (m n M X Y j k A B Z C W D: nat):
+ $ ptsScoped m M -> ptsScoped n X -> ptsScoped (suc n) Y -> j <= k -> k <= n ->
+   ptsSubstituted j Y M A -> ptsSubstituted k X A B -> ptsLifted j X Z ->
+   ptsSubstituted (suc k) Z M C -> ptsSubstituted k X Y W -> ptsSubstituted j W C D -> B = D $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ composeAt (syl ptsScopedSubCompose (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) anl) anl) anl))
+   (syl (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl (syl anr anl) anl) (syl anr anl) anr);
+-- Construct the final substitution edge. All its existence is discharged
+-- by the independently proved scoped totality of the actual operation graph.
+@_ def ptsComposeCompletion (n M X Y j k A B Z C W: nat): wff =
+ $ ((ptsScoped (suc (suc n)) M /\ (ptsScoped n X /\ ptsScoped (suc n) Y)) /\
+    (j <= k /\ k <= n)) /\
+   ((ptsSubstituted j Y M A /\ ptsSubstituted k X A B) /\
+    (ptsLifted j X Z /\ (ptsSubstituted (suc k) Z M C /\ ptsSubstituted k X Y W))) $;
+theorem composeCompletionWitness (n M X Y j k A B Z C W D: nat):
+ $ ptsComposeCompletion n M X Y j k A B Z C W -> ptsSubstituted j W C D ->
+   ptsSubstituted j W C B $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd eqidd
+   (composeAt (syl ptsScopedSubCompose (syl (syl (syl anl anl) anl) anl)) (syl (syl (syl (syl anl anr) anl) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl)
+     (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anr anr) anl) anl) (syl (syl (syl anl anl) anr) anl) (syl (syl (syl anr anl) anr) anl) (syl (syl (syl anl anr) anr) anl) (syl (syl (syl (syl anl anr) anr) anr) anl) (syl (syl (syl (syl anr anr) anr) anr) anl) anr)) anr);
+theorem composeCompletionResult (n M X Y j k A B Z C W D: nat):
+ $ ptsComposeCompletion n M X Y j k A B Z C W -> ptsSubScopedResult n j W C D ->
+   ptsSubstituted j W C B $ =
+ '(syl5 anr composeCompletionWitness);
+theorem composeCompletionScopeC (n M X Y j k A B Z C W: nat):
+ $ ptsComposeCompletion n M X Y j k A B Z C W -> ptsScoped (suc n) C $ =
+ '(mpd (syl (syl (syl anl anr) anr) anr) @ mpd (mpd (syl (syl anl anr) anr) @ syl ptsLiftPreservesScope (syl (syl (syl anl anr) anl) anl)) @
+   mpd (syl (bi1i lesuc) (syl (syl anr anr) anl)) @ syl ptsSubPreservesScope (syl (syl anl anl) anl));
+theorem composeCompletionScopeW (n M X Y j k A B Z C W: nat):
+ $ ptsComposeCompletion n M X Y j k A B Z C W -> ptsScoped n W $ =
+ '(mpd (syl (syl (syl anr anr) anr) anr) @ mpd (syl (syl (syl anl anr) anl) anl) @ mpd (syl (syl anr anr) anl) @ syl ptsSubPreservesScope (syl (syl (syl anr anr) anl) anl));
+theorem composeCompletionGrouped (n M X Y j k A B Z C W: nat) {.D: nat}:
+ $ ptsComposeCompletion n M X Y j k A B Z C W -> ptsSubstituted j W C B $ =
+ '(mpd (mpd composeCompletionScopeW @ mpd (sylc letr (syl (syl anl anr) anl) (syl (syl anr anr) anl)) @
+   syl ptsScopedSubScopedOutput composeCompletionScopeC) @ !! eexd D composeCompletionResult);
+pub theorem ptsSubstitutionCompositionComplete (n M X Y j k A B Z C W: nat):
+ $ ptsScoped (suc (suc n)) M -> ptsScoped n X -> ptsScoped (suc n) Y -> j <= k -> k <= n ->
+   ptsSubstituted j Y M A -> ptsSubstituted k X A B -> ptsLifted j X Z ->
+   ptsSubstituted (suc k) Z M C -> ptsSubstituted k X Y W -> ptsSubstituted j W C B $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ syl composeCompletionGrouped (iand (iand (iand (syl (syl (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) anl))) (iand (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl))) (iand (iand (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl)) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))));

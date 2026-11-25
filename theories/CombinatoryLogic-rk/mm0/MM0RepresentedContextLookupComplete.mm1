@@ -1,0 +1,115 @@
+-- Reconstruct represented declaration trees from arbitrary original lookups.
+import "MM0RepresentedContextLookup.mm1";
+import "MM0RepresentedLiftMatching.mm1";
+import "PTSLookupInversion.mm1";
+do ((register-eqd 'rtCtxRaw) 'rtCtxRaweqd);
+do ((register-eqd 'rtCtxFormed) 'rtCtxFormedeqd);
+do ((register-eqd 'rtCtxLookup) 'rtCtxLookupeqd);
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtLifted) 'rtLiftedeqd);
+@_ def rtCtxLookupResult (H i A r: nat): wff =
+ $ rtFormed (len (rtCtxRaw H)) r /\ (rtCtxLookup H i r /\ rtRaw r = A) $;
+@_ def rtCtxLookupOutput (H i A .r: nat): wff = $ E. r rtCtxLookupResult H i A r $;
+pub theorem rtCtxLookupOutputWitness (H i A r: nat) {.s: nat}:
+ $ rtCtxLookupResult H i A r -> rtCtxLookupOutput H i A $ =
+ '(!! iexe s @ aneqd (rtFormedeqd eqidd id) @ aneqd
+   (rtCtxLookupeqd eqidd eqidd id) (eqeq1d @ rtRaweqd id));
+pub theorem rtCtxLenExtend (d H: nat):
+ $ len (rtCtxRaw (rtCtxExtend d H)) = suc (len (rtCtxRaw H)) $ =
+ '(eqtr (leneq rtCtxRawExtend) lenS);
+theorem rtCtxOriginalLookupCons (d H i A: nat):
+ $ ptsLookup (rtCtxRaw (rtCtxExtend d H)) i A <-> ptsLookup (rtRaw d : rtCtxRaw H) i A $ =
+ '(ptsLookupeq rtCtxRawExtend eqid eqid);
+theorem rtCtxOriginalLookupZero (d H A: nat):
+ $ ptsLookup (rtCtxRaw (rtCtxExtend d H)) 0 A -> ptsLifted 0 (rtRaw d) A $ =
+ '(syl (bi1i ptsLookupZeroExact) (bi1i rtCtxOriginalLookupCons));
+theorem rtCtxLookupZeroLiftResult (d H A r: nat):
+ $ rtLiftMatchingResult (len (rtCtxRaw H)) 0 d A r -> rtCtxLookupResult (rtCtxExtend d H) 0 A r $ =
+ '(iand (mpbird (rtFormedeqd (a1i rtCtxLenExtend) eqidd) anl) @
+   iand (syl rtCtxLookupZero anrl) anrr);
+theorem rtCtxLookupZeroLiftOutput (d H A: nat) {.r: nat}:
+ $ rtLiftMatchingOutput (len (rtCtxRaw H)) 0 d A -> rtCtxLookupOutput (rtCtxExtend d H) 0 A $ =
+ '(!! eex r @ syl rtCtxLookupOutputWitness rtCtxLookupZeroLiftResult);
+theorem rtCtxLookupZeroComplete (d H A: nat):
+ $ rtFormed (len (rtCtxRaw H)) d -> ptsLookup (rtCtxRaw (rtCtxExtend d H)) 0 A ->
+   rtCtxLookupOutput (rtCtxExtend d H) 0 A $ =
+ '(syl6 rtCtxLookupZeroLiftOutput @ syl5 rtCtxOriginalLookupZero rtLiftMatchOriginal);
+
+theorem rtCtxLookupSuccLiftResult (d H i A r s: nat):
+ $ rtCtxLookup H i r -> rtLiftMatchingResult (len (rtCtxRaw H)) 0 r A s ->
+   rtCtxLookupResult (rtCtxExtend d H) (suc i) A s $ =
+ '(exp @ iand (mpbird (rtFormedeqd (a1i rtCtxLenExtend) eqidd) anrl) @
+   iand (sylc rtCtxLookupSucc anl (syl anl anrr)) (syl anr anrr));
+theorem rtCtxLookupSuccLiftOutput (d H i A r: nat) {.s: nat}:
+ $ rtCtxLookup H i r -> rtLiftMatchingOutput (len (rtCtxRaw H)) 0 r A ->
+   rtCtxLookupOutput (rtCtxExtend d H) (suc i) A $ =
+ '(!! eexd s @ syl6 rtCtxLookupOutputWitness rtCtxLookupSuccLiftResult);
+theorem rtCtxLookupExtendResult (d H i B A r: nat):
+ $ rtCtxLookupResult H i B r /\ ptsLifted 0 B A -> rtCtxLookupOutput (rtCtxExtend d H) (suc i) A $ =
+ '(sylc rtCtxLookupSuccLiftOutput (syl anl anlr) @
+   sylc rtLiftMatchOriginal anll
+    (mpbird (ptsLiftedeqd eqidd (syl anr anlr) eqidd) anr));
+theorem rtCtxLookupTailOutput (d H i B A: nat) {.r: nat}:
+ $ rtCtxLookupOutput H i B -> ptsLifted 0 B A -> rtCtxLookupOutput (rtCtxExtend d H) (suc i) A $ =
+ '(!! eex r @ exp rtCtxLookupExtendResult);
+@_ def rtCtxLookupCompleteAt (H i A: nat): wff =
+ $ ptsLookup (rtCtxRaw H) i A -> rtCtxLookupOutput H i A $;
+@_ def rtCtxLookupComplete (H .i .A: nat): wff =
+ $ A. i A. A rtCtxLookupCompleteAt H i A $;
+theorem rtCtxLookupCompleteFor (H i A: nat) {.j .B: nat}:
+ $ rtCtxLookupComplete H -> rtCtxLookupCompleteAt H i A $ =
+ '(syl (!! eale B @ rtCtxLookupCompleteAteqd eqidd eqidd id) @
+   !! eale j @ !! aleqd B @ rtCtxLookupCompleteAteqd eqidd id eqidd);
+theorem rtCtxLookupSuccBody (d H i A B: nat):
+ $ rtCtxLookupComplete H -> (ptsLookup (rtCtxRaw H) i B /\ ptsLifted 0 B A) ->
+   rtCtxLookupOutput (rtCtxExtend d H) (suc i) A $ =
+ '(exp @ sylc rtCtxLookupTailOutput (sylc rtCtxLookupCompleteFor anl anrl) anrr);
+theorem rtCtxLookupSuccComplete (d H i A: nat) {.B: nat}:
+ $ rtCtxLookupComplete H -> rtCtxLookupCompleteAt (rtCtxExtend d H) (suc i) A $ =
+ '(syl5bi (bitr rtCtxOriginalLookupCons ptsLookupSuccExact) @ !! eexd B rtCtxLookupSuccBody);
+theorem rtCtxLookupCompleteZeroIndex (d H i A: nat):
+ $ (rtFormed (len (rtCtxRaw H)) d /\ rtCtxLookupComplete H) ->
+   i = 0 -> rtCtxLookupCompleteAt (rtCtxExtend d H) i A $ =
+ '(exp @ mpbird (rtCtxLookupCompleteAteqd eqidd anr eqidd) @ syl rtCtxLookupZeroComplete anll);
+theorem rtCtxLookupCompleteSuccIndex (d H i A j: nat):
+ $ (rtFormed (len (rtCtxRaw H)) d /\ rtCtxLookupComplete H) ->
+   i = suc j -> rtCtxLookupCompleteAt (rtCtxExtend d H) i A $ =
+ '(exp @ mpbird (rtCtxLookupCompleteAteqd eqidd anr eqidd) @ syl rtCtxLookupSuccComplete anlr);
+pub theorem rtCtxLookupCompleteExtension (d H: nat) {.i .A .j: nat}:
+ $ rtFormed (len (rtCtxRaw H)) d -> rtCtxLookupComplete H -> rtCtxLookupComplete (rtCtxExtend d H) $ =
+ '(exp @ !! iald i @ !! iald A @
+   casesd rtCtxLookupCompleteZeroIndex (syl5bi exsuc @ !! eexd j rtCtxLookupCompleteSuccIndex));
+theorem rtCtxLookupEmptyImpossible (i A: nat):
+ $ ~ptsLookup (rtCtxRaw rtCtxEmpty) i A $ =
+ '(mt (bi1i @ ptsLookupeq rtCtxRawEmpty eqid eqid) ptsLookupEmptyImpossible);
+pub theorem rtCtxLookupCompleteEmpty {.i .A: nat}: $ rtCtxLookupComplete rtCtxEmpty $ =
+ '(!! ax_gen i @ !! ax_gen A @ absurd rtCtxLookupEmptyImpossible);
+
+-- Induction on the ACTUAL represented-context trace, with no lookup premise.
+@_ def rtCtxLookupCompleteCodes (.H: nat): set = $ {H | rtCtxLookupComplete H} $;
+theorem rtCtxLookupCompleteMember (H: nat) {.j: nat}:
+ $ H e. rtCtxLookupCompleteCodes <-> rtCtxLookupComplete H $ =
+ '(!! elabe j @ rtCtxLookupCompleteeqd id);
+theorem rtCtxLookupCompletePrefix (H l: nat):
+ $ all rtCtxLookupCompleteCodes l -> H IN l -> rtCtxLookupComplete H $ =
+ '(syl6ib rtCtxLookupCompleteMember elall);
+theorem rtCtxLookupCompleteBase (H: nat): $ rtCtxBase H -> rtCtxLookupComplete H $ =
+ '(mpbird (rtCtxLookupCompleteeqd id) (a1i rtCtxLookupCompleteEmpty));
+theorem rtCtxLookupCompleteCons (H l: nat):
+ $ all rtCtxLookupCompleteCodes l -> rtCtxCons H l -> rtCtxLookupComplete H $ =
+ '(exp @ mpbird (rtCtxLookupCompleteeqd anrl) @
+   sylc rtCtxLookupCompleteExtension (syl anl anrr)
+    (sylc rtCtxLookupCompletePrefix anl (syl anr anrr)));
+theorem rtCtxLookupCompleteRule (H l: nat):
+ $ all rtCtxLookupCompleteCodes l -> rtCtxRule H l -> rtCtxLookupComplete H $ =
+ '(eord (a1i rtCtxLookupCompleteBase) rtCtxLookupCompleteCons);
+theorem rtCtxLookupCompleteStep (H l: nat):
+ $ all rtCtxLookupCompleteCodes l -> (H, l) e. rtCtxSteps -> H e. rtCtxLookupCompleteCodes $ =
+ '(syl6ibr rtCtxLookupCompleteMember @ syl5bi rtCtxStep rtCtxLookupCompleteRule);
+pub theorem rtCtxLookupCompleteFormed (H: nat) {.j .l: nat}:
+ $ rtCtxFormed H -> rtCtxLookupComplete H $ =
+ '(syl (bi1i rtCtxLookupCompleteMember) @ !! proofDerivableInvariant j l rtCtxLookupCompleteStep);
+pub theorem rtCtxLookupReconstruct (H i A: nat):
+ $ rtCtxFormed H -> ptsLookup (rtCtxRaw H) i A -> rtCtxLookupOutput H i A $ =
+ '(syl rtCtxLookupCompleteFor rtCtxLookupCompleteFormed);

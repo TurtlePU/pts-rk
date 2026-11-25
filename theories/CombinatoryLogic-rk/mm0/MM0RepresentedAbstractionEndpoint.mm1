@@ -1,0 +1,22 @@
+-- Compose an actual body bracket with the original source-body forward path.
+import "MM0RepresentedCompilationBase.mm1";
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'mm0ACBracketResult) 'mm0ACBracketResulteqd);
+pub theorem mm0ACTypeRepresentationScope (G A a c: nat):
+ $ mm0ACTypeRepresentation G A a c -> ptsScoped (len G) A $ =
+ '(sylc ptsPathPreservesScope (syl mm0ACSubjectScope anl) anrl);
+@_ def mm0ACAbstractionEndpoint (G D M T a d e k: nat): wff =
+ $ mm0ACTypeRepresentation G D a d /\ (mm0ACCompilation (D : G) M T e /\ mm0ACBracketResult G D e k) $;
+pub theorem mm0ACAbstractionEndpointCompilation (G D M T a d e k: nat):
+ $ mm0ACAbstractionEndpoint G D M T a d e k ->
+   mm0ACCompilation G (ptsLam D M) (ptsPi D T) k $ =
+ '(iand (syl anl anrr) @ iand
+   (sylc ptsPathTrans (syl anrl anrr)
+    (syl (ptsPathLam ptsPathRefl) @ syl anrl anrl))
+   (sylc ptsEquivalentAtTrans (syl anrr anrr) @ sylc ptsProductFamilyConversion
+    (syl mm0ACTypeRepresentationScope anl)
+    (mpbid (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) (syl anrr anrl))));
+pub theorem mm0ACAbstractionEndpointCompiled (G D M T a d e k: nat):
+ $ mm0ACAbstractionEndpoint G D M T a d e k -> mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(syl mm0ACCompiledWitness mm0ACAbstractionEndpointCompilation);

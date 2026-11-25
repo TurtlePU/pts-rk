@@ -1,0 +1,68 @@
+-- Every arbitrary certificate for a finite telescope has an exact finite prefix shape.
+import "MM0PrefixComposition.mm1";
+do ((register-eqd 'mm0Prefix) 'mm0Prefixeqd);
+do ((register-eqd 'mm0TelCons) 'mm0TelConseqd);
+@_ def mm0PrefixView (k A a L R: nat): wff =
+ $ R = 0 \/ (R = mm0TelCons A a (ptsTail R) /\ mm0Prefix (k - 1) L (ptsTail R)) $;
+theorem prefixViewSucc (k A a L R l: nat):
+ $ proofTrace mm0PrefixSteps l /\ mm0PrefixSucc k (mm0TelCons A a L) R l ->
+   mm0PrefixView k A a L R $ =
+ '(syl orr @ iand
+   (sylib (eqeq2 @ mm0TelConseq mm0TelTypeCons mm0TelRankCons eqid) @ syl anl @ syl anrr anr)
+   (sylib (mm0Prefixeq eqid mm0TelTailCons eqid) @
+     sylc mm0PrefixAccept anl (syl anr @ syl anrr anr)));
+theorem prefixViewRule (k A a L R l: nat):
+ $ proofTrace mm0PrefixSteps l -> mm0PrefixRule k (mm0TelCons A a L) R l ->
+   mm0PrefixView k A a L R $ =
+ '(eord (a1i @ syl orl anr) (exp prefixViewSucc));
+pub theorem mm0PrefixViewCons (k A a L R: nat) {.l: nat}:
+ $ mm0Prefix k (mm0TelCons A a L) R -> mm0PrefixView k A a L R $ =
+ '(sylbi (!! mm0PrefixLastRule l) @ !! eex l @ imp prefixViewRule);
+theorem prefixHeadEquality (A a R X: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> ptsTail R = X -> R = mm0TelCons A a X $ =
+ '(exp @ eqtrd anl (mm0TelConseqd eqidd eqidd anr));
+@_ def mm0PrefixShape1 (A a R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0)) $;
+pub theorem mm0PrefixShapes1 (k A a R: nat):
+ $ mm0Prefix k (mm0TelCons A a 0) R -> mm0PrefixShape1 A a R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (syl orr @ imp (exp @ sylc prefixHeadEquality anl (syl anr @ syl mm0PrefixNilInverse anr))));
+@_ def mm0PrefixShape2 (A a B b R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)))) $;
+theorem prefixShape2Heads (A a B b R: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> mm0PrefixShape1 B b (ptsTail R) -> mm0PrefixShape2 A a B b R $ =
+ '(eord (syl6 orr (syl6 orl prefixHeadEquality)) (syl6 orr (syl6 orr prefixHeadEquality)));
+pub theorem mm0PrefixShapes2 (k A a B b R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b 0)) R -> mm0PrefixShape2 A a B b R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (imp (exp @ sylc prefixShape2Heads anl (syl mm0PrefixShapes1 anr))));
+@_ def mm0PrefixShape3 (A a B b C c R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0)))))) $;
+theorem prefixShape3Heads (A a B b C c R: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> mm0PrefixShape2 B b C c (ptsTail R) -> mm0PrefixShape3 A a B b C c R $ =
+ '(eord (syl6 orr (syl6 orl prefixHeadEquality)) (eord (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))) (syl6 orr (syl6 orr (syl6 orr prefixHeadEquality)))));
+pub theorem mm0PrefixShapes3 (k A a B b C c R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) R -> mm0PrefixShape3 A a B b C c R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (imp (exp @ sylc prefixShape3Heads anl (syl mm0PrefixShapes2 anr))));
+@_ def mm0PrefixShape4 (A a B b C c D d R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))))))) $;
+theorem prefixShape4Heads (A a B b C c D d R: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> mm0PrefixShape3 B b C c D d (ptsTail R) -> mm0PrefixShape4 A a B b C c D d R $ =
+ '(eord (syl6 orr (syl6 orl prefixHeadEquality)) (eord (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality)))) (syl6 orr (syl6 orr (syl6 orr (syl6 orr prefixHeadEquality)))))));
+pub theorem mm0PrefixShapes4 (k A a B b C c D d R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) R -> mm0PrefixShape4 A a B b C c D d R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (imp (exp @ sylc prefixShape4Heads anl (syl mm0PrefixShapes3 anr))));
+@_ def mm0PrefixShape5 (A a B b C c D d E e R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0)))))))))) $;
+theorem prefixShape5Heads (A a B b C c D d E e R: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> mm0PrefixShape4 B b C c D d E e (ptsTail R) -> mm0PrefixShape5 A a B b C c D d E e R $ =
+ '(eord (syl6 orr (syl6 orl prefixHeadEquality)) (eord (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality)))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))))) (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orr prefixHeadEquality)))))))));
+pub theorem mm0PrefixShapes5 (k A a B b C c D d E e R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0))))) R -> mm0PrefixShape5 A a B b C c D d E e R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (imp (exp @ sylc prefixShape5Heads anl (syl mm0PrefixShapes4 anr))));
+@_ def mm0PrefixShape6 (A a B b C c D d E e F f R: nat): wff =
+ $ R = 0 \/ (R = (mm0TelCons A a 0) \/ (R = (mm0TelCons A a (mm0TelCons B b 0)) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e 0))))) \/ (R = (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e (mm0TelCons F f 0)))))))))))) $;
+theorem prefixShape6Heads (A a B b C c D d E e F f R: nat):
+ $ R = mm0TelCons A a (ptsTail R) -> mm0PrefixShape5 B b C c D d E e F f (ptsTail R) -> mm0PrefixShape6 A a B b C c D d E e F f R $ =
+ '(eord (syl6 orr (syl6 orl prefixHeadEquality)) (eord (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality)))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality))))) (eord (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orl prefixHeadEquality)))))) (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orr (syl6 orr prefixHeadEquality)))))))))));
+pub theorem mm0PrefixShapes6 (k A a B b C c D d E e F f R: nat):
+ $ mm0Prefix k (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d (mm0TelCons E e (mm0TelCons F f 0)))))) R -> mm0PrefixShape6 A a B b C c D d E e F f R $ =
+ '(rsyl mm0PrefixViewCons @ eori orl (imp (exp @ sylc prefixShape6Heads anl (syl mm0PrefixShapes5 anr))));

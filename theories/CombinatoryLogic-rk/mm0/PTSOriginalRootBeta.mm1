@@ -1,0 +1,51 @@
+-- Root-beta subject preservation, including conversion-hidden function types.
+-- WF is independently generated; it is never inserted into OriginalTyped.
+import "PTSOriginalApplicationGeneration.mm1";
+pub theorem ptsOriginalConvertSorted (G M T A: nat) {.a: nat}:
+ $ ptsOriginalTyped G M T -> ptsOriginalSorted G A -> ptsEquivalentAt (len G) T A -> ptsOriginalTyped G M A $ =
+ '(!! eexd a ptsOriginalConversionConstructor);
+pub theorem ptsOriginalContextConvertSorted (G D E M A: nat) {.a: nat}:
+ $ ptsOriginalSorted G D -> ptsEquivalentAt (len G) D E ->
+   ptsOriginalTyped (D : G) M A -> ptsOriginalTyped (E : G) M A $ =
+ '(!! eex a ptsOriginalContextConversion);
+theorem abstractionBodyGenerated (G D t E B C: nat):
+ $ ptsOriginalSorted (E : G) B -> ptsLamGeneratedBody G D t (ptsPi E B) C -> ptsOriginalTyped (E : G) t B $ =
+ '(exp @ mpd (sylibr (ptsEquivalentAteq lenS eqid eqid) @
+   syl anr @ syl ptsProductConversionInjective @ syl anrr anr) @
+   sylc ptsOriginalConvertSorted
+    (mpd (syl anrl anr) @ sylc ptsOriginalContextConvertSorted anrl
+      (syl anl @ syl ptsProductConversionInjective @ syl anrr anr)) anl);
+theorem abstractionBodyOutput (G D t E B: nat) {.C: nat}:
+ $ ptsOriginalSorted (E : G) B -> ptsLamGenerated G D t (ptsPi E B) -> ptsOriginalTyped (E : G) t B $ =
+ '(!! eexd C abstractionBodyGenerated);
+pub theorem ptsOriginalAbstractionBody (G D t E B: nat):
+ $ ptsOriginalTyped G (ptsLam D t) (ptsPi E B) -> ptsWellFormed G -> ptsOriginalTyped (E : G) t B $ =
+ '(exp @ sylc abstractionBodyOutput
+   (syl ptsOriginalSortedProductBody @ sylc ptsOriginalRegularity anl anr)
+   (syl ptsOriginalAbstractionGeneration anl));
+theorem rootBetaGeneratedAt (G D t x A N E B C: nat) (P: wff)
+ (wf: $ P -> ptsWellFormed G $) (sorted: $ P -> ptsOriginalSorted G A $)
+ (sub: $ P -> ptsSubstituted 0 x t N $)
+ (gen: $ P -> ptsAppGeneratedBody G (ptsLam D t) x A E B C $):
+ $ P -> ptsOriginalTyped G N A $ =
+ '(mpd (syl anrr gen) @ sylc ptsOriginalConvertSorted
+   (mpd (syl anrl gen) @ mpd sub @ sylc ptsOriginalSubstitution
+     (syl anlr gen) (sylc ptsOriginalAbstractionBody (syl anll gen) wf)) sorted);
+@_ def ptsRootBetaFrame (G t x A N: nat): wff =
+ $ (ptsWellFormed G /\ ptsOriginalSorted G A) /\ ptsSubstituted 0 x t N $;
+theorem rootBetaGenerated (G D t x A N E B C: nat):
+ $ ptsRootBetaFrame G t x A N -> ptsAppGeneratedBody G (ptsLam D t) x A E B C -> ptsOriginalTyped G N A $ =
+ '(exp @ rootBetaGeneratedAt (syl anll anl) (syl anlr anl) anlr anr);
+theorem rootBetaOutput (G D t x A N: nat) {.E .B .C: nat}:
+ $ ptsRootBetaFrame G t x A N -> ptsAppGenerated G (ptsLam D t) x A -> ptsOriginalTyped G N A $ =
+ '(!! eexd E @ !! eexd B @ !! eexd C rootBetaGenerated);
+pub theorem ptsOriginalRootBetaPreservation (G D t x A N: nat):
+ $ ptsOriginalTyped G (ptsApp (ptsLam D t) x) A -> ptsWellFormed G ->
+   ptsSubstituted 0 x t N -> ptsOriginalTyped G N A $ =
+ '(exp @ exp @ sylc rootBetaOutput
+   (iand (iand anlr (sylc ptsOriginalRegularity anll anlr)) anr)
+   (syl ptsOriginalApplicationGeneration anll));
+pub theorem ptsOriginalClosedRootBetaPreservation (D t x A N: nat):
+ $ ptsOriginalTyped 0 (ptsApp (ptsLam D t) x) A ->
+   ptsSubstituted 0 x t N -> ptsOriginalTyped 0 N A $ =
+ '(mpi ptsWellFormedEmpty ptsOriginalRootBetaPreservation);

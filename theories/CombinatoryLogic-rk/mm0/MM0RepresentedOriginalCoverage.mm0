@@ -1,0 +1,12 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoverageApplication.mm0";
+
+def rtCoverageCodes (.j: nat): set =
+ $ {j | rtOriginalCoverage (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem rtOriginalRepresented (G M A: nat):
+ $ ptsOriginalTyped G M A -> rtOriginalCoverage G M A $;
+
+theorem rtClosedOriginalRepresented (M A: nat):
+ $ ptsOriginalTyped 0 M A -> rtTypedRepresentation 0 M A $;

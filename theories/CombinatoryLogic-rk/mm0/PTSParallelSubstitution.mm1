@@ -1,0 +1,204 @@
+-- Simultaneous substitution stability for actual parallel contractions.
+import "PTSSubParallelArgument.mm1";
+@_ def ptsParallelSubAt (n k X Y M N U V: nat): wff =
+ $ (((ptsScoped (suc n) M /\ ptsScoped n X) /\ (ptsParallel X Y /\ k <= n)) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k Y N V)) -> ptsParallel U V $;
+@_ def ptsParallelSub (M N .n .k .X .Y .U .V: nat): wff =
+ $ A. n A. k A. X A. Y A. U A. V ptsParallelSubAt n k X Y M N U V $;
+theorem parallelSubUse (n k X Y M N U V: nat) {.r0 .r1 .r2 .r3 .r4 .r5: nat}:
+ $ ptsParallelSub M N -> ptsParallelSubAt n k X Y M N U V $ = '(syl (!! eale r5 @ ptsParallelSubAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) (syl (!! eale r4 @ !! aleqd r5 @ ptsParallelSubAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) (syl (!! eale r3 @ !! aleqd r4 @ !! aleqd r5 @ ptsParallelSubAteqd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd) (syl (!! eale r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ ptsParallelSubAteqd eqidd eqidd id eqidd eqidd eqidd eqidd eqidd) (syl (!! eale r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ ptsParallelSubAteqd eqidd id eqidd eqidd eqidd eqidd eqidd eqidd) (!! eale r0 @ !! aleqd r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ !! aleqd r5 @ ptsParallelSubAteqd id eqidd eqidd eqidd eqidd eqidd eqidd eqidd))))));
+theorem parallelSubAt (n k X Y M N U V: nat) (P: wff)
+ (ih: $ P -> ptsParallelSub M N $) (sm: $ P -> ptsScoped (suc n) M $)
+ (sx: $ P -> ptsScoped n X $) (xy: $ P -> ptsParallel X Y $) (kn: $ P -> k <= n $)
+ (su: $ P -> ptsSubstituted k X M U $) (sv: $ P -> ptsSubstituted k Y N V $):
+ $ P -> ptsParallel U V $ =
+ '(mpd (iand (iand (iand sm sx) (iand xy kn)) (iand su sv)) @ syl parallelSubUse ih);
+pub theorem ptsParallelSubReflexive (M: nat) {.n .k .X .Y .U .V: nat}: $ ptsParallelSub M M $ =
+ '(!! ax_gen n @ !! ax_gen k @ !! ax_gen X @ !! ax_gen Y @ !! ax_gen U @ !! ax_gen V @
+   mpd anrr @ mpd anrl @ mpd (syl anl anlr) @
+   mpd (syl anr anll) @ syl ptsSubstitutionParallelArgument @ syl anl anll);
+theorem parallelSubBinderBody (n k X Y X0 Y0 B D F E: nat) (P: wff)
+ (ih: $ P -> ptsParallelSub B D $) (sb: $ P -> ptsScoped (suc (suc n)) B $)
+ (sx: $ P -> ptsScoped n X $) (xy: $ P -> ptsParallel X Y $) (kn: $ P -> k <= n $)
+ (lx: $ P -> ptsLifted 0 X X0 $) (ly: $ P -> ptsLifted 0 Y Y0 $)
+ (bd: $ P -> ptsSubstituted (suc k) X0 B F $) (de: $ P -> ptsSubstituted (suc k) Y0 D E $):
+ $ P -> ptsParallel F E $ =
+ '(parallelSubAt ih sb (mpd lx @ syl ptsLiftPreservesScope sx)
+   (mpd ly @ mpd lx @ sylc ptsParallelPreservedByLift sx xy)
+   (syl (bi1i lesuc) kn) bd de);
+@_ def ptsParallelSubBinaryData (n k X Y A B C D: nat): wff =
+ $ (ptsParallelSub A C /\ ptsParallelSub B D) /\
+   ((ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B) /\
+    (ptsScoped n X /\ (ptsParallel X Y /\ k <= n))) $;
+theorem parallelSubBinderConcrete (n k X Y X0 Y0 A B C D U V F E: nat):
+ $ ptsParallelSubBinaryData n k X Y A B C D ->
+   (ptsSubstituted k X A U /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc k) X0 B V)) ->
+   (ptsSubstituted k Y C F /\ (ptsLifted 0 Y Y0 /\ ptsSubstituted (suc k) Y0 D E)) ->
+   (ptsParallel U F /\ ptsParallel V E) $ =
+ '(exp @ exp @ iand
+   (parallelSubAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl (syl anl anl) anr) anl) anl) (syl (syl (syl (syl anl anr) anr) anl) anl) (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) (syl (syl (syl (syl (syl anr anr) anr) anr) anl) anl) (syl (syl anl anr) anl) anrl)
+   (parallelSubBinderBody (syl (syl (syl anr anl) anl) anl) (syl (syl (syl (syl anr anl) anr) anl) anl) (syl (syl (syl (syl anl anr) anr) anl) anl) (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) (syl (syl (syl (syl (syl anr anr) anr) anr) anl) anl) (syl (syl (syl anl anr) anr) anl) (syl (syl anl anr) anr) (syl (syl (syl anr anr) anr) anl) (syl (syl anr anr) anr)));
+theorem parallelSubBinderRight (n k X Y X0 A B C D U V F E: nat) {.Y0: nat}:
+ $ ptsParallelSubBinaryData n k X Y A B C D ->
+   (ptsSubstituted k X A U /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc k) X0 B V)) ->
+   ptsSubBinderView k Y C D F E -> (ptsParallel U F /\ ptsParallel V E) $ =
+ '(exp @ impd @ exp @ !! eexd Y0 @ imp @ expd @ imp parallelSubBinderConcrete);
+theorem parallelSubBinder (n k X Y A B C D U V F E: nat) {.X0: nat}:
+ $ ptsParallelSubBinaryData n k X Y A B C D ->
+   ptsSubBinderView k X A B U V -> ptsSubBinderView k Y C D F E ->
+   (ptsParallel U F /\ ptsParallel V E) $ =
+ '(impd @ exp @ !! eexd X0 @ imp @ expd parallelSubBinderRight);
+theorem parallelSubPiViews (n k X Y A B C D U V: nat):
+ $ ptsParallelSubBinaryData n k X Y A B C D ->
+   (ptsSubPiView k X A B U /\ ptsSubPiView k Y C D V) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl anl anrl) (syl anl anrr)) @
+   syl (imp ptsParallelPi) @ mpd (syl anr anrr) @ sylc parallelSubBinder anl (syl anr anrl));
+pub theorem ptsParallelPiSubstitution (A B C D: nat) {.n .k .X .Y .U .V: nat}:
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsPi A B) (ptsPi C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald X @ !! iald Y @ !! iald U @ !! iald V @ exp @
+   sylc parallelSubPiViews
+    (iand anl @ iand (syl (bi1i ptsScopedPiExact) (syl (syl (syl anl anl) anl) anr))
+     (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr)))
+    (iand (syl (bi1i ptsSubPiExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubPiExact) (syl (syl anr anr) anr))));
+theorem parallelSubLamViews (n k X Y A B C D U V: nat):
+ $ ptsParallelSubBinaryData n k X Y A B C D ->
+   (ptsSubLamView k X A B U /\ ptsSubLamView k Y C D V) -> ptsParallel U V $ =
+ '(exp @ mpbird (ptsParalleleqd (syl anl anrl) (syl anl anrr)) @
+   syl (imp ptsParallelLam) @ mpd (syl anr anrr) @ sylc parallelSubBinder anl (syl anr anrl));
+pub theorem ptsParallelLamSubstitution (A B C D: nat) {.n .k .X .Y .U .V: nat}:
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsLam A B) (ptsLam C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald X @ !! iald Y @ !! iald U @ !! iald V @ exp @
+   sylc parallelSubLamViews
+    (iand anl @ iand (syl (bi1i ptsScopedLamExact) (syl (syl (syl anl anl) anl) anr))
+     (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr)))
+    (iand (syl (bi1i ptsSubLamExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubLamExact) (syl (syl anr anr) anr))));
+theorem parallelSubAppFrame (n k X Y A B C D U V: nat):
+ $ (ptsParallelSub A C /\ ptsParallelSub B D) /\
+   (((ptsScoped (suc n) (ptsApp A B) /\ ptsScoped n X) /\ (ptsParallel X Y /\ k <= n)) /\
+    (ptsSubstituted k X (ptsApp A B) U /\ ptsSubstituted k Y (ptsApp C D) V)) -> ptsParallel U V $ =
+ '(mpbird (ptsParalleleqd (syl anl (syl (bi1i ptsSubAppExact) (syl (syl anl anr) anr))) (syl anl (syl (bi1i ptsSubAppExact) (syl (syl anr anr) anr)))) @ sylc ptsParallelApp
+   (parallelSubAt anll (syl anl (syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr))) (syl (syl (syl anr anl) anl) anr) (syl (syl (syl anl anr) anl) anr) (syl (syl (syl anr anr) anl) anr)
+     (syl anrl (syl (bi1i ptsSubAppExact) (syl (syl anl anr) anr))) (syl anrl (syl (bi1i ptsSubAppExact) (syl (syl anr anr) anr))))
+   (parallelSubAt anlr (syl anr (syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr))) (syl (syl (syl anr anl) anl) anr) (syl (syl (syl anl anr) anl) anr) (syl (syl (syl anr anr) anl) anr)
+     (syl anrr (syl (bi1i ptsSubAppExact) (syl (syl anl anr) anr))) (syl anrr (syl (bi1i ptsSubAppExact) (syl (syl anr anr) anr)))));
+pub theorem ptsParallelAppSubstitution (A B C D: nat) {.n .k .X .Y .U .V: nat}:
+ $ ptsParallelSub A C -> ptsParallelSub B D -> ptsParallelSub (ptsApp A B) (ptsApp C D) $ =
+ '(exp @ !! iald n @ !! iald k @ !! iald X @ !! iald Y @ !! iald U @ !! iald V @ exp parallelSubAppFrame);
+-- Beta: all four auxiliary operation outputs are constructed below.
+theorem parallelBetaSubKnown (n k X Y A f x g y N U V X0 Y0 G W: nat) (P: wff)
+ (ihf: $ P -> ptsParallelSub f g $) (ihx: $ P -> ptsParallelSub x y $)
+ (fg: $ P -> ptsParallel f g $) (fy: $ P -> ptsParallel x y $)
+ (sm: $ P -> ptsScoped (suc n) (ptsApp (ptsLam A f) x) $)
+ (sx: $ P -> ptsScoped n X $) (XY: $ P -> ptsParallel X Y $) (kn: $ P -> k <= n $)
+ (sub: $ P -> ptsSubstituted 0 y g N $)
+ (su: $ P -> ptsSubstituted k X (ptsApp (ptsLam A f) x) U $)
+ (sv: $ P -> ptsSubstituted k Y N V $)
+ (lx: $ P -> ptsLifted 0 X X0 $) (ly: $ P -> ptsLifted 0 Y Y0 $)
+ (sgout: $ P -> ptsSubstituted (suc k) Y0 g G $) (syout: $ P -> ptsSubstituted k Y y W $):
+ $ P -> ptsParallel U V $ =
+ '(mpbird (ptsParalleleqd (eqtrd (syl anl (syl (bi1i ptsSubAppExact) su)) (ptsAppeqd (syl anl (syl (bi1i ptsSubLamExact) @ syl anrl (syl (bi1i ptsSubAppExact) su))) eqidd)) eqidd) @ mpd (mpd syout @ mpd sgout @ mpd ly @ mpd sv @ mpd sub @ mpd kn @ mpd (a1i le01) @ mpd (sylc ptsParallelPreservesScope (syl anr (syl (bi1i ptsScopedAppExact) sm)) fy) @ mpd (sylc ptsParallelPreservesScope sx XY) @ syl ptsSubstitutionCompositionComplete (sylc ptsParallelPreservesScope (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl (syl (bi1i ptsScopedAppExact) sm)) fg)) @
+   sylc ptsParallelBeta (parallelSubAt ihf (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl (syl (bi1i ptsScopedAppExact) sm)) (mpd lx @ syl ptsLiftPreservesScope sx) (mpd ly @ mpd lx @ sylc ptsParallelPreservedByLift sx XY) (syl (bi1i lesuc) kn) (syl anr @ mpd (syl anr (syl (bi1i ptsSubLamExact) @ syl anrl (syl (bi1i ptsSubAppExact) su))) @ sylc ptsSubBinderAtLift sx lx) sgout) (parallelSubAt ihx (syl anr (syl (bi1i ptsScopedAppExact) sm)) sx XY kn (syl anrr (syl (bi1i ptsSubAppExact) su)) syout));
+@_ def ptsParallelBetaSubData (f x g y N: nat): wff =
+ $ (ptsParallel f g /\ ptsParallelSub f g) /\
+   ((ptsParallel x y /\ ptsParallelSub x y) /\ ptsSubstituted 0 y g N) $;
+@_ def ptsParallelBetaSubFrame (n k X Y A f x g y N U V: nat): wff =
+ $ ptsParallelBetaSubData f x g y N /\
+   (((ptsScoped (suc n) (ptsApp (ptsLam A f) x) /\ ptsScoped n X) /\ (ptsParallel X Y /\ k <= n)) /\
+    (ptsSubstituted k X (ptsApp (ptsLam A f) x) U /\ ptsSubstituted k Y N V)) $;
+theorem parallelBetaSubBodyScope (n k X Y A f x g y N U V: nat):
+ $ ptsParallelBetaSubFrame n k X Y A f x g y N U V -> ptsScoped (suc (suc n)) g $ =
+ '(sylc ptsParallelPreservesScope
+   (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl @ syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr)) (syl (syl anl anl) anl));
+theorem parallelBetaSubArgumentScope (n k X Y A f x g y N U V: nat):
+ $ ptsParallelBetaSubFrame n k X Y A f x g y N U V -> ptsScoped (suc n) y $ =
+ '(sylc ptsParallelPreservesScope (syl anr @ syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr)) (syl (syl (syl anl anl) anr) anl));
+theorem parallelBetaSubTargetScope (n k X Y A f x g y N U V: nat):
+ $ ptsParallelBetaSubFrame n k X Y A f x g y N U V -> ptsScoped n Y $ =
+ '(sylc ptsParallelPreservesScope (syl (syl (syl anr anl) anl) anr) (syl (syl (syl anl anr) anl) anr));
+theorem parallelBetaSubFourResults (n k X Y A f x g y N U V X0 Y0 G W: nat):
+ $ (((ptsParallelBetaSubFrame n k X Y A f x g y N U V /\ ptsLiftScopedResult n 0 X X0) /\ ptsLiftScopedResult n 0 Y Y0) /\ ptsSubScopedResult (suc n) (suc k) Y0 g G) -> ptsSubScopedResult n k Y y W -> ptsParallel U V $ =
+ '(exp @ parallelBetaSubKnown (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anl) anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anl) anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anl) anl) anr) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anl) anl) anr) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anl anr) anl) anr) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl (syl anr anr) anl) anr) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anr anr) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anl) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl) (syl (syl (syl anr anr) anl) anl) (syl (syl anr anr) anl) (syl anr anr));
+theorem parallelBetaSubThreeResults (n k X Y A f x g y N U V X0 Y0 G: nat) {.W: nat}:
+ $ ((ptsParallelBetaSubFrame n k X Y A f x g y N U V /\ ptsLiftScopedResult n 0 X X0) /\ ptsLiftScopedResult n 0 Y Y0) -> ptsSubScopedResult (suc n) (suc k) Y0 g G -> ptsParallel U V $ =
+ '(exp @ mpd (mpd (syl parallelBetaSubTargetScope (syl (syl anl anl) anl)) @
+   mpd (syl (syl (syl (syl (syl (syl anr anr) anl) anr) anl) anl) anl) @ syl ptsScopedSubScopedOutput @ syl parallelBetaSubArgumentScope (syl (syl anl anl) anl)) @
+   !! eexd W parallelBetaSubFourResults);
+theorem parallelBetaSubTwoResults (n k X Y A f x g y N U V X0 Y0: nat) {.G: nat}:
+ $ (ptsParallelBetaSubFrame n k X Y A f x g y N U V /\ ptsLiftScopedResult n 0 X X0) -> ptsLiftScopedResult n 0 Y Y0 -> ptsParallel U V $ =
+ '(exp @ mpd (mpd anrl @ mpd (syl (bi1i lesuc) (syl (syl (syl (syl (syl anr anr) anl) anr) anl) anl)) @
+   syl ptsScopedSubScopedOutput @ syl parallelBetaSubBodyScope anll) @
+   !! eexd G parallelBetaSubThreeResults);
+theorem parallelBetaSubOneResult (n k X Y A f x g y N U V X0: nat) {.Y0: nat}:
+ $ ptsParallelBetaSubFrame n k X Y A f x g y N U V -> ptsLiftScopedResult n 0 X X0 -> ptsParallel U V $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput @ syl parallelBetaSubTargetScope anl) @
+   !! eexd Y0 parallelBetaSubTwoResults);
+theorem parallelBetaSubComplete (n k X Y A f x g y N U V: nat) {.X0: nat}:
+ $ ptsParallelBetaSubFrame n k X Y A f x g y N U V -> ptsParallel U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl (syl anr anl) anl) anr)) @ !! eexd X0 parallelBetaSubOneResult);
+pub theorem ptsParallelBetaSubstitution (A f x g y N: nat) {.n .k .X .Y .U .V: nat}:
+ $ ptsParallelBetaSubData f x g y N -> ptsParallelSub (ptsApp (ptsLam A f) x) N $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald Y @ !! iald U @ !! iald V @ exp parallelBetaSubComplete);
+@_ def ptsParallelSubCodes (.j: nat): set =
+ $ {j | ptsParallelSub (fst j) (snd j)} $;
+theorem parallelSubMember (j: nat) {.e: nat}:
+ $ j e. ptsParallelSubCodes <-> ptsParallelSub (fst j) (snd j) $ =
+ '(!! elabe e @ ptsParallelSubeqd fsteq sndeq);
+theorem parallelSubPair (M N: nat):
+ $ (M, N) e. ptsParallelSubCodes <-> ptsParallelSub M N $ =
+ '(bitr parallelSubMember @ ptsParallelSubeq fstpr sndpr);
+theorem parallelSubPrefix (M N l: nat):
+ $ all ptsParallelSubCodes l -> (M, N) IN l -> ptsParallelSub M N $ =
+ '(syl6ib parallelSubPair elall);
+theorem parallelSubRefl (M N: nat): $ M = N -> ptsParallelSub M N $ =
+ '(mpbid (ptsParallelSubeqd eqidd id) (a1i ptsParallelSubReflexive));
+@_ def ptsParallelSubPrefix (l: nat): wff =
+ $ proofTrace ptsParallelSteps l /\ all ptsParallelSubCodes l $;
+theorem parallelSubPiRule (M N l: nat):
+ $ ptsParallelSubPrefix l -> mm0RedPiCase M N l -> ptsParallelSub M N $ =
+ '(exp @ mpbird (ptsParallelSubeqd anrl (syl anrl anr)) @
+   sylc ptsParallelPiSubstitution
+     (sylc parallelSubPrefix anlr (syl anrl anrr))
+     (sylc parallelSubPrefix anlr (syl anrr anrr)));
+theorem parallelSubLamRule (M N l: nat):
+ $ ptsParallelSubPrefix l -> mm0RedLamCase M N l -> ptsParallelSub M N $ =
+ '(exp @ mpbird (ptsParallelSubeqd anrl (syl anrl anr)) @
+   sylc ptsParallelLamSubstitution
+     (sylc parallelSubPrefix anlr (syl anrl anrr))
+     (sylc parallelSubPrefix anlr (syl anrr anrr)));
+theorem parallelSubAppRule (M N l: nat):
+ $ ptsParallelSubPrefix l -> mm0RedAppCase M N l -> ptsParallelSub M N $ =
+ '(exp @ mpbird (ptsParallelSubeqd anrl (syl anrl anr)) @
+   sylc ptsParallelAppSubstitution
+     (sylc parallelSubPrefix anlr (syl anrl anrr))
+     (sylc parallelSubPrefix anlr (syl anrr anrr)));
+theorem parallelSubBetaBody (M N l f x: nat):
+ $ ptsParallelSubPrefix l -> ptsParallelBetaBody M N l f x ->
+   ptsParallelSub (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(exp @ syl ptsParallelBetaSubstitution @ iand
+   (iand (sylc ptsParallelAccept anll (syl anl anrl)) (sylc parallelSubPrefix anlr (syl anl anrl))) @
+   iand (iand (sylc ptsParallelAccept anll (syl anr anrl)) (sylc parallelSubPrefix anlr (syl anr anrl))) anrr);
+theorem parallelSubBetaPremises (M N l: nat) {.f .x: nat}:
+ $ ptsParallelSubPrefix l -> ptsParallelBetaPremises M N l ->
+   ptsParallelSub (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(!! eexd f @ !! eexd x parallelSubBetaBody);
+theorem parallelSubBetaRule (M N l: nat):
+ $ ptsParallelSubPrefix l -> ptsParallelBetaCase M N l -> ptsParallelSub M N $ =
+ '(exp @ mpbird (ptsParallelSubeqd (eqtrd anrl (ptsAppeqd (syl anl anrr) eqidd)) eqidd) @
+   sylc parallelSubBetaPremises anl (syl anr anrr));
+theorem parallelSubRule (M N l: nat):
+ $ ptsParallelSubPrefix l -> ptsParallelRule M N l -> ptsParallelSub M N $ =
+ '(eord (a1i parallelSubRefl) @ eord parallelSubPiRule @ eord parallelSubLamRule @
+   eord parallelSubAppRule parallelSubBetaRule);
+theorem parallelSubStep (j l: nat):
+ $ proofTrace ptsParallelSteps l -> all ptsParallelSubCodes l ->
+   (j, l) e. ptsParallelSteps -> j e. ptsParallelSubCodes $ =
+ '(exp @ exp @ sylibr parallelSubMember @ sylc parallelSubRule anl
+   (syl (bi1i parallelRawStep) anr));
+pub theorem ptsParallelSubstitutionInvariant (M N: nat) {.j .l: nat}:
+ $ ptsParallel M N -> ptsParallelSub M N $ =
+ '(sylib parallelSubPair @ !! originalDerivablePrefixInduction j l parallelSubStep);
+pub theorem ptsParallelPreservedBySubstitution (n k M N X Y U V: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> ptsParallel M N -> ptsParallel X Y -> k <= n ->
+   ptsSubstituted k X M U -> ptsSubstituted k Y N V -> ptsParallel U V $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ parallelSubAt
+   (syl ptsParallelSubstitutionInvariant (syl (syl (syl (syl anr anl) anl) anl) anl)) (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl (syl anr anl) anl) (syl anr anl) anr);

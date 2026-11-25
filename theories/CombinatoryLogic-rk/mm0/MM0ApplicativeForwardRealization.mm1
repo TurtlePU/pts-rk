@@ -1,0 +1,33 @@
+-- Forward results retain actual codes and reductions of both stored endpoints.
+import "MM0ApplicativeRealizedClosure.mm1";
+import "MM0ApplicativeSubjectScope.mm1";
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'ptsPath) 'ptsPatheqd);
+@_ def mm0ACForwardRealization (G M T c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) M /\ ptsPath (mm0ACClassifier c) T) $;
+@_ def mm0ACForwardRealized (G M T .c: nat): wff = $ E. c mm0ACForwardRealization G M T c $;
+pub theorem mm0ACForwardRealizationWitness (G M T c: nat) {.d: nat}:
+ $ mm0ACForwardRealization G M T c -> mm0ACForwardRealized G M T $ =
+ '(!! iexe d @ mm0ACForwardRealizationeqd eqidd eqidd eqidd id);
+pub theorem mm0ACPairedForward (G M T N B c: nat):
+ $ mm0ACPairedRealization G M T c -> ptsPath M N -> ptsPath T B ->
+   mm0ACForwardRealization G N B c $ =
+ '(exp @ exp @ iand (syl anll anll) @ iand
+    (mpbird (ptsPatheqd (syl anlr anll) eqidd) anlr)
+    (mpbird (ptsPatheqd (syl anr anll) eqidd) anr));
+pub theorem mm0ACPairedForwardExists (G M T N B: nat) {.c: nat}:
+ $ mm0ACPairedRealized G M T -> ptsPath M N -> ptsPath T B ->
+   mm0ACForwardRealized G N B $ =
+ '(!! eex c @ exp @ exp @ syl mm0ACForwardRealizationWitness @ imp @ imp mm0ACPairedForward);
+pub theorem mm0ACForwardCompilation (G M T c: nat):
+ $ mm0ACContext G -> mm0ACForwardRealization G M T c -> mm0ACCompilation G M T c $ =
+ '(exp @ iand anrl @ iand (syl anl anrr) @
+   sylc ptsPathOriginalEquality
+    (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping anrl (syl mm0ACContextHilbert anl))
+    (syl anr anrr));
+
+pub theorem mm0ACRealizedScoped (G M: nat) {.c: nat}:
+ $ mm0ACRealized G M -> ptsScoped (len G) M $ =
+ '(!! eex c @ mpbid (ptsScopedeqd eqidd anr) (syl mm0ACSubjectScope anl));

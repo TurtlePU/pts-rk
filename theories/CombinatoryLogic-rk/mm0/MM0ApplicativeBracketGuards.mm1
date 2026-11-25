@@ -1,0 +1,98 @@
+-- The application bracket step aligns dependent S guards from actual child compilations.
+import "PTSForwardFamilyOpening.mm1";
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ACApplicationData) 'mm0ACApplicationDataeqd);
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+@_ def mm0ACBracketApplicationFrame (G A h q a b d e f x E1 B C F X B1 C1 C2: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A h q /\ (mm0ACApplicationData (A : G) a b d e f x E1 /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject d)) (ptsPi A (mm0ACClassifier d)) B /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject e)) (ptsPi A (mm0ACClassifier e)) C /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject f)) (ptsPi A (mm0ACClassifier f)) F /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject x)) (ptsPi A (mm0ACClassifier x)) X /\ (ptsLifted 0 (mm0ACSubject B) B1 /\ (ptsLifted 0 (mm0ACSubject C) C1 /\ (ptsLifted 0 C1 C2))))))))) $;
+theorem acBracketContext (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACContext G $ =
+ 'anl;
+theorem acBracketDomain (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACTypeRepresentation G A h q $ =
+ '(syl anl anr);
+theorem acBracketData (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACApplicationData (A : G) a b d e f x E1 $ =
+ '(syl (syl anl anr) anr);
+theorem acBracketBCompilation (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACCompilation G (ptsLam A (mm0ACSubject d)) (ptsPi A (mm0ACClassifier d)) B $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acBracketCCompilation (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACCompilation G (ptsLam A (mm0ACSubject e)) (ptsPi A (mm0ACClassifier e)) C $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acBracketFCompilation (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACCompilation G (ptsLam A (mm0ACSubject f)) (ptsPi A (mm0ACClassifier f)) F $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acBracketXCompilation (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> mm0ACCompilation G (ptsLam A (mm0ACSubject x)) (ptsPi A (mm0ACClassifier x)) X $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acBracketBLift (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsLifted 0 (mm0ACSubject B) B1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+theorem acBracketCLift (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsLifted 0 (mm0ACSubject C) C1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acBracketC2Lift (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acBracketDomainScope (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsScoped (len G) (mm0ACSubject q) $ =
+ '(syl mm0ACSubjectScope @ syl anl acBracketDomain);
+theorem acBracketDomainAgreement (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) A (mm0ACSubject q) $ =
+ '(syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality acBracketDomainScope (syl anrl acBracketDomain));
+theorem acBracketBOpeningInput (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsFamilyForwardInput (len G) (mm0ACSubject B) A (mm0ACSubject d) B1 $ =
+ '(iand (syl mm0ACSubjectScope @ syl anl acBracketBCompilation) @ iand (syl anrl acBracketBCompilation) acBracketBLift);
+theorem acBracketBOpening (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (ptsApp B1 (ptsV 0)) (mm0ACSubject d) $ =
+ '(syl ptsForwardFamilyOpeningConversion acBracketBOpeningInput);
+theorem acBracketCOpeningInput (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsFamilyForwardInput (len G) (mm0ACSubject C) A (mm0ACSubject e) C1 $ =
+ '(iand (syl mm0ACSubjectScope @ syl anl acBracketCCompilation) @ iand (syl anrl acBracketCCompilation) acBracketCLift);
+theorem acBracketCOpening (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (ptsApp C1 (ptsV 0)) (mm0ACSubject e) $ =
+ '(syl ptsForwardFamilyOpeningConversion acBracketCOpeningInput);
+theorem acBracketC2OpeningInput (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsFamilyDoubleForwardInput (len G) (mm0ACSubject C) A (mm0ACSubject e) C1 C2 E1 $ =
+ '(iand acBracketCOpeningInput @ iand acBracketC2Lift (syl (syl (syl (syl (syl anr anr) anr) anr) anr) acBracketData));
+theorem acBracketC2Opening (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (suc (len G))) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)) (ptsApp E1 (ptsV 0)) $ =
+ '(syl ptsForwardFamilyDoubleAppliedConversion acBracketC2OpeningInput);
+theorem acBracketDOriginalGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier d) (ptsU a) $ =
+ '(mpbid (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) @ syl (syl (syl (syl (syl (syl anl anl) anr) anr) anr) anr) acBracketData);
+theorem acBracketEOriginalGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(mpbid (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) @ syl (syl (syl (syl (syl (syl (syl anl anr) anl) anr) anr) anr) anr) acBracketData);
+theorem acBracketFOriginalGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier f) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(mpbid (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) @ syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anr) anr) anr) anr) acBracketData);
+theorem acBracketXOriginalGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier x) (mm0ACSubject d) $ =
+ '(mpbid (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) @ syl (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anr) anr) anr) anr) acBracketData);
+pub theorem mm0ACBracketDomainGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier q) (ptsU h) $ =
+ '(syl anrr acBracketDomain);
+pub theorem mm0ACBracketFamilyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier B) (ptsPi (mm0ACSubject q) (ptsU a)) $ =
+ '(sylc ptsEquivalentAtTrans (syl anrr acBracketBCompilation) @ sylc ptsScopedPiConversion acBracketDomainAgreement acBracketDOriginalGuard);
+theorem acBracketCBodyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier e) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU b)) $ =
+ '(sylc ptsEquivalentAtTrans acBracketEOriginalGuard @ sylc ptsScopedPiConversion (syl ptsEquivalentAtSym acBracketBOpening) (a1i @ ptsEquivalentAtRefl ptsScopeUniverseWitness));
+pub theorem mm0ACBracketDependentFamilyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier C) (ptsPi (mm0ACSubject q) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU b))) $ =
+ '(sylc ptsEquivalentAtTrans (syl anrr acBracketCCompilation) @ sylc ptsScopedPiConversion acBracketDomainAgreement acBracketCBodyGuard);
+theorem acBracketFBodyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (suc (len G)) (mm0ACClassifier f) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0))) $ =
+ '(sylc ptsEquivalentAtTrans acBracketFOriginalGuard @ sylc ptsScopedPiConversion (syl ptsEquivalentAtSym acBracketBOpening) (syl ptsEquivalentAtSym acBracketC2Opening));
+pub theorem mm0ACBracketFunctionGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier F) (ptsPi (mm0ACSubject q) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $ =
+ '(sylc ptsEquivalentAtTrans (syl anrr acBracketFCompilation) @ sylc ptsScopedPiConversion acBracketDomainAgreement acBracketFBodyGuard);
+pub theorem mm0ACBracketArgumentGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier X) (ptsPi (mm0ACSubject q) (ptsApp B1 (ptsV 0))) $ =
+ '(sylc ptsEquivalentAtTrans (syl anrr acBracketXCompilation) @ sylc ptsScopedPiConversion acBracketDomainAgreement (sylc ptsEquivalentAtTrans acBracketXOriginalGuard (syl ptsEquivalentAtSym acBracketBOpening)));

@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSubstitutionClosure.mm0";
+
+import "PTSSubFunction.mm0";
+
+def rtSubMatchingResult (n k z r A s: nat): wff =
+ $ rtFormed n s /\ (rtSubstituted k z r s /\ rtRaw s = A) $;
+
+def rtSubMatchingOutput (n k z r A .s: nat): wff = $ E. s rtSubMatchingResult n k z r A s $;
+
+theorem rtSubMatchingWitness (n k z r A s: nat):
+ $ rtSubMatchingResult n k z r A s -> rtSubMatchingOutput n k z r A $;
+
+theorem rtSubMatchOriginal (n k z r A: nat):
+ $ rtFormed (suc n) r -> k <= n -> rtFormed n z ->
+   ptsSubstituted k (rtRaw z) (rtRaw r) A -> rtSubMatchingOutput n k z r A $;

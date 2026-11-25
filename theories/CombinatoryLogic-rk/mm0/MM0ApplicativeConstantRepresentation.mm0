@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeClassifierTotal.mm0";
+
+def mm0ACKRepresentationInput (G D A M a b d e t: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACTypeRepresentation G D a d /\
+   (mm0ACTypeRepresentation G A b e /\ mm0ACCompilation G M D t)) $;
+
+def mm0ACKRepresentationLifted (G D A M a b d e t D1 M1: nat): wff =
+ $ mm0ACKRepresentationInput G D A M a b d e t /\ (ptsLifted 0 D D1 /\ ptsLifted 0 M M1) $;
+
+def mm0ACKRepresentationChosen (G D A M a b d e t D1 M1 V W: nat): wff =
+ $ mm0ACKRepresentationLifted G D A M a b d e t D1 M1 /\
+   (ptsLifted 0 (mm0ACSubject d) V /\ ptsLifted 0 (mm0ACSubject t) W) $;
+
+theorem mm0ACKRepresents (G D A M a b d e t D1 M1: nat):
+ $ mm0ACKRepresentationLifted G D A M a b d e t D1 M1 ->
+   mm0ACCompilation G (ptsLam A M1) (ptsPi A D1) (mm0ACKApply3 a b d e t) $;

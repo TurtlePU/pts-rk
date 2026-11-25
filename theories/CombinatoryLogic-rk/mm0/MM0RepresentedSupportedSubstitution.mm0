@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceSubstitution.mm0";
+
+def rtSupportedSubResult (G z r V A s: nat): wff =
+ $ rtSupported G s V /\ (rtSubstituted 0 z r s /\ rtRaw s = A) $;
+
+def rtSupportedSubOutput (G z r V A .s: nat): wff =
+ $ E. s rtSupportedSubResult G z r V A s $;
+
+theorem rtSupportedSubWitness (G z r V A s: nat):
+ $ rtSupportedSubResult G z r V A s -> rtSupportedSubOutput G z r V A $;
+
+def rtSupportedSubFrame (G z r D T V A: nat): wff =
+ $ ptsContext G /\ (rtSupported G z D /\ (rtSupported (D : G) r T /\
+   (ptsSubstituted 0 (rtRaw z) (rtRaw r) A /\ ptsSubstituted 0 (rtRaw z) T V))) $;
+
+theorem rtSupportedSubstituteOriginal (G z r D T V A: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r T ->
+   ptsSubstituted 0 (rtRaw z) (rtRaw r) A -> ptsSubstituted 0 (rtRaw z) T V ->
+   rtSupportedSubOutput G z r V A $;

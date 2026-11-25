@@ -1,0 +1,36 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeProductPrefixes.mm0";
+
+def mm0ACPFamilyLift (a b c D1: nat): nat = $ ptsApp (mm0ACProductConstant a b c) D1 $;
+
+theorem mm0ACPFamilyLiftCertificate (a b c d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   ptsLifted 0 (mm0ACSubject (mm0ACProductConstantFirst a b c d)) (mm0ACPFamilyLift a b c D1) $;
+
+theorem mm0ACPFamilyLiftBeta (a b c D1 D2: nat):
+ $ ptsLifted 0 D1 D2 -> mm0Red (ptsApp (mm0ACPFamilyLift a b c D1) (ptsV 0)) (ptsU c) $;
+
+theorem mm0ACArrowSubjectScoped (n a b d: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACSubject (mm0ACArrow a b d)) $;
+
+theorem mm0ACArrowClassifierScoped (n a b d: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACClassifier (mm0ACArrow a b d)) $;
+
+theorem mm0ACProductConstantClassifierScoped (n a b c d: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACClassifier (mm0ACProductConstantFirst a b c d)) $;
+
+theorem mm0ACPFirstClassifierScoped (n a b d: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACClassifier (mm0ACPFirst a b d)) $;
+
+def mm0ACPGuardFrame (G b d e D1 D2: nat): wff =
+ $ ptsScoped (len G) (mm0ACSubject d) /\
+   (ptsLifted 0 (mm0ACSubject d) D1 /\
+   (ptsLifted 0 D1 D2 /\ ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)))) $;
+
+theorem mm0ACProductGuards (G a b d e D1 D2: nat):
+ $ mm0ACPGuardFrame G b d e D1 D2 ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACArrow a b d)) (mm0ACPFamilyLift a b (max (suc a) b) D1)
+    (mm0ACClassifier (mm0ACArrow a b d))
+    (mm0ACClassifier (mm0ACProductConstantFirst a b (max (suc a) b) d))
+    (mm0ACClassifier (mm0ACPFirst a b d)) (mm0ACClassifier e) (suc a) 0 $;

@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLookupScope.mm0";
+
+def ptsLookupUniqueAt (G i A B: nat): wff =
+ $ ptsContext G -> ptsLookup G i B -> A = B $;
+
+def ptsLookupUnique (G i A .B: nat): wff =
+ $ A. B ptsLookupUniqueAt G i A B $;
+
+def ptsLookupChecked (G i A: nat): wff =
+ $ ptsLookup G i A /\ ptsLookupUnique G i A $;
+
+def ptsLookupCheckedCodes (.j: nat): set =
+ $ {j | ptsLookupChecked (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsLookupZeroUnique (G D A: nat):
+ $ ptsLifted 0 D A -> ptsLookupUnique (D : G) 0 A $;
+
+theorem ptsLookupSuccUnique (G D i C A: nat):
+ $ ptsLookupChecked G i C -> ptsLifted 0 C A -> ptsLookupUnique (D : G) (suc i) A $;
+
+theorem ptsLookupCheckedAccepted (G i A: nat):
+ $ ptsLookup G i A -> ptsLookupChecked G i A $;
+
+theorem ptsLookupFunctional (G i A B: nat):
+ $ ptsContext G -> ptsLookup G i A -> ptsLookup G i B -> A = B $;

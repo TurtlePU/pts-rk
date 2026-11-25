@@ -1,0 +1,231 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSScopedSyntax.mm0";
+
+def ptsField3 (t: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail t))) $;
+
+def ptsField4 (t: nat): nat = $ ptsHead (ptsTail (ptsTail (ptsTail (ptsTail t)))) $;
+
+def ptsOpRecord (tag a b c d: nat): nat = $ tag : a : b : c : d : 0 $;
+
+def ptsLift (k M N: nat): nat = $ ptsOpRecord 0 k 0 M N $;
+
+def ptsSub (k X M N: nat): nat = $ ptsOpRecord 1 k X M N $;
+
+theorem ptsOpFirst (tag a b c d: nat):
+ $ ptsFirst (ptsOpRecord tag a b c d) = a $;
+
+theorem ptsOpSecond (tag a b c d: nat):
+ $ ptsSecond (ptsOpRecord tag a b c d) = b $;
+
+theorem ptsOpField3 (tag a b c d: nat):
+ $ ptsField3 (ptsOpRecord tag a b c d) = c $;
+
+theorem ptsOpField4 (tag a b c d: nat):
+ $ ptsField4 (ptsOpRecord tag a b c d) = d $;
+
+def ptsLiftU (M N: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ N = M $;
+
+def ptsLiftLo (k M N: nat): wff =
+ $ M = ptsV (ptsFirst M) /\ (ptsFirst M < k /\ N = M) $;
+
+def ptsLiftHi (k M N: nat): wff =
+ $ M = ptsV (ptsFirst M) /\ (k <= ptsFirst M /\ N = ptsV (suc (ptsFirst M))) $;
+
+def ptsLiftPi (k M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsLift k (ptsFirst M) (ptsFirst N) IN l /\
+     ptsLift (suc k) (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsLiftLam (k M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsLift k (ptsFirst M) (ptsFirst N) IN l /\
+     ptsLift (suc k) (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsLiftApp (k M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsLift k (ptsFirst M) (ptsFirst N) IN l /\
+     ptsLift k (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsLiftRule (k M N l: nat): wff =
+ $ ptsLiftU M N \/ (ptsLiftLo k M N \/ (ptsLiftHi k M N \/
+   (ptsLiftPi k M N l \/ (ptsLiftLam k M N l \/ ptsLiftApp k M N l)))) $;
+
+theorem ptsLiftUniverseRule (k a l: nat):
+ $ ptsLiftRule k (ptsU a) (ptsU a) l $;
+
+theorem ptsLiftLowRule (k i l: nat):
+ $ i < k -> ptsLiftRule k (ptsV i) (ptsV i) l $;
+
+theorem ptsLiftHighRule (k i l: nat):
+ $ k <= i -> ptsLiftRule k (ptsV i) (ptsV (suc i)) l $;
+
+theorem ptsLiftPiRule (k A B C D l: nat):
+ $ ptsLift k A C IN l /\ ptsLift (suc k) B D IN l ->
+   ptsLiftRule k (ptsPi A B) (ptsPi C D) l $;
+
+theorem ptsLiftLamRule (k A B C D l: nat):
+ $ ptsLift k A C IN l /\ ptsLift (suc k) B D IN l ->
+   ptsLiftRule k (ptsLam A B) (ptsLam C D) l $;
+
+theorem ptsLiftAppRule (k A B C D l: nat):
+ $ ptsLift k A C IN l /\ ptsLift k B D IN l ->
+   ptsLiftRule k (ptsApp A B) (ptsApp C D) l $;
+
+def ptsSubU (M N: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ N = M $;
+
+def ptsSubLo (k M N: nat): wff =
+ $ M = ptsV (ptsFirst M) /\ (ptsFirst M < k /\ N = M) $;
+
+def ptsSubEq (k X M N: nat): wff = $ M = ptsV k /\ N = X $;
+
+def ptsSubHi (k M N: nat): wff =
+ $ M = ptsV (suc (ptsFirst N)) /\
+   (N = ptsV (ptsFirst N) /\ k <= ptsFirst N) $;
+
+def ptsSubBinder (k X A B C D l .Y: nat): wff =
+ $ ptsSub k X A C IN l /\ E. Y
+   (ptsLift 0 X Y IN l /\ ptsSub (suc k) Y B D IN l) $;
+
+def ptsSubPi (k X M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    ptsSubBinder k X (ptsFirst M) (ptsSecond M) (ptsFirst N) (ptsSecond N) l) $;
+
+def ptsSubLam (k X M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    ptsSubBinder k X (ptsFirst M) (ptsSecond M) (ptsFirst N) (ptsSecond N) l) $;
+
+def ptsSubApp (k X M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsSub k X (ptsFirst M) (ptsFirst N) IN l /\
+     ptsSub k X (ptsSecond M) (ptsSecond N) IN l)) $;
+
+def ptsSubRule (k X M N l: nat): wff =
+ $ ptsSubU M N \/ (ptsSubLo k M N \/ (ptsSubEq k X M N \/
+   (ptsSubHi k M N \/ (ptsSubPi k X M N l \/
+    (ptsSubLam k X M N l \/ ptsSubApp k X M N l))))) $;
+
+theorem ptsSubUniverseRule (k X a l: nat):
+ $ ptsSubRule k X (ptsU a) (ptsU a) l $;
+
+theorem ptsSubLowRule (k X i l: nat):
+ $ i < k -> ptsSubRule k X (ptsV i) (ptsV i) l $;
+
+theorem ptsSubEqualRule (k X l: nat):
+ $ ptsSubRule k X (ptsV k) X l $;
+
+theorem ptsSubHighRule (k X i l: nat):
+ $ k <= i -> ptsSubRule k X (ptsV (suc i)) (ptsV i) l $;
+
+theorem ptsSubPiRule (k X Y A B C D l: nat):
+ $ ptsSub k X A C IN l /\
+   (ptsLift 0 X Y IN l /\ ptsSub (suc k) Y B D IN l) ->
+   ptsSubRule k X (ptsPi A B) (ptsPi C D) l $;
+
+theorem ptsSubLamRule (k X Y A B C D l: nat):
+ $ ptsSub k X A C IN l /\
+   (ptsLift 0 X Y IN l /\ ptsSub (suc k) Y B D IN l) ->
+   ptsSubRule k X (ptsLam A B) (ptsLam C D) l $;
+
+theorem ptsSubAppRule (k X f x g y l: nat):
+ $ ptsSub k X f g IN l /\ ptsSub k X x y IN l ->
+   ptsSubRule k X (ptsApp f x) (ptsApp g y) l $;
+
+def ptsOperationRule (j l: nat): wff =
+ $ (j = ptsLift (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+     ptsLiftRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) \/
+   (j = ptsSub (ptsFirst j) (ptsSecond j) (ptsField3 j) (ptsField4 j) /\
+     ptsSubRule (ptsFirst j) (ptsSecond j) (ptsField3 j) (ptsField4 j) l) $;
+
+def ptsOperationSteps (.e: nat): set =
+ $ {e | ptsOperationRule (fst e) (snd e)} $;
+
+def ptsLifted (k M N: nat): wff =
+ $ proofDerivable ptsOperationSteps (ptsLift k M N) $;
+
+def ptsSubstituted (k X M N: nat): wff =
+ $ proofDerivable ptsOperationSteps (ptsSub k X M N) $;
+
+theorem ptsLiftEntry (k M N l: nat):
+ $ ptsLiftRule k M N l -> ptsOperationRule (ptsLift k M N) l $;
+
+theorem ptsSubEntry (k X M N l: nat):
+ $ ptsSubRule k X M N l -> ptsOperationRule (ptsSub k X M N) l $;
+
+theorem ptsOperationStep (j l: nat):
+ $ (j, l) e. ptsOperationSteps <-> ptsOperationRule j l $;
+
+theorem ptsOperationExtend (j l: nat):
+ $ ptsOperationRule j l -> proofTrace ptsOperationSteps l ->
+   proofTrace ptsOperationSteps (j : l) $;
+
+theorem ptsOperationAccept (j l: nat):
+ $ proofTrace ptsOperationSteps l -> j IN l ->
+   proofDerivable ptsOperationSteps j $;
+
+theorem ptsSubZero (k X: nat): $ ptsSubstituted k X (ptsV k) X $;
+
+theorem ptsLiftRuleMonotone (k M N l r: nat):
+ $ lmems l C_ lmems r -> ptsLiftRule k M N l -> ptsLiftRule k M N r $;
+
+theorem ptsSubRuleMonotone (k X M N l r: nat):
+ $ lmems l C_ lmems r -> ptsSubRule k X M N l -> ptsSubRule k X M N r $;
+
+theorem ptsOperationMonotone (j l r: nat):
+ $ lmems l C_ lmems r -> ptsOperationRule j l -> ptsOperationRule j r $;
+
+theorem ptsOperationTraceAppend (l r: nat):
+ $ proofTrace ptsOperationSteps l -> proofTrace ptsOperationSteps r ->
+   proofTrace ptsOperationSteps (l ++ r) $;
+
+theorem ptsLiftUniverse (k a: nat):
+ $ ptsLifted k (ptsU a) (ptsU a) $;
+
+theorem ptsLiftLow (k i: nat):
+ $ i < k -> ptsLifted k (ptsV i) (ptsV i) $;
+
+theorem ptsLiftHigh (k i: nat):
+ $ k <= i -> ptsLifted k (ptsV i) (ptsV (suc i)) $;
+
+theorem ptsSubUniverse (k X a: nat):
+ $ ptsSubstituted k X (ptsU a) (ptsU a) $;
+
+theorem ptsSubLow (k X i: nat):
+ $ i < k -> ptsSubstituted k X (ptsV i) (ptsV i) $;
+
+theorem ptsSubHigh (k X i: nat):
+ $ k <= i -> ptsSubstituted k X (ptsV (suc i)) (ptsV i) $;
+
+theorem ptsLiftPiCertified (k A B C D: nat):
+ $ ptsLifted k A C -> ptsLifted (suc k) B D ->
+   ptsLifted k (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsLiftLamCertified (k A B C D: nat):
+ $ ptsLifted k A C -> ptsLifted (suc k) B D ->
+   ptsLifted k (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsLiftAppCertified (k A B C D: nat):
+ $ ptsLifted k A C -> ptsLifted k B D ->
+   ptsLifted k (ptsApp A B) (ptsApp C D) $;
+
+theorem ptsSubAppCertified (k X A B C D: nat):
+ $ ptsSubstituted k X A C -> ptsSubstituted k X B D ->
+   ptsSubstituted k X (ptsApp A B) (ptsApp C D) $;
+
+theorem ptsSubPiCertified (k X Y A B C D: nat):
+ $ ptsSubstituted k X A C -> ptsLifted 0 X Y ->
+   ptsSubstituted (suc k) Y B D ->
+   ptsSubstituted k X (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsSubLamCertified (k X Y A B C D: nat):
+ $ ptsSubstituted k X A C -> ptsLifted 0 X Y ->
+   ptsSubstituted (suc k) Y B D ->
+   ptsSubstituted k X (ptsLam A B) (ptsLam C D) $;

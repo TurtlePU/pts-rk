@@ -1,0 +1,19 @@
+-- Scoped product-family congruence from actual common reducts.
+import "PTSOriginalVariableGeneration.mm1";
+theorem productRightCommon (n D B C Q: nat):
+ $ (ptsScoped n D /\ ptsEquivalentAt (suc n) B C) -> ptsJoinBody B C Q ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi D C) $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc ptsPathOriginalEquality
+    (sylc ptsScopedProduct anll (syl anl @ syl ptsEquivalentAtScoped anlr))
+    (syl ptsPathPiRight anrl))
+   (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality
+    (sylc ptsScopedProduct anll (syl anr @ syl ptsEquivalentAtScoped anlr))
+    (syl ptsPathPiRight anrr)));
+theorem productRightJoin (n D B C: nat) {.Q: nat}:
+ $ (ptsScoped n D /\ ptsEquivalentAt (suc n) B C) -> ptsJoin B C ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi D C) $ =
+ '(!! eexd Q productRightCommon);
+pub theorem ptsProductFamilyConversion (n D B C: nat):
+ $ ptsScoped n D -> ptsEquivalentAt (suc n) B C -> ptsEquivalentAt n (ptsPi D B) (ptsPi D C) $ =
+ '(exp @ mpd (syl ptsScopedChurchRosser anr) productRightJoin);

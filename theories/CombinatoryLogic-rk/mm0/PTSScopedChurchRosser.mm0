@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSPathConfluence.mm0";
+
+theorem ptsJoinTransitive (n M K N: nat):
+ $ ptsScoped n K -> ptsJoin M K -> ptsJoin K N -> ptsJoin M N $;
+
+def ptsScopedJoinData (j n M N: nat): wff =
+ $ j = ptsEqRecord n M N -> ptsJoin M N $;
+
+def ptsScopedJoinCodes (.j: nat): set =
+ $ {j | ptsScopedJoinData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+
+theorem ptsScopedChurchRosser (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsJoin M N $;
+
+theorem ptsScopedCommonReductExact (n M N: nat):
+ $ ptsConversionScoped n M N -> (ptsEquivalentAt n M N <-> ptsJoin M N) $;

@@ -1,0 +1,67 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftFunction.mm0";
+
+def ptsSubScopedResult (n k X M N: nat): wff =
+ $ ptsScoped n N /\ ptsSubstituted k X M N $;
+
+def ptsSubScopedOutput (n k X M .N: nat): wff =
+ $ E. N ptsSubScopedResult n k X M N $;
+
+def ptsSubScopedAt (n k X M: nat): wff =
+ $ k <= n -> ptsScoped n X -> ptsSubScopedOutput n k X M $;
+
+def ptsSubScopedFor (n M .k .X: nat): wff =
+ $ A. k A. X ptsSubScopedAt n k X M $;
+
+def ptsSubScopedTotal (m M .n: nat): wff =
+ $ A. n (m = suc n -> ptsSubScopedFor n M) $;
+
+def ptsSubScopedCodes (.j: nat): set =
+ $ {j | ptsSubScopedTotal (fst j) (snd j)} $;
+
+theorem ptsSubScopedWitness (n k X M N: nat):
+ $ ptsSubScopedResult n k X M N -> ptsSubScopedOutput n k X M $;
+
+theorem ptsSubUniverseScopedFor (n a: nat):
+ $ ptsSubScopedFor n (ptsU a) $;
+
+theorem ptsSubUniverseScoped (m a: nat):
+ $ ptsSubScopedTotal m (ptsU a) $;
+
+theorem ptsSubVariableScopedFor (n i: nat):
+ $ i < suc n -> ptsSubScopedFor n (ptsV i) $;
+
+theorem ptsSubVariableScoped (m i: nat):
+ $ i < m -> ptsSubScopedTotal m (ptsV i) $;
+
+theorem ptsSubPiScopedFor (n A B: nat):
+ $ ptsSubScopedFor n A -> ptsSubScopedFor (suc n) B ->
+   ptsSubScopedFor n (ptsPi A B) $;
+
+theorem ptsSubPiScoped (m A B: nat):
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal (suc m) B ->
+   ptsSubScopedTotal m (ptsPi A B) $;
+
+theorem ptsSubLamScopedFor (n A B: nat):
+ $ ptsSubScopedFor n A -> ptsSubScopedFor (suc n) B ->
+   ptsSubScopedFor n (ptsLam A B) $;
+
+theorem ptsSubLamScoped (m A B: nat):
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal (suc m) B ->
+   ptsSubScopedTotal m (ptsLam A B) $;
+
+theorem ptsSubAppScopedFor (n A B: nat):
+ $ ptsSubScopedFor n A -> ptsSubScopedFor n B -> ptsSubScopedFor n (ptsApp A B) $;
+
+theorem ptsSubAppScoped (m A B: nat):
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal m B -> ptsSubScopedTotal m (ptsApp A B) $;
+
+theorem ptsScopedSubScopedTotal (m M: nat):
+ $ ptsScoped m M -> ptsSubScopedTotal m M $;
+
+theorem ptsScopedSubScopedFor (n M: nat):
+ $ ptsScoped (suc n) M -> ptsSubScopedFor n M $;
+
+theorem ptsScopedSubScopedOutput (n M k X: nat):
+ $ ptsScoped (suc n) M -> k <= n -> ptsScoped n X -> ptsSubScopedOutput n k X M $;

@@ -1,0 +1,64 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeConstantRepresentation.mm0";
+
+def mm0ACBracketResult (G A r s: nat): wff =
+ $ mm0ACCompilation G (ptsLam A (mm0ACSubject r)) (ptsPi A (mm0ACClassifier r)) s $;
+
+def mm0ACBracketOutput (G A r .s: nat): wff = $ E. s mm0ACBracketResult G A r s $;
+
+def mm0ACBracketAt (G A r: nat): wff =
+ $ mm0ACContext G -> mm0ACTypeRepresented G A -> mm0ACBracketOutput G A r $;
+
+theorem mm0ACBracketWitness (G A r s: nat):
+ $ mm0ACBracketResult G A r s -> mm0ACBracketOutput G A r $;
+
+theorem mm0ACSelfCompilation (G r: nat):
+ $ mm0ACFormed G r -> mm0ACContext G ->
+   mm0ACCompilation G (mm0ACSubject r) (mm0ACClassifier r) r $;
+
+def mm0ACBracketShift (r s: nat): wff =
+ $ ptsLifted 0 (mm0ACSubject r) (mm0ACSubject s) /\
+   ptsLifted 0 (mm0ACClassifier r) (mm0ACClassifier s) $;
+
+def mm0ACBracketConstantFrame (G A r s a b d e: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A b e /\
+   (mm0ACFormed G r /\ (mm0ACTypeRepresentation G (mm0ACClassifier r) a d /\
+    mm0ACBracketShift r s))) $;
+
+theorem mm0ACBracketConstantResult (G A r s a b d e: nat):
+ $ mm0ACBracketConstantFrame G A r s a b d e ->
+   mm0ACBracketResult G A s (mm0ACKApply3 a b d e r) $;
+
+def mm0ACBracketConstantBase (G A r s b e: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A b e /\ (mm0ACFormed G r /\ mm0ACBracketShift r s)) $;
+
+theorem mm0ACBracketWeakened (G A r s: nat):
+ $ mm0ACFormed G r -> mm0ACBracketShift r s -> mm0ACBracketAt G A s $;
+
+theorem mm0ACBracketUniverse (G A i: nat):
+ $ mm0ACBracketAt G A (mm0ACUniverse i) $;
+
+theorem mm0ACBracketCompilerAtom (G A M T: nat):
+ $ mm0CompilerAx M T -> mm0ACBracketAt G A (mm0ACAtom M T) $;
+
+theorem mm0ACBracketAtom (G A M T: nat):
+ $ mm0Ax M T -> mm0ACBracketAt G A (mm0ACAtom M T) $;
+
+theorem mm0ACBracketVariableZero (G A T: nat):
+ $ ptsLookup (A : G) 0 T -> mm0ACBracketAt G A (mm0ACVariable 0 T) $;
+
+theorem mm0ACBracketVariableSuccessor (G A i T1: nat):
+ $ ptsLookup (A : G) (suc i) T1 -> mm0ACBracketAt G A (mm0ACVariable (suc i) T1) $;
+
+theorem mm0ACBracketVariable (G A i T: nat):
+ $ ptsLookup (A : G) i T -> mm0ACBracketAt G A (mm0ACVariable i T) $;
+
+theorem mm0ACBracketUniverseCase (G A r: nat):
+ $ mm0ACUniverseCase r -> mm0ACBracketAt G A r $;
+
+theorem mm0ACBracketAtomCase (G A r: nat):
+ $ mm0ACAtomCase r -> mm0ACBracketAt G A r $;
+
+theorem mm0ACBracketVariableCase (G A r: nat):
+ $ mm0ACVariableCase (A : G) r -> mm0ACBracketAt G A r $;

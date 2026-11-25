@@ -1,0 +1,101 @@
+-- Native-coherent annotations are an INDEPENDENT finite local calculus.
+-- Only represented child certificates, original lookup/substitution graphs,
+-- and scoped beta guards occur. No Original Typ or Hilbert premise is a rule.
+import "MM0RepresentedSubstitutionMatching.mm1";
+do ((register-eqd 'rtA) 'rtAeqd);
+do ((register-eqd 'rtB) 'rtBeqd);
+do ((register-eqd 'rtD) 'rtDeqd);
+do ((register-eqd 'rtE) 'rtEeqd);
+do ((register-eqd 'rtF) 'rtFeqd);
+do ((register-eqd 'rtX) 'rtXeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtURule) 'rtURuleeqd);
+do ((register-eqd 'rtV) 'rtVeqd);
+do ((register-eqd 'rtPi) 'rtPieqd);
+do ((register-eqd 'rtLam) 'rtLameqd);
+do ((register-eqd 'rtApp) 'rtAppeqd);
+do ((register-eqd 'ptsLookup) 'ptsLookupeqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+do ((register-eqd 'ptsSubstituted) 'ptsSubstitutedeqd);
+@_ def rtClassPack (D E F X: nat): nat = $ (D, E), (F, X) $;
+@_ def rtClassD (q: nat): nat = $ fst (fst q) $;
+@_ def rtClassE (q: nat): nat = $ snd (fst q) $;
+@_ def rtClassF (q: nat): nat = $ fst (snd q) $;
+@_ def rtClassX (q: nat): nat = $ snd (snd q) $;
+pub theorem rtClassDPack (D E F X: nat): $ rtClassD (rtClassPack D E F X) = D $ = '(eqtr (fsteq fstpr) fstpr);
+pub theorem rtClassEPack (D E F X: nat): $ rtClassE (rtClassPack D E F X) = E $ = '(eqtr (sndeq fstpr) sndpr);
+pub theorem rtClassFPack (D E F X: nat): $ rtClassF (rtClassPack D E F X) = F $ = '(eqtr (fsteq sndpr) fstpr);
+pub theorem rtClassXPack (D E F X: nat): $ rtClassX (rtClassPack D E F X) = X $ = '(eqtr (sndeq sndpr) sndpr);
+@_ def rtCohJ (G r T: nat): nat = $ ptsJudgment G r T $;
+@_ def rtCohSortGuards (G r q: nat): wff =
+ $ ptsEquivalentAt (len G) (rtClassD q) (ptsU (rtA r)) /\
+   ptsEquivalentAt (len (rtRaw (rtD r) : G)) (rtClassE q) (ptsU (rtB r)) $;
+@_ def rtCohLamGuards (G r q: nat): wff =
+ $ rtCohSortGuards G r q /\ ptsEquivalentAt (len (rtRaw (rtD r) : G)) (rtClassF q) (rtRaw (rtE r)) $;
+@_ def rtCohAppGuards (G r q: nat): wff =
+ $ rtCohSortGuards G r q /\
+   (ptsEquivalentAt (len G) (rtClassF q) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) /\
+    ptsEquivalentAt (len G) (rtClassX q) (rtRaw (rtD r))) $;
+@_ def rtCohU (r T: nat): wff = $ rtURule r /\ T = ptsU 0 $;
+@_ def rtCohV (G r T: nat): wff =
+ $ r = rtV (ptsFirst (rtRaw r)) /\ ptsLookup G (ptsFirst (rtRaw r)) T $;
+@_ def rtCohPiBody (G r l q: nat): wff = $ (rtCohJ G (rtD r) (rtClassD q) IN l /\ rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l) /\ rtCohSortGuards G r q $;
+@_ def rtCohPiPremises (G r l .q: nat): wff = $ E. q rtCohPiBody G r l q $;
+@_ def rtCohPi (G r T l: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (T = ptsU (max (suc (rtA r)) (rtB r)) /\ rtCohPiPremises G r l) $;
+@_ def rtCohLamBody (G r l q: nat): wff = $ (rtCohJ G (rtD r) (rtClassD q) IN l /\ (rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l /\ rtCohJ (rtRaw (rtD r) : G) (rtF r) (rtClassF q) IN l)) /\ rtCohLamGuards G r q $;
+@_ def rtCohLamPremises (G r l .q: nat): wff = $ E. q rtCohLamBody G r l q $;
+@_ def rtCohLam (G r T l: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (T = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) /\ rtCohLamPremises G r l) $;
+@_ def rtCohAppBody (G r l q: nat): wff = $ (rtCohJ G (rtD r) (rtClassD q) IN l /\ (rtCohJ (rtRaw (rtD r) : G) (rtE r) (rtClassE q) IN l /\ (rtCohJ G (rtF r) (rtClassF q) IN l /\ rtCohJ G (rtX r) (rtClassX q) IN l))) /\ rtCohAppGuards G r q $;
+@_ def rtCohAppPremises (G r l .q: nat): wff = $ E. q rtCohAppBody G r l q $;
+@_ def rtCohApp (G r T l: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T /\ rtCohAppPremises G r l) $;
+@_ def rtCohRules (G r T l: nat): wff =
+ $ rtCohU r T \/ (rtCohV G r T \/ (rtCohPi G r T l \/ (rtCohLam G r T l \/ rtCohApp G r T l))) $;
+@_ def rtCohRule (G r T l: nat): wff = $ rtFormed (len G) r /\ rtCohRules G r T l $;
+@_ def rtCohSteps (.j: nat): set =
+ $ {j | rtCohRule (ptsContextOf (fst j)) (ptsSubjectOf (fst j)) (ptsTypeOf (fst j)) (snd j)} $;
+@_ def rtCoherent (G r T: nat): wff = $ proofDerivable rtCohSteps (rtCohJ G r T) $;
+pub theorem rtCoherenceStep (G r T l: nat) {.j: nat}:
+ $ (rtCohJ G r T, l) e. rtCohSteps <-> rtCohRule G r T l $ =
+ '(bitr (!! elabe j @ rtCohRuleeqd (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (rtCohRuleeq (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+    (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection) (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem rtCoherenceExtend (G r T l: nat):
+ $ rtCohRule G r T l -> proofTrace rtCohSteps l -> proofTrace rtCohSteps (rtCohJ G r T : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtCoherenceStep) anr);
+pub theorem rtCoherenceAccept (G r T l: nat) {.w: nat}:
+ $ proofTrace rtCohSteps l -> rtCohJ G r T IN l -> rtCoherent G r T $ =
+ '(exp @ !! iexe w @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtCoherenceLastRule (G r T: nat) {l: nat}:
+ $ rtCoherent G r T <-> E. l (proofTrace rtCohSteps l /\ rtCohRule G r T l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i rtCoherenceStep);
+pub theorem rtCoherenceFormed (G r T: nat) {.l: nat}:
+ $ rtCoherent G r T -> rtFormed (len G) r $ =
+ '(sylbi (!! rtCoherenceLastRule l) @ !! eex l anrl);
+pub theorem rtCoherenceScoped (G r T: nat): $ rtCoherent G r T -> ptsScoped (len G) (rtRaw r) $ =
+ '(syl rtScoped rtCoherenceFormed);
+pub theorem rtCoherenceUniverseRule (G i l: nat): $ rtCohRule G (rtU i) (ptsU 0) l $ =
+ '(iani rtUniverse @ orl @ iani (eqcom @ rtUeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstU) eqid);
+pub theorem rtCoherenceUniverse (G i: nat): $ rtCoherent G (rtU i) (ptsU 0) $ =
+ '(rtCoherenceAccept (rtCoherenceExtend rtCoherenceUniverseRule proofTrace0) lmemconsid);
+pub theorem rtCoherenceVariableRule (G i T l: nat):
+ $ i < len G -> ptsLookup G i T -> rtCohRule G (rtV i) T l $ =
+ '(exp @ iand (syl rtVariable anl) @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV)
+   (sylibr (ptsLookupeq eqid (eqtr (ptsFirsteq rtRawNode) ptsFirstV) eqid) anr));
+pub theorem rtCoherenceVariable (G i T: nat):
+ $ i < len G -> ptsLookup G i T -> rtCoherent G (rtV i) T $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl rtCoherenceAccept @ mpd (a1i proofTrace0) @
+   syl rtCoherenceExtend @ sylc rtCoherenceVariableRule anl anr);
+pub theorem rtCohPiWitness (G r l q: nat) {.w: nat}:
+ $ rtCohPiBody G r l q -> rtCohPiPremises G r l $ =
+ '(!! iexe w @ rtCohPiBodyeqd eqidd eqidd eqidd id);
+pub theorem rtCohLamWitness (G r l q: nat) {.w: nat}:
+ $ rtCohLamBody G r l q -> rtCohLamPremises G r l $ =
+ '(!! iexe w @ rtCohLamBodyeqd eqidd eqidd eqidd id);
+pub theorem rtCohAppWitness (G r l q: nat) {.w: nat}:
+ $ rtCohAppBody G r l q -> rtCohAppPremises G r l $ =
+ '(!! iexe w @ rtCohAppBodyeqd eqidd eqidd eqidd id);

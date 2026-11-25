@@ -1,0 +1,368 @@
+-- Mixed lift/substitution transport above the substituted variable.
+-- The relation is the already defined actual operation graph.
+import "PTSLiftCommutation.mm1";
+
+@_ def ptsLiftSubAboveSquare (j k X M A B C Y D: nat): wff =
+ $ (ptsSubstituted j X M A /\ ptsLifted k A B) /\
+   (ptsLifted (suc k) M C /\ (ptsLifted k X Y /\ ptsSubstituted j Y C D)) $;
+@_ def ptsLiftSubAboveAt (j k X M A B C Y D: nat): wff =
+ $ j <= k -> ptsLiftSubAboveSquare j k X M A B C Y D -> B = D $;
+@_ def ptsLiftSubAboveOutputs (j k X M .A .B .C .Y .D: nat): wff =
+ $ A. A A. B A. C A. Y A. D ptsLiftSubAboveAt j k X M A B C Y D $;
+@_ def ptsLiftSubAboveCuts (X M .j .k: nat): wff =
+ $ A. j A. k ptsLiftSubAboveOutputs j k X M $;
+@_ def ptsLiftSubAboveFor (n X M: nat): wff =
+ $ ptsScoped n X -> ptsLiftSubAboveCuts X M $;
+@_ def ptsLiftSubAbove (M .n .X: nat): wff =
+ $ A. n A. X ptsLiftSubAboveFor n X M $;
+@_ def ptsLiftSubAboveCodes (.j: nat): set =
+ $ {j | ptsLiftSubAbove (snd j)} $;
+theorem aboveArgument (M n X: nat) {.r .s: nat}:
+ $ ptsLiftSubAbove M -> ptsLiftSubAboveFor n X M $ =
+ '(syl (!! eale s @ ptsLiftSubAboveForeqd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ ptsLiftSubAboveForeqd id eqidd eqidd);
+theorem aboveCuts (X M j k: nat) {.r .s: nat}:
+ $ ptsLiftSubAboveCuts X M -> ptsLiftSubAboveOutputs j k X M $ =
+ '(syl (!! eale s @ ptsLiftSubAboveOutputseqd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ ptsLiftSubAboveOutputseqd id eqidd eqidd eqidd);
+theorem aboveOutputs (j k X M A B C Y D: nat) {.r .s .t .u .v: nat}:
+ $ ptsLiftSubAboveOutputs j k X M -> ptsLiftSubAboveAt j k X M A B C Y D $ =
+ '(syl (!! eale v @ ptsLiftSubAboveAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale u @ !! aleqd v @ ptsLiftSubAboveAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale t @ !! aleqd u @ !! aleqd v @ ptsLiftSubAboveAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   syl (!! eale s @ !! aleqd t @ !! aleqd u @ !! aleqd v @ ptsLiftSubAboveAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ !! aleqd u @ !! aleqd v @ ptsLiftSubAboveAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd);
+pub theorem ptsLiftSubAboveUse (M n X j k A B C Y D: nat):
+ $ ptsLiftSubAbove M -> ptsScoped n X -> ptsLiftSubAboveAt j k X M A B C Y D $ =
+ '(syl6 (syl aboveOutputs aboveCuts) aboveArgument);
+theorem aboveAt (M n X j k A B C Y D: nat) (P: wff)
+ (ih: $ P -> ptsLiftSubAbove M $) (hx: $ P -> ptsScoped n X $)
+ (jk: $ P -> j <= k $) (sa: $ P -> ptsSubstituted j X M A $)
+ (lb: $ P -> ptsLifted k A B $) (lc: $ P -> ptsLifted (suc k) M C $)
+ (ly: $ P -> ptsLifted k X Y $) (sd: $ P -> ptsSubstituted j Y C D $):
+ $ P -> B = D $ =
+ '(mpd (iand (iand sa lb) (iand lc (iand ly sd))) @
+   mpd jk @ mpd hx @ syl ptsLiftSubAboveUse ih);
+theorem subLiftUniverseChain (j k X i A B: nat) (P: wff)
+ (sa: $ P -> ptsSubstituted j X (ptsU i) A $)
+ (lb: $ P -> ptsLifted k A B $): $ P -> B = ptsU i $ =
+ '(syl (bi1i ptsLiftUniverseExact) @
+   mpbid (ptsLiftedeqd eqidd (syl (bi1i ptsSubUniverseExact) sa) eqidd) lb);
+theorem liftSubUniverseChain (j k X i C D: nat) (P: wff)
+ (lc: $ P -> ptsLifted k (ptsU i) C $)
+ (sd: $ P -> ptsSubstituted j X C D $): $ P -> D = ptsU i $ =
+ '(syl (bi1i ptsSubUniverseExact) @
+   mpbid (ptsSubstitutedeqd eqidd eqidd (syl (bi1i ptsLiftUniverseExact) lc) eqidd) sd);
+pub theorem ptsLiftSubAboveUniverse (i: nat) {.n .X .j .k .A .B .C .Y .D: nat}:
+ $ ptsLiftSubAbove (ptsU i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ a1i @ !! ax_gen j @ !! ax_gen k @
+   !! ax_gen A @ !! ax_gen B @ !! ax_gen C @ !! ax_gen Y @ !! ax_gen D @
+   a1i @ eqtr4d (subLiftUniverseChain anll anlr)
+     (liftSubUniverseChain anrl (syl anr anrr)));
+
+-- Variable-case pipelines use actual functional graph theorems only.
+theorem subLiftVariableChain (j k X i h q A B: nat) (P: wff)
+ (sa: $ P -> ptsSubstituted j X (ptsV i) A $)
+ (lb: $ P -> ptsLifted k A B $)
+ (sh: $ P -> ptsSubstituted j X (ptsV i) (ptsV h) $)
+ (lq: $ P -> ptsLifted k (ptsV h) (ptsV q) $): $ P -> B = ptsV q $ =
+ '(mpd lq @ syl ptsLiftVariableFunctionalRaw @
+   mpbid (ptsLiftedeqd eqidd (mpd sh @ syl ptsSubVariableFunctionalRaw sa) eqidd) lb);
+theorem liftSubVariableChain (j k Y i h q C D: nat) (P: wff)
+ (lc: $ P -> ptsLifted k (ptsV i) C $)
+ (sd: $ P -> ptsSubstituted j Y C D $)
+ (lh: $ P -> ptsLifted k (ptsV i) (ptsV h) $)
+ (sq: $ P -> ptsSubstituted j Y (ptsV h) (ptsV q) $): $ P -> D = ptsV q $ =
+ '(mpd sq @ syl ptsSubVariableFunctionalRaw @
+   mpbid (ptsSubstitutedeqd eqidd eqidd
+     (mpd lh @ syl ptsLiftVariableFunctionalRaw lc) eqidd) sd);
+
+theorem aboveVariableLowResult (j k X i A B C Y D: nat) (P: wff)
+ (jk: $ P -> j <= k $) (ij: $ P -> i < j $)
+ (sa: $ P -> ptsSubstituted j X (ptsV i) A $)
+ (lb: $ P -> ptsLifted k A B $)
+ (lc: $ P -> ptsLifted (suc k) (ptsV i) C $)
+ (sd: $ P -> ptsSubstituted j Y C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (subLiftVariableChain sa lb (syl ptsSubLow ij)
+     (syl ptsLiftLow @ sylc ltletr ij jk))
+   (liftSubVariableChain lc sd
+     (syl ptsLiftLow @ syl (bi1i leltsuc) @ syl ltle @ sylc ltletr ij jk)
+     (syl ptsSubLow ij)));
+theorem aboveVariableEqualResult (n j k X A B C Y D: nat) (P: wff)
+ (hx: $ P -> ptsScoped n X $) (jk: $ P -> j <= k $)
+ (sa: $ P -> ptsSubstituted j X (ptsV j) A $)
+ (lb: $ P -> ptsLifted k A B $)
+ (lc: $ P -> ptsLifted (suc k) (ptsV j) C $)
+ (ly: $ P -> ptsLifted k X Y $)
+ (sd: $ P -> ptsSubstituted j Y C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (mpd ly @ mpd (mpbid (ptsLiftedeqd eqidd (syl ptsSubVariableEqualExact sa) eqidd) lb) @
+    syl ptsLiftFunctional hx)
+   (syl ptsSubVariableEqualExact @
+    mpbid (ptsSubstitutedeqd eqidd eqidd
+      (mpd (syl ptsLiftLow @ syl (bi1i leltsuc) jk) @
+       syl ptsLiftVariableFunctionalRaw lc) eqidd) sd));
+theorem aboveVariableHighLowResult (j k X h A B C Y D: nat) (P: wff)
+ (jh: $ P -> j <= h $) (hk: $ P -> h < k $)
+ (sa: $ P -> ptsSubstituted j X (ptsV (suc h)) A $)
+ (lb: $ P -> ptsLifted k A B $)
+ (lc: $ P -> ptsLifted (suc k) (ptsV (suc h)) C $)
+ (sd: $ P -> ptsSubstituted j Y C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (subLiftVariableChain sa lb (syl ptsSubHigh jh) (syl ptsLiftLow hk))
+   (liftSubVariableChain lc sd (syl ptsLiftLow @ syl (bi1i ltsuc) hk)
+     (syl ptsSubHigh jh)));
+theorem aboveVariableHighHighResult (j k X h A B C Y D: nat) (P: wff)
+ (jh: $ P -> j <= h $) (kh: $ P -> k <= h $)
+ (sa: $ P -> ptsSubstituted j X (ptsV (suc h)) A $)
+ (lb: $ P -> ptsLifted k A B $)
+ (lc: $ P -> ptsLifted (suc k) (ptsV (suc h)) C $)
+ (sd: $ P -> ptsSubstituted j Y C D $): $ P -> B = D $ =
+ '(eqtr4d
+   (subLiftVariableChain sa lb (syl ptsSubHigh jh) (syl ptsLiftHigh kh))
+   (liftSubVariableChain lc sd (syl ptsLiftHigh @ syl (bi1i lesuc) kh)
+     (syl ptsSubHigh @ syl ltle @ syl (bi1i leltsuc) jh)));
+theorem aboveVariableHighLow (j k X h A B C Y D: nat):
+ $ (j <= h /\ ptsLiftSubAboveSquare j k X (ptsV (suc h)) A B C Y D) ->
+   h < k -> B = D $ =
+ '(exp @ aboveVariableHighLowResult anll anr
+   (syl anll anlr) (syl anlr anlr) (syl anrl anlr) (syl anr (syl anrr anlr)));
+theorem aboveVariableHighHigh (j k X h A B C Y D: nat):
+ $ (j <= h /\ ptsLiftSubAboveSquare j k X (ptsV (suc h)) A B C Y D) ->
+   k <= h -> B = D $ =
+ '(exp @ aboveVariableHighHighResult anll anr
+   (syl anll anlr) (syl anlr anlr) (syl anrl anlr) (syl anr (syl anrr anlr)));
+theorem aboveVariableHigh (j k X h A B C Y D: nat):
+ $ j <= h -> ptsLiftSubAboveSquare j k X (ptsV (suc h)) A B C Y D -> B = D $ =
+ '(exp @ mpd (a1i ltorle) @ eord aboveVariableHighLow aboveVariableHighHigh);
+
+theorem aboveVariableLowView (n j k X i A B C Y D: nat):
+ $ ((ptsScoped n X /\ j <= k) /\ ptsLiftSubAboveSquare j k X (ptsV i) A B C Y D) ->
+   ptsSubLowView j i A -> B = D $ =
+ '(exp @ aboveVariableLowResult (syl anlr anl) anrl
+   (syl anll anlr) (syl anlr anlr) (syl anrl anlr) (syl anr (syl anrr anlr)));
+theorem aboveVariableEqualView (n j k X i A B C Y D: nat):
+ $ ((ptsScoped n X /\ j <= k) /\ ptsLiftSubAboveSquare j k X (ptsV i) A B C Y D) ->
+   ptsSubEqualView j X i A -> B = D $ =
+ '(exp @ aboveVariableEqualResult (syl anl anll) (syl anr anll)
+   (mpbid (ptsSubstitutedeqd eqidd eqidd (ptsVeqd anrl) eqidd) (syl anll anlr))
+   (syl anlr anlr)
+   (mpbid (ptsLiftedeqd eqidd (ptsVeqd anrl) eqidd) (syl anrl anlr))
+   (syl anl (syl anrr anlr)) (syl anr (syl anrr anlr)));
+theorem aboveVariableHighView (n j k X i A B C Y D: nat):
+ $ ((ptsScoped n X /\ j <= k) /\ ptsLiftSubAboveSquare j k X (ptsV i) A B C Y D) ->
+   ptsSubHighView j i A -> B = D $ =
+ '(exp @ sylc aboveVariableHigh (syl anrr anr)
+   (mpbid (ptsLiftSubAboveSquareeqd eqidd eqidd eqidd (ptsVeqd anrl)
+     eqidd eqidd eqidd eqidd eqidd) anlr));
+theorem aboveVariableView (n j k X i A B C Y D: nat):
+ $ ((ptsScoped n X /\ j <= k) /\ ptsLiftSubAboveSquare j k X (ptsV i) A B C Y D) ->
+   ptsSubVariableView j X i A -> B = D $ =
+ '(eord aboveVariableLowView @ eord aboveVariableEqualView aboveVariableHighView);
+pub theorem ptsLiftSubAboveVariable (i: nat) {.n .X .j .k .A .B .C .Y .D: nat}:
+ $ ptsLiftSubAbove (ptsV i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ !! iald j @ !! iald k @
+   !! iald A @ !! iald B @ !! iald C @ !! iald Y @ !! iald D @
+   exp @ exp @ mpd (syl (bi1i ptsSubVariableExact) (syl anll anr)) aboveVariableView);
+-- Structural binder and application cases.
+@_ def ptsAboveBinderFrame (n j k X Y A B A0 B0 A1 B1 A2 B2: nat): wff =
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) /\
+   ((ptsLifted k A0 A1 /\ ptsLifted (suc k) B0 B1) /\
+    ((ptsLifted (suc k) A A2 /\ ptsLifted (suc (suc k)) B B2) /\ ptsLifted k X Y)) $;
+theorem aboveBinderConcrete (n j k X Y X0 Y0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat):
+ $ ptsAboveBinderFrame n j k X Y A B A0 B0 A1 B1 A2 B2 ->
+   (ptsSubstituted j X A A0 /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc j) X0 B B0)) ->
+   (ptsSubstituted j Y A2 A3 /\ (ptsLifted 0 Y Y0 /\ ptsSubstituted (suc j) Y0 B2 B3)) ->
+   (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ exp @ iand
+   (aboveAt (syl (syl (syl (syl anl anl) anl) anl) anl) (syl (syl (syl (syl anl anr) anl) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl)
+     (syl (syl anl anr) anl) (syl (syl (syl (syl anl anl) anr) anl) anl) (syl (syl (syl (syl (syl anl anl) anr) anr) anl) anl) (syl (syl (syl (syl anr anr) anr) anl) anl) (syl anl anr))
+   (aboveAt (syl (syl (syl (syl anr anl) anl) anl) anl)
+     (mpd (syl (syl (syl anl anr) anr) anl) @ syl ptsLiftPreservesScope (syl (syl (syl (syl anl anr) anl) anl) anl))
+     (syl (bi1i lesuc) (syl (syl (syl (syl anr anr) anl) anl) anl))
+     (syl (syl (syl anr anr) anr) anl) (syl (syl (syl (syl anr anl) anr) anl) anl) (syl (syl (syl (syl (syl anr anl) anr) anr) anl) anl)
+     (mpd (syl (syl anl anr) anr) @ mpd (syl (syl (syl (syl anr anr) anr) anl) anl) @ mpd (syl (syl (syl anl anr) anr) anl) @ syl ptsLiftBinderReplacement (syl (syl (syl (syl anl anr) anl) anl) anl))
+     (syl (syl anr anr) anr)));
+theorem aboveBinderRight (n j k X Y X0 A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.Y0: nat}:
+ $ ptsAboveBinderFrame n j k X Y A B A0 B0 A1 B1 A2 B2 ->
+   (ptsSubstituted j X A A0 /\ (ptsLifted 0 X X0 /\ ptsSubstituted (suc j) X0 B B0)) ->
+   ptsSubBinderView j Y A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(exp @ impd @ exp @ !! eexd Y0 @ imp @ expd @ imp aboveBinderConcrete);
+theorem aboveBinderViews (n j k X Y A B A0 B0 A1 B1 A2 B2 A3 B3: nat) {.X0: nat}:
+ $ ptsAboveBinderFrame n j k X Y A B A0 B0 A1 B1 A2 B2 ->
+   ptsSubBinderView j X A B A0 B0 ->
+   ptsSubBinderView j Y A2 B2 A3 B3 -> (A1 = A3 /\ B1 = B3) $ =
+ '(impd @ exp @ !! eexd X0 @ imp @ expd aboveBinderRight);
+theorem abovePiFirstViews (j k X A B M0 M1: nat):
+ $ (ptsSubstituted j X (ptsPi A B) M0 /\ ptsLifted k M0 M1) ->
+   (ptsSubPiView j X A B M0 /\ ptsLiftPiView k (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubPiExact) anl)
+   (syl (bi1i ptsLiftPiExact) @ mpbid
+     (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsSubPiExact) anl) eqidd) anr));
+theorem abovePiSecondViews (j k Y A B M2 M3: nat):
+ $ (ptsLifted (suc k) (ptsPi A B) M2 /\ ptsSubstituted j Y M2 M3) ->
+   (ptsLiftPiView (suc k) A B M2 /\ ptsSubPiView j Y (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsLiftPiExact) anl)
+   (syl (bi1i ptsSubPiExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsLiftPiExact) anl) eqidd) anr));
+theorem abovePiViews (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ((ptsSubPiView j X A B M0 /\ ptsLiftPiView k (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLiftPiView (suc k) A B M2 /\
+     (ptsLifted k X Y /\ ptsSubPiView j Y (ptsFirst M2) (ptsSecond M2) M3))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsPiInjective) (mpd (syl (syl (syl (syl anr anr) anr) anr) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ syl aboveBinderViews (iand anl (iand (syl (syl (syl anr anr) anl) anr) (iand (syl (syl (syl anr anl) anr) anr) (syl (syl (syl anl anr) anr) anr)))))) (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem abovePiSquare (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ptsLiftSubAboveSquare j k X (ptsPi A B) M0 M1 M2 Y M3 -> M1 = M3 $ =
+ '(exp @ sylc abovePiViews anl @ iand
+   (syl abovePiFirstViews anrl)
+   (iand (syl anl @ syl abovePiSecondViews @ iand (syl anl anrr) (syl anrr anrr))
+     (iand (syl anrl anrr)
+       (syl anr @ syl abovePiSecondViews @ iand (syl anl anrr) (syl anrr anrr)))));
+pub theorem ptsLiftSubAbovePi (A B: nat) {.n .X .j .k .M0 .M1 .M2 .Y .M3: nat}:
+ $ ptsLiftSubAbove A -> ptsLiftSubAbove B -> ptsLiftSubAbove (ptsPi A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald M2 @ !! iald Y @ !! iald M3 @
+   exp @ syl abovePiSquare (iand anll (iand anlr anr)));
+theorem aboveLamFirstViews (j k X A B M0 M1: nat):
+ $ (ptsSubstituted j X (ptsLam A B) M0 /\ ptsLifted k M0 M1) ->
+   (ptsSubLamView j X A B M0 /\ ptsLiftLamView k (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubLamExact) anl)
+   (syl (bi1i ptsLiftLamExact) @ mpbid
+     (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsSubLamExact) anl) eqidd) anr));
+theorem aboveLamSecondViews (j k Y A B M2 M3: nat):
+ $ (ptsLifted (suc k) (ptsLam A B) M2 /\ ptsSubstituted j Y M2 M3) ->
+   (ptsLiftLamView (suc k) A B M2 /\ ptsSubLamView j Y (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsLiftLamExact) anl)
+   (syl (bi1i ptsSubLamExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsLiftLamExact) anl) eqidd) anr));
+theorem aboveLamViews (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ((ptsSubLamView j X A B M0 /\ ptsLiftLamView k (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLiftLamView (suc k) A B M2 /\
+     (ptsLifted k X Y /\ ptsSubLamView j Y (ptsFirst M2) (ptsSecond M2) M3))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsLamInjective) (mpd (syl (syl (syl (syl anr anr) anr) anr) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ syl aboveBinderViews (iand anl (iand (syl (syl (syl anr anr) anl) anr) (iand (syl (syl (syl anr anl) anr) anr) (syl (syl (syl anl anr) anr) anr)))))) (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem aboveLamSquare (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ptsLiftSubAboveSquare j k X (ptsLam A B) M0 M1 M2 Y M3 -> M1 = M3 $ =
+ '(exp @ sylc aboveLamViews anl @ iand
+   (syl aboveLamFirstViews anrl)
+   (iand (syl anl @ syl aboveLamSecondViews @ iand (syl anl anrr) (syl anrr anrr))
+     (iand (syl anrl anrr)
+       (syl anr @ syl aboveLamSecondViews @ iand (syl anl anrr) (syl anrr anrr)))));
+pub theorem ptsLiftSubAboveLam (A B: nat) {.n .X .j .k .M0 .M1 .M2 .Y .M3: nat}:
+ $ ptsLiftSubAbove A -> ptsLiftSubAbove B -> ptsLiftSubAbove (ptsLam A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald M2 @ !! iald Y @ !! iald M3 @
+   exp @ syl aboveLamSquare (iand anll (iand anlr anr)));
+theorem aboveAppFirstViews (j k X A B M0 M1: nat):
+ $ (ptsSubstituted j X (ptsApp A B) M0 /\ ptsLifted k M0 M1) ->
+   (ptsSubAppView j X A B M0 /\ ptsLiftAppView k (ptsFirst M0) (ptsSecond M0) M1) $ =
+ '(iand (syl (bi1i ptsSubAppExact) anl)
+   (syl (bi1i ptsLiftAppExact) @ mpbid
+     (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsSubAppExact) anl) eqidd) anr));
+theorem aboveAppSecondViews (j k Y A B M2 M3: nat):
+ $ (ptsLifted (suc k) (ptsApp A B) M2 /\ ptsSubstituted j Y M2 M3) ->
+   (ptsLiftAppView (suc k) A B M2 /\ ptsSubAppView j Y (ptsFirst M2) (ptsSecond M2) M3) $ =
+ '(iand (syl (bi1i ptsLiftAppExact) anl)
+   (syl (bi1i ptsSubAppExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anl @ syl (bi1i ptsLiftAppExact) anl) eqidd) anr));
+theorem aboveAppViews (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ((ptsSubAppView j X A B M0 /\ ptsLiftAppView k (ptsFirst M0) (ptsSecond M0) M1) /\
+    (ptsLiftAppView (suc k) A B M2 /\
+     (ptsLifted k X Y /\ ptsSubAppView j Y (ptsFirst M2) (ptsSecond M2) M3))) -> M1 = M3 $ =
+ '(exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (syl (bi2i ptsAppInjective) (iand (aboveAt (syl (syl anl anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl (syl (syl (syl anl anr) anl) anl) anr) (syl (syl (syl (syl anl anr) anr) anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr)) (aboveAt (syl (syl anr anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl (syl (syl (syl anr anr) anl) anl) anr) (syl (syl (syl (syl anr anr) anr) anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl anl anr) anr) anr) (syl (syl (syl (syl (syl anr anr) anr) anr) anr) anr)))) (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem aboveAppSquare (n j k X Y A B M0 M1 M2 M3: nat):
+ $ ((ptsLiftSubAbove A /\ ptsLiftSubAbove B) /\ (ptsScoped n X /\ j <= k)) ->
+   ptsLiftSubAboveSquare j k X (ptsApp A B) M0 M1 M2 Y M3 -> M1 = M3 $ =
+ '(exp @ sylc aboveAppViews anl @ iand
+   (syl aboveAppFirstViews anrl)
+   (iand (syl anl @ syl aboveAppSecondViews @ iand (syl anl anrr) (syl anrr anrr))
+     (iand (syl anrl anrr)
+       (syl anr @ syl aboveAppSecondViews @ iand (syl anl anrr) (syl anrr anrr)))));
+pub theorem ptsLiftSubAboveApp (A B: nat) {.n .X .j .k .M0 .M1 .M2 .Y .M3: nat}:
+ $ ptsLiftSubAbove A -> ptsLiftSubAbove B -> ptsLiftSubAbove (ptsApp A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald j @ !! iald k @
+   !! iald M0 @ !! iald M1 @ !! iald M2 @ !! iald Y @ !! iald M3 @
+   exp @ syl aboveAppSquare (iand anll (iand anlr anr)));
+theorem aboveCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftSubAboveCodes <-> ptsLiftSubAbove (snd j) $ =
+ '(!! elabe r @ ptsLiftSubAboveeqd sndeq);
+theorem abovePairMember (n M: nat):
+ $ (n, M) e. ptsLiftSubAboveCodes <-> ptsLiftSubAbove M $ =
+ '(bitr aboveCodeMember (ptsLiftSubAboveeq sndpr));
+theorem aboveFromPrefix (n M l: nat):
+ $ all ptsLiftSubAboveCodes l -> (n, M) IN l -> ptsLiftSubAbove M $ =
+ '(syl6ib abovePairMember elall);
+theorem scopeAboveUniverse (t: nat):
+ $ ptsScopeU t -> ptsLiftSubAbove t $ =
+ '(mpbird (ptsLiftSubAboveeqd id) (a1i ptsLiftSubAboveUniverse));
+theorem scopeAboveVariable (n t: nat):
+ $ ptsScopeV n t -> ptsLiftSubAbove t $ =
+ '(mpbird (ptsLiftSubAboveeqd anl) (a1i ptsLiftSubAboveVariable));
+theorem scopeAbovePi (n t l: nat):
+ $ all ptsLiftSubAboveCodes l -> ptsScopePi n t l -> ptsLiftSubAbove t $ =
+ '(exp @ mpbird (ptsLiftSubAboveeqd anrl) @ sylc ptsLiftSubAbovePi
+   (sylc aboveFromPrefix anl (syl anl anrr))
+   (sylc aboveFromPrefix anl (syl anr anrr)));
+theorem scopeAboveLam (n t l: nat):
+ $ all ptsLiftSubAboveCodes l -> ptsScopeLam n t l -> ptsLiftSubAbove t $ =
+ '(exp @ mpbird (ptsLiftSubAboveeqd anrl) @ sylc ptsLiftSubAboveLam
+   (sylc aboveFromPrefix anl (syl anl anrr))
+   (sylc aboveFromPrefix anl (syl anr anrr)));
+theorem scopeAboveApp (n t l: nat):
+ $ all ptsLiftSubAboveCodes l -> ptsScopeApp n t l -> ptsLiftSubAbove t $ =
+ '(exp @ mpbird (ptsLiftSubAboveeqd anrl) @ sylc ptsLiftSubAboveApp
+   (sylc aboveFromPrefix anl (syl anl anrr))
+   (sylc aboveFromPrefix anl (syl anr anrr)));
+theorem scopeAboveRule (n t l: nat):
+ $ all ptsLiftSubAboveCodes l -> ptsScopeRule n t l -> ptsLiftSubAbove t $ =
+ '(eord (a1i scopeAboveUniverse) @ eord (a1i scopeAboveVariable) @
+   eord scopeAbovePi @ eord scopeAboveLam scopeAboveApp);
+theorem scopeAboveStep (j l: nat):
+ $ all ptsLiftSubAboveCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftSubAboveCodes $ =
+ '(syl6ibr aboveCodeMember @ syl5bi scopeRawStep scopeAboveRule);
+pub theorem ptsScopedLiftSubAbove (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLiftSubAbove M $ =
+ '(syl (bi1i abovePairMember) @ !! proofDerivableInvariant j l scopeAboveStep);
+pub theorem ptsLiftSubstitutionAbove (m n M X j k A B C Y D: nat):
+ $ ptsScoped m M -> ptsScoped n X -> j <= k ->
+   ptsSubstituted j X M A -> ptsLifted k A B ->
+   ptsLifted (suc k) M C -> ptsLifted k X Y -> ptsSubstituted j Y C D -> B = D $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ aboveAt
+   (syl ptsScopedLiftSubAbove (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl))
+   (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl (syl anr anl) anl) (syl anr anl) anr);
+
+-- Construct the missing substitution edge, using proved totality and transport.
+@_ def ptsAboveCompletion (n M X j k A B C Y: nat): wff =
+ $ ((ptsScoped (suc n) M /\ ptsScoped n X) /\ (j <= n /\ j <= k)) /\
+   ((ptsSubstituted j X M A /\ ptsLifted k A B) /\
+    (ptsLifted (suc k) M C /\ ptsLifted k X Y)) $;
+theorem aboveCompletionWitness (n M X j k A B C Y D: nat):
+ $ ptsAboveCompletion n M X j k A B C Y -> ptsSubstituted j Y C D ->
+   ptsSubstituted j Y C B $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd eqidd
+   (aboveAt (syl ptsScopedLiftSubAbove (syl anll anll)) (syl anlr anll)
+     (syl anrr anll) (syl anll anlr) (syl anlr anlr)
+     (syl anrl anlr) (syl anrr anlr) anr)) anr);
+theorem aboveCompletionResult (n M X j k A B C Y D: nat):
+ $ ptsAboveCompletion n M X j k A B C Y ->
+   ptsSubScopedResult (suc n) j Y C D -> ptsSubstituted j Y C B $ =
+ '(syl5 anr aboveCompletionWitness);
+theorem aboveCompletionGrouped (n M X j k A B C Y: nat) {.D: nat}:
+ $ ptsAboveCompletion n M X j k A B C Y -> ptsSubstituted j Y C B $ =
+ '(mpd (mpd (mpd (syl anrr anr) @ syl ptsLiftPreservesScope (syl anlr anl)) @
+    mpd (syl ltle @ syl (bi1i leltsuc) (syl anrl anl)) @
+    syl ptsScopedSubScopedOutput @ mpd (syl anrl anr) @
+    syl ptsLiftPreservesScope (syl anll anl)) @
+   !! eexd D aboveCompletionResult);
+pub theorem ptsLiftSubstitutionComplete (n M X j k A B C Y: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> j <= n -> j <= k ->
+   ptsSubstituted j X M A -> ptsLifted k A B ->
+   ptsLifted (suc k) M C -> ptsLifted k X Y -> ptsSubstituted j Y C B $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ syl aboveCompletionGrouped (iand (iand (iand (syl (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) anl)) (iand (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl))) (iand (iand (syl (syl (syl anr anl) anl) anl) (syl (syl anr anl) anl)) (iand (syl anr anl) anr))));

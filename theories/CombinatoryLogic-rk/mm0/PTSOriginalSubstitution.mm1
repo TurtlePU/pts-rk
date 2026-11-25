@@ -1,0 +1,231 @@
+-- Full original six-rule typed substitution, using constructed variable maps.
+import "PTSSubContexts.mm1";
+@_ def ptsTypingSubAt (G M A k X H U V: nat): wff =
+ $ (ptsSubContext k X G H /\ (ptsSubstituted k X M U /\ ptsSubstituted k X A V)) ->
+   ptsOriginalTyped H U V $;
+@_ def ptsTypingSub (G M A .k .X .H .U .V: nat): wff =
+ $ A. k A. X A. H A. U A. V ptsTypingSubAt G M A k X H U V $;
+@_ def ptsSubTyping (G M A: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsTypingSub G M A $;
+theorem typingSubUse (G M A k X H U V: nat) {.r0 .r1 .r2 .r3 .r4 : nat}:
+ $ ptsTypingSub G M A -> ptsTypingSubAt G M A k X H U V $ =
+ '(syl (!! eale r4 @ ptsTypingSubAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @ syl (!! eale r3 @ !! aleqd r4 @ ptsTypingSubAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @ syl (!! eale r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsTypingSubAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @ syl (!! eale r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsTypingSubAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd) (!! eale r0 @ !! aleqd r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsTypingSubAteqd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd));
+theorem subTypingAt (G M A k X H U V: nat) (P: wff)
+ (ih: $ P -> ptsSubTyping G M A $) (ctx: $ P -> ptsSubContext k X G H $)
+ (sm: $ P -> ptsSubstituted k X M U $) (sa: $ P -> ptsSubstituted k X A V $):
+ $ P -> ptsOriginalTyped H U V $ =
+ '(mpd (iand ctx (iand sm sa)) @ syl typingSubUse @ syl anr ih);
+theorem subTypingSubject (G M A: nat):
+ $ ptsSubTyping G M A -> ptsScoped (len G) M $ = '(syl anrl anl);
+theorem subTypingClassifier (G M A: nat):
+ $ ptsSubTyping G M A -> ptsScoped (len G) A $ = '(syl anrr anl);
+pub theorem ptsTypingSubUniverse (G i: nat) {.k .X .H .U .V: nat}:
+ $ ptsTypingSub G (ptsU i) (ptsU 0) $ =
+ '(!! ax_gen k @ !! ax_gen X @ !! ax_gen H @ !! ax_gen U @ !! ax_gen V @
+   mpbird (ptsOriginalTypedeqd eqidd
+     (syl (bi1i ptsSubUniverseExact) anrl)
+     (syl (bi1i ptsSubUniverseExact) anrr)) @
+   syl ptsOriginalUniverseTyped @ syl anlr anl);
+pub theorem ptsTypingSubVariable (G i A: nat) {.k .X .H .U .V: nat}:
+ $ ptsLookup G i A -> ptsTypingSub G (ptsV i) A $ =
+ '(!! iald k @ !! iald X @ !! iald H @ !! iald U @ !! iald V @ exp @
+   mpd (syl anrr anr) @ mpd (syl anrl anr) @ mpd anl @ syl ptsSubContextVariable anrl);
+@_ def ptsSubProductFrame (G D E a b k X H U V: nat): wff =
+ $ (ptsSubTyping G D (ptsU a) /\ ptsSubTyping (D : G) E (ptsU b)) /\
+   (ptsSubContext k X G H /\
+    (ptsSubstituted k X (ptsPi D E) U /\ ptsSubstituted k X (ptsU (max (suc a) b)) V)) $;
+theorem subProductLifted (G D E a b k X H U V X0: nat):
+ $ ptsSubProductFrame G D E a b k X H U V -> ptsLifted 0 X X0 -> ptsOriginalTyped H U V $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (syl anl (syl (bi1i ptsSubPiExact) (syl (syl (syl anl anr) anr) anl))) (syl (bi1i ptsSubUniverseExact) (syl (syl (syl anr anr) anr) anl))) @
+   sylc ptsOriginalProductConstructor (subTypingAt (syl (syl anl anl) anl) (syl (syl anl anr) anl) (syl anl (mpd (syl anr (syl (bi1i ptsSubPiExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) (a1i ptsSubUniverse)) (subTypingAt (syl (syl anr anl) anl) (mpd anr @ mpd (syl anl (mpd (syl anr (syl (bi1i ptsSubPiExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) @ mpd (syl subTypingSubject (syl (syl anl anl) anl)) @ syl ptsSubContextExtend (syl (syl anl anr) anl)) (syl anr (mpd (syl anr (syl (bi1i ptsSubPiExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) (a1i ptsSubUniverse)));
+theorem subProductResult (G D E a b k X H U V X0: nat):
+ $ ptsSubProductFrame G D E a b k X H U V -> ptsLiftScopedResult (len H) 0 X X0 -> ptsOriginalTyped H U V $ =
+ '(syl5 anr subProductLifted);
+theorem subProductComplete (G D E a b k X H U V: nat) {.X0: nat}:
+ $ ptsSubProductFrame G D E a b k X H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl anrl @ syl anr anrl) @ !! eexd X0 subProductResult);
+pub theorem ptsTypingSubProduct (G D E a b: nat) {.k .X .H .U .V: nat}:
+ $ ptsSubTyping G D (ptsU a) -> ptsSubTyping (D : G) E (ptsU b) ->
+   ptsTypingSub G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ !! iald k @ !! iald X @ !! iald H @ !! iald U @ !! iald V @ exp @ subProductComplete);
+@_ def ptsSubAbstractionFrame (G D t B a k X H U V: nat): wff =
+ $ (ptsSubTyping G D (ptsU a) /\ ptsSubTyping (D : G) t (B)) /\
+   (ptsSubContext k X G H /\
+    (ptsSubstituted k X (ptsLam D t) U /\ ptsSubstituted k X (ptsPi D B) V)) $;
+theorem subAbstractionLifted (G D t B a k X H U V X0: nat):
+ $ ptsSubAbstractionFrame G D t B a k X H U V -> ptsLifted 0 X X0 -> ptsOriginalTyped H U V $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (syl anl (syl (bi1i ptsSubLamExact) (syl (syl (syl anl anr) anr) anl))) (eqtrd (syl anl (syl (bi1i ptsSubPiExact) (syl (syl (syl anr anr) anr) anl))) (ptsPieqd (eqcomd (mpd (syl anl (mpd (syl anr (syl (bi1i ptsSubPiExact) (syl (syl (syl anr anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) @ mpd (syl anl (mpd (syl anr (syl (bi1i ptsSubLamExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) @ mpd (syl anrl @ syl anr (syl (syl anl anr) anl)) @ syl ptsSubFunctional @ syl subTypingSubject (syl (syl anl anl) anl))) eqidd))) @
+   sylc ptsOriginalAbstractionConstructor (subTypingAt (syl (syl anl anl) anl) (syl (syl anl anr) anl) (syl anl (mpd (syl anr (syl (bi1i ptsSubLamExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) (a1i ptsSubUniverse)) (subTypingAt (syl (syl anr anl) anl) (mpd anr @ mpd (syl anl (mpd (syl anr (syl (bi1i ptsSubLamExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) @ mpd (syl subTypingSubject (syl (syl anl anl) anl)) @ syl ptsSubContextExtend (syl (syl anl anr) anl)) (syl anr (mpd (syl anr (syl (bi1i ptsSubLamExact) (syl (syl (syl anl anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl)))) (syl anr (mpd (syl anr (syl (bi1i ptsSubPiExact) (syl (syl (syl anr anr) anr) anl))) @ mpd anr @ syl ptsSubBinderAtLift (syl anrl @ syl anr (syl (syl anl anr) anl))))));
+theorem subAbstractionResult (G D t B a k X H U V X0: nat):
+ $ ptsSubAbstractionFrame G D t B a k X H U V -> ptsLiftScopedResult (len H) 0 X X0 -> ptsOriginalTyped H U V $ =
+ '(syl5 anr subAbstractionLifted);
+theorem subAbstractionComplete (G D t B a k X H U V: nat) {.X0: nat}:
+ $ ptsSubAbstractionFrame G D t B a k X H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl anrl @ syl anr anrl) @ !! eexd X0 subAbstractionResult);
+pub theorem ptsTypingSubAbstraction (G D t B a: nat) {.k .X .H .U .V: nat}:
+ $ ptsSubTyping G D (ptsU a) -> ptsSubTyping (D : G) t (B) ->
+   ptsTypingSub G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ !! iald k @ !! iald X @ !! iald H @ !! iald U @ !! iald V @ exp @ subAbstractionComplete);
+-- Dependent application constructs every auxiliary substitution output.
+@_ def ptsSubApplication (G f x D B A: nat): wff =
+ $ ptsSubTyping G f (ptsPi D B) /\ (ptsSubTyping G x D /\ ptsSubstituted 0 x B A) $;
+@_ def ptsSubAppFrame (G f x D B A k X H U V: nat): wff =
+ $ ptsSubApplication G f x D B A /\
+   (ptsSubContext k X G H /\ (ptsSubstituted k X (ptsApp f x) U /\ ptsSubstituted k X A V)) $;
+theorem subAppDomainScope (G f x D B A k X H U V: nat):
+ $ ptsSubAppFrame G f x D B A k X H U V -> ptsScoped (suc (len H)) D $ =
+ '(sylc ptsSubContextInputScope anrl @ syl subTypingClassifier @ syl anrl anl);
+theorem subAppBodyScope (G f x D B A k X H U V: nat):
+ $ ptsSubAppFrame G f x D B A k X H U V -> ptsScoped (suc (suc (len H))) B $ =
+ '(mpbid (ptsScopedeqd (suceqd @ syl anrl anrl) eqidd) @
+   syl (sylbi ptsScopedPiExact anr) @ syl subTypingClassifier anll);
+theorem subAppArgumentScope (G f x D B A k X H U V: nat):
+ $ ptsSubAppFrame G f x D B A k X H U V -> ptsScoped (suc (len H)) x $ =
+ '(sylc ptsSubContextInputScope anrl @ syl subTypingSubject @ syl anrl anl);
+theorem subAppKnown (G f x D B A k X H U V X0 C E: nat) (P: wff)
+ (frame: $ P -> ptsSubAppFrame G f x D B A k X H U V $)
+ (lx: $ P -> ptsLifted 0 X X0 $)
+ (sd: $ P -> ptsSubstituted k X D C $)
+ (se: $ P -> ptsSubstituted (suc k) X0 B E $): $ P -> ptsOriginalTyped H U V $ =
+ '(mpbird (ptsOriginalTypedeqd eqidd (syl anl (syl (bi1i ptsSubAppExact) @ syl anrl @ syl anr frame)) eqidd) @ mpd (mpd (syl anrr (syl (bi1i ptsSubAppExact) @ syl anrl @ syl anr frame)) @ mpd se @ mpd lx @ mpd (syl anrr @ syl anr frame) @ mpd (syl anrr @ syl anl frame) @ mpd (syl anrl @ syl anrr (syl anrl frame)) @ mpd (a1i le01) @ mpd (syl subAppArgumentScope frame) @ mpd (syl anrl @ syl anr (syl anrl frame)) @ syl ptsSubstitutionCompositionComplete @ syl subAppBodyScope frame) @ sylc ptsOriginalApplicationConstructor (subTypingAt (syl anll frame) (syl anrl frame) (syl anrl (syl (bi1i ptsSubAppExact) @ syl anrl @ syl anr frame)) (mpd se @ sylc ptsSubPiCertified sd lx)) (subTypingAt (syl anrl @ syl anl frame) (syl anrl frame) (syl anrr (syl (bi1i ptsSubAppExact) @ syl anrl @ syl anr frame)) sd));
+theorem subAppThreeResults (G f x D B A k X H U V X0 C E: nat):
+ $ ((ptsSubAppFrame G f x D B A k X H U V /\ ptsLiftScopedResult (len H) 0 X X0) /\
+    ptsSubScopedResult (len H) k X D C) ->
+   ptsSubScopedResult (suc (len H)) (suc k) X0 B E -> ptsOriginalTyped H U V $ =
+ '(exp @ subAppKnown (syl anll anl) (syl anr @ syl anlr anl) (syl anr anlr) anrr);
+theorem subAppTwoResults (G f x D B A k X H U V X0 C: nat) {.E: nat}:
+ $ (ptsSubAppFrame G f x D B A k X H U V /\ ptsLiftScopedResult (len H) 0 X X0) ->
+   ptsSubScopedResult (len H) k X D C -> ptsOriginalTyped H U V $ =
+ '(exp @ mpd (mpd (syl anl anlr) @
+   mpd (syl (bi1i lesuc) @ syl anrl @ syl anrr @ syl anrl anll) @
+   syl ptsScopedSubScopedOutput @ syl subAppBodyScope anll) @
+   !! eexd E subAppThreeResults);
+theorem subAppOneResult (G f x D B A k X H U V X0: nat) {.C: nat}:
+ $ ptsSubAppFrame G f x D B A k X H U V -> ptsLiftScopedResult (len H) 0 X X0 ->
+   ptsOriginalTyped H U V $ =
+ '(exp @ mpd (mpd (syl anrl @ syl anr @ syl anrl anl) @
+   mpd (syl anrl @ syl anrr @ syl anrl anl) @
+   syl ptsScopedSubScopedOutput @ syl subAppDomainScope anl) @
+   !! eexd C subAppTwoResults);
+theorem subAppComplete (G f x D B A k X H U V: nat) {.X0: nat}:
+ $ ptsSubAppFrame G f x D B A k X H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl anrl @ syl anr anrl) @ !! eexd X0 subAppOneResult);
+pub theorem ptsTypingSubApplication (G f x D B A: nat) {.k .X .H .U .V: nat}:
+ $ ptsSubTyping G f (ptsPi D B) -> ptsSubTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingSub G (ptsApp f x) A $ =
+ '(exp @ exp @ !! iald k @ !! iald X @ !! iald H @ !! iald U @ !! iald V @ exp @
+   syl subAppComplete (iand (iand (syl anll anl) (iand (syl anlr anl) anlr)) anr));
+@_ def ptsSubConversion (G M T A a: nat): wff =
+ $ ptsSubTyping G M T /\ (ptsSubTyping G A (ptsU a) /\ ptsEquivalentAt (len G) T A) $;
+@_ def ptsSubConvFrame (G M T A a k X H U V: nat): wff =
+ $ ptsSubConversion G M T A a /\
+   (ptsSubContext k X G H /\ (ptsSubstituted k X M U /\ ptsSubstituted k X A V)) $;
+theorem subConvKnown (G M T A a k X H U V W: nat) (P: wff)
+ (frame: $ P -> ptsSubConvFrame G M T A a k X H U V $)
+ (st: $ P -> ptsSubstituted k X T W $): $ P -> ptsOriginalTyped H U V $ =
+ '(mpd (mpd (syl anrr @ syl anr frame) @ mpd st @ mpd (syl anrl @ syl anrr (syl anrl frame)) @ mpd (syl anrl @ syl anr (syl anrl frame)) @ syl ptsScopedConversionPreservedBySubstitution (mpbid (ptsEquivalentAteqd (syl anrl (syl anrl frame)) eqidd eqidd) (syl anrr @ syl anl frame))) @ mpd (subTypingAt (syl anrl @ syl anl frame) (syl anrl frame) (syl anrr @ syl anr frame) (a1i ptsSubUniverse)) @ syl ptsOriginalConversionConstructor @ subTypingAt (syl anll frame) (syl anrl frame) (syl anrl @ syl anr frame) st);
+theorem subConvResult (G M T A a k X H U V W: nat):
+ $ ptsSubConvFrame G M T A a k X H U V -> ptsSubScopedResult (len H) k X T W ->
+   ptsOriginalTyped H U V $ =
+ '(exp @ subConvKnown anl anrr);
+theorem subConvComplete (G M T A a k X H U V: nat) {.W: nat}:
+ $ ptsSubConvFrame G M T A a k X H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (mpd (syl anrl @ syl anr anrl) @ mpd (syl anrl @ syl anrr anrl) @
+   syl ptsScopedSubScopedOutput @ sylc ptsSubContextInputScope anrl (syl subTypingClassifier anll)) @
+   !! eexd W subConvResult);
+pub theorem ptsTypingSubConversion (G M T A a: nat) {.k .X .H .U .V: nat}:
+ $ ptsSubTyping G M T -> ptsSubTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A -> ptsTypingSub G M A $ =
+ '(exp @ exp @ !! iald k @ !! iald X @ !! iald H @ !! iald U @ !! iald V @ exp @
+   syl subConvComplete (iand (iand (syl anll anl) (iand (syl anlr anl) anlr)) anr));
+-- The actual six-rule finite-trace induction.
+@_ def ptsSubJudgments (.j: nat): set =
+ $ {j | ptsSubTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem substProofJudgmentMember (j: nat) {.e: nat}:
+ $ j e. ptsSubJudgments <-> ptsSubTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsSubTypingeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem substProofJudgmentConcrete (G M A: nat):
+ $ ptsJudgment G M A e. ptsSubJudgments <-> ptsSubTyping G M A $ =
+ '(bitr substProofJudgmentMember @ ptsSubTypingeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem substProofJudgmentPrefix (G M A l: nat):
+ $ all ptsSubJudgments l -> ptsJudgment G M A IN l -> ptsSubTyping G M A $ =
+ '(syl6ib substProofJudgmentConcrete elall);
+theorem substProofUniverseRule (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsTypingSub G M A $ =
+ '(mpbird (ptsTypingSubeqd eqidd anl anr) (a1i ptsTypingSubUniverse));
+theorem substProofVariableRule (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsTypingSub G M A $ =
+ '(mpbird (ptsTypingSubeqd eqidd anl eqidd) @ syl ptsTypingSubVariable anr);
+theorem substProofProductRanks (G D E A l a b: nat):
+ $ all ptsSubJudgments l -> ptsPiRankBody G D E A l a b -> ptsTypingSub G (ptsPi D E) A $ =
+ '(exp @ mpbird (ptsTypingSubeqd eqidd eqidd anrl) @
+   sylc ptsTypingSubProduct
+     (sylc substProofJudgmentPrefix anl (syl anl anrr))
+     (sylc substProofJudgmentPrefix anl (syl anr anrr)));
+theorem substProofProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ all ptsSubJudgments l -> ptsPiPremises G D E A l -> ptsTypingSub G (ptsPi D E) A $ =
+ '(!! eexd a @ !! eexd b substProofProductRanks);
+theorem substProofProductRule (G M A l: nat):
+ $ all ptsSubJudgments l -> ptsOriginalProduct G M A l -> ptsTypingSub G M A $ =
+ '(exp @ mpbird (ptsTypingSubeqd eqidd anrl eqidd) @
+   sylc substProofProductPremises anl anrr);
+theorem substProofAbstractionRank (G D t B l a: nat):
+ $ all ptsSubJudgments l -> ptsLamRankBody G D t B l a ->
+   ptsTypingSub G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ sylc ptsTypingSubAbstraction
+   (sylc substProofJudgmentPrefix anl anrl) (sylc substProofJudgmentPrefix anl anrr));
+theorem substProofAbstractionPremises (G D t B l: nat) {.a: nat}:
+ $ all ptsSubJudgments l -> ptsLamPremises G D t B l ->
+   ptsTypingSub G (ptsLam D t) (ptsPi D B) $ =
+ '(!! eexd a substProofAbstractionRank);
+theorem substProofAbstractionRule (G M A l: nat):
+ $ all ptsSubJudgments l -> ptsOriginalAbstraction G M A l -> ptsTypingSub G M A $ =
+ '(exp @ mpbird (ptsTypingSubeqd eqidd anrl
+    (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc substProofAbstractionPremises anl (syl anrr anrr));
+theorem substProofApplicationBody (G f x A l D B: nat):
+ $ all ptsSubJudgments l -> ptsAppBody G f x A l D B -> ptsTypingSub G (ptsApp f x) A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingSubApplication
+     (sylc substProofJudgmentPrefix anl anrl)
+     (sylc substProofJudgmentPrefix anl (syl anl anrr)));
+theorem substProofApplicationPremises (G f x A l: nat) {.D .B: nat}:
+ $ all ptsSubJudgments l -> ptsAppPremises G f x A l -> ptsTypingSub G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B substProofApplicationBody);
+theorem substProofApplicationRule (G M A l: nat):
+ $ all ptsSubJudgments l -> ptsOriginalApplication G M A l -> ptsTypingSub G M A $ =
+ '(exp @ mpbird (ptsTypingSubeqd eqidd anrl eqidd) @
+   sylc substProofApplicationPremises anl anrr);
+theorem substProofConversionBody (G M A l T a: nat):
+ $ all ptsSubJudgments l -> ptsConvBody G M A l T a -> ptsTypingSub G M A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingSubConversion
+     (sylc substProofJudgmentPrefix anl anrl)
+     (sylc substProofJudgmentPrefix anl (syl anl anrr)));
+theorem substProofConversionRule (G M A l: nat) {.T .a: nat}:
+ $ all ptsSubJudgments l -> ptsOriginalConversion G M A l -> ptsTypingSub G M A $ =
+ '(!! eexd T @ !! eexd a substProofConversionBody);
+theorem substProofOriginalRules (G M A l: nat):
+ $ all ptsSubJudgments l -> ptsOriginalRules G M A l -> ptsTypingSub G M A $ =
+ '(eord (a1i substProofUniverseRule) @ eord (a1i substProofVariableRule) @
+   eord substProofProductRule @ eord substProofAbstractionRule @
+   eord substProofApplicationRule substProofConversionRule);
+theorem substProofOriginalStep (j l: nat):
+ $ all ptsSubJudgments l -> (j, l) e. ptsOriginalSteps -> j e. ptsSubJudgments $ =
+ '(exp @ sylibr substProofJudgmentMember @ iand
+   (syl (sylbi originalRawStep anl) anr)
+   (sylc substProofOriginalRules anl (syl (sylbi originalRawStep anr) anr)));
+pub theorem ptsOriginalSubstitutionInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsSubTyping G M A $ =
+ '(sylib substProofJudgmentConcrete @ !! proofDerivableInvariant j l substProofOriginalStep);
+pub theorem ptsOriginalSubstitutionMap (G M A k X H U V: nat):
+ $ ptsOriginalTyped G M A -> ptsSubContext k X G H ->
+   ptsSubstituted k X M U -> ptsSubstituted k X A V -> ptsOriginalTyped H U V $ =
+ '(exp @ exp @ exp @ subTypingAt
+   (syl ptsOriginalSubstitutionInvariant @ syl anll anl)
+   (syl anlr anl) anlr anr);
+pub theorem ptsOriginalSubstitution (H X D M A U V: nat):
+ $ ptsOriginalTyped H X D -> ptsOriginalTyped (D : H) M A ->
+   ptsSubstituted 0 X M U -> ptsSubstituted 0 X A V -> ptsOriginalTyped H U V $ =
+ '(exp @ exp @ exp @ mpd anr @ mpd anlr @
+   mpd (syl ptsSubContextStart @ syl anll anl) @
+   syl ptsOriginalSubstitutionMap @ syl anlr anl);

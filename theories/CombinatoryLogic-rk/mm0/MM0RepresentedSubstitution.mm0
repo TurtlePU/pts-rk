@@ -1,0 +1,90 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedLiftClosure.mm0";
+
+def rtSub (k X r s: nat): nat = $ ptsJudgment (k, X) r s $;
+
+def rtSubU (r s: nat): wff = $ rtURule r /\ s = r $;
+
+def rtSubLo (k r s: nat): wff = $ r = rtV (ptsFirst (rtRaw r)) /\ (ptsFirst (rtRaw r) < k /\ s = r) $;
+
+def rtSubEq (k X r s: nat): wff = $ r = rtV k /\ s = X $;
+
+def rtSubHi (k r s: nat): wff =
+ $ r = rtV (suc (ptsFirst (rtRaw s))) /\ (s = rtV (ptsFirst (rtRaw s)) /\ k <= ptsFirst (rtRaw s)) $;
+
+def rtSubPiBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ rtSub (suc k) y (rtE r) (rtE s) IN l) $;
+
+def rtSubPiPremises (k z r s l .y: nat): wff = $ E. y rtSubPiBody k z r s l y $;
+
+def rtSubPi (k z r s l: nat): wff = $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ rtSubPiPremises k z r s l) $;
+
+def rtSubLamBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ (rtSub (suc k) y (rtE r) (rtE s) IN l /\ rtSub (suc k) y (rtF r) (rtF s) IN l)) $;
+
+def rtSubLamPremises (k z r s l .y: nat): wff = $ E. y rtSubLamBody k z r s l y $;
+
+def rtSubLam (k z r s l: nat): wff = $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ rtSubLamPremises k z r s l) $;
+
+def rtSubAppBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ (rtSub (suc k) y (rtE r) (rtE s) IN l /\ (rtSub (k) z (rtF r) (rtF s) IN l /\ rtSub (k) z (rtX r) (rtX s) IN l))) $;
+
+def rtSubAppPremises (k z r s l .y: nat): wff = $ E. y rtSubAppBody k z r s l y $;
+
+def rtSubApp (k z r s l: nat): wff = $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ rtSubAppPremises k z r s l) $;
+
+def rtSubRule (k z r s l: nat): wff =
+ $ rtSubU r s \/ (rtSubLo k r s \/ (rtSubEq k z r s \/ (rtSubHi k r s \/
+   (rtSubPi k z r s l \/ (rtSubLam k z r s l \/ rtSubApp k z r s l))))) $;
+
+def rtSubSteps (.j: nat): set =
+ $ {j | rtSubRule (fst (ptsContextOf (fst j))) (snd (ptsContextOf (fst j))) (ptsSubjectOf (fst j)) (ptsTypeOf (fst j)) (snd j)} $;
+
+def rtSubstituted (k z r s: nat): wff = $ proofDerivable rtSubSteps (rtSub k z r s) $;
+
+theorem rtSubStep (k z r s l: nat):
+ $ (rtSub k z r s, l) e. rtSubSteps <-> rtSubRule k z r s l $;
+
+theorem rtSubUniverseRule (k z i l: nat): $ rtSubRule k z (rtU i) (rtU i) l $;
+
+theorem rtSubLowRule (k z i l: nat): $ i < k -> rtSubRule k z (rtV i) (rtV i) l $;
+
+theorem rtSubEqualRule (k z l: nat): $ rtSubRule k z (rtV k) z l $;
+
+theorem rtSubHighRule (k z i l: nat): $ k <= i -> rtSubRule k z (rtV (suc i)) (rtV i) l $;
+
+theorem rtSubPiRule (k z y a b d e D E l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ rtSub (suc k) y e E IN l) -> rtSubRule k z (rtPi a b d e) (rtPi a b D E) l $;
+
+theorem rtSubLamRule (k z y a b d e f D E F l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ (rtSub (suc k) y e E IN l /\ rtSub (suc k) y f F IN l)) -> rtSubRule k z (rtLam a b d e f) (rtLam a b D E F) l $;
+
+theorem rtSubAppRule (k z y a b d e f x D E F X l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ (rtSub (suc k) y e E IN l /\ (rtSub (k) z f F IN l /\ rtSub (k) z x X IN l))) -> rtSubRule k z (rtApp a b d e f x) (rtApp a b D E F X) l $;
+
+theorem rtSubExtend (k z r s l: nat):
+ $ rtSubRule k z r s l -> proofTrace rtSubSteps l -> proofTrace rtSubSteps (rtSub k z r s : l) $;
+
+theorem rtSubAccept (k z r s l: nat):
+ $ proofTrace rtSubSteps l -> rtSub k z r s IN l -> rtSubstituted k z r s $;
+
+theorem rtSubUniverse (k z i: nat): $ rtSubstituted k z (rtU i) (rtU i) $;
+
+theorem rtSubZero (k z: nat): $ rtSubstituted k z (rtV k) z $;
+
+theorem rtSubLow (k z i: nat): $ i < k -> rtSubstituted k z (rtV i) (rtV i) $;
+
+theorem rtSubHigh (k z i: nat): $ k <= i -> rtSubstituted k z (rtV (suc i)) (rtV i) $;
+
+theorem rtSubRuleMonotone (k z t s l r: nat):
+ $ lmems l C_ lmems r -> rtSubRule k z t s l -> rtSubRule k z t s r $;
+
+theorem rtSubTraceAppend (l r: nat):
+ $ proofTrace rtSubSteps l -> proofTrace rtSubSteps r -> proofTrace rtSubSteps (l ++ r) $;
+
+theorem rtSubPiCertified (k z y a b d e D E: nat):
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted k z (rtPi a b d e) (rtPi a b D E) $;
+
+theorem rtSubLamCertified (k z y a b d e f D E F: nat):
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted (suc k) y f F -> rtSubstituted k z (rtLam a b d e f) (rtLam a b D E F) $;
+
+theorem rtSubAppCertified (k z y a b d e f x D E F X: nat):
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted (k) z f F -> rtSubstituted (k) z x X -> rtSubstituted k z (rtApp a b d e f x) (rtApp a b D E F X) $;

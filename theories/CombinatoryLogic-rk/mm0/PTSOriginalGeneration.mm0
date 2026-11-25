@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalSubstitution.mm0";
+
+def ptsProductSortBody (G D E a b: nat): wff =
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) E (ptsU b) $;
+
+def ptsProductSortTail (G D E a .b: nat): wff =
+ $ E. b ptsProductSortBody G D E a b $;
+
+def ptsProductSorted (G D E .a: nat): wff =
+ $ E. a ptsProductSortTail G D E a $;
+
+def ptsProductGeneration (G M: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) ->
+   ptsProductSorted G (ptsFirst M) (ptsSecond M) $;
+
+def ptsProductGenerationJudgments (.j: nat): set =
+ $ {j | ptsProductGeneration (ptsContextOf j) (ptsSubjectOf j)} $;
+
+theorem ptsOriginalProductGenerationInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsProductGeneration G M $;
+
+theorem ptsOriginalProductGeneration (G D E A: nat):
+ $ ptsOriginalTyped G (ptsPi D E) A -> ptsProductSorted G D E $;

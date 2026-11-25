@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalCoreP.mm0";
+
+theorem mm0OriginalUniverseRule (i: nat):
+ $ ptsOriginalTyped 0 (ptsU i) (ptsU 0) $;
+
+theorem mm0OriginalApplicationRule (G f x A B T: nat):
+ $ ptsOriginalTyped G f (ptsPi A B) -> ptsOriginalTyped G x A ->
+   ptsSubstituted 0 x B T -> ptsOriginalTyped G (ptsApp f x) T $;
+
+theorem mm0OriginalConversionRule (G M A B C r: nat):
+ $ ptsOriginalTyped G M A -> ptsOriginalTyped G B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> ptsOriginalTyped G M B $;

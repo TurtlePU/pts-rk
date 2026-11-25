@@ -1,0 +1,34 @@
+-- Exact codomain substitution after the dependent S application constructor.
+-- No normalizer or supplied reduction transcript is used.
+import "MM0ContextualApplicationAbstraction.mm1";
+theorem appCodomainScope (H a b c A B B1 C1 C2 D E f x: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsScoped (suc (len H)) (ptsLam D E) $ = '(syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped (syl (syl anl anr) anr));
+theorem appCodomainBodyScope (H a b c A B B1 C1 C2 D E f x: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsScoped (suc (suc (len H))) E $ =
+ '(syl anr @ syl (bi1i ptsScopedLamExact) appCodomainScope);
+theorem appInputBodyScope (H a b c A B B1 C1 C2 D E f x: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsScoped (suc (len H)) x $ = '(syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem appCodomainBeta (H a b c A B B1 C1 C2 D E f x: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> mm0Red (ptsApp C1 (ptsV 0)) (ptsLam D E) $ =
+ '(sylc ptsShiftedLambdaBeta appCodomainScope (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr));
+pub theorem mm0ContextualApplicationAbstractedCodomain (H a b c A B B1 C1 C2 D E f x R: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsSubstituted 0 x E R -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(exp @ sylc mm0ContextTypeConstructor (syl appInputResult anl)
+   (sylc mm0RedPi (a1i mm0RedRefl) @ sylc mm0RedTrans
+     (sylc mm0RedApp (syl appCodomainBeta anl) (a1i mm0RedRefl))
+     (syl mm0RedBeta anr)));
+@_ def mm0AbstractApplicationResult (H A E f x R: nat): wff =
+ $ ptsSubstituted 0 x E R /\ mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $;
+@_ def mm0AbstractApplicationOutput (H A E f x .R: nat): wff =
+ $ E. R mm0AbstractApplicationResult H A E f x R $;
+theorem appCodomainOutputWitness (H A E f x R: nat) {.S: nat}:
+ $ mm0AbstractApplicationResult H A E f x R -> mm0AbstractApplicationOutput H A E f x $ =
+ '(!! iexe S @ mm0AbstractApplicationResulteqd eqidd eqidd eqidd eqidd eqidd id);
+theorem appCodomainOutputAt (H a b c A B B1 C1 C2 D E f x R: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsSubScopedResult (suc (len H)) 0 x E R -> mm0AbstractApplicationOutput H A E f x $ =
+ '(exp @ syl appCodomainOutputWitness @ iand anrr
+   (sylc mm0ContextualApplicationAbstractedCodomain anl anrr));
+pub theorem mm0ContextualApplicationAbstractedOutput (H a b c A B B1 C1 C2 D E f x: nat) {.R: nat}:
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> mm0AbstractApplicationOutput H A E f x $ =
+ '(mpd (mpd appInputBodyScope @ sylc ptsScopedSubScopedOutput appCodomainBodyScope (a1i le01))
+   (!! eexd R appCodomainOutputAt));

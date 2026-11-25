@@ -1,0 +1,107 @@
+-- Exact comparison with the already independent original raw beta paths.
+import "PTSParallel.mm1";
+theorem parallelBetaPath (A f x g y N: nat):
+ $ ptsPath f g -> ptsPath x y -> ptsSubstituted 0 y g N ->
+   ptsPath (ptsApp (ptsLam A f) x) N $ =
+ '(exp @ exp @ sylc ptsPathTrans
+   (sylc ptsPathApp (syl ptsPathLamRight anll) anlr) (syl ptsPathBeta anr));
+theorem parallelPathBetaBody (M N l f x: nat):
+ $ all mm0RedPathCodes l -> ptsParallelBetaBody M N l f x ->
+   ptsPath (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(exp @ mpd anrr @ sylc parallelBetaPath
+   (sylc redPathPrefix anl (syl anl anrl))
+   (sylc redPathPrefix anl (syl anr anrl)));
+theorem parallelPathBetaPremises (M N l: nat) {.f .x: nat}:
+ $ all mm0RedPathCodes l -> ptsParallelBetaPremises M N l ->
+   ptsPath (ptsApp (ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M))) (ptsSecond M)) N $ =
+ '(!! eexd f @ !! eexd x parallelPathBetaBody);
+theorem parallelPathBetaRule (M N l: nat):
+ $ all mm0RedPathCodes l -> ptsParallelBetaCase M N l -> ptsPath M N $ =
+ '(exp @ mpbird (ptsPatheqd (eqtrd anrl (ptsAppeqd (syl anl anrr) eqidd)) eqidd) @
+   sylc parallelPathBetaPremises anl (syl anr anrr));
+theorem parallelPathRule (M N l: nat):
+ $ all mm0RedPathCodes l -> ptsParallelRule M N l -> ptsPath M N $ =
+ '(eord (a1i redPathRefl) @ eord redPathPi @ eord redPathLam @
+   eord redPathApp parallelPathBetaRule);
+theorem parallelPathStep (j l: nat):
+ $ all mm0RedPathCodes l -> (j, l) e. ptsParallelSteps -> j e. mm0RedPathCodes $ =
+ '(syl6ibr redPathMember @ syl5bi parallelRawStep parallelPathRule);
+pub theorem ptsParallelToPath (M N: nat) {.j .l: nat}:
+ $ ptsParallel M N -> ptsPath M N $ =
+ '(syl (bi1i redPathPair) @ !! proofDerivableInvariant j l parallelPathStep);
+pub theorem ptsParallelRootBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsParallel (ptsApp (ptsLam A f) x) N $ =
+ '(ptsParallelBeta ptsParallelRefl ptsParallelRefl);
+@_ def ptsParallelCodes (.j: nat): set = $ {j | ptsParallel (fst j) (snd j)} $;
+theorem parallelCodeMember (j: nat) {.e: nat}:
+ $ j e. ptsParallelCodes <-> ptsParallel (fst j) (snd j) $ =
+ '(!! elabe e @ ptsParalleleqd fsteq sndeq);
+theorem parallelCodePair (M N: nat):
+ $ (M, N) e. ptsParallelCodes <-> ptsParallel M N $ =
+ '(bitr parallelCodeMember (ptsParalleleq fstpr sndpr));
+theorem parallelCodePrefix (M N l: nat):
+ $ all ptsParallelCodes l -> (M, N) IN l -> ptsParallel M N $ =
+ '(syl6ib parallelCodePair elall);
+theorem parallelCodeBeta (M N: nat): $ ptsBetaRoot M N -> ptsParallel M N $ =
+ '(mpbird (ptsParalleleqd (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsParallelRootBeta anrr));
+pub theorem ptsParallelPiLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsPi M B) (ptsPi N B) $ = '(mpi ptsParallelRefl ptsParallelPi);
+pub theorem ptsParallelPiRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsPi B M) (ptsPi B N) $ = '(ptsParallelPi ptsParallelRefl);
+pub theorem ptsParallelLamLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsLam M B) (ptsLam N B) $ = '(mpi ptsParallelRefl ptsParallelLam);
+pub theorem ptsParallelLamRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsLam B M) (ptsLam B N) $ = '(ptsParallelLam ptsParallelRefl);
+pub theorem ptsParallelAppLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsApp M B) (ptsApp N B) $ = '(mpi ptsParallelRefl ptsParallelApp);
+pub theorem ptsParallelAppRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsApp B M) (ptsApp B N) $ = '(ptsParallelApp ptsParallelRefl);
+theorem parallelCodePiLeftRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReducePiLeft M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsParallelPiLeft @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodePiRightRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReducePiRight M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsParallelPiRight @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodeLamLeftRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReduceLamLeft M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsParallelLamLeft @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodeLamRightRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReduceLamRight M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsParallelLamRight @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodeAppLeftRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReduceAppLeft M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsParallelAppLeft @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodeAppRightRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReduceAppRight M N l -> ptsParallel M N $ =
+ '(exp @ mpbird (ptsParalleleqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsParallelAppRight @ sylc parallelCodePrefix anl (syl anrr anrr));
+theorem parallelCodeSingleRule (M N l: nat):
+ $ all ptsParallelCodes l -> ptsReduceRule M N l -> ptsParallel M N $ =
+ '(eord (a1i parallelCodeBeta) @ eord parallelCodePiLeftRule @ eord parallelCodePiRightRule @
+   eord parallelCodeLamLeftRule @ eord parallelCodeLamRightRule @
+   eord parallelCodeAppLeftRule parallelCodeAppRightRule);
+theorem parallelCodeSingleStep (j l: nat):
+ $ all ptsParallelCodes l -> (j, l) e. ptsReductionSteps -> j e. ptsParallelCodes $ =
+ '(syl6ibr parallelCodeMember @ syl5bi reductionRawStep parallelCodeSingleRule);
+pub theorem ptsParallelFromSingle (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> ptsParallel M N $ =
+ '(syl (bi1i parallelCodePair) @ !! proofDerivableInvariant j l parallelCodeSingleStep);
+
+pub theorem ptsParallelOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsEquivalentAt n M N $ =
+ '(syl5 ptsParallelToPath ptsPathOriginalEquality);
+pub theorem ptsParallelPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsScoped n N $ =
+ '(syl6 (syl anr ptsEquivalentAtScoped) ptsParallelOriginalEquality);

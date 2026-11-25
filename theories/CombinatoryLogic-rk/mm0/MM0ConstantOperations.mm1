@@ -1,0 +1,46 @@
+-- Exact annotated operation certificates for the three K applications.
+-- The next module constructs every auxiliary certificate from scoped inputs.
+import "PTSSubLiftCertificates.mm1";
+@_ def mm0KFirstType (a B1 B3: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi B1 (ptsPi (ptsV 1) B3)) $;
+@_ def mm0KSecondType (A1 B B2: nat): nat = $ ptsPi B (ptsPi A1 B2) $;
+@_ def mm0KFirstTerm (a B1: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam B1 (ptsLam (ptsV 1) (ptsV 1))) $;
+@_ def mm0KSecondTerm (B A1: nat): nat = $ ptsLam B (ptsLam A1 (ptsV 1)) $;
+pub theorem mm0KFirstTypeSub (a B B1 B2 B3: nat):
+ $ ptsLifted 0 B B1 -> ptsLifted 0 B1 B2 -> ptsLifted 0 B2 B3 ->
+   ptsSubstituted 0 B (ptsPi (ptsU a) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) (mm0KFirstType a B1 B3) $ =
+ '(exp @ exp @ sylc (ptsSubPiCertified ptsSubUniverse) anll @
+   sylc (ptsSubPiCertified ptsSubZero) anlr @
+   sylc (ptsSubPiCertified @ ptsSubLow @ mm0NumericLTS mm0NumericLT0) anr (a1i ptsSubZero));
+pub theorem mm0KFirstTermSub (a B B1 B2 B3: nat):
+ $ ptsLifted 0 B B1 -> ptsLifted 0 B1 B2 -> ptsLifted 0 B2 B3 ->
+   ptsSubstituted 0 B (ptsLam (ptsU a) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1)))) (mm0KFirstTerm a B1) $ =
+ '(exp @ exp @ sylc (ptsSubLamCertified ptsSubUniverse) anll @
+   sylc (ptsSubLamCertified ptsSubZero) anlr @
+   sylc (ptsSubLamCertified @ ptsSubLow @ mm0NumericLTS mm0NumericLT0) anr
+    (a1i @ ptsSubLow @ mm0NumericLTS mm0NumericLT0));
+pub theorem mm0KSecondTypeSub (A A1 A2 B B1 B2 B3: nat):
+ $ ptsSubstituted 0 A B1 B -> ptsLifted 0 A A1 -> ptsLifted 0 A1 A2 ->
+   ptsSubstituted 2 A2 B3 B2 -> ptsSubstituted 0 A (ptsPi B1 (ptsPi (ptsV 1) B3)) (mm0KSecondType A1 B B2) $ =
+ '(exp @ exp @ exp @ sylc (impd ptsSubPiCertified) (syl anll anl) @ iand (syl anlr anl)
+   (sylc (ptsSubPiCertified ptsSubZero) anlr anr));
+pub theorem mm0KSecondTermSub (A A1 A2 B B1: nat):
+ $ ptsSubstituted 0 A B1 B -> ptsLifted 0 A A1 -> ptsLifted 0 A1 A2 ->
+   ptsSubstituted 0 A (ptsLam B1 (ptsLam (ptsV 1) (ptsV 1))) (mm0KSecondTerm B A1) $ =
+ '(exp @ exp @ sylc (impd ptsSubLamCertified) anll @ iand anlr
+   (sylc (ptsSubLamCertified ptsSubZero) anr (a1i @ ptsSubLow @ mm0NumericLTS mm0NumericLT0)));
+pub theorem mm0KThirdTypeSub (A A1 B1 B2 M M1: nat):
+ $ ptsSubstituted 0 M A1 A -> ptsLifted 0 M M1 -> ptsSubstituted 1 M1 B2 B1 ->
+   ptsSubstituted 0 M (ptsPi A1 B2) (ptsPi A B1) $ = 'ptsSubPiCertified;
+pub theorem mm0KThirdTermSub (A A1 M M1: nat):
+ $ ptsSubstituted 0 M A1 A -> ptsLifted 0 M M1 ->
+   ptsSubstituted 0 M (ptsLam A1 (ptsV 1)) (ptsLam A M1) $ =
+ '(exp @ sylc (impd ptsSubLamCertified) anl (iand anr (a1i ptsSubZero)));
+pub theorem mm0CompactConstant (a b: nat):
+ $ mm0Hilbert 1 (mm0OriginalK a b) (mm0OriginalKType a b) $ =
+ '(mm0HCompactScheme @ mm0CompactAxCoreK @ mm0FormLamConstructor @
+   mm0FormLamConstructor @ mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ContextualConstantAtom (G A a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G (mm0OriginalK b a) (mm0OriginalKType b a) $ =
+ '(mpd (a1i mm0CompactConstant) mm0ContextualLeafAtDerivation);
