@@ -2104,11 +2104,16 @@ The remaining stages are:
    %proof{rocq-local:../self_consistency/ArithmeticFusedContractedPriceDestination.v}
 
    The two open deductions concern lambda operands of classifier grade
-   at least two. A newly exposed lambda lowers the grade. At a literal
-   lambda the grade may stay constant, and the earlier typing of its body
-   and its codomain provides a second induction parameter. It remains to
-   construct the resulting sequence of substitutions and identify both
-   outputs with the named endpoints of the source histories inside the
+   at least two. At grade two, a captured beta call has at most one sweep
+   left. If its terminal argument is neutral, substituting it into the
+   terminal lambda body gives a normal term. Parallel substitution and
+   the greedy triangle identify that term with the actual subject digit,
+   even when the argument was still reducing at the call.
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedCapturedNeutralDigit.v}
+   At arbitrary grade, a newly exposed lambda lowers the grade. A retained
+   lambda can keep the same grade, but the original typing gives earlier
+   premises for its body and codomain. The remaining induction must join
+   these two cases and recover both named source endpoints within the
    original reserve.
    %proof{rocq-local:../self_consistency/ArithmeticGuardedMixedChain.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedOuterSourceHigh.v}

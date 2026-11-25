@@ -1,5 +1,11 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — short captured returns and symbolic history comparison
+
+A clean checkout of `a8be1992` built 3,282 project/audit objects in 1,925.147 seconds. Recursive kernel checking visited 3,517 objects including libraries in 1,148.623 seconds. All 42 declaration reports were closed and the complete recursive footer matched pristine upstream. The archive retains the compressed logs, command and time receipts, and both source maps. [Clean results](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone76/fresh/result.json)
+
+Development runs 13–21 checked the later captured and original beta endpoints, arbitrary-grade comparisons and fixed-table source-clock induction. Run 16 picked up earlier in-progress sources, reported a renaming error, and was interrupted during the obsolete InnerApplication compile. Run 17 corrected those sources and exposed an arity error at the new original endpoint. Runs 18–21 accepted the fixes and their consumers. The revised note built and validated. [Commands and exits](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone78/incremental.json) · [PDF](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone78/note.json)
+
 ## 25 November 2026 — original rank-one endpoints
 
 The canonical development driver compiled the original grade-one endpoint deductions and the reduction to the grade-at-least-two obligations. Run 9 caught a renaming mismatch in the high-grade adapter. Run 10 passed on the corrected source. Run 11 checks the first rank-two greedy comparison and the symbolic source-history constructions. The revised note built with the installed TeX font cache and its text contains both numerical bounds and the outstanding grade condition. The incremental reports and the independently replayable source list are in [milestone 77](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone77/README.md).
