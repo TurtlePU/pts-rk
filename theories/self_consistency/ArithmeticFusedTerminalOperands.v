@@ -9,6 +9,7 @@ From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSy
  ArithmeticHereditaryProgram ArithmeticHereditaryNormalSetup ArithmeticHereditaryInversion ArithmeticTypedEnvironmentSyntax
  ArithmeticWorkerBodyZeroProjection ArithmeticSourceModelWitnesses ArithmeticNormalizedApplicationOrigin
  ArithmeticSourceBetaApplicationParts ArithmeticTypedReplacementSyntax ArithmeticHereditaryNormalSyntax ArithmeticFusedCapturedMemory.
+From PTSrk.SelfConsistency Require Import ArithmeticFusedOuterPassOperands.
 Module ArithmeticFusedTerminalOperands.
 Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic
  ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions
@@ -31,33 +32,10 @@ Definition images G K n E f u y goal (m:derives G (conditions K))
     derives J (replaced (ren g K) Zero (rn g n) (rn g E) (rn g u) U) -> derives J (rename_formula g goal)):
  derives G goal.
 Proof.
- pose (W:=worker_bound K);pose (T:=worker_table K);pose (R:=syntax_table K);pose (d:=Succ (syntax_bound K)).
- eapply ArithmeticRelativeHornCases.run;[|exact (ArithmeticHereditaryInversion.replace_invert G TApp W R d T (Succ W)
- Zero n E (ArithmeticTreeCodes.pair_term f u) y (worker_model _ _ m) row)].
- split;[|exact tt];unfold ArithmeticRelativeHornCases.branch,raise.
- match goal with |-derives (?h::?H) _=>
- pose (g:=fun i=>8+i);pose (mv:=ArithmeticSourceModelWitnesses.under_block 8 G W h);
- let hd:=constr:([Var 0;Var 1;Var 2;app (Var 3) (Var 4);Var 7]) in let xs:=constr:([Zero;n;E;app f u;y]) in
- let arg:=constr:(ArithmeticRelativeHornArguments.argument (h::H) rule R d T (Succ W) (op rep) hd xs) in
- pose proof (arg 0 eq_refl (here H h)) as er;pose proof (arg 1 eq_refl (here H h)) as en;
- pose proof (arg 2 eq_refl (here H h)) as ee;pose proof (arg 3 eq_refl (here H h)) as et;
- pose proof (arg 4 eq_refl (here H h)) as ev;
- let pr:=constr:(ArithmeticRelativeHornArguments.recursive_premise (h::H) rule R d T (Succ W) (ArithmeticHereditaryProgram.query rep xs)) in
- pose proof (pr 0 (op rep) [Var 0;Var 1;Var 2;Var 3;Var 5] ltac:(cbn;lia) eq_refl (here H h)) as rf;
- pose proof (pr 1 (op rep) [Var 0;Var 1;Var 2;Var 4;Var 6] ltac:(cbn;lia) eq_refl (here H h)) as ru;
- pose proof (pr 2 (op ap) [Var 0;Var 1;Var 5;Var 6;Var 7] ltac:(cbn;lia) eq_refl (here H h)) as ra end.
- cbn [nth] in er,en,ee,et,ev;unfold up in et;rewrite ArithmeticBinaryConstructors.binary_rename in et.
- pose proof (ArithmeticBinaryConstructors.binary_first _ _ _ _ _ _ et) as ef.
- pose proof (ArithmeticBinaryConstructors.binary_second _ _ _ _ _ _ et) as eu.
- pose proof (mv _ m) as mk;rewrite conditions_rename in mk.
- eapply (go _ g (Var 5) (Var 6) mv).
- - eapply (ArithmeticWorkerBodyZeroProjection.apply_zero _ _ _ _ _ (rn g n));[exact (worker_model _ _ mk)|].
-   eapply ArithmeticFactTransport.transport;[|exact ra].
-   repeat first [split|exact er|exact en|exact ev|apply eq_reflexivity|exact tt].
- - eapply ArithmeticFactTransport.transport;[|exact rf].
-   repeat first [split|exact er|exact en|exact ee|exact ef|apply eq_reflexivity|exact tt].
- - eapply ArithmeticFactTransport.transport;[|exact ru].
-   repeat first [split|exact er|exact en|exact ee|exact eu|apply eq_reflexivity|exact tt].
+ eapply (ArithmeticFusedOuterPassOperands.images G K Zero n E f u y goal m row).
+ intros J g F U move apply_row fn arg. pose proof (move _ m) as model;rewrite conditions_rename in model.
+ eapply (go J g F U move);[|exact fn|exact arg].
+ eapply ArithmeticWorkerBodyZeroProjection.apply_zero;[exact (worker_model _ _ model)|exact apply_row].
 Defined.
 
 (** The observer eliminates the original application row after the compact

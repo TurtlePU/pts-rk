@@ -2081,51 +2081,37 @@ admission remains open.
 Stage 1, the exact arithmetic source and compiler bounds, is complete.
 The remaining stages are:
 
-1. **Bounded soundness in EA.** Thirteen of sixteen rules produce typed normal
-   forms or common forms for equalities. Application, congruence and beta cover
-   non-lambda operands at every grade and all operands at grade zero. Beta
-   substitutes in body and codomain and follows both reductions. Neutral heads
-   need only codomain substitution. Calls and readbacks fit within $4{,}781$
-   tower rows above the checker input.
-   %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceArgument.v}
+1. **Bounded soundness in EA.** Thirteen of the sixteen source rules are
+   complete. Application, congruence and beta now cover every substitution
+   whose operand has classifier grade at most one. They also cover a
+   non-lambda operand at every grade. Beta computes both the substituted
+   subject and its classifier. A neutral application needs only the
+   substituted codomain.
    %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceApplication.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterSourceOne.v}
 
-   EA handles variable and sort lambda bodies at positive grade. Exposed heads
-   plus current classifier grade stay within the initial grade. Only lambda
-   bodies can preserve it.
+   At grade one, induction on the original typing derives all five premises
+   of dependent application on a common observation window. When the head
+   reduces to a lambda, its retained environment identifies the result of
+   the second substitution. Typing uniqueness identifies its classifier.
+   A separate induction on the original term shows that the resulting
+   substitution agrees with one greedy pass, including in binder
+   annotations. The chosen checker's syntax and normal-form tables fit in
+   $10{,}000$ tower levels above the selected source digit. The original
+   rule supplies $16{,}384$.
+   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterApplication.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterPassInduction.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedContractedPriceDestination.v}
+
+   The two open deductions concern lambda operands of classifier grade
+   at least two. A newly exposed lambda lowers the grade. At a literal
+   lambda the grade may stay constant, and the earlier typing of its body
+   and its codomain provides a second induction parameter. It remains to
+   construct the resulting sequence of substitutions and identify both
+   outputs with the named endpoints of the source histories inside the
+   original reserve.
    %proof{rocq-local:../self_consistency/ArithmeticGuardedMixedChain.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedFlatRankOne.v}
-
-   At rank one the source induction also retains the environment of a
-   computed lambda. When a strict argument is appended to that environment,
-   composition of the two rank-zero substitutions identifies the returned
-   body with the subject computed by the original application worker.
-   Typing uniqueness identifies the classifier. Both outputs survive passage
-   to a shorter insertion window.
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedBody.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedProducer.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedRetarget.v}
-
-   The rank-zero induction on the remembered body is complete. It types
-   each stored value at the image of its original declaration. Products
-   and lambdas use the same insertion under the binder at the next cutoff,
-   even when the terminal context exceeds the lookup bound. For dependent
-   application, the selected worker pays for the substituted codomain's
-   readback along the whole sequence of insertions.
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedTerminal.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedFramedPaid.v}
-
-   In the outer rank-one induction, the original product and lambda clauses
-   now use the earlier domain row and the body or codomain rows in the
-   extended environment. Application still requires combining the neutral
-   and contracting cases on the same computed subject and classifier.
-   The resulting rank-one judgment must then supply both original endpoint
-   deductions. At symbolic successor grades the proof still has to
-   construct and bound the substitution histories and their final readbacks.
-   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterBinderBranches.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedIndexedNestedApplication.v}
-   %proof{rocq-local:../self_consistency/ArithmeticGuardedSourceCut.v}
-   %proof{rocq-local:../self_consistency/ArithmeticGuardedBetaCases.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedOuterSourceHigh.v}
 2. **Transfer and the literal target.** Check the resulting first-order
    $\mathsf H$ deduction and its translation through the specified $J$,
    constructing $c:J(\mathcal{NAT}(C))$. Published transfer and interpretation

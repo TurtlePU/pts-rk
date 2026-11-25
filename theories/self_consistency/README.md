@@ -2,28 +2,11 @@
 
 ## Roadmap to the internal consistency proof
 
-Reassessed 25 November 2026. Step 1 fixes the binary checker, its bounded
-predicate-only matrix `A(p,w)`, the sentence `C = ∀p ∀w ¬A(p,w)`, and the
-compiler bounds. Step 2 has **13 of 16 unconditional original source rules**.
-Application, its congruence and beta still depend on two endpoint
-deductions. The earlier estimate of 75% by effort and the 24–60 active-hour
-forecast have no end-to-end rank-one resource check to support them.
-[Checker arithmetic](ArithmeticCheckerArithmetization.v) ·
-[Conditional final deduction](ArithmeticGuardedSourceCut.v).
+Step 1 fixes the binary checker, its bounded predicate-only matrix `A(p,w)`, the sentence `C = ∀p ∀w ¬A(p,w)`, and the compiler bounds. Step 2 has **13 of 16 unconditional original source rules**. The other three, application, congruence and beta, now cover every operand of classifier grade at most one, and every non-lambda operand at any grade. The outstanding deductions concern genuine lambda operands of classifier grade at least two. `ArithmeticFusedOuterSourceHigh.derive` takes precisely those two deductions to the empty-context EA proof of `C`. [Source endpoints](ArithmeticFusedOuterSourceOne.v) · [Remaining theorem](ArithmeticFusedOuterSourceHigh.v)
 
-The remembered rank-zero source induction now covers the actual product,
-lambda and dependent application matrices. It transports all five application
-premises through the same sequence of insertions, including the ordinary final
-insertion. The selected physical observer now reserves 558 tower levels above
-its re-entry target. EA proves that the former observer input could fall short.
-The outer rank-one induction has its product and abstraction branches. Its
-application branch is the first open obligation. Start with the takeover guide
-for the current theorem signatures, the first joint to construct, the remaining
-resource estimate and the Git-only verification command.
-[Remembered rules](ArithmeticFusedFramedComplete.v) ·
-[Physical reserve](ArithmeticFusedIndexedApplicationPhysical.v) ·
-[Outer binders](ArithmeticFusedOuterBinderBranches.v) ·
-[Step 2 takeover](../../docs/direct-r-handoff/STEP2-TAKEOVER.md).
+At grade one the full application matrix keeps all five earlier typings on the same insertion window. A separate induction on the original raw term compares the compact replacement with one greedy pass, including reductions in annotations. The numerical bound for the selected singleton is 1,000 tower levels above the original digit. The physical observer adds at most 9,000 levels, within the original reserve of 16,384. Both original source endpoints use the actual selected tables and have closed assumption reports. [Application induction](ArithmeticFusedOuterApplication.v) · [Greedy correspondence](ArithmeticFusedOuterPassInduction.v) · [Destination budget](ArithmeticFusedContractedPriceDestination.v)
+
+The higher-grade argument must construct both the term and classifier histories and transport their endpoint typings. A newly exposed lambda spends grade. An equal-grade literal return descends through the body and codomain premises of the earlier typing. The lexicographic cost and the two stored histories have checked local transitions. The remaining work is to start, extend and bound them from every original source occurrence, and align the resulting normal forms with the prescribed greedy digits. Steps 3 and 4 then translate the EA proof through the specified H interpretation and export its annotated inhabitant to Hilbert/MM0. [Earlier typing](ArithmeticGuardedPlateauDescent.v) · [Return clock](ArithmeticGuardedReturnClock.v) · [Source history](ArithmeticGuardedSweepRemainder.v)
 
 Earlier experiments below record the hypotheses at their respective milestones.
 The numbered plan gives the remaining work.

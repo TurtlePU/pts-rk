@@ -67,11 +67,22 @@ Definition continuation G P Z v n D F V u z grade X:=forall J g Q aa bb ca av cb
  ext G J g->store J (rename_parameters g P) Q (rename_parameters g Z)(rn g v)->
  derives J (Eq cb (rn g grade))->derives J (Eq (rn g F)(lam aa body))->
  derives J (rows Q (rn g v)(slots (rn g n)(rn g D)(rn g V) aa bb (rn g u)(rn g z) ca av cb bv) body)->derives J (rename_formula g X).
-Theorem returned (children:child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K k0 z0 f0 a0 X
+(** Keep the five computed premise typings beside the actual captured
+    histories. Adjacent return rows need the selected operator's type. *)
+Local Abbreviation kids:=ArithmeticNeutralLiteralEndpoint.smaller.
+Lemma kids_ren Q n D F V aa bb z ca cb g:rename_formula g (kids Q n D F V aa bb z ca cb)=
+ kids (rename_parameters g Q)(rn g n)(rn g D)(rn g F)(rn g V)(rn g aa)(rn g bb)(rn g z)(rn g ca)(rn g cb).
+Proof. unfold kids;cbn [rename_formula];rewrite !ArithmeticFusedCompactVariableOrigin.typed_ren,!ArithmeticBinaryConstructors.binary_rename,!ArithmeticArgumentPruning.unary_rename;reflexivity. Qed.
+Definition detailed G P Z v n D F V u z grade X:=forall J g Q aa bb ca av cb bv body,
+ ext G J g->store J (rename_parameters g P) Q (rename_parameters g Z)(rn g v)->
+ derives J (Eq cb (rn g grade))->derives J (Eq (rn g F)(lam aa body))->
+ derives J (kids Q (rn g n)(rn g D)(rn g F)(rn g V) aa bb (rn g z) ca cb)->
+ derives J (rows Q (rn g v)(slots (rn g n)(rn g D)(rn g V) aa bb (rn g u)(rn g z) ca av cb bv) body)->derives J (rename_formula g X).
+Theorem returned_with_children (children:child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K k0 z0 f0 a0 X
  (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
  (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
  (H0:hist G v q q0 (p 2)(p 12) u F V k0 z0 f0 a0)(Nu:derives G (nf (at_model b)(p 2) u))
- (ret:continuation G (at_model w)(at_model b) v (p 2)(p 3) F V u z (p 13) X):derives G X.
+ (ret:detailed G (at_model w)(at_model b) v (p 2)(p 3) F V u z (p 13) X):derives G X.
 Proof.
  eapply (ArithmeticCapturedApplicationOrigin.original G e a b c r d i k w p wa wc wt wx v q j h u z f arg X O E).
  intros J g R q1 xl ar br0 aa bb L H prod A B ca av cb bv t dc du m selected.
@@ -109,8 +120,18 @@ Proof.
  - rewrite !at_model_rename;exact room3.
  - unfold phi;rewrite ArithmeticEquality.rename_term_comp;exact gr3.
  - unfold phi,gl in shape|-*;rewrite ArithmeticEquality.rename_term_comp in shape;exact shape.
+ - pose proof (mt _ kids) as selected;rewrite kids_ren in selected;unfold phi,gl in selected|-*;reduce_moves selected;repeat rewrite ArithmeticEquality.rename_term_comp;exact selected.
  - eapply (eq_rect _ (derives M) lower). unfold phi,gl;repeat rewrite ArithmeticEquality.rename_term_comp.
    apply rows_ext;intro i0;rewrite slots_moved;unfold ArithmeticSourcePremiseInduction.acted;repeat rewrite ArithmeticEquality.rename_term_comp;reflexivity.
+Qed.
+Theorem returned (children:child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K k0 z0 f0 a0 X
+ (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))
+ (HF:derives G (seen v q0 (p 2)(wa 7) f (wx 7)(p 12) F I))(HA:derives G (seen v q0 (p 2)(wa 7) arg (wx 7)(p 12) V K))
+ (H0:hist G v q q0 (p 2)(p 12) u F V k0 z0 f0 a0)(Nu:derives G (nf (at_model b)(p 2) u))
+ (ret:continuation G (at_model w)(at_model b) v (p 2)(p 3) F V u z (p 13) X):derives G X.
+Proof.
+ eapply (returned_with_children children _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ f arg q0 F V I K k0 z0 f0 a0 X O E P0 HF HA H0 Nu).
+ intros J g Q aa bb ca av cb bv t m place grade shape _ rows0;exact (ret J g Q aa bb ca av cb bv t m place grade shape rows0).
 Qed.
 Theorem analyze (children:child_cases) G e a b c r d i k w p wa wc wt wx v q j h u z f arg q0 F V I K X
  (O:obs G e a b c r d i k w p wa wc wt wx v q j h u z)(E:derives G (Eq (wt 7)(app f arg)))(P0:derives G (ready v q0))

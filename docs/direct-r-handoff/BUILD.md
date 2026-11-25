@@ -1,5 +1,9 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — original rank-one endpoints
+
+The canonical development driver compiled the original grade-one endpoint deductions and the reduction to the grade-at-least-two obligations. Run 9 caught a renaming mismatch in the high-grade adapter. Run 10 passed on the corrected source. Run 11 checks the first rank-two greedy comparison and the symbolic source-history constructions. The revised note built with the installed TeX font cache and its text contains both numerical bounds and the outstanding grade condition. The incremental reports and the independently replayable source list are in [milestone 77](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone77/README.md).
+
 ## 25 November 2026 — outer application and rank-one root
 
 The canonical incremental builds verified the unconditional `ArithmeticFusedOuterApplication.physical` and its consumer `ArithmeticFusedOuterRankOne.run`. Both printed closed assumption reports. The first canonical attempt caught a missing explicit leaf dependency and the corrected builds passed. The reports, commands and source hashes for this milestone are in [milestone 76](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone76/README.md). The manifest for the fresh checkout also names the new frontier. The next exact incremental command is

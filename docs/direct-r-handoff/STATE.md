@@ -1,5 +1,13 @@
 # Live proof-development state — 2026-11-25
 
+## 25 November 2026 — both original rules at grade one
+
+`ArithmeticFusedOuterSourceOne.beta` and `.application` derive the named endpoints from the original selected histories and the exposed classifier grade at most one. All choices of models, readback agreement and carrier inclusions are discharged. The physical bound is 10,000 levels above the selected digit in the original 16,384-level reserve. The resulting `ArithmeticFusedOuterSourceHigh.derive` restricts the two remaining deductions to classifier grade at least two. Step 2 still has 13 of 16 fully covered rules. [Endpoints](../../theories/self_consistency/ArithmeticFusedOuterSourceOne.v) · [High-grade obligations](../../theories/self_consistency/ArithmeticFusedOuterSourceHigh.v)
+
+For the next grade, a successful `Apply` at rank two on a normal lambda and argument agrees with every greedy history of that redex of length at least two. Its proof constructs a singleton observer directly from the normal operands. A new finite counterexample prevents applying the same argument to an arbitrary untyped replacement at rank two. For symbolic grade, a literal returned lambda has two earlier typing premises and replayable subject and classifier receipts. The bounded packed chain can now retain its source model and all 11 original slots. Construct its typed successor from the actual earlier source/grade induction, then identify both original greedy endpoints. [Rank two](../../theories/self_consistency/ArithmeticGuardedRankTwoSweep.v) · [Counterexample](../../theories/self_consistency/WorkerGradeSweepObstruction.v) · [Bounded storage](../../theories/self_consistency/ArithmeticGuardedStreamCertificate.v)
+
+Run `python3 tools/check-step2-handoff.py --revision HEAD --jobs 4` on a committed checkout for the full audit. The scoped incremental runs and PDF checks are recorded in [milestone 77](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone77/README.md).
+
 ## 25 November 2026 — the outer rank-one substitution runs
 
 The original fifteen-variable application case now produces the bounded subject and classifier on the caller’s own observation window. The proof takes all five earlier typings from the actual application matrix. Its neutral branch reconstructs both compact replacements, and its contracted branch follows the saved lambda, proves agreement of the returned classifier, and returns the result to the original window. With the two existing binder cases this completes the outer induction. [Application](../../theories/self_consistency/ArithmeticFusedOuterApplication.v)

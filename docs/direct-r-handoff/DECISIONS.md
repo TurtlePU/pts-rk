@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — compare the actual greedy digits before transferring typing
+
+At grade one, prove agreement between an accepting compact replacement and one greedy pass on the original raw substitution by induction on the input term. This avoids assuming a normal readback for the last digit. The actual selected models fit in the destination by composing the 1,000-level source bound with the 9,000-level observer bound. At grade two a concrete normal lambda application can use the inner rank-one substitution and the remaining sweeps fix its computed normal form. An arbitrary rank-two replacement can still take three sweeps. Higher grades require the original typing and alignment of the produced function’s domain and codomain at a newly exposed redex. [Simulation](../../theories/self_consistency/ArithmeticFusedOuterPassInduction.v) · [Numerical inclusion](../../theories/self_consistency/ArithmeticFusedContractedPriceDestination.v) · [Three-sweep witness](../../theories/self_consistency/WorkerGradeSweepObstruction.v)
+
 ## 25 November 2026 — pay for the source induction and select the observation separately
 
 The singleton initially carries enough cash for every smaller source row. Query the required suffix of length `e` while retaining the original total budget for induction. Selecting the full cash as the queried suffix would charge the induction twice. The application scene uses both reserves already present in the initial memory root, including the older observer’s width needed at a contracted head. The compact worker’s actual carrier fields travel through the choices so they can be compared with the prescribed destination. [Root](../../theories/self_consistency/ArithmeticFusedOuterSingle.v) · [Worker prices](../../theories/self_consistency/ArithmeticFusedOuterRootPriceChoice.v)
