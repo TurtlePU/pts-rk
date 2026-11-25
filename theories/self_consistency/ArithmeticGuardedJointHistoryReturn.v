@@ -12,7 +12,7 @@ Import ListNotations ElementaryArithmeticSyntax.ElementaryArithmeticSyntax Eleme
 Local Abbreviation rn:=rename_term. Local Abbreviation mv:=ArithmeticFusedZeroFrameWitnesses.move. Local Abbreviation hist:=ArithmeticNormalHistorySyntax.history.
 Local Abbreviation prefix:=ArithmeticLambdaWorkerProfile.prefix. Local Abbreviation sc:=ArithmeticProjectedRawInput.scoped.
 Local Ltac field h:=first [exact h|exact (and_left _ _ _ h)|let x:=constr:(and_right _ _ _ h) in field x].
-Definition finish G N p i b a t u L c x w z H y K (v:fixed G N p)(old:derives G (level p i))
+Definition finish G N p i b a t u L c x w z H y K {ordinary}(v:observed G N p ordinary)(old:derives G (level p i))
  (d:derives G (data p (Succ i)b a t u L))(e:derives G (data p i c x w z H))
  (eb:derives G (actual (observer Body p)(Succ(p 0))b c))(ea:derives G (actual (observer Argument p)(p 0)a x))
  (et:derives G (actual (observer Subject p)(p 0)t y))(tail:derives G (hist (p 8)(p 9)(p 0)y u i K)):derives G (Eq u (p 10)).
@@ -43,21 +43,21 @@ Proof. eapply ex_elim;[exact h|];unfold shift_formula;eapply (go _ S (Arithmetic
 Local Ltac move_data m h:=let z:=fresh in pose proof (m _ h) as z;rewrite data_ren in z;exact z.
 Local Ltac move_pass m h:=let z:=fresh in pose proof (m _ h) as z;rewrite actual_rename in z;exact z.
 Local Ltac move_level m h:=let z:=fresh in pose proof (m _ h) as z;rewrite level_ren in z;exact z.
-Definition at_prefix G N p i b a t u L c x w z H y (v:fixed G N p)(old:derives G (level p i))
+Definition at_prefix G N p i b a t u L c x w z H y {ordinary}(v:observed G N p ordinary)(old:derives G (level p i))
  (d:derives G (data p (Succ i)b a t u L))(e:derives G (data p i c x w z H))
  (eb:derives G (actual (observer Body p)(Succ(p 0))b c))(ea:derives G (actual (observer Argument p)(p 0)a x))
  (et:derives G (actual (observer Subject p)(p 0)t y))(tail:derives G (prefix (p 8)(p 9)(p 0)y u i)):derives G (Eq u (p 10)).
 Proof.
  eapply (open_prefix G (observer Subject p)(p 0)y u i _ tail);intros J f m K h.
- eapply (finish J _ (ren f p)(rn f i)(rn f b)(rn f a)(rn f t)(rn f u)(rn f L)(rn f c)(rn f x)(rn f w)(rn f z)(rn f H)(rn f y) K (raise _ _ _ _ _ m v));
+ eapply (finish J _ (ren f p)(rn f i)(rn f b)(rn f a)(rn f t)(rn f u)(rn f L)(rn f c)(rn f x)(rn f w)(rn f z)(rn f H)(rn f y) K (raise_observed _ _ _ _ _ m v));
  [move_level m old|move_data m d|move_data m e|move_pass m eb|move_pass m ea|move_pass m et|exact h].
 Qed.
-Definition compare G N p i b a t u L c x w z H (v:fixed G N p)(old:derives G (level p i))
+Definition compare G N p i b a t u L c x w z H {ordinary}(v:observed G N p ordinary)(old:derives G (level p i))
  (d:derives G (data p (Succ i)b a t u L))(e:derives G (data p i c x w z H))
  (eb:derives G (actual (observer Body p)(Succ(p 0))b c))(ea:derives G (actual (observer Argument p)(p 0)a x)):derives G (Eq u (p 10)).
 Proof.
  eapply (ArithmeticGuardedSweepRemainder.first G (observer Subject p)(p 0)t u (Succ i)i L);[apply eq_reflexivity|field d|].
- intros J f m y et h;eapply (at_prefix J _ (ren f p)(rn f i)(rn f b)(rn f a)(rn f t)(rn f u)(rn f L)(rn f c)(rn f x)(rn f w)(rn f z)(rn f H)y (raise _ _ _ _ _ m v));
+ intros J f m y et h;eapply (at_prefix J _ (ren f p)(rn f i)(rn f b)(rn f a)(rn f t)(rn f u)(rn f L)(rn f c)(rn f x)(rn f w)(rn f z)(rn f H)y (raise_observed _ _ _ _ _ m v));
  [move_level m old|move_data m d|move_data m e|move_pass m eb|move_pass m ea|exact et|exact h].
 Qed.
 End ArithmeticGuardedJointHistoryReturn.

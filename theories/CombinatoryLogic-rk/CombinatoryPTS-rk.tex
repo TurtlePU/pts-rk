@@ -2104,31 +2104,32 @@ The remaining stages are:
    %proof{rocq-local:../self_consistency/ArithmeticFusedContractedPriceDestination.v}
 
    The two open deductions concern lambda operands of classifier grade
-   at least two. At grade two, a captured beta call has at most one sweep
-   left. If its terminal argument is neutral, substituting it into the
-   terminal lambda body gives a normal term. Parallel substitution and
-   the greedy triangle identify that term with the actual subject digit,
-   even when the argument was still reducing at the call.
-   %proof{rocq-local:../self_consistency/ArithmeticGuardedCapturedNeutralDigit.v}
-   At arbitrary grade there is a corresponding comparison for any number
-   $k$ of remaining sweeps. Suppose the body and argument histories
-   finish at $b$ and $a$, and ordinary substitution $b[a]$ is normal.
-   The subject history then ends at $b[a]$ if its starting tower window
-   pays for $26k+155$ rows. At each pair of operand digits the proof
-   constructs their substitution and spends the unused rounds on it.
-   The same 155 rows suffice at every split.
+   at least two. Consider an application inside the beta source. If the
+   substituted operator never fires, the last positive sweep gives a
+   neutral operator. If it fires, the original pass tables supply the
+   firing index, the body and argument histories, and a window of
+   $26k+155$ tower rows for the $k$ remaining sweeps. Whenever the
+   terminal argument is neutral, the earlier child typings make its
+   substitution into the terminal body normal. A bounded induction on
+   the remaining sweeps identifies this substitution with the original
+   subject digit. This gives both the subject and its classifier in the
+   destination checker at every positive grade.
+   %proof{rocq-local:../self_consistency/ArithmeticGuardedJointNeutralRule.v}
    %proof{rocq-local:../self_consistency/ArithmeticGuardedJointHistoryInstance.v}
-   The source must supply this window at the actual firing. When the
-   terminal substitution itself contains a redex, its timing matters.
-   One grade-two case is settled for a selected operator and a
-   substituent of the form $\lambda x.\,x\,\ell$ with a rigid leaf $\ell$.
-   Retained lambdas can keep the same grade. Their original typing
-   supplies earlier body and codomain premises, so recursion reaches a
-   non-lambda subterm in the original source. Completing those cases
-   must recover both the subject and its classifier.
+
+   A functional terminal argument can introduce another redex. At grade
+   two, if the original operator is the selected variable, every
+   annotated lambda substituent gives the required endpoint. At higher
+   grades the time of the new redex matters. Along retained binders the
+   original typing supplies a strictly earlier body or codomain premise.
+   The captured typing induction now handles consecutive lambdas and
+   product subtrees. Its remaining terminal cases concern variables and
+   applications. For an application the original classifier readback
+   already transports to a counted path ending in a product. Recovering
+   the two component grades at the physical firing remains open.
    %proof{rocq-local:../self_consistency/ArithmeticFusedHigherSelectedRule.v}
-   %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicCapturedRoot.v}
-   %proof{rocq-local:../self_consistency/ArithmeticGuardedMixedChain.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicCapturedTyping.v}
+   %proof{rocq-local:../self_consistency/ArithmeticFusedSymbolicFiringProduct.v}
    %proof{rocq-local:../self_consistency/ArithmeticFusedOuterSourceHigh.v}
 2. **Transfer and the literal target.** Check the resulting first-order
    $\mathsf H$ deduction and its translation through the specified $J$,

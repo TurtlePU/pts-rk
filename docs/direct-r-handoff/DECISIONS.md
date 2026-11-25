@@ -1,5 +1,9 @@
 # Decisions and proof-engineering history
 
+## 25 November 2026 — split at the original firing before asking for normality
+
+Compare the raw body and operand at their actual firing index. The original reservation supplies row 432, the 155-row auxiliary construction, and the remaining 26 rows per sweep. This leaves the fixed source rule unchanged. If no firing occurs in a positive history, inspect the last greedy application step to infer a neutral terminal operator. If the argument ends neutral, the earlier child typings and the comparison establish subject normality before invoking dependent application. When the argument returns a lambda, use its own earlier typing, the counted classifier path and the remaining clock. [Source proof](../../theories/self_consistency/ArithmeticGuardedJointNeutralRule.v) · [Classifier fork](../../theories/self_consistency/ArithmeticFusedSymbolicFiringProduct.v)
+
 ## 25 November 2026 — charge a joint substitution at its actual digit
 
 Induct backwards over the remaining sweeps. At each pair of digits construct their ordinary substitution, build the shorter greedy history, and use the greedy triangle with the induction result to identify the endpoint. After d elapsed and i remaining rounds with d+i=k, both operands fit in the digit at start+26d. Raw substitution and the depth/size sum cost 155 rows there. The final budget is start+26k+155 for every split. An independent pass table for the original subject suffices by functionality and equal-length lockstep. The funding theorem assumes only scope, size, models, histories and tower conditions. The comparison additionally requires normality of the terminal ordinary substitution. [Budget](../../theories/self_consistency/ArithmeticGuardedJointHistoryBudget.v) · [Comparison](../../theories/self_consistency/ArithmeticGuardedJointHistoryInstance.v)

@@ -1,5 +1,13 @@
 # Live proof-development state — 2026-11-25
 
+## 25 November 2026 — positive-grade beta applications with a neutral terminal argument
+
+For a positive-length application inside the beta source, the original three histories now yield either a neutral terminal operator or a genuine firing with a paid cursor. In the latter case, strict source-child premises give both terminal typings in a common intermediate checker. If the terminal inner argument is neutral, ordinary substitution yields a normal term, the synchronized history identifies the exact original subject, and the original destination receives the subject, its classifier and the sort. No terminal normality or separate tower segment is an input. [Beta rule](../../theories/self_consistency/ArithmeticGuardedJointNeutralRule.v) · [Physical split](../../theories/self_consistency/ArithmeticGuardedTimedApplication.v)
+
+At grade two, the selected callee `#0` also works for any annotated lambda substituent and any terminal argument. At any positive grade the application/congruence source now pays for both child histories and the same timed firing split. For a hidden classifier, the source readback gives a counted path to a product after substitution. Captured typing handles retained lambdas and whole product subtrees. [Selected beta](../../theories/self_consistency/ArithmeticFusedHigherSelectedRule.v) · [Application/congruence timing](../../theories/self_consistency/ArithmeticGuardedTimedSourceCut.v) · [Classifier path](../../theories/self_consistency/ArithmeticFusedSymbolicFiringProduct.v) · [Captured typing](../../theories/self_consistency/ArithmeticFusedSymbolicCapturedTyping.v)
+
+Step 2 remains at 13 complete rules out of 16. The two original high-grade endpoints are open. Next recover the literal component grades and remaining deadline at a firing with a functional terminal argument. The separate variable case needs lookup through the retained binder prefix. To replay, run `bash tools/check-rocq-dev.sh theories/self_consistency/ArithmeticGuardedJointNeutralRule.vo theories/self_consistency/ArithmeticGuardedTimedSourceCut.vo`. [Verification](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone80/README.md)
+
 ## 25 November 2026 — arbitrary-length joint substitution histories
 
 The remaining source cases in Step 2 are the two unrestricted grade-at-least-two lambda endpoints of `ArithmeticFusedOuterSourceHigh.derive`. The original beta rule now also covers the selected-variable callee with substituent λx.x ℓ, a rigid leaf ℓ and a functional terminal operand at grade two. The proof recovers the first firing from the original rows. [Selected rule](../../theories/self_consistency/ArithmeticFusedHigherSelectedRule.v)

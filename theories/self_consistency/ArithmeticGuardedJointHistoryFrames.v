@@ -1,6 +1,7 @@
 (** The three pass observers are independent. Only their physical carrier
-    and pass-table coordinates enter the bounded row. Slot 10 is the
-    ordinary substitution of the terminal body and terminal argument. *)
+    and pass-table coordinates enter the bounded row. Slot 10 is their
+    common normal target. The zero-digit base also identifies this target
+    with the ordinary substitution of the terminal operands. *)
 From Stdlib Require Import Lists.List.
 From PTSrk.SelfConsistency Require Import ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticOrderDeductions
  ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticSubstitutionCrossModel ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax
@@ -20,7 +21,7 @@ Definition coord r j:=match j with 0=>match r with Body=>2|Argument=>4|Subject=>
 Definition observer r (p:nat->term) j:=p (coord r j).
 Definition body_history (p:nat->term):=hist (p 2)(p 13)(Succ(p 0))(p 17)(p 15)(p 1)(p 3).
 Definition arg_history (p:nat->term):=hist (p 4)(p 14)(p 0)(p 18)(p 16)(p 1)(p 5).
-Record fixed G N p:=Fixed {
+Record observed G N p (ordinary:bool):=Observed {
  normal_model:derives G (conditions N);
  terminal_normal:derives G (nf N (p 0)(p 10));
  body_frame:derives G (frame (observer Body p));
@@ -30,8 +31,21 @@ Record fixed G N p:=Fixed {
  scope_model:derives G (model (p 11)(p 12)(Succ(p 11)));
  body_rows:derives G (body_history p);
  arg_rows:derives G (arg_history p);
- terminal_raw:derives G (raw (p 6)(p 7)(p 15)(p 16)(p 10)) }.
-Definition raise G N p J f (m:mv G J f)(v:fixed G N p):fixed J (rename_parameters f N)(ren f p).
+ terminal:if ordinary then derives G (raw (p 6)(p 7)(p 15)(p 16)(p 10)) else unit }.
+Arguments normal_model G N p {ordinary} _.
+Arguments terminal_normal G N p {ordinary} _.
+Arguments body_frame G N p {ordinary} _.
+Arguments arg_frame G N p {ordinary} _.
+Arguments subject_frame G N p {ordinary} _.
+Arguments raw_model G N p {ordinary} _.
+Arguments scope_model G N p {ordinary} _.
+Arguments body_rows G N p {ordinary} _.
+Arguments arg_rows G N p {ordinary} _.
+Arguments terminal G N p {ordinary} _.
+Definition fixed G N p:=observed G N p true.
+Definition Fixed G N p:=Observed G N p true.
+Definition terminal_raw G N p (v:fixed G N p):=terminal G N p v.
+Definition raise_observed G N p J f (m:mv G J f){ordinary}(v:observed G N p ordinary):observed J (rename_parameters f N)(ren f p) ordinary.
 Proof. destruct v as [nm nf0 mb ma ms mr mt bh ah s];constructor.
  - rewrite <-conditions_rename;apply m;exact nm.
  - pose proof (m _ nf0) as z;rewrite ArithmeticHereditaryNormalSyntax.normal_rename in z;exact z.
@@ -42,8 +56,9 @@ Proof. destruct v as [nm nf0 mb ma ms mr mt bh ah s];constructor.
  - pose proof (m _ mt) as z;rewrite model_rename in z;exact z.
  - pose proof (m _ bh) as z;unfold body_history in z;rewrite ArithmeticNormalHistorySyntax.history_rename in z;exact z.
  - pose proof (m _ ah) as z;unfold arg_history in z;rewrite ArithmeticNormalHistorySyntax.history_rename in z;exact z.
- - pose proof (m _ s) as z;rewrite ArithmeticGuardedSubstitutionSweep.raw_ren in z;exact z.
+ - destruct ordinary;[pose proof (m _ s) as z;rewrite ArithmeticGuardedSubstitutionSweep.raw_ren in z;exact z|exact tt].
 Defined.
+Definition raise G N p J f (m:mv G J f)(v:fixed G N p):fixed J (rename_parameters f N)(ren f p):=raise_observed _ _ _ _ _ m v.
 Definition zero G N p (v:fixed G N p):derives G (level p Zero).
 Proof.
  apply introduce;intros J f m b a t u L d;destruct (raise _ _ _ _ _ m v) as [nm nf0 mb ma ms mr mt bh ah e].

@@ -40,9 +40,12 @@ Proof.
  exact (imp_elim _ _ _ (imp_elim _ _ _ (imp_elim _ _ _ (imp_elim _ _ _ d ob) ox) r0) r1).
 Defined.
 Local Ltac member xs:=unfold xs;repeat first [apply ArithmeticFusedZeroSelection.first|apply ArithmeticFusedZeroSelection.further].
-Definition supply G p q W0 R0 W1 R1 n b c x y u v Z (mp:derives G (frame p))(mq:derives G (frame q))
+Definition optional p n b c:=Or (Eq b c)(obs p n b c).
+Lemma optional_ren p n b c f:rf f (optional p n b c)=optional (ren f p)(rn f n)(rn f b)(rn f c).
+Proof. unfold optional;cbn [rename_formula];rewrite obs_rename;reflexivity. Qed.
+Definition supply_optional G p q W0 R0 W1 R1 n b c x y u v Z (mp:derives G (frame p))(mq:derives G (frame q))
  (m0:derives G (model W0 R0 (Succ W0)))(m1:derives G (model W1 R1 (Succ W1)))
- (eb:derives G (obs p (Succ n)b c))(ex:derives G (actual q n x y))(s0:derives G (raw W0 R0 b x u))(s1:derives G (raw W1 R1 c y v))
+ (eb:derives G (optional p (Succ n)b c))(ex:derives G (actual q n x y))(s0:derives G (raw W0 R0 b x u))(s1:derives G (raw W1 R1 c y v))
  (sb:sc G (Succ n)b)(sx:sc G n x)
  (use:forall K f,mv G K f->forall W R H,derives K (model W R (Succ W))->derives K (super W R (Succ W) H)->
  derives K (pass W H (rn f n)(rn f u)(rn f v))->derives K (rf f Z)):derives G Z.
@@ -60,12 +63,22 @@ Proof.
    all:match goal with |-derives _ (Le (rn ?g ?a) _)=>apply (m (Le a L));unfold L,xs;ArithmeticFusedZeroSelection.pick end.
  - pose proof (m _ st) as t;rewrite fact_rename in t;pose proof (m _ MB) as a;rewrite model_rename in a;eapply (ArithmeticModelCarrier.original_fact K (rn f B) (rn f W));[apply pay;member aux|exact a|exact ms|exact t].
  - pose proof (m _ su) as t;rewrite fact_rename in t;pose proof (m _ MA) as a;rewrite model_rename in a;eapply (ArithmeticModelCarrier.original_fact K (rn f A) (rn f W));[apply pay;member aux|exact a|exact ms|exact t].
- - pose proof (m _ mp) as a;rewrite frame_rename in a;pose proof (m _ eb) as z;rewrite obs_rename in z.
-   eapply (promote_body K (ren f p));[exact a|exact mr|exact mh| | |exact z];apply pay;member aux.
+ - pose proof (m _ mp) as a;rewrite frame_rename in a;pose proof (m _ eb) as z;rewrite optional_ren in z.
+   eapply or_elim;[exact z|apply or_left,here|].
+   eapply (promote_body _ (ren f p));[apply under;exact a|apply under;exact mr|apply under;exact mh| | |apply here];apply under,pay;member aux.
  - pose proof (m _ mq) as a;rewrite frame_rename in a;pose proof (m _ ex) as z;rewrite actual_rename in z.
    eapply (promote K (ren f q));[exact a|exact mr|exact mh| | |exact z];apply pay;member aux.
  - pose proof (m _ s0) as t;rewrite raw_ren in t;pose proof (m _ m0) as a;rewrite model_rename in a;eapply (ArithmeticModelCarrier.original_fact K (rn f W0) (rn f W));[apply pay;member aux|exact a|exact mr|exact t].
  - pose proof (m _ s1) as t;rewrite raw_ren in t;pose proof (m _ m1) as a;rewrite model_rename in a;eapply (ArithmeticModelCarrier.original_fact K (rn f W1) (rn f W));[apply pay;member aux|exact a|exact mr|exact t].
+Defined.
+Definition supply G p q W0 R0 W1 R1 n b c x y u v Z (mp:derives G (frame p))(mq:derives G (frame q))
+ (m0:derives G (model W0 R0 (Succ W0)))(m1:derives G (model W1 R1 (Succ W1)))
+ (eb:derives G (obs p (Succ n)b c))(ex:derives G (actual q n x y))(s0:derives G (raw W0 R0 b x u))(s1:derives G (raw W1 R1 c y v))
+ (sb:sc G (Succ n)b)(sx:sc G n x)
+ (use:forall K f,mv G K f->forall W R H,derives K (model W R (Succ W))->derives K (super W R (Succ W) H)->
+ derives K (pass W H (rn f n)(rn f u)(rn f v))->derives K (rf f Z)):derives G Z.
+Proof.
+ eapply (supply_optional G p q W0 R0 W1 R1 n b c x y u v Z);[exact mp|exact mq|exact m0|exact m1|apply or_right;exact eb|exact ex|exact s0|exact s1|exact sb|exact sx|exact use].
 Defined.
 Theorem absorb G N p q s W0 R0 W1 R1 n b c x y u v z (mp:derives G (frame p))(mq:derives G (frame q))(ms:derives G (frame s))
  (m0:derives G (model W0 R0 (Succ W0)))(m1:derives G (model W1 R1 (Succ W1)))

@@ -1,5 +1,9 @@
 # Build, logs, and recovery
 
+## 25 November 2026 — funded physical firings at positive grade
+
+Canonical incremental runs 27–33 accepted the selected-variable generalization, the named classifier reduction, and the timed beta, application and congruence deductions. A focused attempt encountered a stale object for the previous child-typing interface. Rebuilding its canonical consumers cleared the mismatch. The revised note built and validated using the installed LuaTeX font cache. The independent recursive audits of earlier snapshots have separate receipts. [Commands, source hashes and document checks](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone80/README.md)
+
 ## 25 November 2026 — arbitrary-length joint histories
 
 The immutable grade-one checkpoint `975a9c2f` built 3,340 project/audit objects in 2,090.740 seconds. Recursive kernel checking visited 3,575 objects in 1,176.060 seconds. All 57 declaration reports were closed, and the complete assumption footer matched the pristine upstream run. [Audit result and raw logs](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone77/fresh/result.json)
