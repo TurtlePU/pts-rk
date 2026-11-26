@@ -51,11 +51,13 @@ Proof.
  unfold src,act in stamp;rewrite ?rename_term_comp in stamp;exact (Ranked _ _ _ _ _ _ _ _ l e mr graph stamp).
 Qed.
 
-Theorem at_firing G X D A B i l h p s r old d P old_classifier new Z
+Definition family_at G X D A B i l h p s r old d P old_classifier new Z
  (M:derives G (ready X))(site:frame G p old s d r P)
  (mb:derives G (marked X (s 1)D A B i l h))(domain:derives G (Eq i (s 7)))
  (run:advance G (s 1)B (r 6)old_classifier new)
- (go:forall J f,mv G J f->ranked J (rn f d)(rn f(s 1))(rn f new)->derives J (rename_formula f Z)):derives G Z.
+ (go:forall J f W R C T F,mv G J f->
+   ArithmeticRankedSubstitutionSupply.source J (act f (slots X p s r d B l h new W R C T)) F->
+   derives J (rename_formula f Z)):derives G Z.
 Proof.
  destruct run as [W R mw operation C0 T0 H0 orig0 super0 edge so sn].
  destruct sn as [C [T [mt sc]]].
@@ -77,7 +79,7 @@ Proof.
  pose (K:=ArithmeticTypingOffsetParameters.substitutions F).
  pose (K0:=ArithmeticTypingOffsetModels.substitution_conditions J F MF).
  pose proof (ArithmeticTypingOffsetModels.source_input_bound J F MF) as fits;rewrite room in fits;cbn [rename_term] in fits.
- eapply (realize J (act f q) K);[constructor|lifted m mt model_rename|reflexivity|].
+ eapply (go J f W R C T K m);constructor.
  - exact K0.
  - eapply transitive;[apply ArithmeticAdditionCancellation.extend_right|exact fits].
  - eapply (ArithmeticModelCarrier.original_fact J (rn f(p 1)) _ (rn f(p 3)));[eapply transitive;[apply ArithmeticDigitBounds.extend_left|exact fits]|lifted m source_model model_rename|apply ArithmeticOffsetSubstitutionSetup.source_model;exact K0|lifted m operand_scope fact_rename].
@@ -95,7 +97,19 @@ Proof.
  - unfold ArithmeticGuardedSubstitutionSweep.raw in operation;lifted m operation fact_rename.
  - lifted m mt model_rename.
  - lifted m sc fact_rename.
- - intros I g mg row;rewrite ArithmeticDomainSyntax.rename_formula_comp.
+Defined.
+
+Theorem at_firing G X D A B i l h p s r old d P old_classifier new Z
+ (M:derives G (ready X))(site:frame G p old s d r P)
+ (mb:derives G (marked X (s 1)D A B i l h))(domain:derives G (Eq i (s 7)))
+ (run:advance G (s 1)B (r 6)old_classifier new)
+ (go:forall J f,mv G J f->ranked J (rn f d)(rn f(s 1))(rn f new)->derives J (rename_formula f Z)):derives G Z.
+Proof.
+ eapply (family_at G X D A B i l h p s r old d P old_classifier new Z M site mb domain run).
+ intros J f W R C T F m source.
+ pose (q:=act f (slots X p s r d B l h new W R C T)).
+ eapply (realize J q F);[exact source|exact (ArithmeticRankedSubstitutionSupply.scope_model _ _ _ source)|reflexivity|].
+ intros I g mg row;rewrite ArithmeticDomainSyntax.rename_formula_comp.
    change (ranked I (rn g(rn f d))(rn g(rn f(s 1)))(rn g(rn f new))) in row;rewrite !rename_term_comp in row.
    exact (go I (fun j=>g(f j))(ArithmeticSourceStageSelection.compose _ _ _ _ _ m mg)row).
 Qed.

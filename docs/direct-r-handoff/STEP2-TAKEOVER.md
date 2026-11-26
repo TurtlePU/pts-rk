@@ -1,8 +1,14 @@
-# Goal 5 takeover, 25 November 2026
+# Goal 5 takeover, 26 November 2026
+
+## Current proof boundary
+
+Step 2 is open at 13 of 16 rules. Resume the copied application whose result first becomes a lambda after later sweeps. The immediate-lambda reading, signed-neutral operator, initial paid classifier history, and the located selected application are checked. Carry each intervening application through `ArithmeticFusedOccurrenceCopySpineFold.through` and compare the dependent result against its actual codomain trace. The exact two outer conclusions are `application_above_one` and `beta_above_one`. [Current state](STATE.md) · [Build evidence](BUILD.md)
+
+A saved proof attempt for composing a nondependent captured result is available as [ResultCaptured.v.txt](verification/combinatory-goal5-fused-soundness-2026-11-19/milestone84/ResultCaptured.v.txt). Its last canonical error was a tactic syntax error at line 31. The independently checked building blocks are `ResultIndependent.at_calls`, `ResultOriginal.at_application` and `ResultPoint.physical`. The general dependent case remains open.
 
 ## Move and verify the checkout
 
-The proof sources are frozen at `ae3a0b124362d8c1884fadb74e208f001f2fef05`. The following evidence commit contains the passing integration receipt and 128 closed reports. Transfer the tip of `main` to include both. [Receipts](BUILD.md)
+The 26 November shutdown commit carries the sources, Dune registrations, note, PDF, verification results and this guide. Use the sender’s printed Git hash to identify it.
 
 On the sending computer, run the following from the repository and keep the printed commit hash.
 
@@ -25,13 +31,12 @@ Start the focused replay and the independent audit in distinct build directories
 
 ```sh
 bash tools/check-rocq-dev.sh \
-  theories/self_consistency/ArithmeticFusedOuterSourceHigh.vo \
-  theories/self_consistency/ArithmeticFusedHigherFiringInterface.vo \
-  theories/self_consistency/ArithmeticFusedSymbolicFiringExposure.vo \
-  theories/self_consistency/ArithmeticFusedSymbolicClassifierCall.vo \
-  theories/self_consistency/ArithmeticFusedHigherCalleeHistory.vo \
-  theories/self_consistency/ArithmeticGuardedDevelopedGrades.vo \
-  theories/self_consistency/WorkerTypedClassifierClock.vo
+  theories/self_consistency/ArithmeticFusedOccurrenceCopySpineArrival.vo \
+  theories/self_consistency/ArithmeticFusedPathDeclarationNestedSite.vo \
+  theories/self_consistency/ArithmeticFusedSelectedResultPoint.vo \
+  theories/self_consistency/ArithmeticDevelopedSignedNeutral.vo \
+  theories/self_consistency/ArithmeticDevelopedIndexedRead.vo \
+  theories/self_consistency/ArithmeticFusedOuterSourceHigh.vo
 python3 tools/check-step2-handoff.py --revision HEAD --jobs 4
 ```
 
@@ -54,8 +59,8 @@ At a selected inner application, the actual caller contributes its product and b
 
 ## Remaining proof sequence
 
-1. **Keep the selected firing live through its remaining rounds.** Start at `ArithmeticFusedSymbolicClassifierCall.at_selected`. The actual caller and the original lookup now produce the predecessor-cap row for the runtime substituted classifier, including a generated operand that still contains redexes. Upgrade this row to `ArithmeticUniformHistoryStamp.live A p d n new Zero` for `ArithmeticUniformHistoryNormal.fresh`. Supply the allowed site and discharge `ArithmeticUniformSweepProvenance.rules.compare` and `.copy` from original and callee occurrences at subsequent generated contractions. `ArithmeticUniformContractumSupply.fresh` already constructs the ranked substitution with binder guards. The native `WorkerTypedClassifierClock.expose` establishes the intended physical bound. [Selected firing](../../theories/self_consistency/ArithmeticFusedSymbolicClassifierCall.v) · [Live history induction](../../theories/self_consistency/ArithmeticUniformHistoryNormal.v) · [Original provenance fields](../../theories/self_consistency/ArithmeticUniformSweepProvenance.v)
-2. **Connect grades, then close both source endpoints.** `ArithmeticFusedHigherCalleeHistory.at_row` already derives both readbacks and their grades when the row contains the actual replacement. For a different, generated operand, use the live history from item 1 or its independently observed normal prefix. `ArithmeticGuardedDevelopedGrades.components` compares separately terminating domain and codomain readings and transfers the binder context. Apply the matched prices in `ArithmeticRankedSweepBeta.contract`. On the captured-typing branch, transport the original declaration map down the full retained lambda path, use `ArithmeticFusedSymbolicDeclarationSite.extension` at each binder and resolve lookups below the deleted index; finish the selected and older variables and the remaining applications. Recover the original subject and classifier digits and discharge both premises of `ArithmeticFusedOuterSourceHigh.derive`. The original reserve is 16,384 tower rows. A physical suffix of length k uses the proved window 26k+155. [Callee row and independent prefix](../../theories/self_consistency/ArithmeticFusedHigherCalleeHistory.v) · [Independent component comparison](../../theories/self_consistency/ArithmeticGuardedDevelopedGrades.v) · [Retained declarations](../../theories/self_consistency/ArithmeticFusedSymbolicDeclarationSite.v) · [Sweep pricing](../../theories/self_consistency/ArithmeticRankedSweepBeta.v)
+1. **Track the original typing occurrence through a generated call.** The selected predecessor now has a live lexical stamp. The source table supplies both children of each original application at consistent stamps, and follows its first physical copy. For later calls, connect the expected operator grades and the returned classifier grades from that same original occurrence through the unary history induction. The local firing theorem covers both possible roots and both copy origins. Carry the caller's read through each actual operand digit when the operand itself reduces. [Selected source and copy](../../theories/self_consistency/ArithmeticFusedSelectedSpineStart.v) · [Firing rule](../../theories/self_consistency/ArithmeticFusedOccurrenceCopyFiring.v) · [Classifier at any digit](../../theories/self_consistency/ArithmeticDevelopedOperandComparison.v)
+2. **Connect grades and close both source endpoints.** The unary classifier request moves across a beta return. At a newly exposed application the operator occurrence supplies its own operand grade. Query reconstruction, source routing and the generated subtrees must establish the full live history. A later callee row can now be compared with the original product at any digit of its actual operand history. On the captured-typing branch the declaration map crosses the entire retained path. All three variable-index cases are proved. A variable operator's hidden product is priced from the original bound. For an application operator, use the original typing's dependent read and the normalized substitution of its argument in its codomain. Discharge its physical normalization or use direct atomic substitution when the replacement is neutral. The remaining captured application and formation cases must fit the designated checker even after nested calls. Then apply the matched product prices to the original subject and classifier histories and discharge both premises of `ArithmeticFusedOuterSourceHigh.derive`. The original reserve is 16,384 tower rows. A physical suffix of length k uses 26k+155 rows from its start. [Variable operator](../../theories/self_consistency/ArithmeticDevelopedVariableProduct.v) · [Application operator](../../theories/self_consistency/ArithmeticDevelopedApplicationHead.v) · [Occurrence deadline](../../theories/self_consistency/ArithmeticFusedOccurrenceCopyDeadline.v) · [Sweep pricing](../../theories/self_consistency/ArithmeticRankedSweepBeta.v)
 3. **Check the EA result and carry out Step 3.** Check a closed proof at the exact Step 2 type above, run the fused audit and compare with pristine upstream. Construct the finite deduction in first-order H, translate it through the specified interpretation J, and check a concrete closed term at the exact original annotated PTS type. [Checker sentence](../../theories/self_consistency/ArithmeticCutCheckerTrace.v) · [Interpretation specification](verification/combinatory-goal5-explicit-source-2026-11-13/INTERPRETATION.md)
 4. **Carry out Step 4 on that witness.** Quote the term, type and actual PTS typing derivation, apply the established Hilbert correspondence, export the MM0 proof and check the binary independently. The combinatory note's earlier Goal 4 is already complete. [MM0 correspondence](../../theories/CombinatoryLogic-rk/mm0/MM0OriginalCompleteness.mm1)
 
