@@ -3,11 +3,16 @@
 \usepackage[english,main=russian]{babel}
 \usepackage{
     amssymb,mathpartir,mathtools,simplebnf,stmaryrd,
-    tikz-cd
+    tikz-cd,verified-badges
 }
+\newcommand{\rk}[1]{\mathsf{rk}_{#1}}
+\newcommand{\nc}{\mathop{\neg}}
+\newcommand{\ac}{\mathbin{\wedge}}
+\newcommand{\iffc}{\mathbin{\leftrightarrow}}
+
+
 \title{Чистая система типов с рангами функций в качестве сортов}
-\author{Соколов П.П.}
-\institute{Высшая Школа Экономики}
+\author{Соколов П.П., Куклев А.Е.}
 \date{2026}
 \begin{document}
 \frame{\titlepage}
@@ -31,12 +36,15 @@
     располагающий типы по ``вселенным'' соответственно
     \textit{рангу функций}.
 \item Б\'{о}льшая часть описанных результатов формально
-    верифицирована на Rocq $\checkmark$.
+    верифицирована на Rocq либо нами
+    (\rocqproof{https://github.com/TurtlePU/pts-rk}),
+    либо GPT-6 Astra
+    (\rocqformalized{https://github.com/TurtlePU/pts-rk/pull/1}).
 \end{itemize}
 \end{frame}
 \section{Чистые системы типов}
 \begin{frame}{Чистые системы типов: синтаксис
-    $\checkmark$}
+    \rocqproof{https://github.com/TurtlePU/pts-rk/blob/d22053fa22d6070c8a14af4da679e439dd012825/theories/Syntax.v\#L7}}
 \begin{bnf}
 $x$ : \textsf{Переменная} :in: $X$;;
 $s$ : \textsf{Сорт} :in: $S$;;
@@ -50,7 +58,7 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
 \end{bnf}
 \end{frame}
 \begin{frame}{ЧСТ: правила одношаговой редукции
-    $\checkmark$}
+    \rocqproof{https://github.com/TurtlePU/pts-rk/blob/b0c0268186018f12cb87f4e03dca0ee321c65534/theories/PTS/Reduction.v\#L7}}
 \begin{mathpar}
 \inferrule{T \to_\beta T'}
     {\Pi(x:T).U \to_\beta \Pi(x:T').U}
@@ -72,7 +80,7 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
     {(\lambda(x:T).t)\,u \to_\beta t[x\coloneqq u]}
 \end{mathpar}
 \end{frame}
-\begin{frame}{ЧСТ: правила типизации $\checkmark$}
+\begin{frame}{ЧСТ: правила типизации \rocqproof{https://github.com/TurtlePU/pts-rk/blob/b0c0268186018f12cb87f4e03dca0ee321c65534/theories/PTS/Typing.v\#L22}}
 \begin{mathpar}
 \inferrule{x:T\in\Gamma}{\Gamma\vdash x:T}
 \and
@@ -105,14 +113,14 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
 \begin{frame}[fragile]
 \frametitle{Метатеоретические свойства ЧСТ}
 \begin{itemize}
-    \item $\checkmark$ Отношение многошаговой редукции
+    \item \rocqproof{https://github.com/TurtlePU/pts-rk/blob/b0c0268186018f12cb87f4e03dca0ee321c65534/theories/PTS/Confluence.v\#L119} Отношение многошаговой редукции
         $(\to_\beta^*)$ конфлюэнтно, т.е.
         \[\begin{tikzcd}
             t \arrow[r] \arrow[d]
             & t' \arrow[d, dashed] \\
             t'' \arrow[r, dashed] & t^*
         \end{tikzcd}\]
-    \item $\checkmark$ Редукция сохраняет типизацию,
+    \item \rocqproof{https://github.com/TurtlePU/pts-rk/blob/d22053fa22d6070c8a14af4da679e439dd012825/theories/Preservation.v\#L92} Редукция сохраняет типизацию,
         т.е.
         \[\dfrac{\Gamma\vdash t:T\quad t\to_\beta t'}
                 {\Gamma\vdash t':T}\]
@@ -172,7 +180,7 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
 \end{frame}
 \begin{frame}{Парадокс Жирара}
     \begin{theorem}[Girard'72]
-    Следующая ЧСТ (известная как System U) содержит
+    Следующая ЧСТ (известная как System $U^-$) содержит
     \textbf{не нормализующийся} терм:
     \[\begin{array}{c}
         S=\{*,\square,\triangle\}
@@ -180,7 +188,7 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
             (*,\square),(\square,\triangle)
         \}
         \\ \mathrm{Rule}=\{
-            (*,*,*),(\square,*,*),(\triangle,*,*),
+            (*,*,*),(\square,*,*),
             (\square,\square,\square),
             (\triangle,\square,\square)
         \}
@@ -188,8 +196,8 @@ $T$, $U$, $t$, $u$ : \textsf{Терм} ::=
     Более того, этот терм имеет тип $\Pi(T:*).T$.
     \end{theorem}
     Другими словами, <<здравая ЧСТ не может поддерживать
-    одновременно \textbf{и} импредикативный
-    \texttt{Prop}, \textbf{и} полиморфные функции>>.
+    одновременно \textbf{и} \texttt{Prop} с квантором
+    всеобщности, \textbf{и} полиморфные функции>>.
 
     Из парадокса Жирара выводится противоречивость ещё
     более простой ЧСТ, известной как Type-in-Type:
@@ -225,35 +233,153 @@ $\mathrm{rk}_0:\mathrm{rk}_1:\mathrm{rk}_2:\ldots$, но
     \item \dots
 \end{itemize}
 \end{frame}
-\begin{frame}{<<Общее доказательство нормализации для
-    ЧСТ>>}
-\begin{itemize}
-    \item $\checkmark$ (насыщенное) $\Lambda$-множество:
-        множество \textit{реализаторов} $S$ вместе с
-        отношением
-        $(\vDash)\subseteq S\times\mathrm{Term}$ (и
-        дополнительные условия, связанные с реализацией
-        строго нормализуемых термов);
-    \item $\checkmark$ $\mathfrak{E}$-множество:
-        семейство $\Lambda$-множеств $F$ вместе с
-        отношениями эквивалентности $\|i\|$ на $F$ и
-        $|i|$ на $\cup F$ для каждого
-        $i\in\mathfrak{E}$.
-    \item $\checkmark$ Иерархия вселенных:
-        изоморфные друг другу $\mathfrak{E}$-множество
-        $\mathfrak{A}^\Uparrow(s)$ и $\Lambda$-множество
-        $\mathfrak{A}^\Downarrow(s)$ для каждого сорта
-        $s$ с рядом допусловий.
-    \item Пара интерпретаций
-        $[\Gamma\vdash t](\gamma)$ и $\llbracket\Gamma
-        \vdash t\rrbracket(\gamma)$ такие, что, если
-        $\Gamma\vdash T:s$, то
-        $[\Gamma\vdash T]\in\mathfrak{A}^\Downarrow(s)$
-        и $\llbracket\Gamma\vdash T\rrbracket\in
-        \mathfrak{A}^\Uparrow(s)$. Из корректности
-        интерпретации следует сильная нормализация.
-    \item Собственно, конструкция иерархии для нашей
-        ЧСТ.
-\end{itemize}
+\begin{frame}{Наше доказательство нормализации
+    \rocqproof{https://github.com/TurtlePU/pts-rk/blob/d22053fa22d6070c8a14af4da679e439dd012825/theories/Ranks.v\#L217}}
+    \begin{theorem}
+        Если $\Gamma\vdash t:T$ и $\vdash\Gamma$, то
+        $t\in\mathsf{SN}$.
+    \end{theorem}
+    \begin{proof}
+        Индукцией по свидетелю $\Gamma\vdash t:T$;
+        единственный содержательный случай — применение.
+        Вводятся две леммы, доказываемые взаимной полной
+        индукцией по $r$:
+        \begin{enumerate}
+            \item $\mathrm{AL}_r$: если
+                \textsf{SN}-функция имеет ранг $r$,
+                любое её типизуемое применение к
+                \textsf{SN}-аргументу тоже \textsf{SN};
+            \item $\mathrm{SL}_r$: результат подстановки
+                в \textsf{SN}-терм другого
+                \textsf{SN}-терма ранга $r$ тоже
+                \textsf{SN}.
+        \end{enumerate}
+        В $\beta$-редукции для $\mathrm{AL}_r$: если
+        $u=\lambda(x:T').v:\Pi(x:T).U$, то
+        $T'=_\beta T$; из типизации
+        $\Pi(x:T).U:\mathrm{rk}_r$ следует
+        $T:\mathrm{rk}_s$ при $s<r$,
+        после чего применяется $\mathrm{SL}_s$.
+        В $\mathrm{SL}_r$ — индукция по $\mathsf{SN}$ и
+        структуре терма; отдельно разбираются атомарные
+        и неатомарные последовательности применений.
+    \end{proof}
+\end{frame}
+\section{Свойства PTS-rk}
+\begin{frame}{Анализ сложности нормализации
+    \rocqformalized{https://github.com/TurtlePU/pts-rk/blob/8e3a7b67b571f6ab3fb7cc67e9dc7c0a214351ce/theories/NormalizationComplexity/BoundedNormalization.v\#L19}}
+    \begin{theorem}
+        Для каждого $d$ существует элементарно
+        рекурсивный алгоритм, приводящий терм
+        с редексами ранга не больше $d$ к нормальной
+        форме.
+    \end{theorem}
+    \begin{proof}
+        Жадная параллельная редукция (за один шаг
+        применяются все доступные многоаргументные
+        редексы) строго уменьшает ранг голов редексов,
+        поэтому достаточно $d$ проходов. Размер терма на
+        $k$-м проходе ограничен башней
+        экспонент, итог -- \textsc{ELEMENTARY}.
+    \end{proof}
+    Верхняя оценка на ранг вычисляется элементарно
+    рекурсивной функцией, итого нормализация
+    произвольного терма в \textsc{TOWER}.
+
+    Сведением нормализации STLC к нормализации PTS-rk
+    получаем, что оценка точная.
+\end{frame}
+\begin{frame}{Неравномерность интерпретации ERA}
+\begin{theorem}
+    Нет такого типа $T$, чтобы любая $n$-арная элементарно рекурсивная функция
+    кодировалась термом типа $T^n\to T$.
+\end{theorem}
+    \begin{proof}
+        Диагональным аргументом. Внимательно посмотрим на следующий терм:
+    \[
+        h(t) = \begin{cases}
+            1,&\mathcal{SN}_{r+1}(t\,[\mathtt{t}]^I)
+            =[0]^O,\\
+            0&\text{иначе}.
+        \end{cases}
+    \]
+        Он ограничен по рангу, так что его нормализация элементарно рекурсивна.
+    \end{proof}
+\end{frame}
+\begin{frame}{Выразимость ERA}
+    \begin{theorem}
+        Для любой элементарно рекурсивной
+        $f:\mathbb{N}^d\to\mathbb{N}$ существуют ранги
+        $j,k$ такие, что $f$ реализуется термом типа
+        $\mathcal{N}_j\to\ldots\to\mathcal{N}_j\to
+        \mathcal{N}_k$, где $\mathcal{N}_j$ --- тип
+        нумералов для ранга $j$.
+    \end{theorem}
+    \begin{proof}
+        Используем базис $(+,\mathrm{exp}(2,\_),\mathrm{mod})$.
+    \begin{align*}
+        \mathsf{Add}_j &\triangleq
+        \lambda\,m\,n\,(X:\mathsf{rk}_j)\,f\,x.\,
+        n\,X\,f\,(m\,X\,f\,x):
+        \mathcal{N}_j\to\mathcal{N}_j\to\mathcal{N}_j\\
+        \delta_j&\triangleq\lambda\,n\,X\,f\,x.\,
+        n\,(X\to X)\,(\lambda\,h\,y.f\,(h\,y))\,
+        (\lambda\,y.y)\,x
+        :\mathcal{N}_{j+1}\to\mathcal{N}_j\\
+        \mathsf{Exp}_j &\triangleq
+        \lambda\,m\,n\,(X:\mathsf{rk}_j)\,f\,x.\,
+        n\,(X\to X)\,(m\,X)\,f\,x
+        :\mathcal{N}_j\to\mathcal{N}_{j+1}\to
+        \mathcal{N}_j\\
+        c_5 &\triangleq
+        \lambda\,s\,X\,x_1\,x_2\,x_3\,x_4\,x_5.
+        \,s\,X\,x_2\,x_3\,x_4\,x_5\,x_1:V_5\to V_5
+    \end{align*}
+    $c_5$ -- циклический сдвиг для вычисления остатков
+        по модулю 5. Полное построение $\mathrm{mod}$
+        см. в статье.
+    \end{proof}
+\end{frame}
+\begin{frame}{Арифметика Тарского-Мостовского-Робинсона}
+    \begin{align}
+    \bar m+\bar n&=\overline{m+n}, &&\tag{R1}\\
+    \bar m\cdot\bar n&=\overline{mn}, &&\tag{R2}\\
+    \bar m&\ne\bar n\quad(m\ne n), &&\tag{R3}\\
+    x\le\bar n&\longrightarrow
+        \bigvee_{i=0}^{n}x=\bar i,
+        &&\tag{R4}\label{r:bound}\\
+    x\le\bar n&\lor\bar n\le x.
+        &&\tag{R5}\label{r:compare}
+\end{align}
+
+\end{frame}
+\begin{frame}{Выразимость TMR в PTS-rk
+    \rocqformalized{https://github.com/TurtlePU/pts-rk/blob/8e3a7b67b571f6ab3fb7cc67e9dc7c0a214351ce/theories/Interpretation_of_R/relational/DirectRTheorem4.v\#L57}}
+    Реализуем реляционную версию:
+\begin{align}
+    A(\bar m,\bar n,x)&\leftrightarrow
+    \overline{m+n}=x,
+    \tag{$\widetilde R1$}\label{rtilde:add}\\
+    M(\bar m,\bar n,x)&\leftrightarrow \overline{mn}=x,
+    \tag{$\widetilde R2$}\\
+    \bar m&\ne\bar n\quad(m\ne n),
+    \tag{$\widetilde R3$}\\
+    x\le\bar n&\leftrightarrow\bigvee_{i=0}^{n}x=
+    \bar i,
+    \tag{$\widetilde R4$}\label{rtilde:bound}\\
+    x\le\bar n&\lor\bar n\le x.
+    \tag{$\widetilde R5$}\label{rtilde:compare}
+\end{align}
+Логические связки реализуем через ``двойные отрицания'',
+    равенство берём Лейбницево:
+\begin{align*}
+        \bot&\triangleq\Pi(Z:\rk0).Z&:\quad&\rk1\\
+        \ac&\triangleq
+        \lambda\,P\,Q.\,(P\to Q\to\bot)\to\bot
+        &:\quad&\rk j\to\rk j\to\rk{j+2}\\
+        \equiv&\triangleq\lambda\,m\,n.\,\Pi(P:\mathcal{N}_1\to\rk1).\;
+        \nc(P\,m)\iffc\nc(P\,n)&:\quad&\mathcal{N}_1\to\mathcal{N}_1\to\rk5\\
+    \end{align*}
+
 \end{frame}
 \end{document}
