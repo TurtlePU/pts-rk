@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math}
+\setmainfont{Libertinus Serif}
+\setmathfont{Latin Modern Math}
+\directlua{luaotfload.add_fallback("hilbertcode", {"Latin Modern Math:mode=base;"})}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase,RawFeature={fallback=hilbertcode}]
+\usepackage{authblk,titling,parskip,microtype,booktabs,fvextra,xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{embedfile}
+\hypersetup{pdftitle={Normalization and typechecking for Hilbert PTS-rk},
+  pdfauthor={Alexander Kuklev, Pavel Sokolov and GPT6},
+  pdfsubject={A literate Rust implementation of a closed dependent calculus}}
+\author{}
+\setlength{\droptitle}{-2em}
+\setlength{\emergencystretch}{2em}
+\usepackage[smartHybrid,fencedEnvs,headerAttributes,relativeReferences,pipeTables,
+  fencedCode,underscores=false,texMathDollars,texMathSingleBackslash]{markdown}
+\definecolor{listingink}{HTML}{48566A}
+\newcommand{\SourceLines}[3]{%
+  \gdef\ChunkFile{#1}\gdef\ChunkFirst{#2}\gdef\ChunkLast{#3}}
+\renewcommand{\theFancyVerbLine}{\sffamily\scriptsize\color{listingink}\arabic{FancyVerbLine}}
+\renewcommand{\markdownRendererInputFencedCode}[3]{%
+  \noindent\begin{minipage}{\linewidth}%
+  {\footnotesize\sffamily\color{listingink}%
+    \texttt{\ChunkFile}\hfill lines \ChunkFirst--\ChunkLast\par}%
+  \VerbatimInput[firstline=\ChunkFirst,lastline=\ChunkLast,firstnumber=\ChunkFirst,
+    numbers=left,numberblanklines=true,numbersep=6pt,xleftmargin=2em,
+    fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={},
+    listparameters={\setlength{\topsep}{2pt}}]{\ChunkFile}%
+  \end{minipage}\par}
+\AtBeginDocument{%
+  \embedfile[mimetype=text/plain,desc={Rust normalizer and typechecker}]{hilbert.rs}%
+  \embedfile[mimetype=text/plain,desc={Literal Hilbert axiom table}]{hilbert.table}%
+  \embedfile[mimetype=text/plain,desc={Rust tests and Rocq comparison generator}]{verify.rs}}

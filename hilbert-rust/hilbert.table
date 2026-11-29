@@ -1,0 +1,116 @@
+// Literal labels from agda/NativeLiteralCatalogue.agda. A–D are the rank
+// fields in wire order. X0 is the innermost binder. Rho(a,b) = max(a+1,b).
+{
+    use Rule::*;
+    const Z: Code = &Field(0);
+    const A: Code = &Field(1);
+    const B: Code = &Field(2);
+    const C: Code = &Field(3);
+    const D: Code = &Field(4);
+    const X0: Code = &Slot(0);
+    const X1: Code = &Slot(1);
+    const X2: Code = &Slot(2);
+    const X3: Code = &Slot(3);
+    const X4: Code = &Slot(4);
+    const FAMILY: Code = &Bind(Pi, X0, B);
+    const RESULT: Code = &Bind(Pi, X1, &Bind(Pi, &Call(X1, X0), C));
+    const FUNCTION: Code = &Bind(Pi, X2, &Bind(Pi, &Call(X2, X0), &Call(&Call(X2, X1), X0)));
+    const ARGUMENT: Code = &Bind(Pi, X3, &Call(X3, X0));
+    const BX: Code = &Call(X1, X0);
+    const SBODY: Code = &Call(&Call(X2, X0), BX);
+    const SRESULT: Code = &Call(&Call(X3, X0), BX);
+    const A1: Code = &Rho(A, Z);
+    const A2: Code = &Rho(A1, Z);
+    const AB1: Code = &Rho(A, &Rho(B, Z));
+    const SRANK: Code = &Rho(A1, &Rho(&Rho(B, Z), &Rho(C, Z)));
+    // Fold a row’s binder word over the corresponding telescope prefix.
+    macro_rules! prefix {
+        ([], $ds:tt, $tail:expr) => { $tail };
+        ([$k:ident $($ks:ident)*], [$d:expr $(, $ds:expr)*], $tail:expr) => {
+            &Bind($k, $d, prefix!([$($ks)*], [$($ds),*], $tail)) };
+    }
+    macro_rules! catalogue {
+        ($($ds:tt { $($n:literal $ks:tt $m:expr => $ts:tt $t:expr;)* })*) => {
+            &[$($(($n, prefix!($ks,$ds,$m), prefix!($ts,$ds,$t)),)*)*] };
+    }
+    // Rank-field count, subject => classifier. Each tag has exactly one row.
+    catalogue! {
+        [] {
+            1 [] A => [] Z;                                                   //  1  U
+        }
+        [A, FAMILY, X1] {
+            2 [Lam Lam Pi] BX => [Pi Pi] &Rho(A, B);                          //  2  P1
+            3 [Pi Pi] C => [] A2;                                             //  3  P2
+            3 [Lam Pi] C => [Pi] A2;                                          //  4  P3
+            2 [Lam] B => [Pi] Z;                                              //  5  P4
+            2 [Pi] B => [] &Rho(Z, Z);                                        //  6  P5
+            2 [Lam Lam Lam] BX => [Pi Pi Pi] B;                               //  7  P6
+            3 [Pi Pi Pi] C => [] A2;                                          //  8  P7
+            3 [Lam Lam] C => [Pi Pi] Z;                                       //  9  P8
+            3 [Lam Pi Pi] C => [Pi] A2;                                       // 10  P9
+            3 [Lam Lam Pi] C => [Pi Pi] A1;                                   // 11  P10
+            3 [Lam Lam Lam] C => [Pi Pi Pi] Z;                                // 12  P11
+        }
+        [A, X0] {
+            1 [Lam Lam] X0 => [Pi Pi] X1;                                     // 13  I1
+            1 [Pi Pi] X1 => [] A1;                                            // 14  I2
+            1 [Lam Pi] X1 => [Pi] A1;                                         // 15  I3
+            1 [Lam Lam] X1 => [Pi Pi] A;                                      // 16  I4
+            2 [Pi Pi] B => [] A1;                                             // 17  I5
+            2 [Lam Pi] B => [Pi] A1;                                          // 18  I6
+            2 [Lam Lam] B => [Pi Pi] Z;                                       // 19  I7
+        }
+        [A, B, X1, X1] {
+            2 [Lam Lam Lam Lam] X1 => [Pi Pi Pi Pi] X3;                       // 20  K1
+            2 [Pi Pi Pi Pi] X3 => [] AB1;                                     // 21  K2
+            2 [Lam Pi Pi Pi] X3 => [Pi] AB1;                                  // 22  K3
+            2 [Lam Lam Pi Pi] X3 => [Pi Pi] AB1;                              // 23  K4
+            2 [Lam Lam Lam Pi] X3 => [Pi Pi Pi] &Rho(B, A);                   // 24  K5
+            2 [Lam Lam Lam Lam] X3 => [Pi Pi Pi Pi] A;                        // 25  K6
+            3 [Pi Pi Pi Pi] C => [] AB1;                                      // 26  K7
+            3 [Lam Pi Pi Pi] C => [Pi] AB1;                                   // 27  K8
+            3 [Lam Lam Pi Pi] C => [Pi Pi] AB1;                               // 28  K9
+            3 [Lam Lam Lam Pi] C => [Pi Pi Pi] &Rho(B, Z);                    // 29  K10
+            3 [Lam Lam Lam Lam] C => [Pi Pi Pi Pi] Z;                         // 30  K11
+            3 [Pi Pi] C => [] &Rho(Z, Z);                                     // 31  K12
+            3 [Lam Pi] C => [Pi] &Rho(Z, Z);                                  // 32  K13
+            3 [Lam Lam] C => [Pi Pi] Z;                                       // 33  K14
+            3 [Pi Pi Pi] C => [] A1;                                          // 34  K15
+            3 [Lam Pi Pi] C => [Pi] A1;                                       // 35  K16
+            3 [Lam Lam Pi] C => [Pi Pi] A1;                                   // 36  K17
+            3 [Lam Lam Lam] C => [Pi Pi Pi] Z;                                // 37  K18
+        }
+        [A, FAMILY, RESULT, FUNCTION, ARGUMENT, X4] {
+            3 [Lam Lam Lam Lam Lam Lam] SBODY => [Pi Pi Pi Pi Pi Pi] SRESULT; // 38  S1
+            3 [Pi Pi Pi Pi Pi Pi] SRESULT => [] SRANK;                        // 39  S2
+            3 [Lam Pi Pi Pi Pi Pi] SRESULT => [Pi] SRANK;                     // 40  S3
+            3 [Lam Lam Pi Pi Pi Pi] SRESULT => [Pi Pi] SRANK;                 // 41  S4
+            3 [Lam Lam Lam Pi Pi Pi] SRESULT => [Pi Pi Pi] SRANK;             // 42  S5
+            3 [Lam Lam Lam Lam Pi Pi] SRESULT => [Pi Pi Pi Pi] &Rho(A1, &Rho(B, C));// 43  S6
+            3 [Lam Lam Lam Lam Lam Pi] SRESULT => [Pi Pi Pi Pi Pi] &Rho(A, C);// 44  S7
+            3 [Lam Lam Lam Lam Lam Lam] SRESULT => [Pi Pi Pi Pi Pi Pi] C;     // 45  S8
+            4 [Pi Pi Pi] D => [] &Rho(A1, &Rho(&Rho(B, Z), Z));               // 46  S9
+            4 [Lam Pi Pi] D => [Pi] &Rho(A1, &Rho(&Rho(B, Z), Z));            // 47  S10
+            4 [Lam Lam Pi] D => [Pi Pi] &Rho(A1, &Rho(&Rho(B, Z), Z));        // 48  S11
+            4 [Lam Lam Lam] D => [Pi Pi Pi] Z;                                // 49  S12
+            4 [Pi Pi Pi Pi] D => [] SRANK;                                    // 50  S13
+            4 [Lam Pi Pi Pi] D => [Pi] SRANK;                                 // 51  S14
+            4 [Lam Lam Pi Pi] D => [Pi Pi] SRANK;                             // 52  S15
+            4 [Lam Lam Lam Pi] D => [Pi Pi Pi] SRANK;                         // 53  S16
+            4 [Lam Lam Lam Lam] D => [Pi Pi Pi Pi] Z;                         // 54  S17
+            4 [Pi Pi Pi Pi Pi] D => [] SRANK;                                 // 55  S18
+            4 [Lam Pi Pi Pi Pi] D => [Pi] SRANK;                              // 56  S19
+            4 [Lam Lam Pi Pi Pi] D => [Pi Pi] SRANK;                          // 57  S20
+            4 [Lam Lam Lam Pi Pi] D => [Pi Pi Pi] SRANK;                      // 58  S21
+            4 [Lam Lam Lam Lam Pi] D => [Pi Pi Pi Pi] &Rho(A1, &Rho(B, Z));   // 59  S22
+            4 [Lam Lam Lam Lam Lam] D => [Pi Pi Pi Pi Pi] Z;                  // 60  S23
+            4 [Pi Pi Pi Pi Pi Pi] D => [] SRANK;                              // 61  S24
+            4 [Lam Pi Pi Pi Pi Pi] D => [Pi] SRANK;                           // 62  S25
+            4 [Lam Lam Pi Pi Pi Pi] D => [Pi Pi] SRANK;                       // 63  S26
+            4 [Lam Lam Lam Pi Pi Pi] D => [Pi Pi Pi] SRANK;                   // 64  S27
+            4 [Lam Lam Lam Lam Pi Pi] D => [Pi Pi Pi Pi] &Rho(A1, &Rho(B, Z));// 65  S28
+            4 [Lam Lam Lam Lam Lam Pi] D => [Pi Pi Pi Pi Pi] A1;              // 66  S29
+            4 [Lam Lam Lam Lam Lam Lam] D => [Pi Pi Pi Pi Pi Pi] Z;           // 67  S30
+        }
+    }
+}
