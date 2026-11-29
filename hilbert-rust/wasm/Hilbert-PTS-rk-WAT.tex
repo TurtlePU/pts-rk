@@ -1,0 +1,718 @@
+\documentclass[preamble=preamble.tex,authorsonlines]{markdown}
+title: Hilbert PTS-rk in WebAssembly text format
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation:
+    - HSE University, Laboratory of Theoretical Computer Science
+- GPT6:
+    affiliation:
+    - OpenAI
+date: November 29, 2026
+
+:::Abstract
+Nine bytes present the identity combinator with a type and an argument. Five bytes give back its normal value and its type. We follow those bytes through a complete WebAssembly normalizer and typechecker for closed Hilbert PTS-rk. Its 267 lines include all 66 axiom schemes. A five-character catalogue row describes a subject and its classifier over a shared list of domains. Opening a binder extends a saved environment, which implements the rewrites without traversing a body to substitute. We give the complete module and tests as numbered, extractable listings, and measure them against a size-optimized compilation of the Rust checker.
+:::
+
+# Introduction
+
+## Combinatory logic and its purpose
+
+Combinatory logic is computational system equivalent to the untyped λ-calculus that implements evaluation by straightforward rewrites instead of somewhat cumbersome capture-avoiding substitution needed for λ-calculus. A translation called *bracket abstraction* eliminates each λ-binder using two combinators, $K$ and $S$, introduced by Schönfinkel [@schoenfinkel].
+
+$$K\,u\,v \rightsquigarrow u, \qquad S\,f\,g\,u \rightsquigarrow f\,u\,(g\,u).$$
+
+$K$ keeps its first argument. Consider $(λx.λy.x)\,y$. Copying the free $y$ into the body would give $λy.y$, the identity. Renaming the inner binder first gives the intended constant function $λz.y$. Its combinatory form is $K\,y$, and $K\,y\,w \rightsquigarrow y$ for every $w$.
+
+$S$ passes its last argument to both $f$ and $g$. Taking $f=g=K$ gives the identity in two steps.
+
+$$S\,K\,K\,u \rightsquigarrow K\,u\,(K\,u) \rightsquigarrow u.$$
+
+This calculation works for any $u$. To apply an identity of type $A → A$, the checker must also establish that $u$ has type $A$.
+
+## Typed lambda calculi and illative combinatory logic
+
+PTSrk is a *pure type system*, i.e. a typed lambda calculus of the pure kind in the sense that all PTSrk terms besides types are λ-terms. Typed lambda calculi correspond to illative combinatory logics.
+
+An *illative combinatory logic* adds logical constants and inference rules to ordinary combinatory logic. For example, $Ξ\,P\,Q$ says that every object satisfying $P$ satisfies $Q$. From this assertion and $P\,a$ one infers $Q\,a$ [@illative; @overlapping].
+
+Under mild assumptions, a pure type system can be converted into an illative combinatory logic called its *Hilbert representation*. It suffices that every constant has a sort and every pair of sorts admits a product rule. In PTSrk every universe has type $U₀$, and any two ranks $a,b$ give a product rank $\max(a+1,b)$. Trees of axiom instances and applications then serve as certificates for exactly the original closed typing judgements [@hilbert-pts, Theorem 9.4].
+
+## What the typechecker must know
+
+PTS-rk records deductions as typed terms. A proof $f$ of $Π(x:A).B(x)$ can be applied to $u:A$, and the conclusion has type $B(u)$. To implement that inference the module must recover both the expected domain and the conclusion at this particular argument.
+
+The identity $I₀$ takes a type $X:U₀$, then an $x:X$, and returns $x$. Every universe $U_i$ itself has type $U₀$. Run these two programs with the same last argument.
+
+| Program | Type after the first application | Check on the last argument $U₇$ |
+| --- | --- | --- |
+| $I₀\,U₀\,U₇$ | $Π(x:U₀).U₀$ | Accept. $U₇:U₀$. |
+| $I₀\,U₇\,U₇$ | $Π(x:U₇).U₇$ | Reject. Expected $U₇$, got $U₀$. |
+
+Both partial applications erase to $λx.x$, yet their domains differ. A dependent $S$ shows why the *result* type must also be computed. Suppose $g\,x$ has type $B(x)$ and $f\,x$ has type $Π(y:B(x)).C(x,y)$. The familiar $S$ rewrite still produces $f\,x\,(g\,x)$. Its type is $C(x,g\,x)$, which mentions the intermediate result $g\,x$. A product-forming combinator $P$ builds $Π(x:A).B(x)$, whose universe rank is $\max(a+1,b)$ when $A:U_a$ and each $B(x):U_b$ [@sokolov-kuklev; @rank-rules].
+
+Each catalogue leaf describes both a term and its type. To express a type itself as a closed program, the catalogue includes rows for the types of earlier rows and for families obtained by turning a product $Π(x:A).B$ into an applicable $λ(x:A).B$ [@hilbert-pts, §7]. This construction gives 66 schemes in the four families $P,I,K,S$, plus a tag for universes [@catalogue]. They share one set of WAT routines. Applying a closure calls `$open` to link the argument into its saved environment. Looking up a slot selects an argument, and two lookups can reuse it. The checker opens a dependent codomain the same way. It can then read back the normal term and its type, with every binder annotation in place.
+
+## From nine input bytes to five output bytes
+
+Input uses postfix order. A positive byte names a leaf, followed by the ranks demanded by that tag. Rank digits are 1 through 255 in bijective base 255, most significant first, terminated by zero. An empty sequence of digits denotes zero. At an instruction boundary, zero applies the preceding function to the preceding argument.
+
+The first row of the identity test above takes nine input bytes. Replacing its first universe instruction `01 00` with `01 07 00` gives the rejected case.
+
+| Input (hex) | Instruction | Stack after the instruction, bottom first |
+| --- | --- | --- |
+| `0d 00` | rank-zero identity | $I₀$ |
+| `01 00` | universe | $I₀,\ U₀$ |
+| `00` | apply | $λ(x:U₀).x$ |
+| `01 07 00` | universe | $λ(x:U₀).x,\ U₇$ |
+| `00` | apply | $U₇$ |
+
+The calling convention has three functions and an exported linear memory. Call `prepare(9)`, write the nine bytes at the returned offset, and call `run()`. A nonzero result is an offset, and `size()` gives the byte length. Here the five bytes are `00 07 00` followed by `00 00`. Output tag zero introduces a universe with the same terminated rank convention. The two consecutive trees always give the value first and the type second. Rejection returns a zero offset and size zero.
+
+| Normal tree | Output in prefix order |
+| --- | --- |
+| $U_i$ | `00`, rank digits, `00` |
+| Variable with index $j$ | `01`, four little-endian bytes for $j$ |
+| A neutral function applied to $x$ | `02`, function tree, argument tree |
+| $λ(x:A).b$ | `03`, domain tree, body tree |
+| $Π(x:A).B$ | `04`, domain tree, codomain tree |
+
+The same interface checks a proposed judgement $m:A$. Run the two closed programs to obtain the pairs $(n,T)$ and $(N,S)$. Accept precisely when $S$ begins with the sort tag and the bytes of $T$ equal the bytes of $N$. A caller can also form one further checked application by concatenating the two original input encodings and an application byte.
+
+The caller writes exactly the prepared input range and copies any result it wishes to retain before the next call to `prepare` or `run`. Either call may grow memory, so a JavaScript caller obtains a fresh view after it returns.
+
+## Term size and machine limits {#size-limits}
+
+The binary format sets no fixed bound on tree depth or universe rank. The hand-written checker shares at most 4 GiB of linear memory among the input, intermediate values and output. The compiled Rust checker also limits each buffer to just under 2 GiB [@wasm-memory; @rust-vec]. Both need enough call-stack space for evaluation and readback. In tests, both normalized 10,000 nested identities from about 60 kB of input.
+
+# What the line counts measure
+
+We built the original Rust library for `wasm32-unknown-unknown` with Rust 1.67.1, size optimization `-C opt-level=z`, one code generation unit, aborting panics, fat link-time optimization and stripped symbols [@rust-target]. A thin adapter exports the calling convention above and serializes the two normal trees. This makes checking, normalization, allocation and serialization reachable in both measurements. Both binaries instantiate without imports. WABT's `wasm2wat` disassembles the binary to text, and `wat2wasm` assembles that text again [@wabt]. The commands and distributed binaries accompany this paper.
+
+| Text | WAT lines | Functions | Binary bytes |
+| --- | ---: | ---: | ---: |
+| Rust, WABT disassembly | 9,403 | 78 | 27,078 |
+| Hand-written source | 267 | 22 | 2,362 |
+| Hand-written module, WABT disassembly | 885 | 22 | 2,362 |
+
+A physical line counts once, including a blank line, a comment or an entire data segment. The WABT package was `wabt@1.0.37` and the tools identify themselves as `1.0.36 (git~1.0.37)`. The final row controls for formatting. The two flat disassemblies differ by 8,518 lines (90.6 percent). Folded operand expressions, named functions and grouped table rows bring the hand listing down to 267 lines. For example a byte load and its address may share a source line. A single data line in the Rust disassembly occupies 14,934 characters. Line counts describe what a reader sees in these particular texts.
+
+The binary size fell by 24,716 bytes (91.3 percent). WABT reports 21,158 bytes of code-section payload and 5,634 of data-section payload for the Rust build. The hand-written module uses 1,656 and 562 respectively. The latter uses a resettable allocation arena, shared domain expressions and 67 fixed-width rows. The adapter and the original library use ordinary Rust vectors and reference-counted values. These measurements describe static size. Execution also depends on the input and on how much normal syntax it produces.
+
+Reassembling the Rust disassembly gives a 25,169-byte binary whose default WAT is byte-for-byte identical to the original 9,403 lines. All 1,909 bytes of this first difference occur in the code section. Even using this smaller Rust binary as the starting point, the hand-written module saves 22,807 bytes.
+
+# The module, line by line
+
+WAT admits both stack instructions and folded expressions. In `(call $f (local.get $x))` the local supplies the operand of the call. An unconsumed result remains on the operand stack. Several functions use that rule to preserve a result while writing other state. The line numbers below are the original file positions. Every byte of the axiom table is in the first three data segments.
+
+## Linear memory and the catalogue
+
+%SourceLines{hilbert.wat}{1}{10}
+~~~~wat
+(module
+  (memory (export "memory") 1)
+  (global $top (mut i32) (i32.const 2048))  ;; next free byte
+  (global $base (mut i32) (i32.const 0))    ;; first byte after permanent code
+  (global $cursor (mut i32) (i32.const 0))
+  (global $end (mut i32) (i32.const 0))     ;; exclusive input end
+  (global $written (mut i32) (i32.const 0))
+  ;; Each row: field count, binder count, leading lambdas, subject tail, type tail.
+  (data (i32.const 512)
+    "100AZ "                                           ;; U
+~~~~
+
+Lines 1–2 open the module and export an initial 64 KiB memory. Line 3 starts allocations at 2048, above the dictionary and literal strings. Lines 4–6 distinguish the beginning of input, the current read position and the exclusive end. Line 7 remembers how many output bytes the last run produced. Lines 8–9 place the first catalogue row at address 512. A row has five characters and a trailing space, so the address for tag $t$ is $512+6(t-1)$. Line 10 is the universe axiom. It reads one rank, binds zero arguments and denotes the first rank field `A` with classifier `Z`, the fixed $U₀$.
+
+%SourceLines{hilbert.wat}{11}{22}
+~~~~wat
+    "232xr 320Ce 321Ce 211BZ 210Bo 233xB "              ;; P1–P6
+    "330Ce 322CZ 331Ce 332Ca 333CZ "                    ;; P7–P11
+    "12201 1201a 1211a 1221A 220Ba 221Ba 222BZ "        ;; I1–I7
+    "24413 2403m 2413m 2423m 2433b 2443A "              ;; K1–K6
+    "340Cm 341Cm 342Cm 343Cv 344CZ "                    ;; K7–K11
+    "320Co 321Co 322CZ 330Ca 331Ca 332Ca 333CZ "        ;; K12–K18
+    "366fg 360gs 361gs 362gs 363gs 364gw 365gj 366gC "  ;; S1–S8
+    "430Dh 431Dh 432Dh 433DZ "                          ;; S9–S12
+    "440Ds 441Ds 442Ds 443Ds 444DZ "                    ;; S13–S17
+    "450Ds 451Ds 452Ds 453Ds 454Dk 455DZ "              ;; S18–S23
+    "460Ds 461Ds 462Ds 463Ds 464Dk 465Da 466DZ ")       ;; S24–S30
+  (data (i32.const 928) "AF1" "A0" "AB11" "AFGHQ4")    ;; P, I, K, S domains
+~~~~
+
+A *telescope* lists binder domains in order, each in the scope of those before it. A row records a field count, a telescope prefix length $n$, a number $l$ of leading λs, and two tail expressions. The subject wraps its tail in $l$ lambdas followed by $n-l$ products. Its classifier wraps the other tail in $l$ products. For example, the first record on line 11, `232xr`, reads two ranks and builds $λX.λF.Πx.F\,x$. Its type has the two outer products and ends in the calculated rank `r`.
+
+Lines 11–12 hold the eleven product rows. The last three progressively expose one, two and three leading lambdas. Line 13 holds seven identity rows. Its first, `12201`, returns local slot 0 at the type in slot 1. Lines 14–16 give the eighteen constant rows. In `24413` the returned argument is one binder out and its type three binders out. Line 17 begins substitution with `366fg`, six lambdas returning tail `f` at tail `g`. Lines 18, 19, 20 and 21 extend constant-tail substitution schemes through prefixes of three, four, five and six binders. Their last character selects the classifier tail at that stage.
+
+Line 22 holds the four lists of domains, starting at 928, 931, 933 and 937. A digit names a local slot counting outwards. A capital rank letter denotes a universe supplied by the leaf. Thus `AB11` introduces $X:U_a$, $Y:U_b$, $x:X$ and $y:Y$. Each `1` is read in the scope that exists at its own position.
+
+%SourceLines{hilbert.wat}{23}{29}
+~~~~wat
+  ;; Postfix definitions. @ applies, > forms Π, + computes ρ, = names a result.
+  (data (i32.const 1024)
+    "0B>=F" "110@C>>=G" "220@21@0@>>=H" "330@>=Q"
+    "10@=x" "20@x@=f" "30@x@=g"
+    "AZ+=a" "aZ+=e" "BZ+=v" "Av+=m" "CZ+=c" "avc++=s"
+    "AB+=r" "ZZ+=o" "BA+=b" "aBC++=w" "AC+=j" "avZ++=h" "av+=k\00")
+
+~~~~
+
+Lines 23–24 start a small dictionary of postfix expressions. The operands `A` through `D` are the rank fields and `Z` is rank zero. `@` is application, `>` is Π and `+` takes the product rank $ρ$. An equals sign followed by a letter gives a name to the preceding result.
+
+Line 25 supplies the middle four domains of $S$. Name its arguments $X,F,G,p,q,x$. In order the domains are $Π(x:X).U_b$, $Π(x:X).Π(y:F\,x).U_c$, $Π(x:X).Π(y:F\,x).G\,x\,y$, and $Π(x:X).F\,x$. Line 26 names the positional expression `10@` as `x`. In the final $S$ scope this means $q\,x$. The next two definitions give `f` the value $p\,x\,(q\,x)$ and `g` the classifier $G\,x\,(q\,x)$.
+
+Line 27 builds reusable rank expressions. In order their indices are $a+1$, $a+2$, $b+1$, $\max(a+1,b+1)$, $c+1$, and $\max(a+2,b+2,c+1)$. Line 28 supplies the remaining tails. For example `aBC++` means $ρ(a+1,ρ(b,c))$, giving $\max(a+2,b+1,c)$. The final zero ends the definitions. These strings describe the trusted catalogue. The public byte decoder only accepts catalogue tags and their rank parameters.
+
+## Allocating a pair or a node
+
+%SourceLines{hilbert.wat}{30}{41}
+~~~~wat
+  (func $take (param $n i32) (result i32)
+    (local $start i32) (local $stop i32) (local $pages i32)
+    (local.set $start (global.get $top))
+    (local.set $stop (i32.add (local.get $start) (local.get $n)))
+    (if (i32.lt_u (local.get $stop) (local.get $start)) (then unreachable))
+    (local.set $pages (i32.add (i32.shr_u (i32.sub (local.get $stop) (i32.const 1))
+                                         (i32.const 16)) (i32.const 1)))
+    (if (i32.gt_u (local.get $pages) (memory.size)) (then
+      (if (i32.eq (memory.grow (i32.sub (local.get $pages) (memory.size))) (i32.const -1))
+        (then unreachable))))
+    (global.set $top (local.get $stop))
+    local.get $start)
+~~~~
+
+Lines 30–33 compute the half-open interval reserved for $n$ bytes. Line 34 checks unsigned wraparound before the allocator changes state. Lines 35–36 compute the page count as $1+\lfloor(\mathit{stop}-1)/65536\rfloor$. The initial nonzero address makes this formula valid even for a request of length zero. Line 37 compares with the current page count. Lines 38–39 grow by the difference and trap if the engine refuses. Lines 40–41 move the frontier and return the start of the interval.
+
+%SourceLines{hilbert.wat}{42}{55}
+~~~~wat
+  (func $pair (param $x i32) (param $y i32) (result i32)
+    (local $p i32) (local.set $p (call $take (i32.const 8)))
+    (i32.store (local.get $p) (local.get $x))
+    (i32.store offset=4 (local.get $p) (local.get $y))
+    local.get $p)
+  (func $node (param $tag i32) (param $a i32) (param $b i32) (param $env i32) (result i32)
+    (call $pair (local.get $tag) (local.get $a))
+    (drop (call $pair (local.get $b) (local.get $env))))
+
+  (func $symbol (param $ch i32) (result i32)
+    (local $p i32)
+    (if (local.tee $p (i32.load (i32.shl (local.get $ch) (i32.const 2))))
+      (then (return (local.get $p))))
+    local.get $ch)
+~~~~
+
+Lines 42–46 reserve eight bytes, store two little-endian words and return the address of the first. Lines 47–49 build a four-word node from two consecutive pairs. The first call leaves its pointer on the stack. The second call writes the two adjacent words and discards its own pointer. The surviving pointer addresses the entire node. In the following listings an offset of 4, 8 or 12 therefore selects the second, third or fourth word.
+
+Lines 51–55 resolve a character. Its ASCII value times four locates the dictionary entry in the first 512 bytes of memory. `local.tee` on line 53 both saves the word and leaves it available to the conditional. Line 54 returns an initialized entry. Line 55 returns the character itself for primitive rank fields and local slots.
+
+## Reading the shared expressions once
+
+%SourceLines{hilbert.wat}{56}{69}
+~~~~wat
+  (func $init (local $p i32) (local $ch i32) (local $op i32) (local $s i32) (local $left i32)
+    (local.set $p (i32.const 1024))
+    (block $done (loop $read
+      (local.set $ch (i32.load8_u (local.get $p)))
+      (br_if $done (i32.eqz (local.get $ch)))
+      (local.set $p (i32.add (local.get $p) (i32.const 1)))
+      (if (i32.eq (local.get $ch) (i32.const 61)) (then  ;; =name
+        (i32.store (i32.shl (i32.load8_u (local.get $p)) (i32.const 2)) (i32.load (local.get $s)))
+        (local.set $p (i32.add (local.get $p) (i32.const 1)))
+        (local.set $s (i32.load offset=4 (local.get $s))) (br $read)))
+      (local.set $op (i32.const 0))
+      (if (i32.eq (local.get $ch) (i32.const 64)) (then (local.set $op (i32.const 2)))) ;; @
+      (if (i32.eq (local.get $ch) (i32.const 62)) (then (local.set $op (i32.const 4)))) ;; >
+      (if (i32.eq (local.get $ch) (i32.const 43)) (then (local.set $op (i32.const 5)))) ;; +
+~~~~
+
+Line 56 declares the scanner, current character, opcode, operand stack and a temporary pointer. Lines 57–61 start at 1024, read one byte, exit on zero and advance past the current character. On `=`, lines 62–65 store the top expression under the following name, advance over that name and resume with the remaining stack. Line 66 clears the previous opcode. Lines 67, 68 and 69 select 2 for application, 4 for Π and 5 for $ρ$. ASCII 64, 62 and 43 are their three operator characters.
+
+%SourceLines{hilbert.wat}{70}{80}
+~~~~wat
+      (if (local.get $op) (then
+        (local.set $left (i32.load offset=4 (local.get $s)))
+        (local.set $s (call $pair
+          (call $node (local.get $op) (i32.load (local.get $left)) (i32.load (local.get $s)) (i32.const 0))
+          (i32.load offset=4 (local.get $left)))))
+        (else (local.set $s (call $pair (call $symbol (local.get $ch)) (local.get $s)))))
+      (br $read)))
+    (global.set $base (global.get $top))
+    (global.set $end (global.get $base)))
+  (start $init)
+
+~~~~
+
+Lines 70–71 locate the left operand one stack cell below the right. Lines 72–74 construct a node from the opcode and the two operands in their original order, then push it onto the older stack. Line 75 handles an ordinary operand by resolving its name and pushing that code. Line 76 continues scanning. Lines 77–78 preserve all initialized nodes below the resulting frontier and set up an empty first input. Line 79 asks WebAssembly to run this initialization when the module is instantiated.
+
+## Variable-length rank digits
+
+%SourceLines{hilbert.wat}{81}{95}
+~~~~wat
+  ;; Compare digit strings by length, then lexicographically. Zero means equal.
+  (func $cmp (param $a i32) (param $n i32) (param $b i32) (param $m i32) (result i32)
+    (local $diff i32)
+    (if (i32.ne (local.get $n) (local.get $m)) (then
+      (return (select (i32.const 1) (i32.const -1) (i32.gt_u (local.get $n) (local.get $m))))))
+    (loop $digit
+      (if (i32.eqz (local.get $n)) (then (return (i32.const 0))))
+      (local.set $diff (i32.sub (i32.load8_u (local.get $a)) (i32.load8_u (local.get $b))))
+      (if (local.get $diff) (then (return (local.get $diff))))
+      (local.set $a (i32.add (local.get $a) (i32.const 1)))
+      (local.set $b (i32.add (local.get $b) (i32.const 1)))
+      (local.set $n (i32.sub (local.get $n) (i32.const 1))) (br $digit))
+    unreachable)
+  (func $sort (param $p i32) (param $n i32) (result i32)
+    (call $node (i32.const 0) (local.get $p) (local.get $n) (i32.const 0)))
+~~~~
+
+Lines 81–83 declare a comparison of two byte spans. With bijective base 255 every longer digit string represents a greater rank. Lines 84–85 return the sign of the length comparison. For equal lengths, lines 86–89 return zero at the end or the first nonzero byte difference. Lines 90–92 advance both pointers and shorten the remainder. Line 93 marks the unreachable fall-through after the loop's returns. Lines 94–95 give a sort tag zero and keep both the digit address and its length. A terminated input rank can therefore be referenced in place.
+
+%SourceLines{hilbert.wat}{96}{105}
+~~~~wat
+  (func $rho (param $a i32) (param $b i32) (result i32)
+    (local $n i32) (local $i i32) (local $src i32) (local $dst i32)
+    (local.set $src (i32.load offset=4 (local.get $a)))
+    (local.set $i (local.tee $n (i32.load offset=8 (local.get $a))))
+    (block $carry (loop $scan
+      (br_if $carry (i32.eqz (local.get $i)))
+      (local.set $i (i32.sub (local.get $i) (i32.const 1)))
+      (br_if $scan (i32.eq (i32.load8_u (i32.add (local.get $src) (local.get $i))) (i32.const 255)))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))))
+    (if (i32.eqz (local.get $i)) (then (local.set $n (i32.add (local.get $n) (i32.const 1)))))
+~~~~
+
+Lines 96–99 fetch $a$'s digit address and initialize both $n$ and the scan index $i$ to its length. Lines 100–104 walk left over trailing 255s. Finding a smaller digit leaves $i$ one past it, the length of the prefix that will be copied. Reaching zero means that every digit was maximal, which includes the empty string for zero. Line 105 adds a digit in exactly that case.
+
+%SourceLines{hilbert.wat}{106}{116}
+~~~~wat
+    (local.set $dst (call $take (local.get $n)))
+    (memory.fill (local.get $dst) (i32.const 1) (local.get $n))
+    (if (local.get $i) (then
+      (memory.copy (local.get $dst) (local.get $src) (local.get $i))
+      (local.set $i (i32.sub (i32.add (local.get $dst) (local.get $i)) (i32.const 1)))
+      (i32.store8 (local.get $i) (i32.add (i32.load8_u (local.get $i)) (i32.const 1)))))
+    (if (i32.lt_s (call $cmp (local.get $dst) (local.get $n)
+          (i32.load offset=4 (local.get $b)) (i32.load offset=8 (local.get $b))) (i32.const 0))
+      (then (return (local.get $b))))
+    (call $sort (local.get $dst) (local.get $n)))
+
+~~~~
+
+Line 106 reserves the result span and line 107 initializes it to ones. If a prefix survived, line 109 copies it, line 110 locates its last byte in the destination and line 111 increments that byte. The suffix already contains ones. For example `01 ff` becomes `02 01`, while `ff ff` becomes `01 01 01`. Lines 112–114 compare this successor with $b$ and return $b$ if it is larger. Line 115 wraps the new digits otherwise. This computes $\max(a+1,b)$ for every digit length that fits in memory.
+
+## Reduction is opening a closure
+
+%SourceLines{hilbert.wat}{117}{125}
+~~~~wat
+  ;; A frame holds (rank table, newest argument, parent). A closure saves a frame.
+  (func $open (param $f i32) (param $x i32) (result i32)
+    (local $e i32) (local.set $e (i32.load offset=12 (local.get $f)))
+    (call $eval (i32.load offset=8 (local.get $f))
+      (call $node (i32.load (local.get $e)) (local.get $x) (local.get $e) (i32.const 0))))
+  (func $apply (param $f i32) (param $x i32) (result i32)
+    (if (i32.eq (i32.load (local.get $f)) (i32.const 3)) (then
+      (return (call $open (local.get $f) (local.get $x)))))
+    (call $node (i32.const 2) (local.get $f) (local.get $x) (i32.const 0)))
+~~~~
+
+An environment frame stores a pointer to a table of rank values, its newest argument and the previous frame. A binder value stores its kind, its evaluated domain, its body code and the frame at which the binder was created. These are the two layouts used on lines 117–121. Line 119 fetches the saved frame. Lines 120–121 evaluate the saved body in a new frame carrying the same rank table and the new argument. A second call can open the same closure with a different argument because the original frame is untouched.
+
+Line 122 takes a function and an argument, both already evaluated. Lines 123–124 implement the λ rewrite by opening the closure. Line 125 records an application whose head is a neutral variable. It will survive in the normal form. At each internal call the catalogue specifies a callable operand, and public application checks its type first.
+
+%SourceLines{hilbert.wat}{126}{136}
+~~~~wat
+  (func $eval (param $code i32) (param $e i32) (result i32)
+    (local $k i32) (local $a i32) (local $b i32)
+    (if (i32.lt_u (local.get $code) (i32.const 128)) (then
+      (if (i32.le_u (local.get $code) (i32.const 52)) (then  ;; slots '0'…'4'
+        (loop $outer
+          (if (i32.eq (local.get $code) (i32.const 48)) (then (return (i32.load offset=4 (local.get $e)))))
+          (local.set $e (i32.load offset=8 (local.get $e)))
+          (local.set $code (i32.sub (local.get $code) (i32.const 1))) (br $outer))))
+      (local.set $k (select (i32.const 0) (i32.sub (local.get $code) (i32.const 64))
+                            (i32.eq (local.get $code) (i32.const 90)))) ;; Z, A…D
+      (return (i32.load (i32.add (i32.load (local.get $e)) (i32.shl (local.get $k) (i32.const 2)))))))
+~~~~
+
+Lines 126–128 distinguish an immediate ASCII code from an address of a compound expression. Lines 129–133 read local slots. ASCII 48 is `0`, so line 131 returns the newest argument of the current frame. For `1` through `4`, line 132 follows the parent and line 133 decreases the slot by one. Looking up an outer variable never changes its environment.
+
+Lines 134–136 handle the other immediate codes. `Z` selects field 0, and subtracting 64 sends `A` through `D` to fields 1 through 4. The lookup follows the frame's rank-table pointer, scales the field index by four and loads the value. This keeps a closure's ranks available even after that closure has been passed to a different scheme.
+
+%SourceLines{hilbert.wat}{137}{145}
+~~~~wat
+    (local.set $k (i32.load (local.get $code)))
+    (local.set $a (call $eval (i32.load offset=4 (local.get $code)) (local.get $e)))
+    (local.set $b (i32.load offset=8 (local.get $code)))
+    (if (i32.eq (local.get $k) (i32.const 2)) (then
+      (return (call $apply (local.get $a) (call $eval (local.get $b) (local.get $e))))))
+    (if (i32.eq (local.get $k) (i32.const 5)) (then
+      (return (call $rho (local.get $a) (call $eval (local.get $b) (local.get $e))))))
+    (call $node (local.get $k) (local.get $a) (local.get $b) (local.get $e)))
+
+~~~~
+
+Line 137 obtains the operation from a compound node. Line 138 evaluates its first child, and line 139 fetches the code of its second. Lines 140–141 evaluate the second child of an application and apply the first value to it. Lines 142–143 take the product rank of two evaluated sorts. The remaining operations create λ and Π. Line 144 keeps the evaluated first child as their annotation, together with the second child's code and its environment. Delaying that child allows it to refer to a binder whose argument is still unknown.
+
+## Reading back a closed value
+
+%SourceLines{hilbert.wat}{146}{159}
+~~~~wat
+  ;; Read back an annotated normal tree. A neutral application stays an application.
+  (func $quote (param $v i32) (param $d i32) (result i32)
+    (local $k i32) (local $a i32) (local $b i32)
+    (local.set $k (i32.load (local.get $v)))
+    (if (i32.eqz (local.get $k)) (then (return (local.get $v))))
+    (local.set $a (i32.load offset=4 (local.get $v)))
+    (if (i32.eq (local.get $k) (i32.const 1)) (then
+      (return (call $pair (i32.const 1) (i32.sub (i32.sub (local.get $d) (i32.const 1)) (local.get $a))))))
+    (local.set $a (call $quote (local.get $a) (local.get $d)))
+    (if (i32.eq (local.get $k) (i32.const 2))
+      (then (local.set $b (i32.load offset=8 (local.get $v))))
+      (else (local.set $b (call $open (local.get $v) (call $pair (i32.const 1) (local.get $d))))
+            (local.set $d (i32.add (local.get $d) (i32.const 1)))))
+    (call $node (local.get $k) (local.get $a) (call $quote (local.get $b) (local.get $d)) (i32.const 0)))
+~~~~
+
+Evaluation has already executed every available head rewrite. To normalize *under* a binder, lines 146–149 start a readback at depth $d$. Line 150 returns a sort unchanged. Lines 151–153 turn a neutral level $ℓ$ into a de Bruijn index $d-1-ℓ$. At depth two, for instance, level zero reads back as the outer index 1. A variable only needs two words, so line 153 constructs a pair.
+
+Line 154 reads back the first child in the current scope. For neutral application, lines 155–156 keep the second child in that same scope. For a binder, line 157 opens the saved body with a fresh neutral at level $d$ and line 158 increases the depth for that body. Line 159 builds the tree with its original tag. A binder's annotation and body have thus been read at their respective depths. A neutral retains its applications, which distinguishes $λg.λx.g\,x$ from $λg.g$ under β-conversion.
+
+%SourceLines{hilbert.wat}{160}{170}
+~~~~wat
+  (func $emit (param $v i32)
+    (local $k i32) (local $a i32) (local $n i32)
+    (i32.store8 (call $take (i32.const 1)) (local.tee $k (i32.load (local.get $v))))
+    (local.set $a (i32.load offset=4 (local.get $v)))
+    (if (i32.eqz (local.get $k)) (then
+      (local.set $n (i32.load offset=8 (local.get $v)))
+      (memory.copy (call $take (local.get $n)) (local.get $a) (local.get $n))
+      (i32.store8 (call $take (i32.const 1)) (i32.const 0)) (return)))
+    (if (i32.eq (local.get $k) (i32.const 1)) (then
+      (i32.store (call $take (i32.const 4)) (local.get $a)) (return)))
+    (call $emit (local.get $a)) (call $emit (i32.load offset=8 (local.get $v))))
+~~~~
+
+Lines 160–163 start the external tree encoding by reserving a tag byte, storing it, and fetching the first payload word. For a sort, line 165 loads the digit count, line 166 copies the digits, and line 167 appends the terminator. For a variable, lines 168–169 append its four-byte index. Every other normal node has two children. Line 170 emits them left to right. Readback has finished before emission begins, so every allocation here appends bytes consecutively to one output span.
+
+%SourceLines{hilbert.wat}{171}{182}
+~~~~wat
+  (func $equal (param $a i32) (param $b i32) (result i32)
+    (local $mark i32) (local $p i32) (local $q i32)
+    (if (i32.eq (local.get $a) (local.get $b)) (then (return (i32.const 1))))
+    (local.set $mark (global.get $top))
+    (local.set $a (call $quote (local.get $a) (i32.const 0)))
+    (local.set $b (call $quote (local.get $b) (i32.const 0)))
+    (local.set $p (global.get $top)) (call $emit (local.get $a))
+    (local.set $q (global.get $top)) (call $emit (local.get $b))
+    (i32.eqz (call $cmp (local.get $p) (i32.sub (local.get $q) (local.get $p))
+                        (local.get $q) (i32.sub (global.get $top) (local.get $q))))
+    (global.set $top (local.get $mark)))
+
+~~~~
+
+Lines 171–173 use pointer identity as an immediate equality witness. For different pointers, line 174 marks the arena. Lines 175–176 read back the two closed values at depth zero. Lines 177–178 record the start of each encoding as it is emitted. Lines 179–180 compare the resulting byte spans and retain the Boolean result on the operand stack. The encoding has a unique parse, including the domain of each binder, so exact byte equality tests equality of the normal trees. Line 181 discards the temporary trees and strings by restoring the saved frontier. The Boolean survives that store.
+
+## Instantiating a row at its actual ranks
+
+%SourceLines{hilbert.wat}{183}{197}
+~~~~wat
+  (func $telescope (param $tag i32) (result i32)
+    (if (i32.lt_u (local.get $tag) (i32.const 13)) (then (return (i32.const 928))))
+    (if (i32.lt_u (local.get $tag) (i32.const 20)) (then (return (i32.const 931))))
+    (if (i32.lt_u (local.get $tag) (i32.const 38)) (then (return (i32.const 933))))
+    i32.const 937)
+  (func $wrap (param $tel i32) (param $n i32) (param $lams i32) (param $tail i32) (result i32)
+    (local $body i32) (local.set $body (call $symbol (local.get $tail)))
+    (loop $binder
+      (if (i32.eqz (local.get $n)) (then (return (local.get $body))))
+      (local.set $n (i32.sub (local.get $n) (i32.const 1)))
+      (local.set $body (call $node
+        (select (i32.const 3) (i32.const 4) (i32.lt_u (local.get $n) (local.get $lams)))
+        (call $symbol (i32.load8_u (i32.add (local.get $tel) (local.get $n))))
+        (local.get $body) (i32.const 0)))
+      (br $binder)) unreachable)
+~~~~
+
+Lines 183–187 select the telescope by the first tag of the next family. The universe uses an empty prefix, so it also works with the first address. Lines 188–189 start with the named tail of a row. Lines 190–192 work backwards from the last domain and stop when the prefix has been exhausted. Line 194 chooses λ inside the leading $l$ positions and Π in the rest. Line 195 resolves the domain character at the current position. Lines 193 and 196 enclose the accumulated body in that binder. Line 197 repeats. Constructing from the inside out places the first telescope domain at the root.
+
+%SourceLines{hilbert.wat}{198}{211}
+~~~~wat
+  (func $digit (param $p i32) (result i32)
+    (i32.sub (i32.load8_u (local.get $p)) (i32.const 48)))
+  (func $leaf (param $tag i32) (result i32)
+    (local $row i32) (local $fields i32) (local $i i32) (local $start i32)
+    (local $tel i32) (local $lams i32) (local $e i32)
+    (local.set $row (i32.add (i32.const 512) (i32.mul (i32.sub (local.get $tag) (i32.const 1)) (i32.const 6))))
+    (local.set $fields (call $take (i32.const 20)))
+    (i32.store (local.get $fields) (call $sort (i32.const 0) (i32.const 0)))
+    (loop $field
+      (local.set $start (global.get $cursor))
+      (block $zero (loop $scan
+        (if (i32.eq (global.get $cursor) (global.get $end)) (then (return (i32.const 0))))
+        (br_if $zero (i32.eqz (i32.load8_u (global.get $cursor))))
+        (global.set $cursor (i32.add (global.get $cursor) (i32.const 1))) (br $scan)))
+~~~~
+
+Lines 198–199 read a decimal character from the trusted row descriptor. Lines 200–203 declare the decoder state and calculate the six-byte row's address. Line 204 reserves five word slots for `Z` and as many as four supplied ranks. Line 205 installs $U₀$ in slot zero. Each row reads at least one rank. Lines 206–208 save its start and begin scanning. Line 209 reports a truncated input before any out-of-range load, line 210 stops on zero and line 211 advances over a nonzero digit.
+
+%SourceLines{hilbert.wat}{212}{225}
+~~~~wat
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (i32.store (i32.add (local.get $fields) (i32.shl (local.get $i) (i32.const 2)))
+        (call $sort (local.get $start) (i32.sub (global.get $cursor) (local.get $start))))
+      (global.set $cursor (i32.add (global.get $cursor) (i32.const 1)))
+      (br_if $field (i32.lt_u (local.get $i) (call $digit (local.get $row)))))
+    (local.set $tel (call $telescope (local.get $tag)))
+    (local.set $lams (call $digit (i32.add (local.get $row) (i32.const 2))))
+    (local.set $e (call $node (local.get $fields) (i32.const 0) (i32.const 0) (i32.const 0)))
+    (call $pair
+      (call $eval (call $wrap (local.get $tel) (call $digit (i32.add (local.get $row) (i32.const 1)))
+                              (local.get $lams) (i32.load8_u offset=3 (local.get $row))) (local.get $e))
+      (call $eval (call $wrap (local.get $tel) (local.get $lams) (i32.const 0)
+                              (i32.load8_u offset=4 (local.get $row))) (local.get $e))))
+
+~~~~
+
+Line 212 advances to the actual field number. Lines 213–214 build a sort pointing at the consumed digit span and put its pointer in the table. Line 215 consumes its terminator, and line 216 repeats up to the row's field count. Lines 217–219 select the domains, read the leading λ count, and create the frame with no local arguments.
+
+Lines 220–222 build and evaluate the subject using its full prefix, its lambda count and its tail at offset 3. Lines 223–224 build and evaluate its classifier in the same environment. Here the prefix is just the leading λ count, all its binders are products, and the tail is at offset 4. The resulting pair contains the checked value and its classifier. For the identity at rank zero this pair represents $λ(X:U₀).λ(x:X).x$ and $Π(X:U₀).Π(x:X).X$.
+
+## Checking the application and the whole input
+
+%SourceLines{hilbert.wat}{226}{238}
+~~~~wat
+  (func $checked (param $f i32) (param $x i32) (result i32)
+    (local $ty i32) (local.set $ty (i32.load offset=4 (local.get $f)))
+    (if (i32.ne (i32.load (local.get $ty)) (i32.const 4)) (then (return (i32.const 0))))
+    (if (i32.eqz (call $equal (i32.load offset=4 (local.get $ty)) (i32.load offset=4 (local.get $x))))
+      (then (return (i32.const 0))))
+    (call $pair (call $apply (i32.load (local.get $f)) (i32.load (local.get $x)))
+                (call $open (local.get $ty) (i32.load (local.get $x)))))
+  (func (export "prepare") (param $n i32) (result i32)
+    (global.set $top (global.get $base))
+    (global.set $written (i32.const 0))
+    (call $take (local.get $n))
+    (global.set $end (global.get $top)))
+  (func (export "size") (result i32) (global.get $written))
+~~~~
+
+The public application rule assumes checked pairs $f$ and $x$. Line 227 reads $f$'s classifier. Line 228 requires a Π, and lines 229–230 compare its domain with $x$'s inferred type. For $f:Π(y:A).B$ this tests $x:A$. Line 231 applies the function value to $x$. Line 232 opens the codomain with that very same $x$, computing $B[x/y]$ from its environment. A discarded $K$ argument must still pass the check.
+
+Lines 233–237 implement `prepare`. Line 234 recycles everything after the permanent catalogue, line 235 clears the previous length, line 236 reserves the input and leaves its start on the operand stack, and line 237 records its end. Line 238 makes the output length available to the caller.
+
+%SourceLines{hilbert.wat}{239}{250}
+~~~~wat
+  (func (export "run") (result i32)
+    (local $s i32) (local $tag i32) (local $x i32) (local $term i32) (local $ty i32) (local $out i32)
+    (global.set $top (global.get $end))
+    (global.set $cursor (global.get $base))
+    (global.set $written (i32.const 0))
+    (block $done (loop $read
+      (br_if $done (i32.eq (global.get $cursor) (global.get $end)))
+      (local.set $tag (i32.load8_u (global.get $cursor)))
+      (global.set $cursor (i32.add (global.get $cursor) (i32.const 1)))
+      (if (local.get $tag) (then
+        (if (i32.gt_u (local.get $tag) (i32.const 67)) (then (return (i32.const 0))))
+        (local.set $term (call $leaf (local.get $tag))))
+~~~~
+
+Lines 239–240 declare the stack, current instruction, operands and output offsets. Lines 241–243 begin a fresh run over the prepared input. Resetting the cursor and allocator makes the same bytes executable a second time. Each cell on the decoder stack holds one complete checked tree followed by a pointer to the previous cell. Lines 244–247 test for end of input, read a tag and advance the cursor. Lines 248–250 accept the 67 possible leaf tags and obtain the checked pair for the selected row.
+
+%SourceLines{hilbert.wat}{251}{267}
+~~~~wat
+        (else
+          (if (i32.eqz (local.get $s)) (then (return (i32.const 0))))
+          (local.set $x (i32.load (local.get $s))) (local.set $s (i32.load offset=4 (local.get $s)))
+          (if (i32.eqz (local.get $s)) (then (return (i32.const 0))))
+          (local.set $term (call $checked (i32.load (local.get $s)) (local.get $x)))
+          (local.set $s (i32.load offset=4 (local.get $s)))))
+      (if (i32.eqz (local.get $term)) (then (return (i32.const 0))))
+      (local.set $s (call $pair (local.get $term) (local.get $s))) (br $read)))
+    (if (i32.eqz (local.get $s)) (then (return (i32.const 0))))
+    (if (i32.load offset=4 (local.get $s)) (then (return (i32.const 0))))
+    (local.set $term (i32.load (local.get $s)))
+    (local.set $ty (call $quote (i32.load offset=4 (local.get $term)) (i32.const 0)))
+    (local.set $term (call $quote (i32.load (local.get $term)) (i32.const 0)))
+    (local.set $out (global.get $top))
+    (call $emit (local.get $term)) (call $emit (local.get $ty))
+    (global.set $written (i32.sub (global.get $top) (local.get $out)))
+    local.get $out))
+~~~~
+
+On application, lines 251–253 require and pop the argument. Lines 254–256 require the function, apply it, and drop its old stack cell. Line 257 propagates either a leaf failure or an application failure. Line 258 pushes the successful pair. At the end, line 259 rejects an empty stack and line 260 rejects multiple roots. Line 261 retrieves the sole checked term.
+
+Lines 262–263 read back the classifier and the subject before any output bytes are written. Line 264 remembers the output offset. Line 265 emits the subject followed by the classifier. Line 266 records their combined length and line 267 returns their address. The prefix encoding lets a reader recover their boundary even when both are dependent products.
+
+# Executable tests
+
+The following listings form the complete, separately extractable test file. Supplying a single module runs the assertions on that implementation. Supplying both binaries also compares every rejection and every byte of each accepted subject and classifier.
+
+%SourceLines{verify.mjs}{1}{19}
+~~~~js
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const paths = process.argv.slice(2);
+if (!paths.length) paths.push("hilbert.wasm", "rust-baseline.wasm");
+const modules = await Promise.all(paths.map(async path =>
+    (await WebAssembly.instantiate(await readFile(path))).instance.exports));
+
+function treeEnd(bytes, at) {
+    const tag = bytes[at++];
+    if (tag === 0) {
+        const zero = bytes.indexOf(0, at);
+        assert.ok(zero >= at);
+        return zero + 1;
+    }
+    if (tag === 1) { assert.ok(at + 4 <= bytes.length); return at + 4; }
+    assert.ok(tag >= 2 && tag <= 4);
+    return treeEnd(bytes, treeEnd(bytes, at));
+}
+~~~~
+
+Lines 1–7 load the files named on the command line, defaulting to the two published binaries, and instantiate each with an empty import environment. Lines 9–15 parse the end of a universe in the returned byte stream. Line 16 consumes the four bytes of a variable index. Lines 17–18 check a binary tag and locate the end of the second child by first locating the end of the first. This parser uses only the public grammar.
+
+%SourceLines{verify.mjs}{20}{38}
+~~~~js
+
+function execute(m, input) {
+    const p = m.prepare(input.length) >>> 0;
+    new Uint8Array(m.memory.buffer, p, input.length).set(input);
+    const out = m.run() >>> 0, n = m.size() >>> 0;
+    if (!out) { assert.equal(n, 0); return null; }
+    const bytes = Array.from(new Uint8Array(m.memory.buffer, out, n));
+    const cut = treeEnd(bytes, 0);
+    assert.equal(treeEnd(bytes, cut), n);
+    return [bytes.slice(0, cut), bytes.slice(cut)];
+}
+let accepted = 0, rejected = 0;
+function check(input) {
+    const answer = execute(modules[0], input);
+    for (const other of modules.slice(1)) assert.deepEqual(execute(other, input), answer);
+    if (answer) accepted++; else rejected++;
+    return answer;
+}
+
+~~~~
+
+Lines 21–25 call `prepare`, copy the input, call `run`, and require a zero length on rejection. The unsigned conversions allow offsets with the high bit set. Lines 26–29 take a fresh memory view, split the two trees and require that the second ends exactly at the returned length. Lines 31–37 compare each additional implementation against the first and count accepted and rejected invocations.
+
+%SourceLines{verify.mjs}{39}{53}
+~~~~js
+function rank(n) {
+    const digits = [];
+    for (n = BigInt(n); n; n = (n - 1n) / 255n) digits.push(Number((n - 1n) % 255n) + 1);
+    return digits.reverse().concat(0);
+}
+const atom = (tag, ...ranks) => [tag, ...ranks.flatMap(rank)];
+const app = (f, ...xs) => xs.reduce((term, x) => [...term, ...x, 0], f);
+const u = n => atom(1, n), sort = n => [0, ...rank(n)];
+function arity(tag) {
+    if (tag === 1) return 1;
+    if (tag <= 12) return [2, 5, 6, 7].includes(tag) ? 2 : 3;
+    if (tag <= 19) return tag <= 16 ? 1 : 2;
+    if (tag <= 37) return tag <= 25 ? 2 : 3;
+    return tag <= 45 ? 3 : 4;
+}
+~~~~
+
+Lines 39–43 form bijective digits by repeated division of $n-1$ by 255, reversing them and appending zero. Line 44 emits a leaf. Line 45 builds a left-associated sequence of postfix applications. Line 46 distinguishes an input universe from an output sort. Lines 47–52 independently specify the number of wire fields for each tag family.
+
+%SourceLines{verify.mjs}{54}{62}
+~~~~js
+const ranks = [[0,0,0,0], [1,2,3,4], [8,2,1,5], [1,8,2,5], [1,2,8,5], [8,8,8,8],
+               [254,255,256,65280], [65280,1,255,256]];
+const leaves = [];
+for (let tag = 1; tag <= 67; tag++) {
+    for (const row of ranks) assert.ok(check(atom(tag, ...row.slice(0, arity(tag)))));
+    leaves.push(atom(tag, ...ranks[0].slice(0, arity(tag))));
+}
+for (const f of leaves) for (const x of leaves) check(app(f, x));
+
+~~~~
+
+Lines 54–55 include the six reference rank assignments, two further assignments near base-255 carries, and cases where different arguments determine the product rank. Lines 56–60 require all $67×8=536$ leaf encodings to succeed and retain one representative of each tag. Line 61 exercises all $67²=4\,489$ ordered applications of two zero-rank leaves, including ill-typed ones.
+
+%SourceLines{verify.mjs}{63}{73}
+~~~~js
+const id = app(atom(13, 0), u(0)), v = [1, 0, 0, 0, 0];
+assert.deepEqual(check(app(id, u(7))), [sort(7), sort(0)]);
+assert.deepEqual(check(app(atom(2, 0, 0), u(0), id)), [[4, ...sort(0), ...v], sort(1)]);
+assert.notDeepEqual(check(app(atom(13, 0), u(7)))[0], check(app(atom(13, 0), u(8)))[0]);
+const long = app(atom(7, 0, 0), u(0)), short = app(atom(13, 1), atom(6, 0, 0));
+assert.deepEqual(check(app(long, id)), check(id));
+const [lt, lty] = check(long), [st, sty] = check(short);
+assert.deepEqual(lty, sty); assert.notDeepEqual(lt, st);
+const product = app(atom(2, 0, 0), u(0), app(long, atom(5, 0, 0)));
+assert.deepEqual(check(app(atom(13, 1), product, id)), check(id));
+
+~~~~
+
+Lines 63–65 check the introductory identity and the dependent product $Π(x:U₀).x:U₁$ against literal encodings. Line 66 distinguishes λ annotations at ranks 7 and 8. Lines 67–70 compare $λg.λx.g\,x$ with $λg.g$. Specializing the first to the identity causes genuine β-reduction, while the two unspecialized functions have the same type and different normal terms. Lines 71–72 supply a product whose body computes before the identity can accept an argument at that type.
+
+%SourceLines{verify.mjs}{74}{86}
+~~~~js
+const k = atom(20, 0, 0), seven = atom(5, 0, 7);
+const s = app(atom(38, 0, 0, 1), u(0), atom(5, 0, 0), atom(23, 0, 0), k, seven, u(3));
+assert.deepEqual(check(s), check(app(k, u(3), u(7))));
+const z = atom(14, 2), w = atom(14, 6);
+assert.equal(check(app(s, w)), null);
+assert.deepEqual(check(app(s, z, w)), check(z));
+assert.equal(check(app(k, u(0), u(7), u(4), u(0))), null);
+const first = app(k, u(0), u(0)), second = app(atom(20, 1, 0), atom(6, 0, 0), u(0), id);
+for (const [f, n] of [[first, 9], [second, 7]]) {
+    const result = app(atom(38, 0, 0, 0), u(0), atom(5, 0, 0), atom(33, 0, 0, 0), f, seven, u(9));
+    assert.deepEqual(check(result), [sort(n), sort(0)]);
+}
+
+~~~~
+
+Lines 74–76 instantiate $S$ with the result family $G(x,y)=Π(z:x).Π(w:y).x$, $x=U₃$ and $q\,x=U₇$. Its normal term and type must match $K$ specialized to both ranks. Lines 77–79 reject the wrong first argument and recover $z$ after both correct applications. Line 80 checks the type of an argument $K$ would discard. Lines 81–84 replace the binary function supplied to $S$ by each of the two projections, forcing the outputs $U₉$ and $U₇$ respectively.
+
+%SourceLines{verify.mjs}{87}{102}
+~~~~js
+for (let byte = 0; byte < 256; byte++) assert.equal(check([byte]), null);
+for (const bad of [[], [1,255], [2,0], [1,0,0], [1,0,1,0], app(u(0), u(0))])
+    assert.equal(check(bad), null);
+for (const r of [0, 1, 254, 255, 256, 510, 65279, 65280]) {
+    assert.deepEqual(check(atom(14, r))[1], sort(r + 1));
+    assert.deepEqual(check(atom(21, 0, r))[1], sort(r + 1));
+}
+assert.deepEqual(check([14, ...Array(40).fill(255), 0])[1], [0, ...Array(41).fill(1), 0]);
+const wide = Array(70000).fill(1);
+assert.deepEqual(check([1, ...wide, 0]), [[0, ...wide, 0], sort(0)]);
+for (const m of modules) {
+    assert.equal(m.size(), wide.length + 4);
+    assert.ok(m.run()); assert.equal(m.size(), wide.length + 4);
+    m.prepare(0); assert.equal(m.size(), 0); assert.equal(m.run(), 0);
+}
+console.log(accepted, "accepted,", rejected, "rejected on", modules.length, "module(s)");
+~~~~
+
+Lines 87–89 reject every one-byte input and representative malformed or ill-typed longer inputs. Lines 90–93 require the correct successor and maximum at several carry boundaries. Line 94 checks a forty-digit carry. Lines 95–96 send a 70,000-digit universe through the public interface, forcing memory growth and checking its entire output. Lines 97–100 repeat the last run and then prepare and reject an empty input. Line 102 prints the counts.
+
+%newpage{}
+
+# Verification and reproduction
+
+Across the 5,323 invocations of the comparison helper, both modules accepted 622 inputs and rejected 4,701. The suite also ran against a third binary assembled from the Rust disassembly. These are finite comparisons. A proof of equivalence for all inputs would need, among other things, an invariant relating the WAT arena and its closures to the original calculus.
+
+We also decoded the hand-written module's output into the original Rocq syntax. For each of the 66 schemes at the six reference rank assignments, Rocq 9.2 checked both the emitted normal subject and its classifier against the catalogue definitions. This independently checks 396 pairs, including the de Bruijn indices and binder annotations in the output encoding.
+
+## Running the modules
+
+In the `wasm` directory, `node verify.mjs` checks the two distributed binaries. To build just the hand variant, assemble `hilbert.wat` with `wat2wasm hilbert.wat -o hilbert.wasm`. Then run `node verify.mjs hilbert.wasm`. The module imports no host functions.
+
+Run `bash build.sh` for the Rust cross-compilation, disassembly, assembly, validation, tests and line counts in a fresh directory. Run `bash ../build-paper.sh wat` to rebuild this PDF from the listings. The accompanying README records the tool versions and the exact measurement convention.
+
+## Extracting the WAT and the tests
+
+The command `python3 ../tangle.py --paper Hilbert-PTS-rk-WAT.tex --out extracted` recovers the WAT module and the complete test file. A PDF reader can save both attachments directly. With TeX Live, create the output directory and run `texlua ../pdf-sources.lua Hilbert-PTS-rk-WAT.pdf extracted wat`.
+
+%clearpage{}
+%printbibliography{}

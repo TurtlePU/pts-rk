@@ -3,20 +3,48 @@
 \usepackage{fontspec,amsmath,unicode-math}
 \setmainfont{Libertinus Serif}
 \setmathfont{Latin Modern Math}
+% Use the AMS shape of \rightsquigarrow alongside the Unicode math font.
+\DeclareSymbolFont{hilbertarrows}{U}{msa}{m}{n}
+\DeclareMathSymbol{\HilbertSquiggle}{\mathrel}{hilbertarrows}{"20}
+\AtBeginDocument{\let\rightsquigarrow\HilbertSquiggle}
+\pdfvariable gentounicode=1
+\pdfextension glyphtounicode {squiggleright}{21DD}
 \directlua{luaotfload.add_fallback("hilbertcode", {"Latin Modern Math:mode=base;"})}
 \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase,RawFeature={fallback=hilbertcode}]
-\usepackage{authblk,titling,parskip,microtype,booktabs,fvextra,xcolor}
+\usepackage{titling,authblk,parskip,microtype,booktabs,fvextra,xcolor}
+\usepackage[backend=biber,style=alphabetic]{biblatex}
+\addbibresource{references.bib}
 \usepackage[unicode,hidelinks]{hyperref}
-\usepackage{embedfile}
+% Link titles to the source while keeping repository hashes out of the printed URLs.
+\newcommand{\HilbertLinkedTitle}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{title}{\mkbibemph{\HilbertLinkedTitle{#1}}}
+\DeclareFieldFormat[article]{title}{\mkbibquote{\HilbertLinkedTitle{#1}\isdot}}
+\DeclareFieldFormat{url}{}
+\usepackage{orcidlink,embedfile}
 \hypersetup{pdftitle={Normalization and typechecking for Hilbert PTS-rk},
-  pdfauthor={Alexander Kuklev, Pavel Sokolov and GPT6},
   pdfsubject={A literate Rust implementation of a closed dependent calculus}}
-\author{}
+% Put the same author records in the PDF properties, one record per line.
+\newcommand{\HilbertAuthorInfo}{\directlua{
+  for i, author in ipairs(markdownclass.metadata.authors) do
+    if i > 1 then tex.sprint(string.char(92) .. "textLF{}") end
+    local fields = {author.name}
+    if author.orcid then table.insert(fields, "https://orcid.org/" .. author.orcid) end
+    if author.email then table.insert(fields, author.email) end
+    for _, affiliation in ipairs(author.affiliations) do table.insert(fields, affiliation) end
+    tex.sprint(-2, table.concat(fields, " · "))
+  end}}
+\AddToHook{begindocument/before}{\hypersetup{pdfauthor={\HilbertAuthorInfo}}}
+% Use mailto links for the email addresses the class prints with \url.
+\newcommand{\HilbertEmail}[1]{\href{mailto:#1}{\nolinkurl{#1}}}
+\AddToHook{cmd/maketitle/before}{\begingroup\let\url\HilbertEmail}
+\AddToHook{cmd/maketitle/after}{\endgroup}
 \setlength{\droptitle}{-2em}
 \setlength{\emergencystretch}{2em}
-\usepackage[smartHybrid,fencedEnvs,headerAttributes,relativeReferences,pipeTables,
+\usepackage[smartHybrid,fencedEnvs,headerAttributes,citations,relativeReferences,pipeTables,
   fencedCode,underscores=false,texMathDollars,texMathSingleBackslash]{markdown}
 \definecolor{listingink}{HTML}{48566A}
+\input{listing-style.tex}
+\VerbatimPygments{\PY}{\PY}
 \newcommand{\SourceLines}[3]{%
   \gdef\ChunkFile{#1}\gdef\ChunkFirst{#2}\gdef\ChunkLast{#3}}
 \renewcommand{\theFancyVerbLine}{\sffamily\scriptsize\color{listingink}\arabic{FancyVerbLine}}
@@ -24,12 +52,12 @@
   \noindent\begin{minipage}{\linewidth}%
   {\footnotesize\sffamily\color{listingink}%
     \texttt{\ChunkFile}\hfill lines \ChunkFirst--\ChunkLast\par}%
-  \VerbatimInput[firstline=\ChunkFirst,lastline=\ChunkLast,firstnumber=\ChunkFirst,
+  \VerbatimInput[commandchars=\\\{\},firstline=\ChunkFirst,lastline=\ChunkLast,firstnumber=\ChunkFirst,
     numbers=left,numberblanklines=true,numbersep=6pt,xleftmargin=2em,
     fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={},
-    listparameters={\setlength{\topsep}{2pt}}]{\ChunkFile}%
+    listparameters={\setlength{\topsep}{2pt}}]{\ChunkFile.pyg}%
   \end{minipage}\par}
-\AtBeginDocument{%
+\InputIfFileExists{edition.tex}{}{\AtBeginDocument{%
   \embedfile[mimetype=text/plain,desc={Rust normalizer and typechecker}]{hilbert.rs}%
   \embedfile[mimetype=text/plain,desc={Literal Hilbert axiom table}]{hilbert.table}%
-  \embedfile[mimetype=text/plain,desc={Rust tests and Rocq comparison generator}]{verify.rs}}
+  \embedfile[mimetype=text/plain,desc={Rust tests and Rocq comparison generator}]{verify.rs}}}

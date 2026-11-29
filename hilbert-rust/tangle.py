@@ -1,15 +1,17 @@
-"""Recover the three Rust inputs from the numbered listings in the manuscript."""
+"""Recover the source files from the numbered listings in either manuscript."""
 import argparse
 from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
-FILES = ("hilbert.rs", "hilbert.table", "verify.rs")
+RUST = {"hilbert.rs": b"rust", "hilbert.table": b"rust", "verify.rs": b"rust"}
+WAT = {"hilbert.wat": b"wat", "verify.mjs": b"js"}
 MARK = re.compile(rb"%SourceLines\{([^{}]+)\}\{(\d+)\}\{(\d+)\}")
 
 
 def listings(paper):
-    files = {name: [] for name in FILES}
+    languages = WAT if paper.name == "Hilbert-PTS-rk-WAT.tex" else RUST
+    files = {name: [] for name in languages}
     lines = iter(paper.read_bytes().splitlines(keepends=True))
     for line in lines:
         if not line.startswith(b"%SourceLines"):
@@ -21,7 +23,7 @@ def listings(paper):
         name = name.decode("ascii")
         if name not in files or int(first) != len(files[name]) + 1 or int(last) < int(first):
             raise ValueError(f"unexpected file or line range at {line!r}")
-        if next(lines, b"").rstrip(b"\r\n") != b"~~~~rust":
+        if next(lines, b"").rstrip(b"\r\n") != b"~~~~" + languages[name]:
             raise ValueError(f"missing opening fence at {name}:{int(first)}")
         for body_line in lines:
             if body_line.rstrip(b"\r\n") == b"~~~~":
