@@ -9,6 +9,7 @@ Each edition checks the same postfix certificates and returns the annotated β-n
 | Literate Kotlin | [Typechecker for pointfree PTSrk](Typechecker-for-pointfree-PTSrk.pdf) | [Literate manuscript](Typechecker.lkt) · [Checker and unit tests](Typechecker.kt) · [Binary reader](Helpers.kt) |
 | Rust | [Typechecker for pointfree PTSrk in Rust](Rust-port/Typechecker-for-pointfree-PTSrk-in-Rust.pdf) | [Rust port and build instructions](Rust-port/README.md) |
 | WebAssembly | [Typechecker for pointfree PTSrk in WebAssembly](wasm-port/Typechecker-for-pointfree-PTSrk-in-WebAssembly.pdf) | [Handwritten WAT, tests and measurements](wasm-port/README.md) |
+| Literate Kotlin to WebAssembly | [Hand-compiling the pointfree PTSrk typechecker](wasm-from-kotlin/HandCompile.pdf) | [Paired source listings](wasm-from-kotlin/HandCompile.lkt) · [Extracted WAT and comparison tests](wasm-from-kotlin/README.md) |
 
 The Kotlin checker and its 66-scheme axiom table occupy 167 non-empty lines. The PDF embeds the literate manuscript, the extracted checker and the helpers.
 

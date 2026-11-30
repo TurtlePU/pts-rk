@@ -27,13 +27,15 @@
   \hypersetup{pdfauthor={\l_tmpa_tl}}
 }
 \ExplSyntaxOff
+\newcommand{\PointfreeAttachments}{%
+  \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{Typechecker.lkt}%
+  \embedfile[mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{Typechecker.kt}%
+  \embedfile[mimetype=text/plain,desc={Kotlin helpers and their tests}]{Helpers.kt}}
 \AtBeginDocument{%
   \let\rightsquigarrow\PointfreeRewrite
   \PointfreeAuthorMetadata
   \hypersetup{pdfsubject={Combinator rewrites, dependent types and the 66-scheme pointfree catalogue}}%
-  \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{Typechecker.lkt}%
-  \embedfile[mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{Typechecker.kt}%
-  \embedfile[mimetype=text/plain,desc={Kotlin helpers and their tests}]{Helpers.kt}%
+  \PointfreeAttachments
   \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{fontsize=\footnotesize,numbers=none,
     breaklines=true,breakanywhere=true,breaksymbolleft={},listparameters={\setlength{\topsep}{3pt}}}}
 \setlength{\emergencystretch}{2em}
