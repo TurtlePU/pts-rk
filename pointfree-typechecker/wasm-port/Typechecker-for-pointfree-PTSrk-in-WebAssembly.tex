@@ -1,5 +1,5 @@
-\documentclass[preamble=preamble.tex,authorsonlines]{markdown}
-title: Hilbert PTS-rk in WebAssembly text format
+\documentclass[preamble=preamble.tex]{markdown}
+title: Typechecker for pointfree PTSrk in WebAssembly
 author:
 - Alexander Kuklev:
     orcid: 0009-0004-1019-4205
@@ -14,56 +14,48 @@ author:
 - GPT6:
     affiliation:
     - OpenAI
-date: November 29, 2026
+date: November 30, 2026
 
 :::Abstract
-Nine bytes present the identity combinator with a type and an argument. Five bytes give back its normal value and its type. We follow those bytes through a complete WebAssembly normalizer and typechecker for closed Hilbert PTS-rk. Its 267 lines include all 66 axiom schemes. A five-character catalogue row describes a subject and its classifier over a shared list of domains. Opening a binder extends a saved environment, which implements the rewrites without traversing a body to substitute. We give the complete module and tests as numbered, extractable listings, and measure them against a size-optimized compilation of the Rust checker.
+A proof compiler can emit a closed pointfree PTSrk term as a portable proof certificate. We give a WebAssembly module that checks the certificate and returns the annotated β-normal forms of its subject and inferred type. Its 267 lines of handwritten WebAssembly text include all 66 axiom schemes and assemble to 2,362 bytes. Compiling the Rust checker for the same byte interface gives 27,050 bytes. With the same disassembler the two modules occupy 885 and 9,403 lines respectively. We explain how a catalogue row supplies both a term and its dependent type, and compare all 66 rows with their Rocq definitions. Tree depth and rank are variable in the input format. The module works within the host’s call stack and at most 4 GiB of linear memory.
 :::
 
 # Introduction
 
 ## Combinatory logic and its purpose
 
-Combinatory logic is computational system equivalent to the untyped λ-calculus that implements evaluation by straightforward rewrites instead of somewhat cumbersome capture-avoiding substitution needed for λ-calculus. A translation called *bracket abstraction* eliminates each λ-binder using two combinators, $K$ and $S$, introduced by Schönfinkel [@schoenfinkel].
+Combinatory logic is computational system equivalent to the untyped λ-calculus that implements evaluation by straightforward rewrites instead of somewhat cumbersome capture-avoiding substitution needed for λ-calculus. Bracket abstraction translates a term with a bound variable into an application tree over the combinators $S$ and $K$ [@schonfinkel].
 
-$$K\,u\,v \rightsquigarrow u, \qquad S\,f\,g\,u \rightsquigarrow f\,u\,(g\,u).$$
+$$K\,p\,q \rightsquigarrow p, \qquad S\,p\,q\,x \rightsquigarrow p\,x\,(q\,x).$$
 
-$K$ keeps its first argument. Consider $(λx.λy.x)\,y$. Copying the free $y$ into the body would give $λy.y$, the identity. Renaming the inner binder first gives the intended constant function $λz.y$. Its combinatory form is $K\,y$, and $K\,y\,w \rightsquigarrow y$ for every $w$.
-
-$S$ passes its last argument to both $f$ and $g$. Taking $f=g=K$ gives the identity in two steps.
-
-$$S\,K\,K\,u \rightsquigarrow K\,u\,(K\,u) \rightsquigarrow u.$$
-
-This calculation works for any $u$. To apply an identity of type $A → A$, the checker must also establish that $u$ has type $A$.
+The λ-term $(λx.λy.x)\,y$ illustrates the reason for the translation. Copying the argument into the body as written would capture its free $y$. The correct result is $λz.y$. Its combinatory form $K\,y$ simply waits for another argument, and $K\,y\,w \rightsquigarrow y$. Duplication is just as explicit in the rule for $S$. Together the two rules give $S\,K\,K\,x \rightsquigarrow K\,x\,(K\,x) \rightsquigarrow x$.
 
 ## Typed lambda calculi and illative combinatory logic
 
-PTSrk is a *pure type system*, i.e. a typed lambda calculus of the pure kind in the sense that all PTSrk terms besides types are λ-terms. Typed lambda calculi correspond to illative combinatory logics.
+Combinatory logic turned out to be a misnomer: being Turing-complete, the original combinatory logic is inconsistent as logic when unrestricted implication applies to its fixed points [@curry]. This issue was later addressed by introducing illative combinatory logics that correspond to Hilbert-style deductive systems logically and to the typed lambda calculus computationally [@illative].
 
-An *illative combinatory logic* adds logical constants and inference rules to ordinary combinatory logic. For example, $Ξ\,P\,Q$ says that every object satisfying $P$ satisfies $Q$. From this assertion and $P\,a$ one infers $Q\,a$ [@illative; @overlapping].
+PTSrk is a *pure type system*, i.e. a typed lambda calculus of the pure kind in the sense that all PTSrk terms besides types are λ-terms [@ranks]. A pure type system like PTSrk, where every constant and every λ-term admits a type, has a pointfree representation as an illative combinatory logic. The abstraction rule forms λ-terms from bodies already typed in the extended context. The two presentations derive the same closed judgements [@bunder-dekkers, Theorem 9.4].
 
-Under mild assumptions, a pure type system can be converted into an illative combinatory logic called its *Hilbert representation*. It suffices that every constant has a sort and every pair of sorts admits a product rule. In PTSrk every universe has type $U₀$, and any two ranks $a,b$ give a product rank $\max(a+1,b)$. Trees of axiom instances and applications then serve as certificates for exactly the original closed typing judgements [@hilbert-pts, Theorem 9.4].
+Bunder and Dekkers’ algorithm for Hilbert-style pure type systems takes the rules of PTSrk and generates a *catalogue of combinators* together with their typing axioms [@bunder-dekkers, Definition 7.3]. It starts from the product combinator $P$, identity $I$, constant $K$ and substitution $S$. Each row is a scheme $M:A$ whose universe ranks determine both the closed term $M$ and its declared type $A$.
 
 ## What the typechecker must know
 
-PTS-rk records deductions as typed terms. A proof $f$ of $Π(x:A).B(x)$ can be applied to $u:A$, and the conclusion has type $B(u)$. To implement that inference the module must recover both the expected domain and the conclusion at this particular argument.
+The catalogue row for $P_{a,b}$ specifies the arguments needed to form a dependent function type. The first is a type $A:U_a$. The second must be a family $B$ assigning a type in $U_b$ to each $x:A$. With $I_a$ denoting typed identity, the two rewrites are
+$$P_{a,b}\,A\,B \rightsquigarrow Π(x:A).B\,x,\qquad I_a\,A\,x \rightsquigarrow x.$$
 
-The identity $I₀$ takes a type $X:U₀$, then an $x:X$, and returns $x$. Every universe $U_i$ itself has type $U₀$. Run these two programs with the same last argument.
+Take $A=U₀$ and $B=I₀\,U₀$. The family maps each type $X:U₀$ to $X$ itself. The product therefore reduces to $Π(X:U₀).X$, a type in $U₁$. Replacing the family by $I₀\,U₇$ fails. That function accepts an $X:U₇$, whereas this product requires a family defined on $U₀$.
 
-| Program | Type after the first application | Check on the last argument $U₇$ |
-| --- | --- | --- |
-| $I₀\,U₀\,U₇$ | $Π(x:U₀).U₀$ | Accept. $U₇:U₀$. |
-| $I₀\,U₇\,U₇$ | $Π(x:U₇).U₇$ | Reject. Expected $U₇$, got $U₀$. |
+Untyped $S$ and $K$ describe how arguments move. A proof checker must also decide which arguments are admissible and compute the type of the result. The type of $I_a$ is itself a closed term, $Π(A:U_a).Π(x:A).A$. The catalogue contains this product as an axiom subject, and also its exposed form $λ(A:U_a).Π(x:A).A$, which can take a type as an argument. Closure under taking types and exposing products accounts for the additional schemes. The literal catalogue has 11 product, 7 identity, 18 constant and 30 substitution shapes [@catalogue]. Four domain sequences and their exposures suffice to generate the entire table.
 
-Both partial applications erase to $λx.x$, yet their domains differ. A dependent $S$ shows why the *result* type must also be computed. Suppose $g\,x$ has type $B(x)$ and $f\,x$ has type $Π(y:B(x)).C(x,y)$. The familiar $S$ rewrite still produces $f\,x\,(g\,x)$. Its type is $C(x,g\,x)$, which mentions the intermediate result $g\,x$. A product-forming combinator $P$ builds $Π(x:A).B(x)$, whose universe rank is $\max(a+1,b)$ when $A:U_a$ and each $B(x):U_b$ [@sokolov-kuklev; @rank-rules].
+# Normal forms and checked judgements
 
-Each catalogue leaf describes both a term and its type. To express a type itself as a closed program, the catalogue includes rows for the types of earlier rows and for families obtained by turning a product $Π(x:A).B$ into an applicable $λ(x:A).B$ [@hilbert-pts, §7]. This construction gives 66 schemes in the four families $P,I,K,S$, plus a tag for universes [@catalogue]. They share one set of WAT routines. Applying a closure calls `$open` to link the argument into its saved environment. Looking up a slot selects an argument, and two lookups can reuse it. The checker opens a dependent codomain the same way. It can then read back the normal term and its type, with every binder annotation in place.
+## Following a dependent application
 
-## From nine input bytes to five output bytes
+Consider $I₀\,U₀\,U₇$. The first application specializes the identity at $U₀$. The second supplies $U₇:U₀$, giving $U₇:U₀$ as the result. Changing the first argument to $U₇$ makes the second application require an inhabitant of $U₇$. The same final operand then fails the domain check.
 
 Input uses postfix order. A positive byte names a leaf, followed by the ranks demanded by that tag. Rank digits are 1 through 255 in bijective base 255, most significant first, terminated by zero. An empty sequence of digits denotes zero. At an instruction boundary, zero applies the preceding function to the preceding argument.
 
-The first row of the identity test above takes nine input bytes. Replacing its first universe instruction `01 00` with `01 07 00` gives the rejected case.
+The successful identity application takes nine input bytes. Replacing its first universe instruction `01 00` with `01 07 00` gives the rejected case.
 
 | Input (hex) | Instruction | Stack after the instruction, bottom first |
 | --- | --- | --- |
@@ -87,29 +79,17 @@ The same interface checks a proposed judgement $m:A$. Run the two closed program
 
 The caller writes exactly the prepared input range and copies any result it wishes to retain before the next call to `prepare` or `run`. Either call may grow memory, so a JavaScript caller obtains a fresh view after it returns.
 
-## Term size and machine limits {#size-limits}
+## Where substitution went
+
+A value for a binder holds its domain, its body code and the frame of operands already supplied. The instruction sequence in `$open` allocates a new frame pointing to the old one, records the argument there and evaluates the body. A slot for $x$ reads that argument. In $S\,A\,B\,C\,f\,g\,x \rightsquigarrow (f\,x)\,(g\,x)$ both occurrences of $x$ read the same stored value. Opening the codomain of a product with that value computes the dependent result type. To read under a binder, the module opens it with a fresh neutral variable and writes the corresponding de Bruijn index.
+
+## Size and machine limits {#size-limits}
 
 The binary format sets no fixed bound on tree depth or universe rank. The hand-written checker shares at most 4 GiB of linear memory among the input, intermediate values and output. The compiled Rust checker also limits each buffer to just under 2 GiB [@wasm-memory; @rust-vec]. Both need enough call-stack space for evaluation and readback. In tests, both normalized 10,000 nested identities from about 60 kB of input.
 
-# What the line counts measure
+# The checker, line by line
 
-We built the original Rust library for `wasm32-unknown-unknown` with Rust 1.67.1, size optimization `-C opt-level=z`, one code generation unit, aborting panics, fat link-time optimization and stripped symbols [@rust-target]. A thin adapter exports the calling convention above and serializes the two normal trees. This makes checking, normalization, allocation and serialization reachable in both measurements. Both binaries instantiate without imports. WABT's `wasm2wat` disassembles the binary to text, and `wat2wasm` assembles that text again [@wabt]. The commands and distributed binaries accompany this paper.
-
-| Text | WAT lines | Functions | Binary bytes |
-| --- | ---: | ---: | ---: |
-| Rust, WABT disassembly | 9,403 | 78 | 27,078 |
-| Hand-written source | 267 | 22 | 2,362 |
-| Hand-written module, WABT disassembly | 885 | 22 | 2,362 |
-
-A physical line counts once, including a blank line, a comment or an entire data segment. The WABT package was `wabt@1.0.37` and the tools identify themselves as `1.0.36 (git~1.0.37)`. The final row controls for formatting. The two flat disassemblies differ by 8,518 lines (90.6 percent). Folded operand expressions, named functions and grouped table rows bring the hand listing down to 267 lines. For example a byte load and its address may share a source line. A single data line in the Rust disassembly occupies 14,934 characters. Line counts describe what a reader sees in these particular texts.
-
-The binary size fell by 24,716 bytes (91.3 percent). WABT reports 21,158 bytes of code-section payload and 5,634 of data-section payload for the Rust build. The hand-written module uses 1,656 and 562 respectively. The latter uses a resettable allocation arena, shared domain expressions and 67 fixed-width rows. The adapter and the original library use ordinary Rust vectors and reference-counted values. These measurements describe static size. Execution also depends on the input and on how much normal syntax it produces.
-
-Reassembling the Rust disassembly gives a 25,169-byte binary whose default WAT is byte-for-byte identical to the original 9,403 lines. All 1,909 bytes of this first difference occur in the code section. Even using this smaller Rust binary as the starting point, the hand-written module saves 22,807 bytes.
-
-# The module, line by line
-
-WAT admits both stack instructions and folded expressions. In `(call $f (local.get $x))` the local supplies the operand of the call. An unconsumed result remains on the operand stack. Several functions use that rule to preserve a result while writing other state. The line numbers below are the original file positions. Every byte of the axiom table is in the first three data segments.
+WAT admits both stack instructions and folded expressions. In `(call $f (local.get $x))` the local supplies the operand of the call. An unconsumed result remains on the operand stack. Several functions use that rule to preserve a result while writing other state. Each listing names the file and gives the range of lines explained below it. Every byte of the axiom table is in the first three data segments.
 
 ## Linear memory and the catalogue
 
@@ -305,7 +285,7 @@ Lines 96–99 fetch $a$'s digit address and initialize both $n$ and the scan ind
 
 Line 106 reserves the result span and line 107 initializes it to ones. If a prefix survived, line 109 copies it, line 110 locates its last byte in the destination and line 111 increments that byte. The suffix already contains ones. For example `01 ff` becomes `02 01`, while `ff ff` becomes `01 01 01`. Lines 112–114 compare this successor with $b$ and return $b$ if it is larger. Line 115 wraps the new digits otherwise. This computes $\max(a+1,b)$ for every digit length that fits in memory.
 
-## Reduction is opening a closure
+## Applying a binder
 
 %SourceLines{hilbert.wat}{117}{125}
 ~~~~wat
@@ -416,6 +396,12 @@ Lines 160–163 start the external tree encoding by reserving a tag byte, storin
 ~~~~
 
 Lines 171–173 use pointer identity as an immediate equality witness. For different pointers, line 174 marks the arena. Lines 175–176 read back the two closed values at depth zero. Lines 177–178 record the start of each encoding as it is emitted. Lines 179–180 compare the resulting byte spans and retain the Boolean result on the operand stack. The encoding has a unique parse, including the domain of each binder, so exact byte equality tests equality of the normal trees. Line 181 discards the temporary trees and strings by restoring the saved frontier. The Boolean survives that store.
+
+# The executable axiom table
+
+Bunder and Dekkers give an algorithm that converts a supersorted pure type system into an illative combinatory logic [@bunder-dekkers, Definition 7.3]. Specializing it to PTSrk generates the entire executable table. Start with the product combinator $P$, identity $I$, constant $K$ and substitution $S$. The first closure rule takes a scheme’s declared type as a new axiom subject when that type is not a sort. A repeated sort parameter may be freshened if the resulting scheme is well typed. The second rule exposes the first product after any leading lambdas by turning it into a lambda. Repeat until no new shapes appear.
+
+Rocq checks that these rules reach all 66 shapes, that the catalogue is closed under both rules and that each row has its declared type for arbitrary universe ranks [@catalogue; @freshening]. Rocq also proves that every pointfree derivation is sound in PTSrk. Agda checks the end-to-end equivalence by proving that the 66-row system derives a closed judgement $t:A$ if and only if the original PTSrk derives that same $t:A$ [@closed-equivalence].
 
 ## Instantiating a row at its actual ranks
 
@@ -548,7 +534,7 @@ On application, lines 251–253 require and pop the argument. Lines 254–256 re
 
 Lines 262–263 read back the classifier and the subject before any output bytes are written. Line 264 remembers the output offset. Line 265 emits the subject followed by the classifier. Line 266 records their combined length and line 267 returns their address. The prefix encoding lets a reader recover their boundary even when both are dependent products.
 
-# Executable tests
+# Unit tests and comparison with Rocq
 
 The following listings form the complete, separately extractable test file. Supplying a single module runs the assertions on that implementation. Supplying both binaries also compares every rejection and every byte of each accepted subject and classifier.
 
@@ -696,23 +682,37 @@ console.log(accepted, "accepted,", rejected, "rejected on", modules.length, "mod
 
 Lines 87–89 reject every one-byte input and representative malformed or ill-typed longer inputs. Lines 90–93 require the correct successor and maximum at several carry boundaries. Line 94 checks a forty-digit carry. Lines 95–96 send a 70,000-digit universe through the public interface, forcing memory growth and checking its entire output. Lines 97–100 repeat the last run and then prepare and reject an empty input. Line 102 prints the counts.
 
-%newpage{}
-
-# Verification and reproduction
+## Comparing with the reference catalogue
 
 Across the 5,323 invocations of the comparison helper, both modules accepted 622 inputs and rejected 4,701. The suite also ran against a third binary assembled from the Rust disassembly. These are finite comparisons. A proof of equivalence for all inputs would need, among other things, an invariant relating the WAT arena and its closures to the original calculus.
 
 We also decoded the hand-written module's output into the original Rocq syntax. For each of the 66 schemes at the six reference rank assignments, Rocq 9.2 checked both the emitted normal subject and its classifier against the catalogue definitions. This independently checks 396 pairs, including the de Bruijn indices and binder annotations in the output encoding.
 
+# Extracting and running the checker
+
+## Measuring the two modules
+
+We built the original Rust library for `wasm32-unknown-unknown` with Rust 1.67.1, size optimization `-C opt-level=z`, one code generation unit, aborting panics, fat link-time optimization and stripped symbols [@rust-target]. A thin adapter exports the calling convention above and serializes the two normal trees. This makes checking, normalization, allocation and serialization reachable in both measurements. Both binaries instantiate without imports. WABT's `wasm2wat` disassembles the binary to text, and `wat2wasm` assembles that text again [@wabt]. The build driver produces the binaries and both disassemblies from the sources that accompany this paper.
+
+| Text | WAT lines | Functions | Binary bytes |
+| --- | ---: | ---: | ---: |
+| Rust, WABT disassembly | 9,403 | 78 | 27,050 |
+| Hand-written source | 267 | 22 | 2,362 |
+| Hand-written module, WABT disassembly | 885 | 22 | 2,362 |
+
+A physical line counts once, including a blank line, a comment or an entire data segment. The WABT package was `wabt@1.0.37` and the tools identify themselves as `1.0.36 (git~1.0.37)`. The final row controls for formatting. The two flat disassemblies differ by 8,518 lines (90.6 percent). Folded operand expressions, named functions and grouped table rows bring the hand listing down to 267 lines. For example a byte load and its address may share a source line. A single data line in the Rust disassembly occupies 14,978 characters. Line counts describe what a reader sees in these particular texts.
+
+The binary size fell by 24,688 bytes (91.3 percent). WABT reports 21,158 bytes of code-section payload and 5,606 of data-section payload for the Rust build. The hand-written module uses 1,656 and 562 respectively. The latter uses a resettable allocation arena, shared domain expressions and 67 fixed-width rows. The adapter and the original library use ordinary Rust vectors and reference-counted values. These measurements describe static size. Execution also depends on the input and on how much normal syntax it produces.
+
+Reassembling the Rust disassembly gives a 25,141-byte binary whose default WAT is byte-for-byte identical to the original 9,403 lines. All 1,909 bytes of this first difference occur in the code section. Even using this smaller Rust binary as the starting point, the hand-written module saves 22,779 bytes.
+
 ## Running the modules
 
-In the `wasm` directory, `node verify.mjs` checks the two distributed binaries. To build just the hand variant, assemble `hilbert.wat` with `wat2wasm hilbert.wat -o hilbert.wasm`. Then run `node verify.mjs hilbert.wasm`. The module imports no host functions.
-
-Run `bash build.sh` for the Rust cross-compilation, disassembly, assembly, validation, tests and line counts in a fresh directory. Run `bash ../build-paper.sh wat` to rebuild this PDF from the listings. The accompanying README records the tool versions and the exact measurement convention.
+From the `wasm-port` directory, `bash build.sh out` compiles the Rust checker, assembles the handwritten WAT and tests both modules and the round-tripped Rust binary. It writes the measured binaries and disassemblies to `out/`. To run only the handwritten checker, use `wat2wasm hilbert.wat -o hilbert.wasm` and `node verify.mjs hilbert.wasm`. The module imports no host functions.
 
 ## Extracting the WAT and the tests
 
-The command `python3 ../tangle.py --paper Hilbert-PTS-rk-WAT.tex --out extracted` recovers the WAT module and the complete test file. A PDF reader can save both attachments directly. With TeX Live, create the output directory and run `texlua ../pdf-sources.lua Hilbert-PTS-rk-WAT.pdf extracted wat`.
+The WAT module and its test file are the two attachments to this PDF. From this directory, `python3 ../Rust-port/tangle.py --paper Typechecker-for-pointfree-PTSrk-in-WebAssembly.tex --out extracted` recovers both from the manuscript. Run `bash ../Rust-port/build-paper.sh wat` to typeset the edition. The README gives the standalone PDF extraction command.
 
 %clearpage{}
 %printbibliography{}

@@ -10,7 +10,7 @@ MARK = re.compile(rb"%SourceLines\{([^{}]+)\}\{(\d+)\}\{(\d+)\}")
 
 
 def listings(paper):
-    languages = WAT if paper.name == "Hilbert-PTS-rk-WAT.tex" else RUST
+    languages = WAT if paper.stem.endswith("-in-WebAssembly") else RUST
     files = {name: [] for name in languages}
     lines = iter(paper.read_bytes().splitlines(keepends=True))
     for line in lines:
@@ -40,7 +40,7 @@ def listings(paper):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--paper", type=Path, default=HERE / "Hilbert-PTS-rk.tex")
+    parser.add_argument("--paper", type=Path, default=HERE / "Typechecker-for-pointfree-PTSrk-in-Rust.tex")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="compare to the files beside the paper")
     mode.add_argument("--out", type=Path, help="write the extracted sources to this directory")

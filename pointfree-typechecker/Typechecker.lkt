@@ -1,0 +1,469 @@
+---
+title: Typechecker for pointfree PTSrk
+author:
+- |
+  \Scholar{Alexander Kuklev}{0009-0004-1019-4205}{a@kuklev.com}{Radboud Univ. Nijmegen, Department of Software Science}
+- |
+  \Scholar{Pavel Sokolov}{0009-0001-6922-2870}{ppsokolov@hse.ru}{HSE University, Laboratory of Theoretical Computer Science}
+- |
+  \LabAuthor{GPT6}{OpenAI}
+date: November 30, 2026
+documentclass: pointfreepaper
+papersize: a4
+fontsize: 11pt
+geometry: margin=25mm
+mainfont: Libertinus Serif
+mathfont: Latin Modern Math
+numbersections: true
+---
+
+:::Abstract
+The recently introduced pure type system PTSrk is a promising target language for proof compilers, which translate proofs from general-purpose proof assistants into independently checkable certificates. We present a normalizer and typechecker for PTSrk in 167 non-empty lines of Kotlin, including its 66-scheme axiom table. The pointfree representation computes terms and their dependent types by first-order combinator rewrites. The maximum term size depends on the memory available on the host machine. The literate source yields the checker in the proposed value-type notation and its LaTeX exposition.
+:::
+
+# Introduction {#introduction}
+
+## Combinatory logic and its purpose
+
+Combinatory logic is computational system equivalent to the untyped λ-calculus that implements evaluation by straightforward rewrites instead of somewhat cumbersome capture-avoiding substitution needed for λ-calculus. Bracket abstraction translates a term with a bound variable into an application tree over the combinators $S$ and $K$ \autocite{schonfinkel}.
+
+$$K\,p\,q \rightsquigarrow p, \qquad S\,p\,q\,x \rightsquigarrow p\,x\,(q\,x).$$
+
+The λ-term $(λx.λy.x)\,y$ illustrates the reason for the translation. Copying the argument into the body as written would capture its free $y$. The correct result is $λz.y$. Its combinatory form $K\,y$ simply waits for another argument, and $K\,y\,w \rightsquigarrow y$. Duplication is just as explicit in the rule for $S$. Together the two rules give $S\,K\,K\,x \rightsquigarrow K\,x\,(K\,x) \rightsquigarrow x$.
+
+## Typed lambda calculi and illative combinatory logic
+
+Combinatory logic turned out to be a misnomer: being Turing-complete, the original combinatory logic is inconsistent as logic when unrestricted implication applies to its fixed points \autocite{curry}. This issue was later addressed by introducing illative combinatory logics that correspond to Hilbert-style deductive systems logically and to the typed lambda calculus computationally \autocite{illative}.
+
+PTSrk is a *pure type system*, i.e. a typed lambda calculus of the pure kind in the sense that all PTSrk terms besides types are λ-terms \autocite{ranks}. A pure type system like PTSrk, where every constant and every λ-term admits a type, has a pointfree representation as an illative combinatory logic. The abstraction rule forms λ-terms from bodies already typed in the extended context. The two presentations derive the same closed judgements \autocite[Theorem~9.4]{bunder-dekkers}.
+
+Bunder and Dekkers’ algorithm for Hilbert-style pure type systems takes the rules of PTSrk and generates a *catalogue of combinators* together with their typing axioms \autocite[Definition~7.3]{bunder-dekkers}. It starts from the product combinator $P$, identity $I$, constant $K$ and substitution $S$. Each row is a scheme $M:A$ whose universe ranks determine both the closed term $M$ and its declared type $A$.
+
+## What the typechecker must know
+
+The catalogue row for $P_{a,b}$ specifies the arguments needed to form a dependent function type. The first is a type $A:U_a$. The second must be a family $B$ assigning a type in $U_b$ to each $x:A$. With $I_a$ denoting typed identity, the two rewrites are
+$$P_{a,b}\,A\,B \rightsquigarrow Π(x:A).B\,x,\qquad I_a\,A\,x \rightsquigarrow x.$$
+
+Take $A=U₀$ and $B=I₀\,U₀$. The family maps each type $X:U₀$ to $X$ itself. The product therefore reduces to $Π(X:U₀).X$, a type in $U₁$. Replacing the family by $I₀\,U₇$ fails. That function accepts an $X:U₇$, whereas this product requires a family defined on $U₀$.
+
+Untyped $S$ and $K$ describe how arguments move. A proof checker must also decide which arguments are admissible and compute the type of the result. The type of $I_a$ is itself a closed term, $Π(A:U_a).Π(x:A).A$. The catalogue contains this product as an axiom subject, and also its exposed form $λ(A:U_a).Π(x:A).A$, which can take a type as an argument. Closure under taking types and exposing products accounts for the additional schemes. The literal catalogue has 11 product, 7 identity, 18 constant and 30 substitution shapes \autocite{catalogue}. Four domain sequences and their exposures suffice to generate the entire table.
+
+# Normal forms and checked judgements
+
+## Following a dependent application
+
+Take the product constructor and identity at rank zero. The application $P_{0,0}\,U₀$ expects a family of type $Π(X:U₀).U₀$, which is precisely the type of $I₀\,U₀$. To display the resulting product, the normalizer supplies a fresh $X$ to that family. The identity rule returns $X$, so the body has de Bruijn index zero and the normal form is $Π(X:U₀).X$.
+
+For a judgement $t:A$, the Kotlin constructor first establishes $A:U_r$ and then checks $t$ against $A$. In this example the domain $U₀$ has type $U₀$, and the body $X$ has type $U₀$ in the extended context. The product’s universe is therefore $U_{\max(0+1,0)}=U₁$. For a checked judgement `j`, `j.term.eval()` gives the normal form of its subject and `j.type.eval()` gives the normal form of its type.
+
+## Where substitution went
+
+A *spine* is a head together with the operands already supplied to it. A catalogue row gives a finite list of binder domains, a count of leading lambdas and a final rule. An unsaturated head records its row, its rank parameters, its operands and the next binder position. A step appends an operand. At the end of the row a Kotlin `when` selects or applies the operands matched by $I$, $K$ or $S$.
+$$\begin{aligned}
+ I_a\,A\,x &\rightsquigarrow x,\\
+ K_{a,b}\,A\,B\,p\,q &\rightsquigarrow p,\\
+ S_{a,b,c}\,A\,B\,C\,f\,g\,x &\rightsquigarrow (f\,x)\,(g\,x).
+\end{aligned}$$
+
+For $K$ the right-hand side is the stored third operand. Its contents are never traversed by that step. The two uses of $x$ in $S$ refer to the same operand. Dependent typing uses the companion rule with head $C$ to compute $C\,x\,(g\,x)$. A finite row specifies each binder, so every application step inspects only the head and its matched operands.
+
+To display $K_{0,0}\,U₀\,U₀$, read the next two binders using neutral heads at levels 0 and 1. The projection returns the head at level 0. At depth 2 its index is $2-0-1=1$, so the displayed result is $λ(p:U₀).λ(q:U₀).p$. Applying the same head to $U₇$ and $U₄$ returns $U₇$ directly. Neutral levels are needed only to read under binders.
+
+## Size and machine limits
+
+In Literate Kotlin, `Int` ranges over the integers and the predefined `Nat` ranges over the naturals. A term can grow in depth or breadth as long as the host can hold the live operands, intermediate values, traversal stack and resulting normal form. Kotlin can target the JVM, native executables and WebAssembly. The usable host memory depends on the target and its runtime \autocite{kotlin-native,kotlin-wasm}.
+
+# The checker, line by line
+
+## Terms and their normal forms
+
+Predefined `Nat` represents non-negative integers with the same unbounded precision as Python’s `int`.
+
+@package ptsrk.pointfree
+
+@import collections.immutable.Default.*
+@import ptsrk.pointfree.Part.*
+@import ptsrk.pointfree.Term.*
+@import kotlin.test.*
+
+`collections.immutable.Default.*` supplies the short collection names. `List` denotes an immutable list. Its empty value is `listOf()`, and `xs + x` appends an element while sharing storage with `xs`. The `map` operation builds the result directly. The other imports supply constructor names and test assertions.
+
+@data Binder { Lambda, Pi }
+
+@data NormalTerm
+  Sort(rank : Nat) : NormalTerm
+  Head(index : Nat, arguments : List<NormalTerm> = listOf()) : NormalTerm
+  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm) : NormalTerm
+
+`Binder` has two singleton alternatives, one for λ and one for Π. The three alternatives of `NormalTerm` are a sort, a variable with its de Bruijn index and arguments, and a binder with its domain and body. The proposed `data` notation gives records immutable fields and structural equality \autocite{purity}.
+
+@data Term
+  Sort(rank : Nat) : Term
+  Neutral(level : Nat, arguments : List<Term> = listOf()) : Term
+  ...
+
+`Sort(rank)` represents a universe and evaluates to `NormalTerm.Sort(rank)`. A `Neutral` records the level at which a variable entered the context and the arguments supplied so far. The trailing `...` reserves further alternatives for declaration later in the file. Section 4 supplies the third one, `Spine`.
+
+@operator def Term.invoke(x : Term) : Term = when (this)
+  is Neutral ↦ Neutral(level, arguments + x)
+  is Spine   ↦
+    check(kind == Binder.Lambda)
+    advance(x)
+  is Sort ↦ error~ A universe cannot be applied
+
+@def Term.eval(depth : Nat = 0) : NormalTerm = when (this)
+  is Sort    ↦ NormalTerm.Sort(rank)
+  is Neutral ↦ NormalTerm.Head(depth - (level + 1), arguments ▸map { it ▸eval(depth) })
+  is Spine   ↦ NormalTerm.Bind(kind, domain ▸eval(depth), advance(Neutral(depth)) ▸eval(depth + 1))
+
+Application appends an operand to a neutral head or advances a lambda spine by one rewrite. Applying a universe is an error. `eval` starts readback at depth zero by default. A variable introduced at level $l$ has index $d-(l+1)$ at depth $d$. To read a binder, the checker supplies a fresh neutral at level $d$ and reads its body at `depth + 1`, the next depth.
+
+@def Term.inferTy(context : List<Term> = listOf()) : Term? = when (this)
+  is Sort    ↦ Sort(0)
+  is Neutral ↦
+    val head = context[level]? ?: error~ Unbound variable
+    arguments ▸fold(head) fun(f, x)
+      require(f is Spine ∧ f.kind == Binder.Pi ∧ x ▸checkTy(f.domain, context))~ Ill-typed application
+      f ▸advance(x)
+  is Spine ↦ if (kind == Binder.Lambda) null else
+    val a = domain ▸inferTy(context) as? Sort ?: error~ Expected a type in a universe
+    val b = advance(Neutral(context.size)) ▸inferTy(context + domain) as? Sort
+     ?: error~ Expected a type in a universe
+    Sort(maxOf(a.rank + 1, b.rank))
+
+`inferTy` starts in the empty context for a closed term. A universe has type $U₀$. For a neutral head, `context[level]?` looks up the variable’s type. The fold checks each argument against the current product domain and advances to its result type. A lambda needs an expected type, so inference returns `null`. For a product, inference checks the domain, then checks the body under a fresh variable at level `context.size`. Both must inhabit universes. Their ranks give the product rank $\max(a+1,b)$.
+
+@def Term.checkTy(expected : Term, context : List<Term> = listOf()) : Boolean
+  val depth = context.size
+  if (this is Spine ∧ kind == Binder.Lambda)
+    if (expected !is Spine ∨ expected.kind ≠ Binder.Pi) return false
+    val x = Neutral(depth)
+    return domain ▸eval(depth) == expected.domain ▸eval(depth) ∧
+     advance(x) ▸checkTy(expected ▸advance(x), context + domain)
+  return inferTy(context) ▸?eval(depth) == expected ▸eval(depth)
+
+`checkTy` checks a lambda against an expected product. It compares their domain annotations in normal form, gives both bodies the same fresh variable and checks the body against its dependent result type. For other terms it compares the inferred and expected types at the current depth.
+
+@data Judgement(term : Term, type : Term)
+  init
+    require(type ▸inferTy is Sort)~ Type of an expression must be a type
+    require(term ▸checkTy(type))~ Subject does not have the declared type
+  infix def hasType(candidate : Judgement) = type ▸eval == candidate.term ▸eval
+
+  operator def invoke(argument : Judgement) : Judgement
+    require(type is Spine ∧ type.kind == Binder.Pi)~ Expected a function
+    require(type.domain ▸eval == argument.type ▸eval)~ Argument type mismatch
+    return Judgement(term(argument.term), type ▸advance(argument.term))
+
+@def universe(rank : Nat) = Judgement(Sort(rank), Sort(0))
+
+Constructing a `Judgement` first requires its declared type to inhabit a universe, then checks the subject against that type. `hasType` compares the declared type with the candidate’s subject. Checked application requires a product whose domain agrees with the argument’s type, then advances both the function and its type with that argument. The function `universe` constructs $U_r:U₀$.
+
+# The executable axiom table
+
+Bunder and Dekkers give an algorithm that converts a supersorted pure type system into an illative combinatory logic \autocite[Definition~7.3]{bunder-dekkers}. Specializing it to PTSrk generates the entire executable table below. Start with the product combinator $P$, identity $I$, constant $K$ and substitution $S$. The first closure rule takes a scheme’s declared type as a new axiom subject when that type is not a sort. A repeated sort parameter may be freshened if the resulting scheme is well typed. The second rule exposes the first product after any leading lambdas by turning it into a lambda. Repeat until no new shapes appear.
+
+Rocq checks that these rules reach all 66 shapes, that the catalogue is closed under both rules and that each row has its declared type for arbitrary universe ranks \autocite{catalogue,freshening}. Rocq also proves that every pointfree derivation is sound in PTSrk. Agda checks the end-to-end equivalence by proving that the 66-row system derives a closed judgement $t:A$ if and only if the original PTSrk derives that same $t:A$ \autocite{closed-equivalence}.
+
+## First-order rules
+
+@data Part
+  Ua, Ub, Uc, LastUniverse, A, B, ITerm, KTerm, Bx, Cxy, STerm, SType, Family, Motive, Branch, Section
+
+@data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
+
+`Part` names each expression a row can use. A `Rule` fixes its domain sequence, number of leading lambdas and terminal expression. All spines using the rule share that immutable domain sequence.
+
+@data Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(),
+            at : Nat = 0) : Term
+  val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
+  val domain get() ≔ part(rule.domains[at.asInt])
+  def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
+  def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
+  def pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), 0, tail), ranks, args)
+
+  def part(p : Part) : Term = when (p)
+    Ua ↦ Sort(ranks[0])
+    Ub ↦ Sort(ranks[1])
+    Uc ↦ Sort(ranks[2])
+    LastUniverse ↦ Sort(ranks ▸last)
+    A     ↦ args[0]
+    B     ↦ args[1]
+    Bx    ↦ args[1](args ▸last)
+    Cxy   ↦ args[2](args[3])(args[4])
+    ITerm ↦ args ▸last
+    KTerm ↦ args[2]
+    STerm, SType ↦
+      val x = args ▸last
+      val head = if (p == STerm) args[3] else args[2]
+      head(x)(args[4](x))
+    Family  ↦ pi(A, tail: Ub)
+    Motive  ↦ pi(A, Bx, tail: Uc)
+    Branch  ↦ pi(A, Bx, tail: Cxy)
+    Section ↦ pi(A, tail: Bx)
+
+A `Spine` stores the rule, ranks, matched operands and next binder position. `kind` and `domain` describe that binder. `advance` appends an operand, and `reduce` evaluates the tail when the row is saturated. `pi` builds a subsidiary product from the operands already matched.
+
+In `part`, the first cases select universes, project operands and form $B\,x$ or $C\,x\,y$. For $I$ the last operand is the result. For $K$ the third operand is the result. Choosing $f$ or $C$ as the head of the same application gives either $f\,x\,(g\,x)$ or its dependent type $C\,x\,(g\,x)$. The final four cases form the following products.
+
+| Name | Product expressed by the rule |
+| --- | --- |
+| `Family` | $Π(x:A).U_b$ |
+| `Motive` | $Π(x:A).Π(y:B\,x).U_c$ |
+| `Branch` | $Π(x:A).Π(y:B\,x).C\,x\,y$ |
+| `Section` | $Π(x:A).B\,x$ |
+
+## Computing the type of a catalogue head
+
+@def Part.rank(r : List<Nat>) : Nat = when (this)
+  Ua, Ub, Uc, LastUniverse ↦ 0
+  A     ↦ r[0]
+  B, Bx ↦ r[1]
+  SType ↦ r[2]
+  Family  ↦ r[0] + 1
+  Motive  ↦ maxOf(r[0], r[1]) + 1
+  Branch  ↦ maxOf(r[0] + 1, r[1] + 1, r[2])
+  Section ↦ maxOf(r[0] + 1, r[1])
+  else    ↦ error~ No universe rank needed for \{this}
+
+`Part.rank` reads the ranks of universes, parameter types and family applications, then computes those of the four subsidiary products. For example, the inner product of `Branch` has rank $\max(b+1,c)$, so its enclosing product has rank $\max(a+1,b+1,c)$. The last case detects a term-valued expression used as a rank.
+
+@data Row(fields : Nat, rule : Rule)
+  def instantiate(ranks : List<Nat>) : Judgement = with(rule)
+    require(ranks.size == fields)~ Wrong number of rank parameters
+    val (typeTail, typeRanks) = when (tail)
+      ITerm, KTerm ↦ A to ranks
+      STerm ↦ SType to ranks
+      else  ↦
+        val rank = domains ▸subList(lambdas.asInt, domains.size) ▸foldRight(tail ▸rank(ranks)) fun(d, b)
+          maxOf(d ▸rank(ranks) + 1, b)
+        LastUniverse to (ranks + rank)
+    val type = Rule(domains ▸subList(0, lambdas.asInt), 0, typeTail)
+    Judgement(Spine(rule, ranks) ▸reduce, Spine(type, typeRanks) ▸reduce)
+
+`instantiate` checks the number of rank parameters. The terminal type for $I$ and $K$ is $A$, and for $S$ it is $C\,x\,(g\,x)$. For a type-valued tail, the right fold computes the universe rank from the innermost product outwards. The final two declarations turn each leading lambda into a product and pair the reduced subject with its reduced type.
+
+## Enumerating the 66 schemes
+
+@class Rows(val rows : MutableList<Row>, val domains : List<Part>)
+  def row(fields : Nat, length : Nat, lambdas : Nat, tail : Part = LastUniverse)
+    rows += Row(fields, Rule(domains ▸subList(0, length.asInt), lambdas, tail))
+  def exposures(fields : Nat, length : Nat, tail : Part = LastUniverse)
+    for (count : Nat in 0..length) row(fields, length, count, tail)
+
+@val catalogue = listOf<Row>() ▸mutate fun(rows)
+  def group(vararg domains : Part, body : Rows.() → Unit) = body(Rows(rows, listOf(*domains)))
+  group(Ua, Family, A)
+    row(2, 3, 2, Bx)
+    row(3, 2, 0)
+    row(3, 2, 1)
+    row(2, 1, 1)
+    row(2, 1, 0)
+    row(2, 3, 3, Bx)
+    row(3, 3, 0)
+    row(3, 2, 2)
+    for (count : Nat in 1..3) row(3, 3, count)
+  group(Ua, A)
+    row(1, 2, 2, ITerm)
+    exposures(1, 2, A)
+    exposures(2, 2)
+  group(Ua, Ub, A, B)
+    row(2, 4, 4, KTerm)
+    exposures(2, 4, A)
+    exposures(3, 4)
+    exposures(3, 2)
+    exposures(3, 3)
+  group(Ua, Family, Motive, Branch, Section, A)
+    row(3, 6, 6, STerm)
+    exposures(3, 6, SType)
+    for (length : Nat in 3..6) exposures(4, length)
+
+`row` takes a prefix of the family’s domain sequence. An *exposure* makes a specified number of leading binders into lambdas. The ordinary class `Rows` holds the mutable builder while the catalogue is being assembled. The builder first lists the eleven product shapes. Its first row takes two ranks and exposes two operands, leaving the product over $x:A$ with body $B\,x$ \autocite{builders}.
+
+The next three groups generate seven identity, eighteen constant and thirty substitution schemes, giving all 66 rows in the order of the Rocq catalogue \autocite{catalogue}. Bunder and Dekkers count 65 shapes. In our table $K_{13}$ is the exposure of $K_{12}$. Rocq proves that $K_{13}$ is derivable from the other 65, so omitting it preserves every judgement \autocite{economy}.
+
+# Unit tests and comparison with Rocq
+
+@data Axioms(first : Nat, count : Nat, reference : String)
+  P(0, 11, "Product"), I(11, 7, "Identity"), K(18, 18, "Constant"), S(36, 30, "Substitution");
+  def row(shape : Nat) = catalogue[(first + shape).asInt - 1]
+  operator def invoke(shape : Nat, vararg ranks : Int) = row(shape) ▸instantiate(listOf(*ranks))
+
+@def u(rank : Nat) = universe(rank)
+
+@def assertText(actual : String?, expected : String) = assertEquals(expected, actual)
+
+The tests use the family names $P,I,K,S$, one-based shape numbers and the shorthand `u` for a universe. For example, `Axioms.I(1, 0)` denotes the first identity scheme at rank zero. The `List<Nat>` parameter of `instantiate` supplies the element type, so each integer rank is checked as the list is built. In `assertText(actual)~ …`, the trailing literal gives the expected text. JUnit discovers the annotated test methods through the Kotlin test library \autocite{kotlin-test}.
+
+@class TypecheckerTest
+  @Test
+  def dependentProduct()
+    val product  = Axioms.P(1, 0, 0)(u(0))
+    val identity = Axioms.I(1, 0)
+    val result   = product(identity(u(0)))
+    assertEquals(NormalTerm.Bind(Binder.Pi, u(0).term ▸eval, NormalTerm.Head(0)), result.term ▸eval)
+    assertTrue(result hasType u(1))
+    assertFailsWith<IllegalArgumentException> { product(identity(u(7))) }
+
+  @Test
+  def dependentSubstitution()
+    val identity = Axioms.I(1, 0)
+    val constant = Axioms.K(1, 1, 0)
+    val b = Axioms.P(4, 0, 0)
+    val c = constant(Axioms.P(5, 0, 1))(u(0))(Axioms.I(3, 0))
+    val f = constant(Axioms.I(2, 0))(u(0))(identity)
+    val g = Axioms.P(4, 0, 7)
+    val result   = Axioms.S(1, 0, 0, 1)(u(0))(b)(c)(f)(g)(u(2))
+    val expected = identity(u(7))
+    assertEquals(expected.term ▸eval, result.term ▸eval)
+    assertEquals(expected.type ▸eval, result.type ▸eval)
+    assertTrue(result hasType Axioms.P(5, 7, 7))
+    assertFailsWith<IllegalArgumentException> { result(u(0)) }
+
+  @Test
+  def betaConversionWithoutEta()
+    val id = Axioms.I(1, 0)(u(0))
+    val expanded = Axioms.P(6, 0, 0)(u(0))
+    val short    = Axioms.I(1, 1)(Axioms.P(5, 0, 0))
+    assertEquals(short.type ▸eval, expanded.type ▸eval)
+    assertNotEquals(short.term ▸eval, expanded.term ▸eval)
+    assertEquals(id.term ▸eval, expanded(id).term ▸eval)
+    assertFalse(id hasType id)
+    val family = expanded(Axioms.P(4, 0, 0))
+    val domain = Axioms.P(1, 0, 0)(u(0))(family)
+    assertEquals(id.term ▸eval, Axioms.I(1, 1)(domain)(id).term ▸eval)
+
+  @Test
+  def constantKeepsItsOuterVariable()
+    val projected = Axioms.K(1, 0, 0)(u(0))(u(0))
+    val body = NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, NormalTerm.Head(1))
+    assertEquals(NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, body), projected.term ▸eval)
+    assertEquals(u(7).term ▸eval, projected(u(7))(u(4)).term ▸eval)
+
+The first test constructs $Π(X:U₀).X$, compares its normal form, checks its universe and rejects a family over the wrong domain. The second supplies all six operands of dependent $S$, compares the result’s subject and type with those of $I₀\,U₇$ and rejects a mismatched application.
+
+The conversion test compares two functions of equal type and different normal forms. Applying them exercises β-conversion, including in a dependent domain. The final test reads the partial constant under two lambdas, checks the outer variable’s index and applies the constant to two different universes.
+
+@class JudgementTest
+  @Test
+  def judgementFormation()
+    val u0 = Sort(0)
+    val identity = Axioms.I(1, 0)
+    assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(2, 0))
+    val missing = assertFailsWith<IllegalArgumentException> { Judgement(term: u0, type: identity.term) }
+    assertText(missing.message)~ Type of an expression must be a type
+    val unbound = assertFailsWith<IllegalStateException> { Judgement(u0, Neutral(18446744073709551616)) }
+    assertText(unbound.message)~ Unbound variable
+    assertFailsWith<IllegalArgumentException> { Judgement(u0, Sort(1)) }
+
+    val badBody = Spine(Rule(listOf(Ua), 0, A), listOf(0), listOf(identity.term))
+    assertFailsWith<IllegalStateException> { badBody ▸inferTy }
+
+    val domains  = listOf(A)
+    val operands = listOf<Term>(u0)
+    def function(xs : List<Term>) = Spine(Rule(domains, 1, ITerm), listOf(), xs)
+    def product(xs : List<Term>)  = Spine(Rule(domains, 0, A), listOf(), xs)
+    val view = operands ▸subList(0, operands.size)
+    val head = Neutral(0, view)
+    assertSame(view, head.arguments)
+    assertEquals(listOf(u0, u0), assertIs<Neutral>(head(u0)).arguments)
+    val good    = Judgement(function(view), product(view))
+    val changed = operands ▸set(0, identity.term)
+    assertTrue(function(changed) ▸checkTy(product(changed)))
+    assertFailsWith<IllegalStateException> { Judgement(function(changed), product(changed)) }
+    val expected = identity(u(0))
+    assertEquals(expected.term ▸eval, good.term ▸eval)
+    assertEquals(expected.type ▸eval, good.type ▸eval)
+
+  @Test
+  def naturalRanksAndArity()
+    val high : Nat = 18446744073709551616
+    val next : Nat = 18446744073709551617
+    assertFailsWith<IllegalArgumentException> { Nat(-1) }
+    assertEquals(next, high + 1)
+    assertEquals(NormalTerm.Sort(high), universe(high).term ▸eval)
+    val product = Axioms.I(2, next)
+    assertTrue(product hasType universe(next + 1))
+    assertFailsWith<IllegalArgumentException> { Axioms.I(2, -1) }
+    assertFailsWith<IllegalArgumentException> { Axioms.P(1, 0) }
+    assertFailsWith<IllegalArgumentException> { Axioms.I(1, 0, 0) }
+
+  @Test
+  def allRankZeroApplications()
+    val zero : Nat = 0
+    val leaves     = listOf(u(0)) + catalogue ▸map fun(row)
+      row ▸instantiate((1..row.fields.asInt) ▸map { zero })
+    assertEquals(67, leaves.size)
+    for (f in leaves) for (x in leaves)
+      val type    = f.type
+      val product = type ▸eval as? NormalTerm.Bind
+      if (product?.kind == Binder.Pi ∧ product.domain == x.type ▸eval)
+        val result = f(x)
+        assertEquals(f.term(x.term) ▸eval, result.term ▸eval)
+        assertEquals(assertIs<Spine>(type) ▸advance(x.term) ▸eval, result.type ▸eval)
+      else
+        assertFailsWith<IllegalArgumentException> { f(x) }
+
+The formation test checks the two parts of a judgement independently. It rejects a product with a lambda as its codomain. It then replaces a valid domain with a lambda. Checking the subject against this malformed type alone succeeds, which explains why the constructor also checks the proposed type. The test supplies an immutable slice to a neutral head and a spine. Applying the head appends one operand. The judgement built from the original slice still evaluates to the identity after an operand is replaced.
+
+The arithmetic test checks the successor of $2^{64}$, instantiates the identity family at rank $2^{64}+1$ and rejects negative ranks and incorrect arities. The application test enumerates all 4,489 ordered pairs of rank-zero leaves. Each product domain predicts acceptance, and every accepted application must give the expected subject and result type.
+
+@class CatalogueTest
+  def Binder.rocq() = when (this)
+    Binder.Lambda ↦~ lam
+    Binder.Pi     ↦~ Π
+
+  def NormalTerm.rocq() : String = when (this)
+    is NormalTerm.Sort ↦~ (𝓤 \{rank})
+    is NormalTerm.Head ↦
+      val slot = (0 until index.asInt) ▸fold("fzero") fun(i, _)~ (fsucc \{i})
+      val head =~ (var \{slot})
+      arguments ▸fold(head) fun(f, x)~ (app \{f} \{x ▸rocq})
+    is NormalTerm.Bind ↦~ (\{kind ▸rocq} \{domain ▸rocq} \{body ▸rocq})
+
+  @Test
+  def catalogueAgreesWithRocq()
+    val samples = listOf<List<Nat>>(
+     listOf(0, 0, 0, 0), listOf(3, 3, 3, 3), listOf(4, 1, 2, 0),
+     listOf(0, 4, 1, 2), listOf(1, 0, 4, 2), listOf(2, 1, 0, 4))
+    val goals = buildString
+      appendLine~ From PTSrk Require Import Syntax.
+      appendLine~ From PTSrk.Combinatory Require Import \
+        ProductCatalogue IdentityCatalogue ConstantCatalogue SubstitutionCatalogue.
+      for (family in Axioms.entries) for (shape : Nat in 1..family.count) for (ranks in samples)
+        val row  = family ▸row(shape)
+        val args = ranks ▸subList(0, row.fields.asInt)
+        val instance = row ▸instantiate(args)
+
+        val module =~ \{family.reference}Catalogue
+        val head   =~ \{module}.\{family}\{shape}
+        val params = (if (family == Axioms.S) ranks else args) ▸joinToString(" ")
+        val scheme = buildString
+          if (family == Axioms.S)
+            append~ \{module}.make
+            append(' ')
+          append(head)
+          append(' ')
+          append(params)
+        appendLine~ Goal @\{module}.subject 0 (\{scheme}) = \{instance.term ▸eval ▸rocq} /\
+        appendLine~      @\{module}.declared_type 0 (\{scheme}) = \{instance.type ▸eval ▸rocq}.
+        appendLine~ Proof. split; reflexivity. Qed.
+     ▸toByteArray
+    val sha256 = java.security.MessageDigest ▸getInstance~ SHA-256
+    val digest = sha256 ▸digest(goals) ▸toHexString
+    assertText(digest)~ b018ef96deae683eb8b8d1a4b3c272c08b189db1ad97f96c5215f445714c4d51
+    val output = System ▸getProperty~ ptsrk.pointfree.rocq
+    output ▸?let { java.io.File(it) ▸writeBytes(goals) }
+
+The printer spells the two Rocq binders `lam` and `Π`. For a neutral head, the first fold nests `fsucc` around `fzero`, giving `(fsucc (fsucc fzero))` at index two. The second fold applies the variable to its arguments in order. The test chooses six rank assignments and instantiates each row alongside its reference instance. The scheme builder prefixes substitution heads with `SubstitutionCatalogue.make` and supplies all four reference ranks.
+
+For each instance the test emits two equalities and a reflexivity proof. It checks the digest of the resulting 396 goals and can save them for Rocq to verify. This compares 792 normal forms. Each of the four reference families proves `scheme_typed` for every rank assignment \autocite{catalogue}.
+
+# Extracting and running the checker
+
+From the development directory, `python3 literate.py --extract out` extracts the checker and a Markdown edition. The README gives the extractor revision and the extensions used by this manuscript. `bash build-paper.sh` also generates the LaTeX and PDF. The PDF carries the manuscript, the extracted `Typechecker.kt` and its companion `Helpers.kt`.
+
+The extracted file retains the proposed value types. For the JVM tests, `bash check.sh` translates singleton sums to Kotlin enums, the term sums to sealed interfaces and their records to data classes. It expands the collection import and compiles the same checker bodies. Setting `PTSRK_ROCQ_THEORIES` to the compiled reference theories also checks the generated goals in Rocq. The abstract counts non-empty lines of the extracted `Typechecker.kt` through the end of the catalogue, including the package and production imports. The test import and all test declarations are excluded. The command `python3 literate.py --count` reproduces the count.
+
+%clearpage
+%printbibliography

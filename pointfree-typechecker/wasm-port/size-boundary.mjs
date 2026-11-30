@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const binary = await readFile(new URL("../wasm/hilbert.wasm", import.meta.url));
+const binary = await readFile(process.argv[2]);
 const { instance } = await WebAssembly.instantiate(binary);
 const { memory, prepare, run, size } = instance.exports;
 const base = prepare(0) >>> 0;

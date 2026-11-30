@@ -1,4 +1,4 @@
-//! Closed Hilbert PTS-rk. Encode an application as the bytes of its function,
+//! Closed pointfree PTSrk. Encode an application as the bytes of its function,
 //! then its argument, then 0. A leaf is its one-byte catalogue tag followed
 //! by its rank fields. Tags 1, 2–12, 13–19, 20–37 and 38–67 denote U, P, I,
 //! K and S in label order. Ranks are big-endian bijective base 255 with a zero

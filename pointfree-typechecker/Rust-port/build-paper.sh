@@ -3,17 +3,16 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P)
 case ${1:-rust} in
-    rust) src=$here; paper=Hilbert-PTS-rk; files=(hilbert.rs hilbert.table verify.rs) ;;
-    wat)  src=$here/wasm; paper=Hilbert-PTS-rk-WAT; files=(hilbert.wat verify.mjs) ;;
+    rust) src=$here; paper=Typechecker-for-pointfree-PTSrk-in-Rust; files=(hilbert.rs hilbert.table verify.rs) ;;
+    wat)  src=$here/../wasm-port; paper=Typechecker-for-pointfree-PTSrk-in-WebAssembly; files=(hilbert.wat verify.mjs) ;;
     *) echo 'usage: bash build-paper.sh [rust|wat]' >&2; exit 2 ;;
 esac
 out=$(mktemp -d "${TMPDIR:-/tmp}/hilbert-paper.XXXXXX")
 printf 'Paper build directory %s\n' "$out"
 python3 "$here/tangle.py" --paper "$src/$paper.tex" --check
 python3 "$here/tangle.py" --paper "$src/$paper.tex" --out "$out"
-cp "$src/$paper.tex" "$here/preamble.tex" "$here/references.bib" "$out/"
-if [[ -f "$src/edition.tex" ]]; then cp "$src/edition.tex" "$out/"; fi
-runtime=${HILBERT_MARKDOWN_DIR:-$here/../latex}
+cp "$src/$paper.tex" "$here/preamble.tex" "$here/../references.bib" "$out/"
+runtime=${HILBERT_MARKDOWN_DIR:-$here/../../latex}
 if [[ -f "$runtime/markdown.cls" ]]; then
     cp -R "$runtime/markdown.cls" "$runtime/markdown.sty" "$runtime/markdown" "$out/"
 else
@@ -39,6 +38,7 @@ if grep -En 'Missing character:|Overfull \\[hv]box|Package hyperref Warning:|LaT
 fi
 grep -q '\\entry{' "$paper.bbl"
 mkdir pdf-sources
-texlua "$here/pdf-sources.lua" "$paper.pdf" pdf-sources "${1:-rust}"
+texlua "$here/../extract-pdf.lua" "$paper.pdf" pdf-sources "${1:-rust}"
 for file in "${files[@]}"; do cmp "$file" "pdf-sources/$file"; done
+texlua "$here/../check-references.lua" "$paper.pdf" "$paper.tex" references.bib
 cp "$paper.pdf" "$src/"
