@@ -49,10 +49,10 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach b159c08acbfd1ea80e9f6a0cf70a431b7d74084b
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 083e7a5f4a4d10393da47e4272a19ef322e584b9
 ~~~
 
-From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. Each page identifies the source revision and gives its inclusive line range and page number. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
+From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
 
 ~~~sh
 python3 etc/literate.py --extract etc/out
