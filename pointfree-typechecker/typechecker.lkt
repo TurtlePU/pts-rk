@@ -147,8 +147,8 @@ A normal form is a universe, an annotated binder or a variable applied to zero o
 @data Term
   Neutral(level : Nat, arguments : List<Term> = listOf())
   Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = 0)
-    val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
-    val domain get() ≔ part(rule.domains[at])
+    def kind   = if (at < rule.lambdas) Binder.Lambda else Binder.Pi
+    def domain = part(rule.domains[at])
     def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
     def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
     def pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), 0, tail), ranks, args)
@@ -165,13 +165,13 @@ A normal form is a universe, an annotated binder or a variable applied to zero o
 
 A `Neutral` represents a variable whose value is still unknown. Its level records when it entered the context and its list holds the arguments supplied so far.
 
-A `Spine` stores a catalogue rule, its universe ranks and the operands supplied so far. The cursor `at` selects the next binder. Its `kind` is lambda while `at < rule.lambdas` and product thereafter. Its `domain` is the current descriptor interpreted by `part` using the stored ranks and operands.
+A `Spine` stores a catalogue rule, its universe ranks and the operands supplied so far. The cursor `at` selects the next binder. With no parameter list, `def` computes a property on access. `kind` is lambda while `at < rule.lambdas` and product thereafter. `domain` uses `part` to interpret the current descriptor with the stored ranks and operands.
 
 `advance(x)` appends `x` and moves the cursor one place. At the end of the rule, `reduce()` computes the tail by calling `part`. For the identity rule this returns the last operand. The `pi` helper starts a subsidiary product at cursor zero with the same ranks and operands, so its domains can refer to earlier arguments. Section 4.1 defines `Rule` and `Spine.part`.
 
 `Sort(rank)` represents the universe of the given rank.
 
-@operator def Term.invoke(x : Term) : Term = when (this)
+@def operator Term.invoke(x : Term) : Term = when (this)
   is Neutral ↦ Neutral(level, arguments + x)
   is Spine ↦
     require(kind == Binder.Lambda)~ A product type cannot be applied
@@ -253,9 +253,9 @@ A lambda returns `null` and is checked in the other direction. For a product, in
   init
     require(type ▸inferTy is Sort)~ Type of an expression must be a type
     require(term ▸checkTy(type))~ Subject does not have the declared type
-  infix def hasType(candidate : Judgement) = type ▸eval == candidate.term ▸eval
+  def infix hasType(candidate : Judgement) = type ▸eval == candidate.term ▸eval
 
-  operator def invoke(argument : Judgement) : Judgement
+  def operator invoke(argument : Judgement) : Judgement
     require(type is Spine ∧ type.kind == Binder.Pi)~ Expected a function
     require(type.domain ▸eval == argument.type ▸eval)~ Argument type mismatch
     return Judgement(term(argument.term), type ▸advance(argument.term))
@@ -442,7 +442,7 @@ The next three groups generate seven identity, eighteen constant and thirty subs
 @data Axioms(first : Nat, count : Nat, reference : String)
   P(0, 11, "Product"), I(11, 7, "Identity"), K(18, 18, "Constant"), S(36, 30, "Substitution");
   def row(shape : Nat) = catalogue[first + shape - 1]
-  operator def invoke(shape : Nat, vararg ranks : Int) = row(shape) ▸instantiate(listOf(*ranks))
+  def operator invoke(shape : Nat, vararg ranks : Int) = row(shape) ▸instantiate(listOf(*ranks))
 
 %collapsedOverlay
   The four family boundaries select telescope addresses 32, 35, 37 and 41. The input tag of a row is its zero-based catalogue index plus two. Subtracting two and multiplying by four finds its entry. The first byte supplies the arity, so the loop reads exactly the parameters required by the row.
@@ -603,9 +603,9 @@ The catalogue test interpolates each normal form into a Rocq goal. A binder prin
     val digest = catalogueGoals() ▸encodeUtf8 ▸sha256 ▸hex
     assertText(digest)~ 8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb
 
-  override def NormalTerm.Bind.toString() =~ (\{kind} \{domain} \{body})
+  def override NormalTerm.Bind.toString() =~ (\{kind} \{domain} \{body})
 
-  override def NormalTerm.Head.toString() : String
+  def override NormalTerm.Head.toString() : String
     val slot = (0 until index) ▸fold("fzero") fun(i, _)~ (fsucc \{i})
     val head =~ (var \{slot})
     return arguments ▸fold(head) fun(f, x)~ (app \{f} \{x})
