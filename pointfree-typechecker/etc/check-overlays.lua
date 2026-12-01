@@ -2,7 +2,7 @@
 local manuscript = assert(io.open(arg[2], "r"))
 local expected = 0
 for line in manuscript:lines() do
-    if line == "%collapsedOverlay" or line:match("^%%collapsedOverlay%[[%w_+%-]+%]$") then
+    if line:match("^%%compiled%[[%w_+%-]+%]%s*$") then
         expected = expected + 1
     end
 end

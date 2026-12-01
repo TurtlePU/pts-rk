@@ -160,7 +160,7 @@ WebAssembly Text Format. Switch frames with **Next** and **Previous**.
 @import kotlin.test.*
 @import okio.ByteString.Companion.encodeUtf8
 
-%collapsedOverlay
+%compiled[wat]
   The checker compiles to one WebAssembly module. Its memory holds the input and the terms
   constructed during a call. Of the four mutable globals, `top` marks the next allocation,
   `cursor` and `end` delimit unread input, and `written` reports the result length.
@@ -198,7 +198,7 @@ Python’s `int`.
 
 @data Binder { Lambda `lam`, Pi `Π` }
 
-%collapsedOverlay
+%compiled[wat]
   Lambda and product have runtime tags 3 and 4. In a spine, comparing the cursor with the
   end of the lambda prefix selects the tag. The Kotlin aliases supply names when a term is
   printed.
@@ -216,7 +216,7 @@ giving the same spelling.
   Bind(kind : Binder, domain : NormalTerm, body : NormalTerm)
   Head(index : Nat, arguments : List<NormalTerm> = listOf())
 
-%collapsedOverlay
+%compiled[wat]
   A normal universe carries its rank. The rank-zero universe has a shared record at
   address 16. A bare variable is a pair containing tag 1 and its index. Each argument adds
   a tag-2 node with the head on the left. A tag-3 or tag-4 node holds the domain and body
@@ -239,7 +239,7 @@ structural equality \autocite{purity}.
       Spine(Rule(listOf(*domains), 0, tail), ranks, args)
   Sort(rank : Nat)
 
-%collapsedOverlay
+%compiled[wat]
   The six fields following a spine’s tag hold its cursor, the end of the domain list, the
   boundary between lambdas and products, the tail descriptor, the ranks and the matched
   arguments. If the cursor has reached the end, `$spine` immediately computes the tail.
@@ -280,7 +280,7 @@ earlier arguments. Section 4.1 defines `Rule` and `Spine.part`.
     advance(x)
   is Sort ↦ error~ A universe cannot be applied
 
-%collapsedOverlay
+%compiled[wat]
   A lambda (tag 3) advances. A bare neutral or a neutral application acquires another
   application node. The two cases ruled out by the Kotlin preconditions are unreachable
   after checked application.
@@ -298,7 +298,7 @@ argument.
                                advance(Neutral(depth)) ▸eval(depth + 1))
   is Sort    ↦ NormalTerm.Sort(rank)
 
-%collapsedOverlay
+%compiled[wat]
   Readback begins with the tag. A universe is already in normal form. A bare variable
   introduced at level $l$ becomes index $d-1-l$. On a neutral application the recursive
   calls quote both children. For a binder they quote the domain at the current depth, then
@@ -334,7 +334,7 @@ type from the supplied product.
     Sort(maxOf(a.rank + 1, b.rank))
   is Sort ↦ Sort(0)
 
-%collapsedOverlay
+%compiled[wat]
   The context is a vector in introduction order. A sort returns the shared rank-zero sort.
   A bare neutral looks up its level after a bounds check. Recursion on the left child of
   an application implements the prefix of Kotlin’s fold. The last argument must check
@@ -367,7 +367,7 @@ result $𝒰_{\max(a+1,b)}$ by the rule in Section 1.1. The sort case implements
      advance(x) ▸checkTy(expected ▸advance(x), context + domain)
   return inferTy(context) ▸?eval(depth) = expected ▸eval(depth)
 
-%collapsedOverlay
+%compiled[wat]
   At a lambda, check the tag of the expected product and compare the two domains at the
   current depth. The same fresh neutral advances both bodies. In the remaining cases,
   infer the type and compare its normal form with the expected one.
@@ -400,7 +400,7 @@ its inferred and expected types. Here inference retrieves $𝒰₀$ from the con
     require(type.domain ▸eval = argument.type ▸eval)~ Argument type mismatch
     return Judgement(term(argument.term), type ▸advance(argument.term))
 
-%collapsedOverlay
+%compiled[wat]
   The constructor first infers the type of the proposed classifier and checks that its tag
   denotes a universe. Only then does it check the subject. It discards the temporary
   allocations before returning the pair. Checked application then compares the argument’s
@@ -444,7 +444,7 @@ a closed judgement $t:A$ if and only if the original PTSrk derives that same $t:
   Ua, Ub, Uc, LastUniverse, A, B, Bx, Cxy, ITerm, KTerm, STerm, SType,
   Family, Motive, Branch, Section
 
-%collapsedOverlay
+%compiled[wat]
   A descriptor is a byte. For example, identity’s telescope consists of 0 for `Ua` and 4
   for `A`. The family-specific strings below encode the telescopes in the constructor
   order chosen by the translator. The short final string supplies the domains for
@@ -454,7 +454,7 @@ a closed judgement $t:A$ if and only if the original PTSrk derives that same $t:
 
 @data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
 
-%collapsedOverlay
+%compiled[wat]
   One catalogue row occupies four bytes: the number of ranks, the domain count, the lambda
   count and the tail descriptor. Adding the two counts to the telescope base reconstructs
   the end and split pointers. Kotlin’s `Rule` obtains its domain list from the family’s
@@ -487,7 +487,7 @@ the last binder, `tail` gives the descriptor for the result.
   Branch  ↦ pi(A, Bx, tail: Cxy)
   Section ↦ pi(A, tail: Bx)
 
-%collapsedOverlay
+%compiled[wat]
   The first branches select a rank or operand. `ITerm` returns the last operand and
   `KTerm` the third. The branches for `Bx` and `Cxy` apply the stored family to its
   matched arguments.
@@ -533,7 +533,7 @@ For example, `Ua` denotes $𝒰_a$, so its rank here is zero.
   Section ↦ maxOf(r[0] + 1, r[1])
   else    ↦ error~ No universe rank needed for \{this}
 
-%collapsedOverlay
+%compiled[wat]
   Rank zero is the sort of a universe descriptor. The other cases select a parameter or
   form a product rank. In the branch case, the inner call to `$rho` accounts for the
   product over $y$ before the outer call accounts for the product over $x$.
@@ -572,7 +572,7 @@ where a universe rank is required.
     val type = Rule(domains ▸subList(0, lambdas), 0, typeTail)
     Judgement(Spine(rule, ranks) ▸reduce, Spine(type, typeRanks) ▸reduce)
 
-%collapsedOverlay
+%compiled[wat]
   Instantiation builds both spines. Identity and constant select `A` as their type tail,
   while substitution selects `SType`. For the other rows, the cursor walks from the end
   back to the lambda boundary. Each step computes one more product rank. The last two
@@ -599,7 +599,7 @@ the leading domains as products around that universe.
   def exposures(fields : Nat, length : Nat, tail : Part = LastUniverse)
     for (count : Nat in 0..length) row(fields, length, count, tail)
 
-%collapsedOverlay
+%compiled[wat]
   The Kotlin builder runs before assembly. Each call to `row` produces one static entry,
   and `exposures` enumerates successive lambda counts. The identity entries show the
   pattern: the four single-rank rows come first, followed by three two-rank rows exposing
@@ -635,7 +635,7 @@ the leading domains as products around that universe.
     exposures(3, 6, SType)
     for (length : Nat in 3..6) exposures(4, length)
 
-%collapsedOverlay
+%compiled[wat]
   Kotlin groups the rows by family. In the data segment, each site occupies four bytes in
   that same order. For example the first product row records two rank parameters, three
   domains, two lambdas and tail 8 (`Bx`). The 66 entries therefore occupy 264 bytes.
@@ -661,7 +661,7 @@ judgement \autocite{economy}.
   def operator invoke(shape : Nat, vararg ranks : Int) =
     row(shape) ▸instantiate(listOf(*ranks))
 
-%collapsedOverlay
+%compiled[wat]
   The four family boundaries select telescope addresses 32, 35, 37 and 41. The input tag
   of a row is its zero-based catalogue index plus two. Subtracting two and multiplying by
   four finds its entry. The first byte supplies the arity, so the loop reads exactly the
@@ -673,7 +673,7 @@ judgement \autocite{economy}.
 
 @def u(rank : Nat) = Judgement(Sort(rank), Sort(0))
 
-%collapsedOverlay
+%compiled[wat]
   The universe leaf obtains its rank, constructs the corresponding sort and checks it
   against the shared rank-zero sort. The reader scans to the zero terminator, advances the
   cursor, and retains the preceding digit slice as the rank. Running off the end rejects
@@ -743,7 +743,7 @@ obligation to be proven for every input satisfying the assumptions.
                  projected.term ▸eval)
     assertEquals(u(7).term ▸eval, projected(u(7))(u(4)).term ▸eval)
 
-%collapsedOverlay
+%compiled[wat]
   The assertions run on the host. The module operation exercised by the dependent-product
   example is checked application: compare the product domain, apply the subject and
   advance its type. For the example’s $P_{0,0}\,𝒰_0\,(I_0\,𝒰_0)$ the two resulting normal
@@ -836,7 +836,7 @@ index and applies the constant to two different universes.
       else
         assertFailsWith<IllegalArgumentException> { f(x) }
 
-%collapsedOverlay
+%compiled[wat]
   The host tests judgement formation and enumerates 4,489 ordered pairs of rank-zero
   leaves. The constructor’s two guards below explain the malformed-type test: checking the
   subject alone would miss a classifier whose own type fails to be a universe. The native
@@ -914,7 +914,7 @@ and one argument $a$, the result is `(app (var fzero) a)`.
             appendLine~      @\{module}.declared_type 0 (\{scheme}) = \{axiom.type ▸eval}.
             appendLine~ Proof. split; reflexivity. Qed.
 
-%collapsedOverlay
+%compiled[wat]
   The SHA-256 assertion, Rocq goal printer and proof replay run on the host. Their
   counterpart in the module is the pair of normal forms used for comparison. The writer
   emits a universe with its digits, a variable with its index, or a binary node followed
