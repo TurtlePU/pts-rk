@@ -44,6 +44,15 @@ def extract_wat(manuscript, destination):
     destination.write_bytes(module)
 
 
+def write_listing(directory):
+    from literate_kotlin.source_pdf import write_source_pdf
+
+    directory.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory) as work:
+        pdf = write_source_pdf(PAPER, Path(work))
+        return pdf.replace(directory / "typechecker.listing.pdf")
+
+
 def convert(directory, weave, jvm=False):
     from literate_kotlin.cli import convert as litkt
 
@@ -73,11 +82,10 @@ def convert(directory, weave, jvm=False):
     if weave:
         from literate_kotlin.document import parts
         from literate_kotlin.paper import weave as weave_paper
-        from literate_kotlin.source_pdf import write_source_pdf
 
         weave_paper(parts(manuscript), directory / "typechecker.tex",
                     PAPER.parent, manuscript=PAPER)
-        write_source_pdf(PAPER, directory)
+        write_listing(directory)
     print(f"typechecker.kt matches typechecker.lkt, {count} non-empty production lines")
 
 
@@ -89,6 +97,7 @@ if __name__ == "__main__":
     action.add_argument("--extract", type=Path, metavar="DIR")
     action.add_argument("--jvm", type=Path, metavar="DIR", help="also emit the executable JVM projection in DIR/jvm")
     action.add_argument("--weave", type=Path, metavar="DIR")
+    action.add_argument("--listing", type=Path, metavar="DIR", help="build only the numbered source PDF")
     action.add_argument("--wat", type=Path, metavar="FILE", help="assemble the imported WAT source ranges")
     parser.add_argument("--source", type=Path, metavar="LKT", help="read --wat ranges from this manuscript")
     args = parser.parse_args()
@@ -98,6 +107,8 @@ if __name__ == "__main__":
         load_extractor()
     if args.count:
         print(production_count((HERE / "typechecker.kt").read_text(encoding="utf-8")))
+    elif args.listing:
+        print(write_listing(args.listing))
     elif args.wat:
         extract_wat(args.source or PAPER, args.wat)
     elif args.check:
