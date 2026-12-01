@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 PAPER = HERE.parent / "typechecker.lkt"
+LISTING_DIR = PAPER.parent.parent / "typechecker"
 
 
 def production_count(source):
@@ -47,6 +48,9 @@ def extract_wat(manuscript, destination):
 def write_listing(directory):
     from literate_kotlin.source_pdf import write_source_pdf
 
+    # The former etc destination and the link beside the paper share one published PDF.
+    if directory.resolve() in (HERE, PAPER.parent):
+        directory = LISTING_DIR
     directory.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory) as work:
         pdf = write_source_pdf(PAPER, Path(work))
@@ -97,7 +101,8 @@ if __name__ == "__main__":
     action.add_argument("--extract", type=Path, metavar="DIR")
     action.add_argument("--jvm", type=Path, metavar="DIR", help="also emit the executable JVM projection in DIR/jvm")
     action.add_argument("--weave", type=Path, metavar="DIR")
-    action.add_argument("--listing", type=Path, metavar="DIR", help="build only the numbered source PDF")
+    action.add_argument("--listing", type=Path, nargs="?", const=LISTING_DIR, metavar="DIR",
+                        help="build the numbered source PDF (default: the repository's typechecker directory)")
     action.add_argument("--wat", type=Path, metavar="FILE", help="assemble the imported WAT source ranges")
     parser.add_argument("--source", type=Path, metavar="LKT", help="read --wat ranges from this manuscript")
     args = parser.parse_args()
