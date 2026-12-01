@@ -4,7 +4,7 @@ Alexander Kuklev, Pavel Sokolov and GPT6.2 Astra
 
 The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its executable examples. [Paper](typechecker.pdf) · [Numbered source PDF](etc/typechecker-source.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
 
-The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Click the magnifier near a listing to open its aligned WebAssembly translation. Click it again or select **Close** to return to the text. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
+The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. Click the magnifier near a listing to open its aligned WebAssembly translation. Click it again or select **Close** to return to the text. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
 
 ## Construct a checked term
 
@@ -49,10 +49,10 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 117797aedab2021423e4f713ba8c7e76c6260079
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 4ed08589973a31c8eb8755f0df45d3593e087c88
 ~~~
 
-From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
+From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
 
 ~~~sh
 python3 etc/literate.py --extract etc/out

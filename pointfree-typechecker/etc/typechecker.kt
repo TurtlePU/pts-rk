@@ -21,7 +21,8 @@ data Term {
     val domain get() = part(rule.domains[at])
     fun advance(x : Term) = Spine(rule, ranks, args + x, at + 1).reduce()
     fun reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
-    fun pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), Nat.ZERO, tail), ranks, args)
+    fun pi(vararg domains : Part, tail : Part) =
+      Spine(Rule(listOf(*domains), Nat.ZERO, tail), ranks, args)
   }
   Sort(rank : Nat)
 }
@@ -37,7 +38,8 @@ operator fun Term.invoke(x : Term) : Term = when (this) {
 
 fun Term.eval(depth : Nat = Nat.ZERO) : NormalTerm = when (this) {
   is Neutral -> NormalTerm.Head(depth - (level + 1), arguments.map { it.eval(depth) })
-  is Spine   -> NormalTerm.Bind(kind, domain.eval(depth), advance(Neutral(depth)).eval(depth + 1))
+  is Spine   -> NormalTerm.Bind(kind, domain.eval(depth),
+                               advance(Neutral(depth)).eval(depth + 1))
   is Sort    -> NormalTerm.Sort(rank)
 }
 
@@ -45,7 +47,8 @@ fun Term.inferTy(context : List<Term> = listOf()) : Term? = when (this) {
   is Neutral -> {
     val head = context.getOrNull(level) ?: error("Unbound variable")
     arguments.fold(head) { f, x ->
-      require(f is Spine && f.kind == Binder.Pi && x.checkTy(f.domain, context)) { "Ill-typed application" }
+      require(f is Spine && f.kind == Binder.Pi &&
+              x.checkTy(f.domain, context)) { "Ill-typed application" }
       f.advance(x)
     }
   }
@@ -83,7 +86,8 @@ data Judgement(term : Term, type : Term) {
 }
 
 data Part {
-  Ua, Ub, Uc, LastUniverse, A, B, Bx, Cxy, ITerm, KTerm, STerm, SType, Family, Motive, Branch, Section
+  Ua, Ub, Uc, LastUniverse, A, B, Bx, Cxy, ITerm, KTerm, STerm, SType,
+  Family, Motive, Branch, Section
 }
 
 data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
@@ -129,9 +133,10 @@ data Row(fields : Nat, rule : Rule) {
       ITerm, KTerm -> A to ranks
       STerm -> SType to ranks
       else  -> {
-        val rank = domains.subList(lambdas, domains.size).foldRight(tail.rank(ranks)) { d, b ->
-          maxOf(d.rank(ranks) + 1, b)
-        }
+        val rank =
+          domains.subList(lambdas, domains.size).foldRight(tail.rank(ranks)) { d, b ->
+            maxOf(d.rank(ranks) + 1, b)
+          }
         LastUniverse to (ranks + rank)
       }
     }
@@ -150,7 +155,8 @@ class Rows(val rows : MutableList<Row>, val domains : List<Part>) {
 }
 
 val catalogue = listOf<Row>().mutate { rows ->
-  fun group(vararg domains : Part, body : Rows.()-> Unit) = body(Rows(rows, listOf(*domains)))
+  fun group(vararg domains : Part, body : Rows.()-> Unit) =
+    body(Rows(rows, listOf(*domains)))
   group(Ua, Family, A) {
     row(Nat(2), Nat(3), Nat(2), Bx)
     row(Nat(3), Nat(2), Nat.ZERO)
@@ -182,9 +188,11 @@ val catalogue = listOf<Row>().mutate { rows ->
 }
 
 data Axioms(first : Nat, count : Nat, reference : String) {
-  P(Nat.ZERO, Nat(11), "Product"), I(Nat(11), Nat(7), "Identity"), K(Nat(18), Nat(18), "Constant"), S(Nat(36), Nat(30), "Substitution");
+  P(Nat.ZERO, Nat(11), "Product"), I(Nat(11), Nat(7), "Identity"),
+  K(Nat(18), Nat(18), "Constant"), S(Nat(36), Nat(30), "Substitution");
   fun row(shape : Nat) = catalogue[first + shape - 1]
-  operator fun invoke(shape : Nat, vararg ranks : java.math.BigInteger) = row(shape).instantiate(listOf(*ranks))
+  operator fun invoke(shape : Nat, vararg ranks : java.math.BigInteger) =
+    row(shape).instantiate(listOf(*ranks))
 }
 
 fun u(rank : Nat) = Judgement(Sort(rank), Sort(Nat.ZERO))
@@ -194,7 +202,8 @@ internal class TypecheckerTest {
     val product  = Axioms.P(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))
     val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
     val result   = product(identity(u(Nat.ZERO)))
-    assertEquals(NormalTerm.Bind(Binder.Pi, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat.ZERO)), result.term.eval())
+    assertEquals(NormalTerm.Bind(Binder.Pi, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat.ZERO)),
+                 result.term.eval())
     assertTrue(result hasType u(Nat(1)))
     assertFailsWith<IllegalArgumentException> { product(identity(u(Nat(7)))) }
     val failure = assertFailsWith<IllegalArgumentException> { result.term(u(Nat.ZERO).term) }
@@ -229,7 +238,8 @@ internal class TypecheckerTest {
   @kotlin.test.Test fun constantKeepsItsOuterVariable() {
     val projected = Axioms.K(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))(u(Nat.ZERO))
     val body = NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat(1)))
-    assertEquals(NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), body), projected.term.eval())
+    assertEquals(NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), body),
+                 projected.term.eval())
     assertEquals(u(Nat(7)).term.eval(), projected(u(Nat(7)))(u(Nat(4))).term.eval())
   }
 }
@@ -239,9 +249,13 @@ internal class JudgementTest {
     val u0 = Sort(Nat.ZERO)
     val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
     assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(Nat(2), java.math.BigInteger.ZERO))
-    val missing = assertFailsWith<IllegalArgumentException> { Judgement(term = u0, type = identity.term) }
+    val missing = assertFailsWith<IllegalArgumentException> {
+      Judgement(term = u0, type = identity.term)
+    }
     assertText(missing.message, "Type of an expression must be a type")
-    val unbound = assertFailsWith<IllegalStateException> { Judgement(u0, Neutral(Nat(java.math.BigInteger("18446744073709551616", 10)))) }
+    val unbound = assertFailsWith<IllegalStateException> {
+      Judgement(u0, Neutral(Nat(java.math.BigInteger("18446744073709551616", 10))))
+    }
     assertText(unbound.message, "Unbound variable")
     assertFailsWith<IllegalArgumentException> { Judgement(u0, Sort(Nat(1))) }
     val badBody = Spine(Rule(listOf(Ua), Nat.ZERO, A), listOf(Nat.ZERO), listOf(identity.term))
@@ -257,7 +271,9 @@ internal class JudgementTest {
     val good    = Judgement(function(view), product(view))
     val changed = operands.set(0, identity.term)
     assertTrue(function(changed).checkTy(product(changed)))
-    assertFailsWith<IllegalStateException> { Judgement(function(changed), product(changed)) }
+    assertFailsWith<IllegalStateException> {
+      Judgement(function(changed), product(changed))
+    }
     val expected = identity(u(Nat.ZERO))
     assertEquals(expected.term.eval(), good.term.eval())
     assertEquals(expected.type.eval(), good.type.eval())
@@ -323,25 +339,29 @@ internal class CatalogueTest {
       appendLine("From PTSrk Require Import Syntax.")
       appendLine("From PTSrk.Combinatory Require Import ProductCatalogue IdentityCatalogue ConstantCatalogue SubstitutionCatalogue.")
       appendLine("Local Notation \"'𝒰' r\" := (Syntax.𝓤 r) (at level 1).")
-      for (family in Axioms.entries) for (shape : Nat in Nat(1)..family.count) for (ranks in samples) {
-        val row  = family.row(shape)
-        val args = ranks.subList(0, row.fields)
-        val instance = row.instantiate(args)
-        val module = "${family.reference}Catalogue"
-        val head   = "${module}.${family}${shape}"
-        val params = (if (family == Axioms.S) ranks else args).joinToString(" ")
-        val scheme = buildString {
-          if (family == Axioms.S) {
-            append("${module}.make")
-            append(" ")
+      for (family in Axioms.entries) {
+        for (shape : Nat in Nat(1)..family.count) {
+          for (ranks in samples) {
+            val row   = family.row(shape)
+            val args  = ranks.subList(0, row.fields)
+            val axiom = row.instantiate(args)
+            val module = "${family.reference}Catalogue"
+            val head   = "${module}.${family}${shape}"
+            val params = (if (family == Axioms.S) ranks else args).joinToString(" ")
+            val scheme = buildString {
+              if (family == Axioms.S) {
+                append("${module}.make")
+                append(" ")
+              }
+              append(head)
+              append(" ")
+              append(params)
+            }
+            appendLine("Goal @${module}.subject 0 (${scheme}) = ${axiom.term.eval()} /\\")
+            appendLine("     @${module}.declared_type 0 (${scheme}) = ${axiom.type.eval()}.")
+            appendLine("Proof. split; reflexivity. Qed.")
           }
-          append(head)
-          append(" ")
-          append(params)
         }
-        appendLine("Goal @${module}.subject 0 (${scheme}) = ${instance.term.eval()} /\\")
-        appendLine("     @${module}.declared_type 0 (${scheme}) = ${instance.type.eval()}.")
-        appendLine("Proof. split; reflexivity. Qed.")
       }
     }
   }

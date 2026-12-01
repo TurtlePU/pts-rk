@@ -47,13 +47,18 @@ def extract_wat(manuscript, destination):
 def convert(directory, weave, jvm=False):
     from literate_kotlin.cli import convert as litkt
 
+    manuscript = PAPER.read_text(encoding="utf-8")
+    for number, line in enumerate(manuscript.splitlines(), 1):
+        width = len(line.expandtabs())
+        if width > 90:
+            sys.exit(f"{PAPER.name}:{number}: {width} columns (maximum 90)")
     litkt(PAPER, directory, extract_only=True)
     source = (directory / "typechecker.kt").read_bytes()
     if source != (HERE / "typechecker.kt").read_bytes():
         sys.exit("typechecker.kt differs from the official extraction of typechecker.lkt")
     count = production_count(source.decode())
-    abstract = PAPER.read_text(encoding="utf-8").split(":::Abstract\n", 1)[1].split("\n:::", 1)[0]
-    if f"in {count} non-empty lines of Kotlin" not in abstract:
+    abstract = manuscript.split(":::Abstract\n", 1)[1].split("\n:::", 1)[0]
+    if f"in {count} non-empty lines of Kotlin" not in " ".join(abstract.split()):
         sys.exit(f"The abstract must report {count} non-empty production lines")
     if directory.resolve() != HERE:
         shutil.copyfile(HERE / "helpers.kt", directory / "helpers.kt")
@@ -70,7 +75,7 @@ def convert(directory, weave, jvm=False):
         from literate_kotlin.paper import weave as weave_paper
         from literate_kotlin.source_pdf import write_source_pdf
 
-        weave_paper(parts(PAPER.read_text(encoding="utf-8")), directory / "typechecker.tex",
+        weave_paper(parts(manuscript), directory / "typechecker.tex",
                     PAPER.parent, manuscript=PAPER)
         write_source_pdf(PAPER, directory)
     print(f"typechecker.kt matches typechecker.lkt, {count} non-empty production lines")
