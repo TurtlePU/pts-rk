@@ -74,7 +74,7 @@ data Judgement(term : Term, type : Term) {
     require(type.inferTy() is Sort) { "Type of an expression must be a type" }
     require(term.checkTy(type)) { "Subject does not have the declared type" }
   }
-  infix fun hasType(candidate : Judgement) = type.eval() == candidate.term.eval()
+  infix fun hasType(candidate : Judgement) = (type.eval() == candidate.term.eval())
   operator fun invoke(argument : Judgement) : Judgement {
     require(type is Spine && type.kind == Binder.Pi) { "Expected a function" }
     require(type.domain.eval() == argument.type.eval()) { "Argument type mismatch" }
@@ -150,7 +150,7 @@ class Rows(val rows : MutableList<Row>, val domains : List<Part>) {
 }
 
 val catalogue = listOf<Row>().mutate { rows ->
-  fun group(vararg domains : Part, body : Rows.() -> Unit) = body(Rows(rows, listOf(*domains)))
+  fun group(vararg domains : Part, body : Rows.()-> Unit) = body(Rows(rows, listOf(*domains)))
   group(Ua, Family, A) {
     row(Nat(2), Nat(3), Nat(2), Bx)
     row(Nat(3), Nat(2), Nat.ZERO)

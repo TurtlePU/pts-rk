@@ -168,7 +168,7 @@ A `Spine` stores a catalogue rule, its universe ranks and the operands supplied 
 
 `advance(x)` appends `x` and moves the cursor one place. At the end of the rule (`at = rule.domains.size`), `reduce()` computes the tail by calling `part`.[^equality] For the identity rule this returns the last operand. The `pi` helper starts a subsidiary product at cursor zero with the same ranks and operands, so its domains can refer to earlier arguments. Section 4.1 defines `Rule` and `Spine.part`.
 
-[^equality]: `set n = 5` updates an existing mutable variable. The declarations `var n = 1`, `val m = 2`, and `def f() = 3` introduce fresh names. These keywords make `n = m` an unambiguous equality test, so a separate `==` operator is unnecessary.
+[^equality]: `set n = 5` updates an existing mutable variable. The declarations `var n = 1`, `val m = 2`, and `def f() = 3` introduce fresh names. These keywords distinguish equality, written `n = m`, from assignment, so a separate `==` is unnecessary. Parenthesize an equality used as the right-hand side, as in `val isEqual = (a = b)`.
 
 `Sort(rank)` represents the universe of the given rank.
 
@@ -254,7 +254,7 @@ A lambda returns `null` and is checked in the other direction. For a product, in
   init
     require(type ▸inferTy is Sort)~ Type of an expression must be a type
     require(term ▸checkTy(type))~ Subject does not have the declared type
-  def infix hasType(candidate : Judgement) = type ▸eval = candidate.term ▸eval
+  def infix hasType(candidate : Judgement) = (type ▸eval = candidate.term ▸eval)
 
   def operator invoke(argument : Judgement) : Judgement
     require(type is Spine ∧ type.kind = Binder.Pi)~ Expected a function
@@ -405,7 +405,7 @@ For a type-valued tail, `foldRight` starts with the tail’s universe rank. Each
   %source[wat]{typechecker.wat:61-62}
 
 @val catalogue = listOf<Row>() ▸mutate fun(rows)
-  def group(vararg domains : Part, body : Rows.() → Unit) = body(Rows(rows, listOf(*domains)))
+  def group(vararg domains : Part, body : Rows.()→ Unit) = body(Rows(rows, listOf(*domains)))
   group(Ua, Family, A)
     row(2, 3, 2, Bx)
     row(3, 2, 0)

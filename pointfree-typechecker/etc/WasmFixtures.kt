@@ -76,7 +76,7 @@ fun compareBytes(a: ByteArray, b: ByteArray) =
     if (a.size == b.size) Arrays.compareUnsigned(a, b) else a.size.compareTo(b.size)
 fun successor(a: Nat) = a + 1
 fun productRank(a: Nat, b: Nat) = maxOf(successor(a), b)
-fun equalAt(a: Term, b: Term, depth: Nat) = a.eval(depth) == b.eval(depth)
+fun equalAt(a: Term, b: Term, depth: Nat) = (a.eval(depth) == b.eval(depth))
 
 fun checkIdentityEncoding() {
     val zero = Nat.ZERO

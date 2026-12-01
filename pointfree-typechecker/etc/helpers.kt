@@ -43,7 +43,7 @@ fun InputStream.rank(): Nat {
     }
 }
 
-fun axiom(tag: Int, rank: () -> Nat): Judgement {
+fun axiom(tag: Int, rank: ()-> Nat): Judgement {
     val row = catalogue.getOrNull(tag - 2) ?: errorInCertificate("Unknown axiom tag $tag")
     return row.instantiate((1..row.fields).map { rank() })
 }
