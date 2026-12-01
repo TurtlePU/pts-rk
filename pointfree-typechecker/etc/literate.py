@@ -68,9 +68,11 @@ def convert(directory, weave, jvm=False):
     if weave:
         from literate_kotlin.document import parts
         from literate_kotlin.paper import weave as weave_paper
+        from literate_kotlin.source_pdf import write_source_pdf
 
         weave_paper(parts(PAPER.read_text(encoding="utf-8")), directory / "typechecker.tex",
                     PAPER.parent, manuscript=PAPER)
+        write_source_pdf(PAPER, directory)
     print(f"typechecker.kt matches typechecker.lkt, {count} non-empty production lines")
 
 
