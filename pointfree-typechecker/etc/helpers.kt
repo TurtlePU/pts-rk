@@ -1,4 +1,4 @@
-package ptsrk.pointfree
+package ptsrl.pointfree.typechecker
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -70,13 +70,12 @@ fun assertText(actual: String?, expected: String) = assertEquals(expected, actua
 // The Rocq replay driver redirects this output to its build directory.
 fun main() = print(CatalogueTest().catalogueGoals())
 
-class HelpersTest {
+internal class HelpersTest {
     fun bytes(hex: String) = HexFormat.of().parseHex(hex.replace(" ", ""))
     fun wire(vararg octets: Int) = ByteArray(octets.size) { octets[it].toByte() }
     fun read(hex: String) = verify(bytes(hex).inputStream())
 
-    @Test
-    fun readsDependentProduct() {
+    @Test fun readsDependentProduct() {
         val input  = bytes("02 00 00 01 00 00 0d 00 01 00 00 00")
         val result = input.inputStream().use(::verify)
         input.fill(0)
@@ -85,8 +84,7 @@ class HelpersTest {
         assertEquals(NormalTerm.Sort(Nat(1)), result.type.eval())
     }
 
-    @Test
-    fun rejectsMalformedCertificates() {
+    @Test fun rejectsMalformedCertificates() {
         for (hex in listOf("", "00", "01", "02 00", "01 00 00", "01 00 01 00", "01 00 01 00 00",
                            "01 01 ff", "02 01 00 ff", "01 00 01", "01 00 44")) {
             assertFailsWith<IllegalArgumentException>(hex) { read(hex) }
@@ -94,8 +92,7 @@ class HelpersTest {
         for (tag in 68..255) assertFailsWith<IllegalArgumentException> { verify(wire(tag).inputStream()) }
     }
 
-    @Test
-    fun decodesBijectiveRanks() {
+    @Test fun decodesBijectiveRanks() {
         for ((digits, n) in listOf("" to 0, "ff" to 255, "01 01" to 256, "01 02" to 257, "02 01" to 511)) {
             assertEquals(NormalTerm.Sort(Nat(n)), read("01 $digits 00").term.eval())
         }
@@ -107,8 +104,7 @@ class HelpersTest {
         assertTrue(read("0e ${ff}00") hasType successor)
     }
 
-    @Test
-    fun readsDeeplyNestedApplications() {
+    @Test fun readsDeeplyNestedApplications() {
         val input = ByteArrayOutputStream().apply {
             repeat(4096) { write(wire(13, 0, 1, 0, 0)) }
             write(wire(1, 1, 1, 0))
@@ -117,8 +113,7 @@ class HelpersTest {
         assertEquals(u(Nat(256)).term.eval(), verify(input.toByteArray().inputStream()).term.eval())
     }
 
-    @Test
-    fun stopsAtTheFirstInvalidInstruction() {
+    @Test fun stopsAtTheFirstInvalidInstruction() {
         val firstApply = object : InputStream() {
             var reads = 0
             override fun read(): Int {
@@ -131,8 +126,7 @@ class HelpersTest {
         assertEquals(1, firstApply.reads)
     }
 
-    @Test
-    fun distinctCertificatesCanHaveTheSameJudgement() {
+    @Test fun distinctCertificatesCanHaveTheSameJudgement() {
         val direct  = read("01 07 00")
         val applied = read("0d 00 01 00 00 01 07 00 00")
         assertEquals(direct.term.eval(), applied.term.eval())
@@ -147,8 +141,7 @@ class HelpersTest {
         else -> 3
     }
 
-    @Test
-    fun applicationsAgreeWithTheChecker() {
+    @Test fun applicationsAgreeWithTheChecker() {
         val atoms = (1..67).map { tag ->
             if (tag == 1) u(Nat.ZERO) else catalogue[tag - 2].instantiate((1..arity(tag)).map { Nat.ZERO })
         }
@@ -167,8 +160,7 @@ class HelpersTest {
         }
     }
 
-    @Test
-    fun readsLargeCertificate() {
+    @Test fun readsLargeCertificate() {
         val rank = Nat(2_147_483_647)
         val leaf = bytes("01 81 82 81 7f 00")
         val k = wire(20, 0, 0, 1, 0, 0, 1, 0, 0)

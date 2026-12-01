@@ -1,4 +1,4 @@
-package ptsrk.pointfree
+package ptsrl.pointfree.typechecker
 
 import java.io.ByteArrayOutputStream
 import java.math.BigInteger

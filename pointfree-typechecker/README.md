@@ -9,7 +9,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Cli
 ## Construct a checked term
 
 ~~~literate-kotlin
-@import ptsrk.pointfree.*
+@import ptsrl.pointfree.typechecker.*
 @import collections.immutable.Default.*
 
 @def main()
@@ -24,7 +24,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Cli
 
 The first product and identity schemes give Π(X : 𝒰₀). X of type 𝒰₁. Constructing `Judgement(t, a)` checks that `a` belongs to a universe and that `t` has type `a`. For checked judgements, `f(x)` checks application, `j.term.eval()` gives the annotated β-normal form of the subject, and `j.type.eval()` gives that of its type.
 
-The checker and its helpers share `ptsrk.pointfree`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
+The checker and its helpers share `ptsrl.pointfree.typechecker`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
 
 Literate Kotlin uses mathematical integers and naturals. The JVM helpers represent a natural by a nonnegative `BigInteger`. Literate Kotlin writes `0` at natural-number positions and uses `Nat` directly for list indices and slice bounds. The JVM projection emits `Nat.ZERO` for zero and widens a collection size when a natural is required. The memory available on the host for live operands, traversal and normal forms determines the size of terms the mathematical checker can handle.
 
@@ -42,14 +42,14 @@ Each rank field ends with a zero byte. Its preceding bytes are big-endian biject
 
 ## Extract, build and test
 
-The manuscript starts with `@package ptsrk.pointfree` followed by the title, repository URL, structured author records and `lualatex: etc/preamble.tex`. The package and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The package is also the first declaration in the extracted Kotlin. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
+The manuscript starts with `module ptsrl.pointfree.typechecker` followed by the title, repository URL, structured author records and `lualatex: etc/preamble.tex`. The module declaration and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The extracted Kotlin begins with the corresponding package declaration. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
 
 Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or newer and Pygments. The PDF build also uses Pandoc, LuaLaTeX, latexmk and Biber. To reproduce this edition, select the published Literate Kotlin revision with `LITERATE_KOTLIN_DIR`.
 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach dcb1faa5de155dfbe8dfad3f6106e24e9a98a130
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 88e101e05bc36c4d8e8ebdfd835ce76fb60e7e55
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment.
@@ -82,9 +82,9 @@ The manuscript imports exact, inclusive ranges from the aligned WAT module. For 
 
 The language selects the highlighter. The extractor merges overlapping references in source-line order and requires every line of the module to be covered. The Wasm checks cover 5,323 regression inputs, compare 5,277 certificates against Kotlin and check all 281 catalogue bytes. Section 6 states the equivalence to be proved between the module and the Kotlin checker. PDF controls use initially hidden optional-content groups implemented with `ocgx2`. [TeX Stack Exchange folding example](https://tex.stackexchange.com/questions/171898/fold-unfold-sections-to-expand-in-pdf) · [ocgx2 package documentation](https://github.com/agrahn/ocgx2#usage)
 
-To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --extract-only -o etc/out typechecker.lkt`, then copy `etc/out/typechecker.kt` to `etc/typechecker.kt`. The project commands compare this file byte for byte with a fresh official extraction. The abstract counts non-empty lines through the end of the catalogue, including the package, production imports, named axiom families and `u`. The test imports, tests and their Rocq printing code are excluded.
+To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --extract-only -o etc/out typechecker.lkt`, then copy `etc/out/typechecker.kt` to `etc/typechecker.kt`. The project commands compare this file byte for byte with a fresh official extraction. The abstract counts non-empty lines through the end of the catalogue, including the module declaration, production imports, named axiom families and `u`. The test imports, tests and their Rocq printing code are excluded.
 
-The published Kotlin in [etc/typechecker.kt](etc/typechecker.kt) uses the proposed value types. For execution on the JVM, `etc/check.sh` asks the extractor for its `--jvm-records` translation. It represents singleton sums as enums, the term sums as sealed interfaces and their records as data classes. The two receiver-qualified `toString()` overrides in `CatalogueTest` translate to private printers in that test class. Its string interpolations select the appropriate printer for each nested normal form. The shared import `collections.immutable.Default.*` supplies `List`, `listOf` and `map`. Arguments, contexts and rank parameters accept any immutable `List`, including a slice. Appending with `+` shares the existing elements. The script compiles the checker and helpers with the generated `runtime/LiterateImmutable.kt` and `kotlinx-collections-immutable-jvm` 0.4.0. [Value-type proposal](https://akuklev.github.io/kotlin/kotlin_purity.pdf) · [Immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable/blob/v0.4.0/README.md)
+The published Kotlin in [etc/typechecker.kt](etc/typechecker.kt) uses the proposed value types. For execution on the JVM, `etc/check.sh` asks the extractor for its `--jvm-records` translation. It represents singleton sums as enums, the term sums as sealed interfaces and their records as data classes. Each `internal module` of tests becomes an internal Kotlin class. Its `def test` methods carry the Kotlin test annotation for JUnit discovery. The two receiver-qualified `toString()` overrides in `CatalogueTest` translate to private printers in that test class. Its string interpolations select the appropriate printer for each nested normal form. The shared import `collections.immutable.Default.*` supplies `List`, `listOf` and `map`. Arguments, contexts and rank parameters accept any immutable `List`, including a slice. Appending with `+` shares the existing elements. The script compiles the checker and helpers with the generated `runtime/LiterateImmutable.kt` and `kotlinx-collections-immutable-jvm` 0.4.0. [Value-type proposal](https://akuklev.github.io/kotlin/kotlin_purity.pdf) · [Immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable/blob/v0.4.0/README.md)
 
 The full run covers all 4,489 ordered rank-zero applications in both the checker and reader suites, plus a 35,651,573-byte certificate streamed directly from a generator with a 24 MiB heap. The kernel-only command runs the checker suite. The scripts use the compiler’s `kotlin-test` and JUnit adapter, JUnit 4.13.2, Hamcrest Core 1.3 and Okio 3.16.0 for the catalogue’s UTF-8 SHA-256 digest. Set `KOTLINC`, `JAVA_HOME` and `MAVEN_REPO_LOCAL` to override the defaults. [Kotlin test library](https://kotlinlang.org/api/core/kotlin-test/) · [Okio ByteString](https://github.com/square/okio/blob/parent-3.16.0/okio/src/commonMain/kotlin/okio/ByteString.kt)
 

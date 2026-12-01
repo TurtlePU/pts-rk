@@ -1,4 +1,4 @@
-@package ptsrk.pointfree
+module ptsrl.pointfree.typechecker
 title: Typechecker for pointfree PTSrk
 source: https://github.com/TurtlePU/pts-rk
 author:
@@ -95,13 +95,13 @@ Click the magnifier icon near a listing to see its AI-optimized aligned translat
 ## Opening
 
 @import collections.immutable.Default.*
-@import ptsrk.pointfree.Part.*
-@import ptsrk.pointfree.Term.*
+@import ptsrl.pointfree.typechecker.Part.*
+@import ptsrl.pointfree.typechecker.Term.*
 @import kotlin.test.*
 @import okio.ByteString.Companion.encodeUtf8
 
 %collapsedOverlay
-  The Kotlin package becomes one WebAssembly module. Its memory holds the input and the terms constructed during a call. Of the four mutable globals, `top` marks the next allocation, `cursor` and `end` delimit unread input, and `written` reports the result length.
+  The checker compiles to one WebAssembly module. Its memory holds the input and the terms constructed during a call. Of the four mutable globals, `top` marks the next allocation, `cursor` and `end` delimit unread input, and `written` reports the result length.
 
   %source[wat]{typechecker.wat:1-7}
 
@@ -464,11 +464,10 @@ The next three groups generate seven identity, eighteen constant and thirty subs
 
 # Unit tests and comparison with Rocq
 
-JUnit discovers the annotated test methods through the Kotlin test library \autocite{kotlin-test}.
+Each `internal module` groups related tests. The extractor gives each `def test` method the Kotlin test annotation so JUnit can discover it \autocite{kotlin-test}.
 
-@class TypecheckerTest
-  @Test
-  def dependentProduct()
+@internal module TypecheckerTest
+  def test dependentProduct()
     val product  = Axioms.P(1, 0, 0)(u(0))
     val identity = Axioms.I(1, 0)
     val result   = product(identity(u(0)))
@@ -478,8 +477,7 @@ JUnit discovers the annotated test methods through the Kotlin test library \auto
     val failure = assertFailsWith<IllegalArgumentException> { result.term(u(0).term) }
     assertText(failure.message)~ A product type cannot be applied
 
-  @Test
-  def dependentSubstitution()
+  def test dependentSubstitution()
     val identity = Axioms.I(1, 0)
     val constant = Axioms.K(1, 1, 0)
     val b = Axioms.P(4, 0, 0)
@@ -493,8 +491,7 @@ JUnit discovers the annotated test methods through the Kotlin test library \auto
     assertTrue(result hasType Axioms.P(5, 7, 7))
     assertFailsWith<IllegalArgumentException> { result(u(0)) }
 
-  @Test
-  def betaConversionWithoutEta()
+  def test betaConversionWithoutEta()
     val id = Axioms.I(1, 0)(u(0))
     val expanded = Axioms.P(6, 0, 0)(u(0))
     val short    = Axioms.I(1, 1)(Axioms.P(5, 0, 0))
@@ -506,8 +503,7 @@ JUnit discovers the annotated test methods through the Kotlin test library \auto
     val domain = Axioms.P(1, 0, 0)(u(0))(family)
     assertEquals(id.term ▸eval, Axioms.I(1, 1)(domain)(id).term ▸eval)
 
-  @Test
-  def constantKeepsItsOuterVariable()
+  def test constantKeepsItsOuterVariable()
     val projected = Axioms.K(1, 0, 0)(u(0))(u(0))
     val body = NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, NormalTerm.Head(1))
     assertEquals(NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, body), projected.term ▸eval)
@@ -526,9 +522,8 @@ The first test constructs $Π(X:𝒰₀).X$, compares its normal form, checks it
 
 The conversion test compares two functions of equal type and different normal forms. Applying them exercises β-conversion, including in a dependent domain. The final test reads the partial constant under two lambdas, checks the outer variable’s index and applies the constant to two different universes.
 
-@class JudgementTest
-  @Test
-  def judgementFormation()
+@internal module JudgementTest
+  def test judgementFormation()
     val u0 = Sort(0)
     val identity = Axioms.I(1, 0)
     assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(2, 0))
@@ -557,8 +552,7 @@ The conversion test compares two functions of equal type and different normal fo
     assertEquals(expected.term ▸eval, good.term ▸eval)
     assertEquals(expected.type ▸eval, good.type ▸eval)
 
-  @Test
-  def naturalRanksAndArity()
+  def test naturalRanksAndArity()
     val high : Nat = 18446744073709551616
     val next : Nat = 18446744073709551617
     assertFailsWith<IllegalArgumentException> { Nat(-1) }
@@ -570,8 +564,7 @@ The conversion test compares two functions of equal type and different normal fo
     assertFailsWith<IllegalArgumentException> { Axioms.P(1, 0) }
     assertFailsWith<IllegalArgumentException> { Axioms.I(1, 0, 0) }
 
-  @Test
-  def allRankZeroApplications()
+  def test allRankZeroApplications()
     val zero : Nat = 0
     val leaves     = listOf(u(0)) + catalogue ▸map fun(row)
       row ▸instantiate((1..row.fields) ▸map { zero })
@@ -597,9 +590,8 @@ The arithmetic test checks the successor of $2^{64}$, instantiates the identity 
 
 The catalogue test interpolates each normal form into a Rocq goal. A binder prints its kind (`lam` or `Π`), its domain and its body. A neutral head wraps `fzero` in `fsucc` once per index step, then folds applications onto the variable from left to right. For index 0 and one argument $a$, the result is `(app (var fzero) a)`.
 
-@class CatalogueTest
-  @Test
-  def catalogueAgreesWithRocq()
+@internal module CatalogueTest
+  def test catalogueAgreesWithRocq()
     val digest = catalogueGoals() ▸encodeUtf8 ▸sha256 ▸hex
     assertText(digest)~ 8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb
 
@@ -660,7 +652,7 @@ bash etc/check.sh
 
 `etc/out/typechecker.kt` contains the checker, its catalogue and the unit tests. The mathematical value types and display aliases appear as written in the paper. For execution, the JVM projection represents sums by enums or sealed interfaces and records by data classes. It makes the two comparison printers local to `CatalogueTest`. Set `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals in Rocq.
 
-The abstract counts non-empty lines through the end of the executable catalogue, including the package, production imports, named families and `u`. The test imports, tests and Rocq printers are outside that count. Run `python3 etc/literate.py --count` to reproduce it.
+The abstract counts non-empty lines through the end of the executable catalogue, including the module declaration, production imports, named families and `u`. The test imports, tests and Rocq printers are outside that count. Run `python3 etc/literate.py --count` to reproduce it.
 
 ## Equivalence of the translation
 

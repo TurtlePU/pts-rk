@@ -1,10 +1,10 @@
-package ptsrk.pointfree
+package ptsrl.pointfree.typechecker
 
 import java.io.ByteArrayOutputStream
 import java.math.BigInteger
 import java.util.Arrays
 import kotlinx.collections.immutable.persistentListOf
-import ptsrk.pointfree.Part.*
+import ptsrl.pointfree.typechecker.Part.*
 
 // Compute the bytes expected by the Wasm tests from the Kotlin kernel.
 fun checkBytes(input: ByteArray): ByteArray? =

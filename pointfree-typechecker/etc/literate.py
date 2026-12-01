@@ -13,7 +13,7 @@ PAPER = HERE.parent / "typechecker.lkt"
 
 
 def production_count(source):
-    code, tests, _ = source.partition("\nclass TypecheckerTest")
+    code, tests, _ = source.partition("\ninternal class TypecheckerTest")
     if not tests:
         raise ValueError("Could not find the first unit test class")
     test_imports = {"import kotlin.test.*", "import okio.ByteString.Companion.encodeUtf8"}

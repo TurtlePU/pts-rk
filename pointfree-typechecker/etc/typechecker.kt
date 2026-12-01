@@ -1,8 +1,8 @@
-package ptsrk.pointfree
+package ptsrl.pointfree.typechecker
 
 import collections.immutable.Default.*
-import ptsrk.pointfree.Part.*
-import ptsrk.pointfree.Term.*
+import ptsrl.pointfree.typechecker.Part.*
+import ptsrl.pointfree.typechecker.Term.*
 import kotlin.test.*
 import okio.ByteString.Companion.encodeUtf8
 
@@ -189,9 +189,8 @@ data Axioms(first : Nat, count : Nat, reference : String) {
 
 fun u(rank : Nat) = Judgement(Sort(rank), Sort(Nat.ZERO))
 
-class TypecheckerTest {
-  @Test
-  fun dependentProduct() {
+internal class TypecheckerTest {
+  @kotlin.test.Test fun dependentProduct() {
     val product  = Axioms.P(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))
     val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
     val result   = product(identity(u(Nat.ZERO)))
@@ -201,8 +200,7 @@ class TypecheckerTest {
     val failure = assertFailsWith<IllegalArgumentException> { result.term(u(Nat.ZERO).term) }
     assertText(failure.message, "A product type cannot be applied")
   }
-  @Test
-  fun dependentSubstitution() {
+  @kotlin.test.Test fun dependentSubstitution() {
     val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
     val constant = Axioms.K(Nat(1), java.math.BigInteger.ONE, java.math.BigInteger.ZERO)
     val b = Axioms.P(Nat(4), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)
@@ -216,8 +214,7 @@ class TypecheckerTest {
     assertTrue(result hasType Axioms.P(Nat(5), java.math.BigInteger("7"), java.math.BigInteger("7")))
     assertFailsWith<IllegalArgumentException> { result(u(Nat.ZERO)) }
   }
-  @Test
-  fun betaConversionWithoutEta() {
+  @kotlin.test.Test fun betaConversionWithoutEta() {
     val id = Axioms.I(Nat(1), java.math.BigInteger.ZERO)(u(Nat.ZERO))
     val expanded = Axioms.P(Nat(6), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))
     val short    = Axioms.I(Nat(1), java.math.BigInteger.ONE)(Axioms.P(Nat(5), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO))
@@ -229,8 +226,7 @@ class TypecheckerTest {
     val domain = Axioms.P(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))(family)
     assertEquals(id.term.eval(), Axioms.I(Nat(1), java.math.BigInteger.ONE)(domain)(id).term.eval())
   }
-  @Test
-  fun constantKeepsItsOuterVariable() {
+  @kotlin.test.Test fun constantKeepsItsOuterVariable() {
     val projected = Axioms.K(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))(u(Nat.ZERO))
     val body = NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat(1)))
     assertEquals(NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), body), projected.term.eval())
@@ -238,9 +234,8 @@ class TypecheckerTest {
   }
 }
 
-class JudgementTest {
-  @Test
-  fun judgementFormation() {
+internal class JudgementTest {
+  @kotlin.test.Test fun judgementFormation() {
     val u0 = Sort(Nat.ZERO)
     val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
     assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(Nat(2), java.math.BigInteger.ZERO))
@@ -267,8 +262,7 @@ class JudgementTest {
     assertEquals(expected.term.eval(), good.term.eval())
     assertEquals(expected.type.eval(), good.type.eval())
   }
-  @Test
-  fun naturalRanksAndArity() {
+  @kotlin.test.Test fun naturalRanksAndArity() {
     val high : Nat = Nat(java.math.BigInteger("18446744073709551616", 10))
     val next : Nat = Nat(java.math.BigInteger("18446744073709551617", 10))
     assertFailsWith<IllegalArgumentException> { Nat(-1) }
@@ -280,8 +274,7 @@ class JudgementTest {
     assertFailsWith<IllegalArgumentException> { Axioms.P(Nat(1), java.math.BigInteger.ZERO) }
     assertFailsWith<IllegalArgumentException> { Axioms.I(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO) }
   }
-  @Test
-  fun allRankZeroApplications() {
+  @kotlin.test.Test fun allRankZeroApplications() {
     val zero : Nat = Nat.ZERO
     val leaves     = listOf(u(Nat.ZERO)) + catalogue.map { row ->
       row.instantiate((1..row.fields).map { zero })
@@ -302,9 +295,8 @@ class JudgementTest {
   }
 }
 
-class CatalogueTest {
-  @Test
-  fun catalogueAgreesWithRocq() {
+internal class CatalogueTest {
+  @kotlin.test.Test fun catalogueAgreesWithRocq() {
     val digest = catalogueGoals().encodeUtf8().sha256().hex()
     assertText(digest, "8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb")
   }
