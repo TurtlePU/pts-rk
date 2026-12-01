@@ -25,7 +25,7 @@ A pointfree proof certificate for PTSrk consists of universes, catalogue axioms 
 
 ## Applying the typed identity
 
-Take the typed identity $I_0$. Its first argument is a type $A:U_0$. Its second is a value $x:A$, which it returns. The Kotlin checker has a catalogue of 66 typing axioms. Each row describes a combinator and its type, parametrized by universe ranks. The twelfth row, `catalogue[11]`, gives the identity. Instantiating that row with rank zero gives $I_0$. We can now ask the checker to compute $I_0\,U_0\,U_7$.
+Take the typed identity $I_0$. Its first argument is a type $A:𝒰_0$. Its second is a value $x:A$, which it returns. The Kotlin checker has a catalogue of 66 typing axioms. Each row describes a combinator and its type, parametrized by universe ranks. The twelfth row, `catalogue[11]`, gives the identity. Instantiating that row with rank zero gives $I_0$. We can now ask the checker to compute $I_0\,𝒰_0\,𝒰_7$.
 
 @package ptsrk.pointfree
 
@@ -38,9 +38,9 @@ Take the typed identity $I_0$. Its first argument is a type $A:U_0$. Its second 
   val zero : Nat = 0
   val seven : Nat = 7
   val identity = catalogue[11] ▸instantiate(listOf(zero))
-  return identity(universe(zero))(universe(seven))
+  return identity(u(zero))(u(seven))
 
-The first application chooses $A=U_0$. The second supplies $U_7$, which has type $U_0$. The result is a `Judgement` whose `term` is $U_7$ and whose `type` is $U_0$. Calling a judgement as a function checks the argument and performs the rewrite.
+The first application chooses $A=𝒰_0$. The second supplies $𝒰_7$, which has type $𝒰_0$. The result is a `Judgement` whose `term` is $𝒰_7$ and whose `type` is $𝒰_0$. Calling a judgement as a function checks the argument and performs the rewrite.
 
 ## Sending that term to WebAssembly
 
@@ -49,12 +49,12 @@ We assume the Kotlin library can serialize a closed term as it is built. Its byt
 | Bytes in order | Instruction | Stack after the instruction |
 | --- | --- | --- |
 | `0d 00` | Instantiate row 11 at rank zero ($11+2=13$, hexadecimal `0d`) | $I_0$ |
-| `01 00` | Introduce $U_0$ | $I_0,\ U_0$ |
-| `00` | Apply the identity to its type argument | $I_0\,U_0$ |
-| `01 07 00` | Introduce $U_7$ | $I_0\,U_0,\ U_7$ |
-| `00` | Apply the resulting function to $U_7$ | $U_7$ |
+| `01 00` | Introduce $𝒰_0$ | $I_0,\ 𝒰_0$ |
+| `00` | Apply the identity to its type argument | $I_0\,𝒰_0$ |
+| `01 07 00` | Introduce $𝒰_7$ | $I_0\,𝒰_0,\ 𝒰_7$ |
+| `00` | Apply the resulting function to $𝒰_7$ | $𝒰_7$ |
 
-The Kotlin reader `verify` runs these instructions and returns the checked judgement. The following function gives it the byte interface we want to implement in Wasm. On success `encode` writes the annotated β-normal forms of the subject and its inferred type, in that order. For the example the five output bytes are `00 07 00` for $U_7$ and `00 00` for $U_0$.
+The Kotlin reader `verify` runs these instructions and returns the checked judgement. The following function gives it the byte interface we want to implement in Wasm. On success `encode` writes the annotated β-normal forms of the subject and its inferred type, in that order. For the example the five output bytes are `00 07 00` for $𝒰_7$ and `00 00` for $𝒰_0$.
 
 @def checkBytes(input : ByteArray) : ByteArray? =
   try { encode(verify(input.inputStream())) }
@@ -109,25 +109,34 @@ The unsigned comparison detects a wrapped addition. Since the arena starts at 51
     local.get $start)
 ~~~~
 
-The live representation separates the level of a neutral variable from the index in its normal form. The normal form also records whether a binder is a λ or a Π.
+The live representation stores the level of a neutral variable. Its normal form records a de Bruijn index and tags each binder as λ or Π.
 
 ~~~~literate-kotlin
-data Binder { Lambda, Pi }
+data Binder { Lambda `lam`, Pi `Π` }
+~~~~
 
+The backticked aliases introduce the Academic Kotlin notation `lam` and `Π` for the binder kinds. An alias may contain parameters. The sort alias below gives both the notation `𝒰 7` and the result of `toString()` on `NormalTerm.Sort(7)`. WAT stores the constructor tag and fields.
+
+~~~~literate-kotlin
 data NormalTerm
-  Sort(rank : Nat) : NormalTerm
-  Head(index : Nat, arguments : List<NormalTerm> = listOf()) : NormalTerm
-  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm) : NormalTerm
+  Sort(rank : Nat) `𝒰 rank`
+  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm)
+  Head(index : Nat, arguments : List<NormalTerm> = listOf())
 ~~~~
 
 ~~~~literate-kotlin
 data Term
-  Sort(rank : Nat) : Term
-  Neutral(level : Nat, arguments : List<Term> = listOf()) : Term
-  ...
+  Neutral(level : Nat, arguments : List<Term> = listOf())
+  Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = 0)
+    val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
+    val domain get() ≔ part(rule.domains[at])
+    def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
+    def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
+    def pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), 0, tail), ranks, args)
+  Sort(rank : Nat)
 ~~~~
 
-A two-word record holds a pair, and a three-word record holds a tag and two fields. Live tags 0 and 1 denote a sort and a bare neutral. Tag 2 appends one argument to a neutral. Tags 3 and 4 denote a lambda and a product. Normal trees reuse the tags with quoted children. A sort stores a pointer to its rank digits and their length. Address 16 is the zero-filled record for $U_0$. Address 0 holds the empty vector’s zero length and is also the failure sentinel in functions returning pointers.
+A two-word record holds a pair, and a three-word record holds a tag and two fields. Live tags 0 and 1 denote a sort and a bare neutral. Tag 2 appends one argument to a neutral. Tags 3 and 4 denote a lambda and a product. Normal trees reuse the tags with quoted children. A sort stores a pointer to its rank digits and their length. Address 16 is the zero-filled record for $𝒰_0$. Address 0 holds the empty vector’s zero length and is also the failure sentinel in functions returning pointers.
 
 ~~~~wat
   (func $pair (param $a i32) (param $b i32) (result i32)
@@ -149,10 +158,9 @@ A two-word record holds a pair, and a three-word record holds a tag and two fiel
 The operations on immutable lists that matter here are indexing, taking the last element and appending without changing the old list. The same three operations suffice for operands, ranks and contexts.
 
 ~~~~literate-kotlin
-data Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(),
-            at : Nat = 0) : Term
+Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = 0)
   val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
-  val domain get() ≔ part(rule.domains[at.asInt])
+  val domain get() ≔ part(rule.domains[at])
   def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
   def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
 ~~~~
@@ -191,7 +199,7 @@ A telescope is an ordered list of binder domains in which a later domain may use
 
 ~~~~literate-kotlin
 data Part
-  Ua, Ub, Uc, LastUniverse, A, B, ITerm, KTerm, Bx, Cxy, STerm, SType, Family, Motive, Branch, Section
+  Ua, Ub, Uc, LastUniverse, A, B, Bx, Cxy, ITerm, KTerm, STerm, SType, Family, Motive, Branch, Section
 
 data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
 ~~~~
@@ -204,7 +212,7 @@ data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
 @def domainBytes() = (listOf(2, 13, 20, 38).flatMap { telescopeFor(it) } +
                       listOf(A, Bx)).map(::code).toByteArray()
 
-Assign a byte to each `Part` in constructor order. The first row of each family has its complete telescope. Concatenating these four lists with the two entries for subsidiary products gives the bytes at 32 through 48. For instance, `00 0c 04` means “universe $a$, family over $A$, element of $A$”.
+The index of each `Part` in `partCodes` gives its Wasm byte. The first row of each family has its complete telescope. Concatenating these four lists with the two entries for subsidiary products gives the bytes at 32 through 48. For instance, `00 0c 04` means “universe $a$, family over $A$, element of $A$”.
 
 ~~~~wat
   (data (i32.const 32)
@@ -222,7 +230,7 @@ The generator below is the source of the static row segment. Its four families c
 ~~~~literate-kotlin
 class Rows(val rows : MutableList<Row>, val domains : List<Part>)
   def row(fields : Nat, length : Nat, lambdas : Nat, tail : Part = LastUniverse)
-    rows += Row(fields, Rule(domains ▸subList(0, length.asInt), lambdas, tail))
+    rows += Row(fields, Rule(domains ▸subList(0, length), lambdas, tail))
   def exposures(fields : Nat, length : Nat, tail : Part = LastUniverse)
     for (count : Nat in 0..length) row(fields, length, count, tail)
 
@@ -359,7 +367,7 @@ Scan backwards over trailing 255s. When the entire string carries, grow it by on
     (call $sort (local.get $dst) (local.get $n)))
 ~~~~
 
-If the domain of a product inhabits $U_a$ and its body inhabits $U_b$, the product inhabits $U_{\max(a+1,b)}$ \autocite{rank-rules}. Write $\rho(a,b)$ for this expression.
+If the domain of a product inhabits $𝒰_a$ and its body inhabits $𝒰_b$, the product inhabits $𝒰_{\max(a+1,b)}$ \autocite{rank-rules}. Write $\rho(a,b)$ for this expression.
 
 @def productRank(a : Nat, b : Nat) = maxOf(successor(a), b)
 
@@ -380,13 +388,12 @@ Ranks are already wrapped as sort records. The maximum selects one of the two or
 
 The earlier WebAssembly port represents a binder by a program address and an environment. In this fork a binder holds the Kotlin rule, its current position and the operands already matched. This makes a rewrite such as $K\,A\,B\,p\,q \rightsquigarrow p$ an indexed load on both sides.
 
-A spine is the state of a partially applied rule. Kotlin stores an offset `at`. WAT represents it by a cursor $p$, the end of the domain prefix and the boundary between lambdas and products.
+A `Term.Spine` stores the state of a partially applied rule. Kotlin records the next binder’s offset in `at`. WAT represents it by a cursor $p$, the end of the domain prefix and the boundary between lambdas and products.
 
 ~~~~literate-kotlin
-data Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(),
-            at : Nat = 0) : Term
+Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = 0)
   val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
-  val domain get() ≔ part(rule.domains[at.asInt])
+  val domain get() ≔ part(rule.domains[at])
   def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
   def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
 ~~~~
@@ -414,7 +421,7 @@ Obtaining the domain interprets the current domain descriptor with the matched o
 
 ~~~~literate-kotlin
 val kind   get() ≔ if (at < rule.lambdas) Binder.Lambda else Binder.Pi
-val domain get() ≔ part(rule.domains[at.asInt])
+val domain get() ≔ part(rule.domains[at])
 def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
 def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
 ~~~~
@@ -422,8 +429,8 @@ def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
 ~~~~literate-kotlin
 operator def Term.invoke(x : Term) : Term = when (this)
   is Neutral ↦ Neutral(level, arguments + x)
-  is Spine   ↦
-    check(kind == Binder.Lambda)
+  is Spine ↦
+    require(kind == Binder.Lambda)~ A product type cannot be applied
     advance(x)
   is Sort ↦ error~ A universe cannot be applied
 ~~~~
@@ -472,7 +479,7 @@ A subsidiary rule starts at byte 47 and has zero leading lambdas, so its split a
 Read `part` as an interpreter for one byte from the catalogue. The first ten codes project existing values or form applications of them.
 
 ~~~~literate-kotlin
-def part(p : Part) : Term = when (p)
+def Spine.part(p : Part) : Term = when (p)
   Ua ↦ Sort(ranks[0])
   Ub ↦ Sort(ranks[1])
   Uc ↦ Sort(ranks[2])
@@ -537,7 +544,7 @@ For codes 10 and 11, load $x$ once and pass the same pointer to both application
 
 ## Instantiating an axiom and its type
 
-A domain descriptor also determines the universe containing the corresponding type. For example the nested product in `Branch` inhabits $U_{\rho(a,\rho(b,c))}$.
+A domain descriptor also determines the universe containing the corresponding type. For example the nested product in `Branch` inhabits $𝒰_{\rho(a,\rho(b,c))}$.
 
 ~~~~literate-kotlin
 def Part.rank(r : List<Nat>) : Nat = when (this)
@@ -552,7 +559,7 @@ def Part.rank(r : List<Nat>) : Nat = when (this)
   else    ↦ error~ No universe rank needed for \{this}
 ~~~~
 
-The cases below implement these equations on digit strings. Every universe itself has type $U_0$, obtained from address 16. `Family` takes a successor, `Motive` takes the successor of a maximum, and the two nested calls for `Branch` give $\max(a+1,b+1,c)$. A term-valued descriptor in this function would signal a malformed internal row.
+The cases below implement these equations on digit strings. Every universe itself has type $𝒰_0$, obtained from address 16. `Family` takes a successor, `Motive` takes the successor of a maximum, and the two nested calls for `Branch` give $\max(a+1,b+1,c)$. A term-valued descriptor in this function would signal a malformed internal row.
 
 ~~~~wat
   (func $rank (param $p i32) (param $r i32) (result i32)
@@ -582,10 +589,10 @@ data Row(fields : Nat, rule : Rule)
       ITerm, KTerm ↦ A to ranks
       STerm ↦ SType to ranks
       else  ↦
-        val rank = domains ▸subList(lambdas.asInt, domains.size) ▸foldRight(tail ▸rank(ranks)) fun(d, b)
+        val rank = domains ▸subList(lambdas, domains.size) ▸foldRight(tail ▸rank(ranks)) fun(d, b)
           maxOf(d ▸rank(ranks) + 1, b)
         LastUniverse to (ranks + rank)
-    val type = Rule(domains ▸subList(0, lambdas.asInt), 0, typeTail)
+    val type = Rule(domains ▸subList(0, lambdas), 0, typeTail)
     Judgement(Spine(rule, ranks) ▸reduce, Spine(type, typeRanks) ▸reduce)
 ~~~~
 
@@ -625,9 +632,9 @@ Reduction exposes the head of a live term. Readback visits what remains under it
 
 ~~~~literate-kotlin
 def Term.eval(depth : Nat = 0) : NormalTerm = when (this)
-  is Sort    ↦ NormalTerm.Sort(rank)
   is Neutral ↦ NormalTerm.Head(depth - (level + 1), arguments ▸map { it ▸eval(depth) })
   is Spine   ↦ NormalTerm.Bind(kind, domain ▸eval(depth), advance(Neutral(depth)) ▸eval(depth + 1))
+  is Sort    ↦ NormalTerm.Sort(rank)
 ~~~~
 
 A sort already has the right representation. A bare level becomes an index, and recursively quoting both children of an application implements the map over a neutral’s arguments. For a binder, quote its domain at $d$, supply the fresh neutral at level $d$, and quote the resulting body at $d+1$. For $K$ with two parameters already supplied, the two fresh levels are 0 and 1. Its projection returns level 0, printed as index 1 underneath the second lambda.
@@ -707,27 +714,34 @@ Equal addresses share a value. Otherwise save the arena top, quote both terms at
 
 # The two directions of typechecking
 
-## Inferring a sort, a neutral or a product
+## Inferring the type of a term
 
 A context contains domain terms in introduction order, so a level indexes it directly. The type of a neutral application is obtained by starting at the type of the head and consuming its arguments from left to right.
 
 ~~~~literate-kotlin
 def Term.inferTy(context : List<Term> = listOf()) : Term? = when (this)
-  is Sort    ↦ Sort(0)
   is Neutral ↦
     val head = context[level]? ?: error~ Unbound variable
     arguments ▸fold(head) fun(f, x)
       require(f is Spine ∧ f.kind == Binder.Pi ∧ x ▸checkTy(f.domain, context))~ Ill-typed application
       f ▸advance(x)
+  is Spine ↦ if (kind == Binder.Lambda) null else
+    val a = domain ▸inferTy(context) as? Sort ?: error~ Expected a type in a universe
+    val b = advance(Neutral(context.size)) ▸inferTy(context + domain) as? Sort
+     ?: error~ Expected a type in a universe
+    Sort(maxOf(a.rank + 1, b.rank))
+  is Sort ↦ Sort(0)
 ~~~~
 
-The recursive call on the left child executes the prefix of Kotlin’s fold. The current cell supplies the last argument. Require a product type, check this argument against its domain and advance to its dependent result type. An unbound level or a failed check returns the null pointer. The tag word at address zero is zero, so it also fails the product-tag test.
+WAT dispatches on the tags in numerical order. A sort has type $𝒰_0$. For a bare neutral, look up its level in the context. For a neutral application, the recursive call on the left child executes the prefix of Kotlin’s fold. The current cell supplies the last argument. Require a product type, check the argument against its domain and advance to its dependent result type. An unbound level or a failed check returns zero.
+
+The remaining tags denote binders. A lambda needs an expected type, so inference returns zero. For a product, infer the sort of the domain. Introduce a neutral at the current context length and infer the sort of the advanced body in the extended context. Each sort pointer must be nonzero and have tag 0. Combining the two ranks completes the product rule.
 
 ~~~~wat
   (func $inferTy (param $t i32) (param $ctx i32) (result i32)
     (local $k i32) (local $f i32) (local $x i32) (local $dom i32) (local $a i32) (local $b i32)
     (local.set $k (i32.load (local.get $t)))
-    (if (i32.eqz (local.get $k)) (then (return (i32.const 16)))) ;; U_r : U_0
+    (if (i32.eqz (local.get $k)) (then (return (i32.const 16)))) ;; 𝒰_r : 𝒰_0
     (if (i32.eq (local.get $k) (i32.const 1)) (then
       (local.set $x (i32.load offset=4 (local.get $t)))
       (if (i32.ge_u (local.get $x) (i32.load (local.get $ctx))) (then (return (i32.const 0))))
@@ -739,21 +753,7 @@ The recursive call on the left child executes the prefix of Kotlin’s fold. The
       (if (i32.eqz (call $checkTy (local.get $x) (call $domain (local.get $f)) (local.get $ctx)))
         (then (return (i32.const 0))))
       (return (call $advance (local.get $f) (local.get $x)))))
-~~~~
 
-A lambda needs an expected product type. A product itself has an inferable type, provided that both its domain and its codomain inhabit universes.
-
-~~~~literate-kotlin
-is Spine ↦ if (kind == Binder.Lambda) null else
-  val a = domain ▸inferTy(context) as? Sort ?: error~ Expected a type in a universe
-  val b = advance(Neutral(context.size)) ▸inferTy(context + domain) as? Sort
-   ?: error~ Expected a type in a universe
-  Sort(maxOf(a.rank + 1, b.rank))
-~~~~
-
-For a lambda return zero. For a product infer the sort of the domain. Introduce a neutral at the current context length and infer the sort of the advanced body in the extended context. A sort pointer must be nonzero and have tag 0. Combining the two ranks completes the product rule.
-
-~~~~wat
     (if (i32.eq (local.get $k) (i32.const 3)) (then (return (i32.const 0)))) ;; lambda
     (local.set $dom (call $domain (local.get $t)))
     (local.set $a (call $inferTy (local.get $dom) (local.get $ctx)))
@@ -881,17 +881,17 @@ WAT can borrow the digits from the input for the lifetime of this call. Scan to 
 Tag 1 introduces a universe. Every other admitted leaf reads the number of ranks specified by its catalogue row.
 
 ~~~~literate-kotlin
-def universe(rank : Nat) = Judgement(Sort(rank), Sort(0))
+def u(rank : Nat) = Judgement(Sort(rank), Sort(0))
 ~~~~
 
 ~~~~kotlin
 fun axiom(tag: Int, rank: () -> Nat): Judgement {
     val row = catalogue.getOrNull(tag - 2) ?: errorInCertificate("Unknown axiom tag $tag")
-    return row.instantiate((1..row.fields.asInt).map { rank() })
+    return row.instantiate((1..row.fields).map { rank() })
 }
 ~~~~
 
-A universe yields its checked judgement against $U_0$. For an axiom, subtract the tag bias, multiply by the four-byte stride and collect ranks in wire order. Each row has at least one field. Read exactly that many before selecting the telescope and instantiating the row. No record boundary depends on a host integer conversion of a rank.
+A universe yields its checked judgement against $𝒰_0$. For an axiom, subtract the tag bias, multiply by the four-byte stride and collect ranks in wire order. Each row has at least one field. Read exactly that many before selecting the telescope and instantiating the row. No record boundary depends on a host integer conversion of a rank.
 
 ~~~~wat
   (func $leaf (param $tag i32) (result i32)
@@ -911,7 +911,7 @@ A universe yields its checked judgement against $U_0$. For an axiom, subtract th
 
 ## The exported calls {#exported-calls}
 
-Here is an ordinary Kotlin caller. It checks that reading the nine input bytes from the opening example gives the same answer as calling the identity directly. In the last line the first argument has changed to $U_7$, so the second argument must inhabit $U_7$. The supplied $U_7$ inhabits $U_0$ and the application fails.
+Here is an ordinary Kotlin caller. It checks that reading the nine input bytes from the opening example gives the same answer as calling the identity directly. In the last line the first argument has changed to $𝒰_7$, so the second argument must inhabit $𝒰_7$. The supplied $𝒰_7$ inhabits $𝒰_0$ and the application fails.
 
 @def checkIdentityEncoding()
   val input = byteArrayOf(13, 0, 1, 0, 0, 1, 7, 0, 0)
@@ -944,7 +944,7 @@ fun verify(input: InputStream): Judgement {
                 val x = pop()
                 pop()(x)
             }
-            1    -> universe(input.rank())
+            1    -> u(input.rank())
             else -> axiom(tag, input::rank)
         }
         stack.addLast(entry)
@@ -1002,7 +1002,7 @@ WAT checks the stack and its next link, then loads the two fields of the judgeme
 
 ## A dependent product on both sides
 
-For a dependent example take $P_{0,0}\,U_0\,(I_0\,U_0)$. The identity supplies the family $X\mapsto X$. Readback gives $Π(X:U_0).X:U_1$. In the output the body is the neutral head at index zero. Its four zero index bytes are followed immediately by the sort for the type.
+For a dependent example take $P_{0,0}\,𝒰_0\,(I_0\,𝒰_0)$. The identity supplies the family $X\mapsto X$. Readback gives $Π(X:𝒰_0).X:𝒰_1$. In the output the body is the neutral head at index zero. Its four zero index bytes are followed immediately by the sort for the type.
 
 | | Bytes in hexadecimal |
 | --- | --- |

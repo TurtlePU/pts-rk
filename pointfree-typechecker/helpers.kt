@@ -1,7 +1,6 @@
 package ptsrk.pointfree
 
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.io.InputStream
 import java.math.BigInteger
 import java.util.HexFormat
@@ -19,13 +18,19 @@ value class Nat(val value: BigInteger) : Comparable<Nat> {
     operator fun plus(other: Nat) = Nat(value + other.value)
     operator fun rangeTo(end: Nat) = generateSequence(this) { it + 1 }.takeWhile { it <= end }
     val asInt get() = value.intValueExact()
+    operator fun minus(n: Int) = Nat(value - n.toBigInteger())
     operator fun minus(other: Nat)     = Nat(value - other.value)
     override fun compareTo(other: Nat) = value.compareTo(other.value)
     operator fun compareTo(other: Int) = value.compareTo(other.toBigInteger())
     override fun toString() = value.toString()
 }
 
-fun <T> List<T>.getOrNull(i: Nat): T? = if (i < size) this[i.asInt] else null
+operator fun Int.rangeTo(end: Nat) = (Nat(this)..end).asIterable()
+infix fun Int.until(end: Nat) = (Nat(this)..end).takeWhile { it < end }
+operator fun <T> List<T>.get(index: Nat): T = get(index.asInt)
+fun <T> List<T>.getOrNull(i: Nat): T? = if (i < size) this[i] else null
+fun <T> List<T>.subList(from: Nat, to: Int): List<T> = subList(from.asInt, to)
+fun <T> List<T>.subList(from: Int, to: Nat): List<T> = subList(from, to.asInt)
 
 fun errorInCertificate(message: String): Nothing = throw IllegalArgumentException(message)
 
@@ -40,7 +45,7 @@ fun InputStream.rank(): Nat {
 
 fun axiom(tag: Int, rank: () -> Nat): Judgement {
     val row = catalogue.getOrNull(tag - 2) ?: errorInCertificate("Unknown axiom tag $tag")
-    return row.instantiate((1..row.fields.asInt).map { rank() })
+    return row.instantiate((1..row.fields).map { rank() })
 }
 
 fun verify(input: InputStream): Judgement {
@@ -53,12 +58,17 @@ fun verify(input: InputStream): Judgement {
                 val x = pop()
                 pop()(x)
             }
-            1    -> universe(input.rank())
+            1    -> u(input.rank())
             else -> axiom(tag, input::rank)
         }
         stack.addLast(entry)
     }
 }
+
+fun assertText(actual: String?, expected: String) = assertEquals(expected, actual)
+
+// The Rocq replay driver redirects this output to its build directory.
+fun main() = print(CatalogueTest().catalogueGoals())
 
 class HelpersTest {
     fun bytes(hex: String) = HexFormat.of().parseHex(hex.replace(" ", ""))
@@ -104,7 +114,7 @@ class HelpersTest {
             write(wire(1, 1, 1, 0))
             repeat(4096) { write(0) }
         }
-        assertEquals(universe(Nat(256)).term.eval(), verify(input.toByteArray().inputStream()).term.eval())
+        assertEquals(u(Nat(256)).term.eval(), verify(input.toByteArray().inputStream()).term.eval())
     }
 
     @Test
@@ -140,7 +150,7 @@ class HelpersTest {
     @Test
     fun applicationsAgreeWithTheChecker() {
         val atoms = (1..67).map { tag ->
-            if (tag == 1) universe(Nat.ZERO) else catalogue[tag - 2].instantiate((1..arity(tag)).map { Nat.ZERO })
+            if (tag == 1) u(Nat.ZERO) else catalogue[tag - 2].instantiate((1..arity(tag)).map { Nat.ZERO })
         }
         val types = atoms.map { it.type.eval() }
         for ((i, f) in atoms.withIndex()) for ((j, x) in atoms.withIndex()) {
@@ -159,29 +169,32 @@ class HelpersTest {
 
     @Test
     fun readsLargeCertificate() {
-        val file = File.createTempFile("pointfree-", ".bin")
-        try {
-            val rank = Nat(2_147_483_647)
-            val leaf = bytes("01 81 82 81 7f 00")
-            val k = wire(20, 0, 0, 1, 0, 0, 1, 0, 0)
-            file.outputStream().buffered().use { out ->
-                fun tree(depth: Int) {
-                    if (depth == 0) out.write(leaf) else {
-                        out.write(k)
-                        repeat(2) {
-                            tree(depth - 1)
-                            out.write(0)
-                        }
+        val rank = Nat(2_147_483_647)
+        val leaf = bytes("01 81 82 81 7f 00")
+        val k = wire(20, 0, 0, 1, 0, 0, 1, 0, 0)
+        val octets = iterator<Byte> {
+            suspend fun SequenceScope<Byte>.tree(depth: Int) {
+                if (depth == 0) yieldAll(leaf.iterator()) else {
+                    yieldAll(k.iterator())
+                    repeat(2) {
+                        tree(depth - 1)
+                        yield(0)
                     }
                 }
-                tree(21)
             }
-            val j = file.inputStream().buffered().use(::verify)
-            assertEquals(35_651_573L, file.length())
-            assertEquals(NormalTerm.Sort(rank), j.term.eval())
-            assertEquals(NormalTerm.Sort(Nat.ZERO), j.type.eval())
-        } finally {
-            file.delete()
+            tree(21)
         }
+        val input = object : InputStream() {
+            var count = 0
+            override fun read(): Int {
+                if (!octets.hasNext()) return -1
+                count++
+                return octets.next().toInt() and 255
+            }
+        }
+        val j = verify(input)
+        assertEquals(35_651_573, input.count)
+        assertEquals(NormalTerm.Sort(rank), j.term.eval())
+        assertEquals(NormalTerm.Sort(Nat.ZERO), j.type.eval())
     }
 }

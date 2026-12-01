@@ -2,11 +2,11 @@
 
 This fork pairs each part of a WebAssembly checker with the Literate Kotlin that it implements. Its live representation follows the Kotlin `Spine`, including the rule cursor and matched operands. It accepts the same postfix certificates and produces the same annotated normal forms as the earlier Wasm port. [Paper (PDF)](HandCompile.pdf) · [Literate manuscript](HandCompile.lkt) · [Extracted WAT](pointfree.wat)
 
-The opening example calls `catalogue[11].instantiate(listOf(zero))` to obtain the typed identity at rank zero, then applies it to $U_0$ and $U_7$. The paper traces those same operations through nine input bytes and shows why both implementations return $U_7:U_0$.
+The opening example calls `catalogue[11].instantiate(listOf(zero))` to obtain the typed identity at rank zero, then applies it to $𝒰_0$ and $𝒰_7$. The paper traces those same operations through nine input bytes and shows why both implementations return $𝒰_7:𝒰_0$.
 
 ## Extract and run
 
-Run these commands here with Python 3.10+, WABT and Node. The WAT extractor requires only the Python standard library. The first command concatenates the 29 target listings in reading order. The module has 382 physical lines and assembles to 2,883 bytes with WABT 1.0.37.
+Run these commands here with Python 3.10+, WABT and Node. The WAT extractor requires only the Python standard library. The first command concatenates the 28 target listings in reading order. The module has 382 physical lines and assembles to 2,883 bytes with WABT 1.0.37.
 
 ~~~sh
 python3 build.py extract /tmp/pointfree-hand
@@ -15,7 +15,7 @@ wasm-validate /tmp/pointfree-hand/pointfree.wasm
 node ../wasm-port/verify.mjs /tmp/pointfree-hand/pointfree.wasm
 ~~~
 
-Call `prepare(n)`, copy the closed term’s serialized bytes to the returned offset in `memory`, then call `run()`. A nonzero result and `size()` delimit two prefix trees, the subject followed by its inferred type. Copy them from the current `memory.buffer` before the next call. Rejection gives result and size zero. For example, `0d 00 01 00 00 01 07 00 00` returns `00 07 00 00 00`, encoding $U_7:U_0$. [Wire format](../README.md#read-a-certificate)
+Call `prepare(n)`, copy the closed term’s serialized bytes to the returned offset in `memory`, then call `run()`. A nonzero result and `size()` delimit two prefix trees, the subject followed by its inferred type. Copy them from the current `memory.buffer` before the next call. Rejection gives result and size zero. For example, `0d 00 01 00 00 01 07 00 00` returns `00 07 00 00 00`, encoding $𝒰_7:𝒰_0$. [Wire format](../README.md#read-a-certificate)
 
 ## Check the translation
 
@@ -45,4 +45,4 @@ mkdir -p /tmp/pointfree-hand/recovered
 texlua ../extract-pdf.lua HandCompile.pdf /tmp/pointfree-hand/recovered comparison
 ~~~
 
-The two PDF attachments are the complete manuscript and its target module. [Kotlin kernel](../Typechecker.lkt) · [Earlier Wasm port](../wasm-port/README.md)
+The two PDF attachments are the complete manuscript and its target module. [Kotlin kernel](../typechecker.lkt) · [Earlier Wasm port](../wasm-port/README.md)

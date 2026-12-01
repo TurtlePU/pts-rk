@@ -33,7 +33,7 @@ fun main() {
         }
         return Case(bytes.toByteArray(), judgement)
     }
-    fun universeCase(rank: Nat) = leaf(1, listOf(rank), universe(rank))
+    fun universeCase(rank: Nat) = leaf(1, listOf(rank), u(rank))
     fun sort(n: Int) = universeCase(Nat(n))
     fun row(tag: Int, ranks: List<Nat>) =
         leaf(tag, ranks, catalogue[tag - 2].instantiate(ranks.toPersistentList()))
@@ -60,13 +60,13 @@ fun main() {
 
     val patterns = listOf(0, 1, 254, 255, 256, 65_280).map(::Nat) + huge
     val leaves = listOf(sort(0)) + catalogue.mapIndexed { i, entry ->
-        row(i + 2, List(entry.fields.asInt) { Nat.ZERO })
+        row(i + 2, (1..entry.fields).map { Nat.ZERO })
     }
     for (f in leaves) for (x in leaves) test(app(f, x))
     for (offset in patterns.indices) {
         test(universeCase(patterns[offset]))
         for ((i, entry) in catalogue.withIndex()) {
-            val ranks = List(entry.fields.asInt) { patterns[(offset + it) % patterns.size] }
+            val ranks = (1..entry.fields).mapIndexed { j, _ -> patterns[(offset + j) % patterns.size] }
             check(test(row(i + 2, ranks)) != "!")
         }
     }

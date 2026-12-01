@@ -7,6 +7,7 @@
 \edef\PointfreeBibliography{\directlua{tex.sprint(-2, assert(kpse.find_file("references.bib", "tex")))}}%
 \expandafter\addbibresource\expandafter{\PointfreeBibliography}
 \RequirePackage{hyperref,orcidlink,embedfile}
+\RequirePackage{collapsedOverlay}
 \newcommand{\LinkedWork}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
 \DeclareFieldFormat{title}{\mkbibemph{\LinkedWork{#1}}}
 \DeclareFieldFormat[article,inproceedings]{title}{\mkbibquote{\LinkedWork{#1}}\isdot}
@@ -28,9 +29,10 @@
 }
 \ExplSyntaxOff
 \newcommand{\PointfreeAttachments}{%
-  \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{Typechecker.lkt}%
-  \embedfile[mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{Typechecker.kt}%
-  \embedfile[mimetype=text/plain,desc={Kotlin helpers and their tests}]{Helpers.kt}}
+  \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{typechecker.lkt}%
+  \embedfile[mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{typechecker.kt}%
+  \embedfile[mimetype=text/plain,desc={Kotlin helpers and their tests}]{helpers.kt}%
+  \embedfile[filespec=pointfree.wat,mimetype=text/plain,desc={AI-optimized aligned WebAssembly translation}]{wasm-from-kotlin/pointfree.wat}}
 \AtBeginDocument{%
   \let\rightsquigarrow\PointfreeRewrite
   \PointfreeAuthorMetadata

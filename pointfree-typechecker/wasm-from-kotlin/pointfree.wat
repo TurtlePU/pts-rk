@@ -262,7 +262,7 @@
   (func $inferTy (param $t i32) (param $ctx i32) (result i32)
     (local $k i32) (local $f i32) (local $x i32) (local $dom i32) (local $a i32) (local $b i32)
     (local.set $k (i32.load (local.get $t)))
-    (if (i32.eqz (local.get $k)) (then (return (i32.const 16)))) ;; U_r : U_0
+    (if (i32.eqz (local.get $k)) (then (return (i32.const 16)))) ;; 𝒰_r : 𝒰_0
     (if (i32.eq (local.get $k) (i32.const 1)) (then
       (local.set $x (i32.load offset=4 (local.get $t)))
       (if (i32.ge_u (local.get $x) (i32.load (local.get $ctx))) (then (return (i32.const 0))))

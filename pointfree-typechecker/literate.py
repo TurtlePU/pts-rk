@@ -1,4 +1,4 @@
-"""Build Typechecker.lkt with Literate Kotlin, or check its extracted line count."""
+"""Build typechecker.lkt with Literate Kotlin, or check its extracted line count."""
 import argparse
 import os
 from importlib.util import find_spec
@@ -9,17 +9,18 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-PAPER = HERE / "Typechecker.lkt"
+PAPER = HERE / "typechecker.lkt"
 
 
 def production_count(source):
-    code, tests, _ = source.partition("\ndata Axioms(")
+    code, tests, _ = source.partition("\nclass TypecheckerTest")
     if not tests:
-        raise ValueError("Could not find the first test fixture")
-    return sum(bool(line.strip()) and not line.startswith("import kotlin.test.") for line in code.splitlines())
+        raise ValueError("Could not find the first unit test class")
+    test_imports = {"import kotlin.test.*", "import okio.ByteString.Companion.encodeUtf8"}
+    return sum(bool(line.strip()) and line not in test_imports for line in code.splitlines())
 
 
-def convert(directory, weave, jvm=False):
+def load_extractor():
     sys.dont_write_bytecode = True
     checkout = Path(os.environ.get("LITERATE_KOTLIN_DIR", Path.home() / "air" / "Literate_Kotlin"))
     if checkout.is_dir():
@@ -29,34 +30,48 @@ def convert(directory, weave, jvm=False):
     if find_spec("pygments") is None and shutil.which("kpsewhich"):
         minted = subprocess.check_output(["kpsewhich", "-format=texmfscripts", "latexminted.py"], text=True)
         sys.path.extend(map(str, Path(minted.strip()).parent.glob("pygments-*.whl")))
+
+
+def extract_wat(manuscript, destination):
+    from literate_kotlin.document import parts
+    from literate_kotlin.overlays import Sources
+    from literate_kotlin.render import markdown
+
+    sources = Sources(manuscript.parent)
+    markdown(parts(manuscript.read_text(encoding="utf-8")), sources=sources)
+    module = sources.complete("wat")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(module)
+
+
+def convert(directory, weave, jvm=False):
     from literate_kotlin.cli import convert as litkt
 
     litkt(PAPER, directory, extract_only=True)
-    source = (directory / "Typechecker.kt").read_bytes()
-    if source != (HERE / "Typechecker.kt").read_bytes():
-        sys.exit("Typechecker.kt differs from the official extraction of Typechecker.lkt")
+    source = (directory / "typechecker.kt").read_bytes()
+    if source != (HERE / "typechecker.kt").read_bytes():
+        sys.exit("typechecker.kt differs from the official extraction of typechecker.lkt")
     count = production_count(source.decode())
     abstract = PAPER.read_text(encoding="utf-8").split(":::Abstract\n", 1)[1].split("\n:::", 1)[0]
     if f"in {count} non-empty lines of Kotlin" not in abstract:
         sys.exit(f"The abstract must report {count} non-empty production lines")
     if directory.resolve() != HERE:
-        shutil.copyfile(HERE / "Helpers.kt", directory / "Helpers.kt")
+        shutil.copyfile(HERE / "helpers.kt", directory / "helpers.kt")
+    extract_wat(PAPER, directory / "pointfree.wat")
     if jvm:
         from literate_kotlin.immutable import expand_defaults
 
         jvm_dir = directory / "jvm"
         litkt(PAPER, jvm_dir, extract_only=True, jvm_records=True)
-        helpers, _ = expand_defaults((directory / "Helpers.kt").read_text(encoding="utf-8"))
-        (jvm_dir / "Helpers.kt").write_text(helpers, encoding="utf-8")
+        helpers, _ = expand_defaults((directory / "helpers.kt").read_text(encoding="utf-8"))
+        (jvm_dir / "helpers.kt").write_text(helpers, encoding="utf-8")
     if weave:
         from literate_kotlin.document import parts
-        from literate_kotlin.render import latex, compile_pdf, markdown
+        from literate_kotlin.paper import weave as weave_paper
 
-        md = markdown(parts(PAPER.read_text(encoding="utf-8")), typeset=True)
-        tex = directory / "Typechecker.tex"
-        tex.write_text(latex(md, directory, HERE), encoding="utf-8")
-        compile_pdf(tex, HERE)
-    print(f"Typechecker.kt matches Typechecker.lkt, {count} non-empty production lines")
+        weave_paper(parts(PAPER.read_text(encoding="utf-8")), directory / "typechecker.tex",
+                    HERE, manuscript=PAPER)
+    print(f"typechecker.kt matches typechecker.lkt, {count} non-empty production lines")
 
 
 if __name__ == "__main__":
@@ -67,9 +82,17 @@ if __name__ == "__main__":
     action.add_argument("--extract", type=Path, metavar="DIR")
     action.add_argument("--jvm", type=Path, metavar="DIR", help="also emit the JVM test projection in DIR/jvm")
     action.add_argument("--weave", type=Path, metavar="DIR")
+    action.add_argument("--wat", type=Path, metavar="FILE", help="assemble the imported WAT source ranges")
+    parser.add_argument("--source", type=Path, metavar="LKT", help="read --wat ranges from this manuscript")
     args = parser.parse_args()
+    if args.source and not args.wat:
+        parser.error("--source accompanies --wat")
+    if not args.count:
+        load_extractor()
     if args.count:
-        print(production_count((HERE / "Typechecker.kt").read_text(encoding="utf-8")))
+        print(production_count((HERE / "typechecker.kt").read_text(encoding="utf-8")))
+    elif args.wat:
+        extract_wat(args.source or PAPER, args.wat)
     elif args.check:
         with TemporaryDirectory() as out:
             convert(Path(out), False)

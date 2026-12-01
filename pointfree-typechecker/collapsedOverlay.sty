@@ -1,0 +1,118 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{collapsedOverlay}[2026/12/01 Optional side-by-side source listings]
+\RequirePackage{fontspec,xcolor,fvextra,etoolbox,zref-abspage,ocgx2}
+\definecolor{overlayink}{HTML}{24556A}
+\definecolor{overlayrule}{HTML}{9DB9C2}
+\newbox\overlay@source \newbox\overlay@target
+\newbox\overlay@leftcopy \newbox\overlay@rightcopy
+\newbox\overlay@buttonbox
+\newfontface\overlay@symbols{NotoEmoji-Regular.ttf}
+\newcount\overlay@id \newcount\overlay@frame
+\newdimen\overlay@width \newdimen\overlay@left \newdimen\overlay@height
+\AtBeginDocument{%
+  \overlay@width=\dimexpr\paperwidth-28mm\relax
+  \overlay@left=.38\overlay@width
+  \overlay@height=\dimexpr\paperheight-53mm\relax}
+\def\overlay@title{Running the checker}
+\def\overlay@type#1{%
+  \hsize=#1\relax \linewidth=\hsize \columnwidth=\hsize \textwidth=\hsize
+  \parindent=0pt \parskip=3pt \raggedright \normalfont\fontsize{9}{11}\selectfont
+  \VerbatimPygments{\PYG}{\PYG}%
+  \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{%
+    fontsize=\fontsize{8.5}{10.5}\selectfont,breaklines=true,breakanywhere=true,
+    breakautoindent=false,breakindent=0pt,breaksymbolleft={},numbers=none,
+    listparameters={\setlength{\topsep}{2pt}}}}
+\def\overlay@button#1{%
+  \zref@labelbyprops{panel-\the\overlay@id}{abspage}%
+  \showocg{panel-\the\overlay@id-1}{\color{overlayink}\normalfont\sffamily\bfseries\scriptsize
+    \ifstrequal{#1}{wat}{Wasm}{\MakeUppercase{#1}}\nobreak\hspace{.35em}%
+    {\mdseries\overlay@symbols\char"1F50D}}\kern2pt}
+% Only the first logical line gives up space for the link. A wrapped declaration
+% and the link share their first baseline; subsequent lines use the full width.
+\newenvironment{overlayListing}[1]{%
+  \setbox\overlay@buttonbox=\hbox{\overlay@button{#1}}%
+  \VerbatimPygments{\PYG}{\PYG}%
+  \let\overlay@firstline\FV@ListProcessLine@i
+  \def\FV@ListProcessLine@i##1{%
+    \advance\linewidth-\dimexpr\wd\overlay@buttonbox+6pt\relax
+    \let\overlay@savedright\FV@RightListNumber
+    \def\FV@RightListNumber{\rlap{\kern6pt\copy\overlay@buttonbox}}%
+    \overlay@firstline{##1}%
+    \let\FV@RightListNumber\overlay@savedright
+    \advance\linewidth\dimexpr\wd\overlay@buttonbox+6pt\relax}%
+}{}
+% Save the Kotlin listing for the optional left column.
+\newenvironment{overlaySource}[1]{%
+  \gdef\overlay@title{#1}%
+  \global\setbox\overlay@source=\vbox\bgroup\overlay@type{\overlay@left}%
+}{\par\egroup}
+\newenvironment{collapsedOverlay}[1]{%
+  \global\advance\overlay@id by 1 \overlay@frame=0 \def\overlay@lang{#1}%
+  \ifvoid\overlay@source \def\overlay@columns{1}\else\def\overlay@columns{2}\fi
+  \global\setbox\overlay@target=\vbox\bgroup
+  \ifnum\overlay@columns=1 \overlay@type{\overlay@width}%
+  \else\overlay@type{\dimexpr\overlay@width-\overlay@left-6mm}\fi
+}{%
+  \par\egroup
+  \overlay@saveifshort\overlay@source\overlay@leftcopy
+  \overlay@saveifshort\overlay@target\overlay@rightcopy
+  \splittopskip=7pt \splitmaxdepth=3pt \vbadness=10000
+  \overlay@split
+  % The previous TeX pass supplies the page of the listing's first line.
+  \edef\overlay@page{\zref@extractdefault{panel-\the\overlay@id}{abspage}{0}}%
+  \edef\next{\noexpand\csgappto{overlay@page@\overlay@page}{%
+    \noexpand\overlay@drawall{\the\overlay@id}{\the\overlay@frame}%
+      {\overlay@lang}{\overlay@title}{\overlay@columns}}}\next
+  \ifnum\overlay@columns=1
+    \par\nobreak\noindent\hfill\expandafter\overlay@button\expandafter{\overlay@lang}\par
+  \fi
+  \global\setbox\overlay@source=\box\voidb@x
+  \gdef\overlay@title{Running the checker}}
+% Split at line breaks. A column that fits stays visible on later frames.
+\def\overlay@saveifshort#1#2{%
+  \setbox#2=\box\voidb@x
+  \ifdim\dimexpr\ht#1+\dp#1\relax>\overlay@height\else\setbox#2=\copy#1\fi}
+\def\overlay@slice#1#2#3{%
+  \expandafter\newbox\csname overlay@#3\endcsname
+  \global\setbox\csname overlay@#3\endcsname=%
+    \ifvoid#1\copy#2\else
+      \ifdim\dimexpr\ht#1+\dp#1\relax>\overlay@height
+        \vsplit#1 to\overlay@height
+      \else\box#1\fi
+    \fi}
+\def\overlay@split{%
+  \advance\overlay@frame by 1
+  \overlay@slice\overlay@source\overlay@leftcopy{L\the\overlay@id-\the\overlay@frame}%
+  \overlay@slice\overlay@target\overlay@rightcopy{R\the\overlay@id-\the\overlay@frame}%
+  \ifdim\dimexpr\ht\overlay@source+\ht\overlay@target\relax>0pt \expandafter\overlay@split\fi}
+\def\overlay@drawall#1#2#3#4#5{%
+  \@tempcnta=0
+  \loop\advance\@tempcnta by 1
+    \edef\next{\noexpand\overlay@draw{#1}{\the\@tempcnta}{#2}{#3}{#4}{#5}}\next
+  \ifnum\@tempcnta<#2 \repeat}
+\def\overlay@draw#1#2#3#4#5#6{%
+  \put(9mm,-10mm){\makebox(0,0)[lt]{%
+    \begin{ocg}[radiobtngrp=pointfreepanels,printocg=never]{#5 (#2/#3)}{panel-#1-#2}{0}%
+    \setlength{\fboxsep}{5mm}\setlength{\fboxrule}{.5pt}%
+    \fcolorbox{overlayrule}{white}{\vbox{%
+      \hsize=\overlay@width \linewidth=\hsize \parindent=0pt \normalfont
+      \hbox to\hsize{\sffamily\bfseries\color{overlayink}#5\hfil
+        \ifnum#3>1
+          \ifnum#2>1\showocg{panel-#1-\the\numexpr#2-1\relax}{Previous}\quad\fi
+          #2/#3\quad
+          \ifnum#2<#3\showocg{panel-#1-\the\numexpr#2+1\relax}{Next}\quad\fi
+        \fi
+        \hideocg{panel-#1-#2}{Close}}%
+      \vskip2mm\hrule height .4pt\vskip3mm
+      \hbox to\hsize{%
+        \ifnum#6=2
+          \vtop{\hsize=\overlay@left \hbox{\sffamily\bfseries Kotlin}\vskip2mm
+            \unvcopy\csname overlay@L#1-#2\endcsname}%
+          \hskip6mm
+        \fi
+        \vtop{\ifnum#6=2\hsize=\dimexpr\overlay@width-\overlay@left-6mm\relax
+              \else\hsize=\overlay@width\fi
+          \hbox{\sffamily\bfseries\MakeUppercase{#4}}\vskip2mm
+          \unvcopy\csname overlay@R#1-#2\endcsname}\hss}}}%
+    \end{ocg}}}}
+\AddToHook{shipout/foreground}{\csuse{overlay@page@\the\ReadonlyShipoutCounter}}

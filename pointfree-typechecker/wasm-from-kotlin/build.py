@@ -50,8 +50,15 @@ def extract(text, directory):
 
 
 def check(text):
-    originals = {lang: (PARENT / name).read_text(encoding="utf-8").splitlines()
-                 for lang, name in [("literate-kotlin", "Typechecker.lkt"), ("kotlin", "Helpers.kt")]}
+    sys.path.insert(0, str(PARENT))
+    from literate import load_extractor
+    load_extractor()
+    from literate_kotlin.document import parts
+
+    manuscript = (PARENT / "typechecker.lkt").read_text(encoding="utf-8")
+    declarations = (b.text.rstrip("\n") for b, _ in parts(manuscript) if b.kind == "code")
+    originals = {"literate-kotlin": "\n\n".join(declarations).splitlines(),
+                 "kotlin": (PARENT / "helpers.kt").read_text(encoding="utf-8").splitlines()}
     count = 0
     chunks = []
     for lang, body in listings(text):

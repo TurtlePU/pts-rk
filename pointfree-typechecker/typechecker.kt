@@ -4,38 +4,44 @@ import collections.immutable.Default.*
 import ptsrk.pointfree.Part.*
 import ptsrk.pointfree.Term.*
 import kotlin.test.*
+import okio.ByteString.Companion.encodeUtf8
 
-data Binder { Lambda, Pi }
+data Binder { Lambda `lam`, Pi `Π` }
 
 data NormalTerm {
-  Sort(rank : Nat) : NormalTerm
-  Head(index : Nat, arguments : List<NormalTerm> = listOf()) : NormalTerm
-  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm) : NormalTerm
+  Sort(rank : Nat) `𝒰 rank`
+  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm)
+  Head(index : Nat, arguments : List<NormalTerm> = listOf())
 }
 
 data Term {
-  Sort(rank : Nat) : Term
-  Neutral(level : Nat, arguments : List<Term> = listOf()) : Term
-  ...
+  Neutral(level : Nat, arguments : List<Term> = listOf())
+  Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = Nat.ZERO) {
+    val kind   get() = if (at < rule.lambdas) Binder.Lambda else Binder.Pi
+    val domain get() = part(rule.domains[at])
+    fun advance(x : Term) = Spine(rule, ranks, args + x, at + 1).reduce()
+    fun reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
+    fun pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), Nat.ZERO, tail), ranks, args)
+  }
+  Sort(rank : Nat)
 }
 
 operator fun Term.invoke(x : Term) : Term = when (this) {
   is Neutral -> Neutral(level, arguments + x)
-  is Spine   -> {
-    check(kind == Binder.Lambda)
+  is Spine -> {
+    require(kind == Binder.Lambda) { "A product type cannot be applied" }
     advance(x)
   }
   is Sort -> error("A universe cannot be applied")
 }
 
 fun Term.eval(depth : Nat = Nat.ZERO) : NormalTerm = when (this) {
-  is Sort    -> NormalTerm.Sort(rank)
   is Neutral -> NormalTerm.Head(depth - (level + 1), arguments.map { it.eval(depth) })
   is Spine   -> NormalTerm.Bind(kind, domain.eval(depth), advance(Neutral(depth)).eval(depth + 1))
+  is Sort    -> NormalTerm.Sort(rank)
 }
 
 fun Term.inferTy(context : List<Term> = listOf()) : Term? = when (this) {
-  is Sort    -> Sort(Nat.ZERO)
   is Neutral -> {
     val head = context.getOrNull(level) ?: error("Unbound variable")
     arguments.fold(head) { f, x ->
@@ -49,6 +55,7 @@ fun Term.inferTy(context : List<Term> = listOf()) : Term? = when (this) {
      ?: error("Expected a type in a universe")
     Sort(maxOf(a.rank + 1, b.rank))
   }
+  is Sort -> Sort(Nat.ZERO)
 }
 
 fun Term.checkTy(expected : Term, context : List<Term> = listOf()) : Boolean {
@@ -75,42 +82,32 @@ data Judgement(term : Term, type : Term) {
   }
 }
 
-fun universe(rank : Nat) = Judgement(Sort(rank), Sort(Nat.ZERO))
-
 data Part {
-  Ua, Ub, Uc, LastUniverse, A, B, ITerm, KTerm, Bx, Cxy, STerm, SType, Family, Motive, Branch, Section
+  Ua, Ub, Uc, LastUniverse, A, B, Bx, Cxy, ITerm, KTerm, STerm, SType, Family, Motive, Branch, Section
 }
 
 data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
 
-data Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(),
-           at : Nat = Nat.ZERO) : Term {
-  val kind   get() = if (at < rule.lambdas) Binder.Lambda else Binder.Pi
-  val domain get() = part(rule.domains[at.asInt])
-  fun advance(x : Term) = Spine(rule, ranks, args + x, at + 1).reduce()
-  fun reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
-  fun pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), Nat.ZERO, tail), ranks, args)
-  fun part(p : Part) : Term = when (p) {
-    Ua -> Sort(ranks[0])
-    Ub -> Sort(ranks[1])
-    Uc -> Sort(ranks[2])
-    LastUniverse -> Sort(ranks.last())
-    A     -> args[0]
-    B     -> args[1]
-    Bx    -> args[1](args.last())
-    Cxy   -> args[2](args[3])(args[4])
-    ITerm -> args.last()
-    KTerm -> args[2]
-    STerm, SType -> {
-      val x = args.last()
-      val head = if (p == STerm) args[3] else args[2]
-      head(x)(args[4](x))
-    }
-    Family  -> pi(A, tail = Ub)
-    Motive  -> pi(A, Bx, tail = Uc)
-    Branch  -> pi(A, Bx, tail = Cxy)
-    Section -> pi(A, tail = Bx)
+fun Spine.part(p : Part) : Term = when (p) {
+  Ua -> Sort(ranks[0])
+  Ub -> Sort(ranks[1])
+  Uc -> Sort(ranks[2])
+  LastUniverse -> Sort(ranks.last())
+  A     -> args[0]
+  B     -> args[1]
+  Bx    -> args[1](args.last())
+  Cxy   -> args[2](args[3])(args[4])
+  ITerm -> args.last()
+  KTerm -> args[2]
+  STerm, SType -> {
+    val x = args.last()
+    val head = if (p == STerm) args[3] else args[2]
+    head(x)(args[4](x))
   }
+  Family  -> pi(A, tail = Ub)
+  Motive  -> pi(A, Bx, tail = Uc)
+  Branch  -> pi(A, Bx, tail = Cxy)
+  Section -> pi(A, tail = Bx)
 }
 
 fun Part.rank(r : List<Nat>) : Nat = when (this) {
@@ -132,20 +129,20 @@ data Row(fields : Nat, rule : Rule) {
       ITerm, KTerm -> A to ranks
       STerm -> SType to ranks
       else  -> {
-        val rank = domains.subList(lambdas.asInt, domains.size).foldRight(tail.rank(ranks)) { d, b ->
+        val rank = domains.subList(lambdas, domains.size).foldRight(tail.rank(ranks)) { d, b ->
           maxOf(d.rank(ranks) + 1, b)
         }
         LastUniverse to (ranks + rank)
       }
     }
-    val type = Rule(domains.subList(0, lambdas.asInt), Nat.ZERO, typeTail)
+    val type = Rule(domains.subList(0, lambdas), Nat.ZERO, typeTail)
     Judgement(Spine(rule, ranks).reduce(), Spine(type, typeRanks).reduce())
   }
 }
 
 class Rows(val rows : MutableList<Row>, val domains : List<Part>) {
   fun row(fields : Nat, length : Nat, lambdas : Nat, tail : Part = LastUniverse) {
-    rows += Row(fields, Rule(domains.subList(0, length.asInt), lambdas, tail))
+    rows += Row(fields, Rule(domains.subList(0, length), lambdas, tail))
   }
   fun exposures(fields : Nat, length : Nat, tail : Part = LastUniverse) {
     for (count : Nat in Nat.ZERO..length) row(fields, length, count, tail)
@@ -186,13 +183,11 @@ val catalogue = listOf<Row>().mutate { rows ->
 
 data Axioms(first : Nat, count : Nat, reference : String) {
   P(Nat.ZERO, Nat(11), "Product"), I(Nat(11), Nat(7), "Identity"), K(Nat(18), Nat(18), "Constant"), S(Nat(36), Nat(30), "Substitution");
-  fun row(shape : Nat) = catalogue[(first + shape).asInt - 1]
+  fun row(shape : Nat) = catalogue[first + shape - 1]
   operator fun invoke(shape : Nat, vararg ranks : java.math.BigInteger) = row(shape).instantiate(listOf(*ranks))
 }
 
-fun u(rank : Nat) = universe(rank)
-
-fun assertText(actual : String?, expected : String) = assertEquals(expected, actual)
+fun u(rank : Nat) = Judgement(Sort(rank), Sort(Nat.ZERO))
 
 class TypecheckerTest {
   @Test
@@ -203,6 +198,8 @@ class TypecheckerTest {
     assertEquals(NormalTerm.Bind(Binder.Pi, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat.ZERO)), result.term.eval())
     assertTrue(result hasType u(Nat(1)))
     assertFailsWith<IllegalArgumentException> { product(identity(u(Nat(7)))) }
+    val failure = assertFailsWith<IllegalArgumentException> { result.term(u(Nat.ZERO).term) }
+    assertText(failure.message, "A product type cannot be applied")
   }
   @Test
   fun dependentSubstitution() {
@@ -276,9 +273,9 @@ class JudgementTest {
     val next : Nat = Nat(java.math.BigInteger("18446744073709551617", 10))
     assertFailsWith<IllegalArgumentException> { Nat(-1) }
     assertEquals(next, high + 1)
-    assertEquals(NormalTerm.Sort(high), universe(high).term.eval())
+    assertEquals(NormalTerm.Sort(high), u(high).term.eval())
     val product = Axioms.I(Nat(2), next)
-    assertTrue(product hasType universe(next + 1))
+    assertTrue(product hasType u(next + 1))
     assertFailsWith<IllegalArgumentException> { Axioms.I(Nat(2), -java.math.BigInteger.ONE) }
     assertFailsWith<IllegalArgumentException> { Axioms.P(Nat(1), java.math.BigInteger.ZERO) }
     assertFailsWith<IllegalArgumentException> { Axioms.I(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO) }
@@ -287,7 +284,7 @@ class JudgementTest {
   fun allRankZeroApplications() {
     val zero : Nat = Nat.ZERO
     val leaves     = listOf(u(Nat.ZERO)) + catalogue.map { row ->
-      row.instantiate((1..row.fields.asInt).map { zero })
+      row.instantiate((1..row.fields).map { zero })
     }
     assertEquals(67, leaves.size)
     for (f in leaves) for (x in leaves) {
@@ -306,30 +303,28 @@ class JudgementTest {
 }
 
 class CatalogueTest {
-  fun Binder.rocq() = when (this) {
-    Binder.Lambda -> "lam"
-    Binder.Pi     -> "Π"
-  }
-  fun NormalTerm.rocq() : String = when (this) {
-    is NormalTerm.Sort -> "(𝓤 ${rank})"
-    is NormalTerm.Head -> {
-      val slot = (0 until index.asInt).fold("fzero") { i, _ -> "(fsucc ${i})" }
-      val head = "(var ${slot})"
-      arguments.fold(head) { f, x -> "(app ${f} ${x.rocq()})" }
-    }
-    is NormalTerm.Bind -> "(${kind.rocq()} ${domain.rocq()} ${body.rocq()})"
-  }
   @Test
   fun catalogueAgreesWithRocq() {
+    val digest = catalogueGoals().encodeUtf8().sha256().hex()
+    assertText(digest, "8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb")
+  }
+  override fun NormalTerm.Bind.toString() = "(${kind} ${domain} ${body})"
+  override fun NormalTerm.Head.toString() : String {
+    val slot = (0 until index).fold("fzero") { i, _ -> "(fsucc ${i})" }
+    val head = "(var ${slot})"
+    return arguments.fold(head) { f, x -> "(app ${f} ${x})" }
+  }
+  fun catalogueGoals() : String {
     val samples = listOf<List<Nat>>(
      listOf(Nat.ZERO, Nat.ZERO, Nat.ZERO, Nat.ZERO), listOf(Nat(3), Nat(3), Nat(3), Nat(3)), listOf(Nat(4), Nat(1), Nat(2), Nat.ZERO),
      listOf(Nat.ZERO, Nat(4), Nat(1), Nat(2)), listOf(Nat(1), Nat.ZERO, Nat(4), Nat(2)), listOf(Nat(2), Nat(1), Nat.ZERO, Nat(4)))
-    val goals = buildString {
+    return buildString {
       appendLine("From PTSrk Require Import Syntax.")
       appendLine("From PTSrk.Combinatory Require Import ProductCatalogue IdentityCatalogue ConstantCatalogue SubstitutionCatalogue.")
+      appendLine("Local Notation \"'𝒰' r\" := (Syntax.𝓤 r) (at level 1).")
       for (family in Axioms.entries) for (shape : Nat in Nat(1)..family.count) for (ranks in samples) {
         val row  = family.row(shape)
-        val args = ranks.subList(0, row.fields.asInt)
+        val args = ranks.subList(0, row.fields)
         val instance = row.instantiate(args)
         val module = "${family.reference}Catalogue"
         val head   = "${module}.${family}${shape}"
@@ -337,22 +332,16 @@ class CatalogueTest {
         val scheme = buildString {
           if (family == Axioms.S) {
             append("${module}.make")
-            append(' ')
+            append(" ")
           }
           append(head)
-          append(' ')
+          append(" ")
           append(params)
         }
-        appendLine("Goal @${module}.subject 0 (${scheme}) = ${instance.term.eval().rocq()} /\\")
-        appendLine("     @${module}.declared_type 0 (${scheme}) = ${instance.type.eval().rocq()}.")
+        appendLine("Goal @${module}.subject 0 (${scheme}) = ${instance.term.eval()} /\\")
+        appendLine("     @${module}.declared_type 0 (${scheme}) = ${instance.type.eval()}.")
         appendLine("Proof. split; reflexivity. Qed.")
       }
     }
-     .toByteArray()
-    val sha256 = java.security.MessageDigest.getInstance("SHA-256")
-    val digest = sha256.digest(goals).toHexString()
-    assertText(digest, "b018ef96deae683eb8b8d1a4b3c272c08b189db1ad97f96c5215f445714c4d51")
-    val output = System.getProperty("ptsrk.pointfree.rocq")
-    output?.let { java.io.File(it).writeBytes(goals) }
   }
 }

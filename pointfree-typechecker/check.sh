@@ -28,13 +28,15 @@ jar() {
 junit=$(jar junit junit 4.13.2)
 hamcrest=$(jar org/hamcrest hamcrest-core 1.3)
 collections=$(jar org/jetbrains/kotlinx kotlinx-collections-immutable-jvm 0.4.0)
-testcp="$compiler_lib/kotlin-test.jar:$compiler_lib/kotlin-test-junit.jar:$junit:$hamcrest:$collections"
-"$compiler" -Werror -cp "$testcp" jvm/Typechecker.kt jvm/Helpers.kt jvm/runtime/LiterateImmutable.kt -include-runtime -d pointfree.jar
-"$java" -Dptsrk.pointfree.rocq="$out/$goals" -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore \
+okio=$(jar com/squareup/okio okio-jvm 3.16.0)
+testcp="$compiler_lib/kotlin-test.jar:$compiler_lib/kotlin-test-junit.jar:$junit:$hamcrest:$collections:$okio"
+"$compiler" -Werror -cp "$testcp" jvm/typechecker.kt jvm/helpers.kt jvm/runtime/LiterateImmutable.kt -include-runtime -d pointfree.jar
+"$java" -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore \
     ptsrk.pointfree.TypecheckerTest ptsrk.pointfree.JudgementTest ptsrk.pointfree.CatalogueTest
 if [[ ${1:-} != --kernel-only ]]; then
     "$java" -Xmx24m -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore ptsrk.pointfree.HelpersTest
 fi
+"$java" -cp "pointfree.jar:$testcp" ptsrk.pointfree.HelpersKt > "$goals"
 if [[ -n "${PTSRK_ROCQ_THEORIES:-}" ]]; then
     lib=$PTSRK_ROCQ_THEORIES
     "${ROCQ:-rocq}" compile -q -Q "$lib" PTSrk -Q "$lib/CombinatoryLogic-rk" PTSrk.Combinatory \
