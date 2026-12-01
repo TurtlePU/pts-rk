@@ -49,7 +49,7 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 20a8b0d1a7fa7e96f9cb16c6e7fe2ad004e7db0f
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 9762ba02110c540ec7e01910ec3f0d08163c9c42
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
