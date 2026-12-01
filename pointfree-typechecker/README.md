@@ -18,7 +18,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Cli
   val product  = catalogue[0] ▸instantiate(listOf(zero, zero))
   val identity = catalogue[11] ▸instantiate(listOf(zero))
   val j = product(u0)(identity(u0))
-  check(j.term ▸eval == NormalTerm.Bind(Binder.Pi, u0.term ▸eval, NormalTerm.Head(zero)))
+  check(j.term ▸eval = NormalTerm.Bind(Binder.Pi, u0.term ▸eval, NormalTerm.Head(zero)))
   check(j hasType u(zero + 1))
 ~~~
 
@@ -49,7 +49,7 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach ed66e27ff04c57912e183bf9348b85cf4491c21d
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 6d17fd0fe64e08908ecbd2f06eca62a20ca7c88e
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.

@@ -150,7 +150,7 @@ A normal form is a universe, an annotated binder or a variable applied to zero o
     def kind   = if (at < rule.lambdas) Binder.Lambda else Binder.Pi
     def domain = part(rule.domains[at])
     def advance(x : Term) = Spine(rule, ranks, args + x, at + 1) ▸reduce
-    def reduce() : Term   = if (at == rule.domains.size) part(rule.tail) else this
+    def reduce() : Term   = if (at = rule.domains.size) part(rule.tail) else this
     def pi(vararg domains : Part, tail : Part) = Spine(Rule(listOf(*domains), 0, tail), ranks, args)
   Sort(rank : Nat)
 
@@ -174,7 +174,7 @@ A `Spine` stores a catalogue rule, its universe ranks and the operands supplied 
 @def operator Term.invoke(x : Term) : Term = when (this)
   is Neutral ↦ Neutral(level, arguments + x)
   is Spine ↦
-    require(kind == Binder.Lambda)~ A product type cannot be applied
+    require(kind = Binder.Lambda)~ A product type cannot be applied
     advance(x)
   is Sort ↦ error~ A universe cannot be applied
 
@@ -205,9 +205,9 @@ The checker works in two directions. `inferTy` infers a term’s type, and `chec
   is Neutral ↦
     val head = context[level]? ?: error~ Unbound variable
     arguments ▸fold(head) fun(f, x)
-      require(f is Spine ∧ f.kind == Binder.Pi ∧ x ▸checkTy(f.domain, context))~ Ill-typed application
+      require(f is Spine ∧ f.kind = Binder.Pi ∧ x ▸checkTy(f.domain, context))~ Ill-typed application
       f ▸advance(x)
-  is Spine ↦ if (kind == Binder.Lambda) null else
+  is Spine ↦ if (kind = Binder.Lambda) null else
     val a = domain ▸inferTy(context) as? Sort ?: error~ Expected a type in a universe
     val b = advance(Neutral(context.size)) ▸inferTy(context + domain) as? Sort
      ?: error~ Expected a type in a universe
@@ -229,12 +229,12 @@ A lambda returns `null` and is checked in the other direction. For a product, in
 
 @def Term.checkTy(expected : Term, context : List<Term> = listOf()) : Boolean
   val depth = context.size
-  if (this is Spine ∧ kind == Binder.Lambda)
+  if (this is Spine ∧ kind = Binder.Lambda)
     if (expected !is Spine ∨ expected.kind ≠ Binder.Pi) return false
     val x = Neutral(depth)
-    return domain ▸eval(depth) == expected.domain ▸eval(depth) ∧
+    return domain ▸eval(depth) = expected.domain ▸eval(depth) ∧
      advance(x) ▸checkTy(expected ▸advance(x), context + domain)
-  return inferTy(context) ▸?eval(depth) == expected ▸eval(depth)
+  return inferTy(context) ▸?eval(depth) = expected ▸eval(depth)
 
 %collapsedOverlay
   At a lambda, check the tag of the expected product and compare the two domains at the current depth. The same fresh neutral advances both bodies. In the remaining cases, infer the type and compare its normal form with the expected one.
@@ -253,11 +253,11 @@ A lambda returns `null` and is checked in the other direction. For a product, in
   init
     require(type ▸inferTy is Sort)~ Type of an expression must be a type
     require(term ▸checkTy(type))~ Subject does not have the declared type
-  def infix hasType(candidate : Judgement) = type ▸eval == candidate.term ▸eval
+  def infix hasType(candidate : Judgement) = type ▸eval = candidate.term ▸eval
 
   def operator invoke(argument : Judgement) : Judgement
-    require(type is Spine ∧ type.kind == Binder.Pi)~ Expected a function
-    require(type.domain ▸eval == argument.type ▸eval)~ Argument type mismatch
+    require(type is Spine ∧ type.kind = Binder.Pi)~ Expected a function
+    require(type.domain ▸eval = argument.type ▸eval)~ Argument type mismatch
     return Judgement(term(argument.term), type ▸advance(argument.term))
 
 %collapsedOverlay
@@ -307,7 +307,7 @@ In a `Rule`, `domains` is a *telescope* of `Part` descriptors, one per binder. E
   KTerm ↦ args[2]
   STerm, SType ↦
     val x = args ▸last
-    val head = if (p == STerm) args[3] else args[2]
+    val head = if (p = STerm) args[3] else args[2]
     head(x)(args[4](x))
   Family  ↦ pi(A, tail: Ub)
   Motive  ↦ pi(A, Bx, tail: Uc)
@@ -370,7 +370,7 @@ For `Branch`, the inner product over $y:B\,x$ has rank $\max(b+1,c)$. Adding the
 
 @data Row(fields : Nat, rule : Rule)
   def instantiate(ranks : List<Nat>) : Judgement = with(rule)
-    require(ranks.size == fields)~ Wrong number of rank parameters
+    require(ranks.size = fields)~ Wrong number of rank parameters
     val (typeTail, typeRanks) = when (tail)
       ITerm, KTerm ↦ A to ranks
       STerm ↦ SType to ranks
@@ -572,7 +572,7 @@ The conversion test compares two functions of equal type and different normal fo
     for (f in leaves) for (x in leaves)
       val type    = f.type
       val product = type ▸eval as? NormalTerm.Bind
-      if (product?.kind == Binder.Pi ∧ product.domain == x.type ▸eval)
+      if (product?.kind = Binder.Pi ∧ product.domain = x.type ▸eval)
         val result = f(x)
         assertEquals(f.term(x.term) ▸eval, result.term ▸eval)
         assertEquals(assertIs<Spine>(type) ▸advance(x.term) ▸eval, result.type ▸eval)
@@ -618,9 +618,9 @@ The catalogue test interpolates each normal form into a Rocq goal. A binder prin
 
         val module =~ \{family.reference}Catalogue
         val head   =~ \{module}.\{family}\{shape}
-        val params = (if (family == Axioms.S) ranks else args) ▸joinToString(" ")
+        val params = (if (family = Axioms.S) ranks else args) ▸joinToString(" ")
         val scheme = buildString
-          if (family == Axioms.S)
+          if (family = Axioms.S)
             append~ \{module}.make
             append(" ")
           append(head)
