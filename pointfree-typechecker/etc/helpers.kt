@@ -1,4 +1,4 @@
-package ptsrl.pointfree.typechecker
+package ptsrk.pointfree
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
