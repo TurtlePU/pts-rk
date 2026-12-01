@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const paths = process.argv.slice(2);
-if (!paths.length) paths.push("hilbert.wasm", "rust-baseline.wasm");
+if (!paths.length) paths.push("typechecker.wasm");
 const modules = await Promise.all(paths.map(async path =>
     (await WebAssembly.instantiate(await readFile(path))).instance.exports));
 
@@ -28,9 +29,11 @@ function execute(m, input) {
     assert.equal(treeEnd(bytes, cut), n);
     return [bytes.slice(0, cut), bytes.slice(cut)];
 }
+const reference = createHash("sha256");
 let accepted = 0, rejected = 0;
 function check(input) {
     const answer = execute(modules[0], input);
+    reference.update(JSON.stringify([input, answer]) + "\n");
     for (const other of modules.slice(1)) assert.deepEqual(execute(other, input), answer);
     if (answer) accepted++; else rejected++;
     return answer;
@@ -99,4 +102,6 @@ for (const m of modules) {
     assert.ok(m.run()); assert.equal(m.size(), wide.length + 4);
     m.prepare(0); assert.equal(m.size(), 0); assert.equal(m.run(), 0);
 }
+// The archived reference port produced this digest over the ordered input/result pairs.
+assert.equal(reference.digest("hex"), "aabf5bdee22e2e1db3cfb3eedd0d4ba488429fcab3a37fbbd01094370541809e");
 console.log(accepted, "accepted,", rejected, "rejected on", modules.length, "module(s)");

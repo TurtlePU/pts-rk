@@ -30,9 +30,9 @@
 \ExplSyntaxOff
 \newcommand{\PointfreeAttachments}{%
   \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{typechecker.lkt}%
-  \embedfile[mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{typechecker.kt}%
-  \embedfile[mimetype=text/plain,desc={Kotlin helpers and their tests}]{helpers.kt}%
-  \embedfile[filespec=pointfree.wat,mimetype=text/plain,desc={AI-optimized aligned WebAssembly translation}]{wasm-from-kotlin/pointfree.wat}}
+  \embedfile[filespec=typechecker.kt,mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{etc/typechecker.kt}%
+  \embedfile[filespec=helpers.kt,mimetype=text/plain,desc={Kotlin helpers and their tests}]{etc/helpers.kt}%
+  \embedfile[mimetype=text/plain,desc={AI-optimized aligned WebAssembly translation}]{typechecker.wat}}
 \AtBeginDocument{%
   \let\rightsquigarrow\PointfreeRewrite
   \PointfreeAuthorMetadata

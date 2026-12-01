@@ -2,14 +2,7 @@
 
 Alexander Kuklev, Pavel Sokolov and GPT6
 
-Each edition checks the same postfix certificates and returns the annotated β-normal forms of the subject and its inferred type. The papers introduce combinatory logic, work through a dependent application and explain the complete checker, catalogue and tests.
-
-| Edition | Paper | Source |
-| --- | --- | --- |
-| Literate Kotlin | [Typechecker for pointfree PTSrk](typechecker.pdf) | [Literate manuscript](typechecker.lkt) · [Checker and unit tests](typechecker.kt) · [Binary reader](helpers.kt) |
-| Rust | [Typechecker for pointfree PTSrk in Rust](Rust-port/Typechecker-for-pointfree-PTSrk-in-Rust.pdf) | [Rust port and build instructions](Rust-port/README.md) |
-| WebAssembly | [Typechecker for pointfree PTSrk in WebAssembly](wasm-port/Typechecker-for-pointfree-PTSrk-in-WebAssembly.pdf) | [Handwritten WAT, tests and measurements](wasm-port/README.md) |
-| Literate Kotlin to WebAssembly | [Hand-compiling the pointfree PTSrk typechecker](wasm-from-kotlin/HandCompile.pdf) | [Paired source listings](wasm-from-kotlin/HandCompile.lkt) · [Extracted WAT and comparison tests](wasm-from-kotlin/README.md) |
+The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its tests. [Paper](typechecker.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
 
 The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Select **Wasm 🔍** at the right of a listing’s first line to open the Kotlin and its AI-optimized aligned translation side by side. **Close** returns to the same place in the paper. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
 
@@ -45,45 +38,53 @@ Literate Kotlin uses mathematical integers and naturals. The JVM helpers represe
 | 1 | Introduce a universe with one rank field |
 | 2–12, 13–19, 20–37, 38–67 | Introduce a product, identity, constant or substitution scheme, in catalogue order |
 
-Each rank field ends with a zero byte. Its preceding bytes are big-endian bijective base-255 digits, with values 1–255. The empty digit sequence denotes zero. For example, ranks 255, 256 and 511 are `ff 00`, `01 01 00` and `02 01 00`. The complete certificate for the product above is `02 00 00 01 00 00 0d 00 01 00 00 00`. The JVM reader uses the JDK and constructs rank lists directly with Kotlin’s immutable collections library.
+Each rank field ends with a zero byte. Its preceding bytes are big-endian bijective base-255 digits, with values 1–255. The empty digit sequence denotes zero. For example, ranks 255, 256 and 511 are `ff 00`, `01 01 00` and `02 01 00`. The complete certificate for the product above is `02 00 00 01 00 00 0d 00 01 00 00 00`. The JVM reader in [etc/helpers.kt](etc/helpers.kt) uses the JDK and constructs rank lists directly with Kotlin’s immutable collections library.
 
 ## Extract, build and test
 
-The manuscript starts with `@package ptsrk.pointfree` followed by the title, repository URL, structured author records and `lualatex: preamble.tex`. The package and repository link appear above the title. The extractor adds the ISO date and, for a manuscript matching its Git upstream, the revision. The package is also the first declaration in the extracted Kotlin. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](preamble.tex)
+The manuscript starts with `@package ptsrk.pointfree` followed by the title, repository URL, structured author records and `lualatex: etc/preamble.tex`. The package, ISO date and optional Git revision share the line above the title. The title footnote links to the repository. The package is also the first declaration in the extracted Kotlin. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
 
 Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or newer and Pygments. The PDF build also uses Pandoc, LuaLaTeX, latexmk and Biber. To reproduce this edition, select the published Literate Kotlin revision with `LITERATE_KOTLIN_DIR`.
 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach b34602495457faea11a21575ff4a3c9552f3973b
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 7d68a8fafbc40998e6e85828cf660d7690c00bde
 ~~~
 
-The following commands extract the Kotlin files, run the tests and build the LaTeX and PDF editions.
+From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment.
 
 ~~~sh
-python3 literate.py --extract out
-python3 literate.py --wat out/pointfree.wat
-wat2wasm out/pointfree.wat -o out/pointfree.wasm
-python3 literate.py --count
-bash check.sh
-bash check.sh --kernel-only
-bash build-paper.sh
-texlua extract-pdf.lua typechecker.pdf out
+python3 etc/literate.py --extract etc/out
+bash etc/check.sh
+bash etc/check-wasm.sh
+bash etc/build-paper.sh
+texlua etc/extract-pdf.lua typechecker.pdf etc/recovered
 ~~~
+
+To run just the WebAssembly checker, use WABT and Node.js.
+
+~~~sh
+mkdir -p etc/out
+wat2wasm typechecker.wat -o etc/out/typechecker.wasm
+wasm-validate etc/out/typechecker.wasm
+node etc/verify.mjs etc/out/typechecker.wasm
+~~~
+
+Call `prepare(n)`, copy the certificate to the returned offset in the exported `memory`, then call `run()`. A zero result signals rejection. On success, the result and `size()` delimit the subject and type. Read the current `memory.buffer` after the call and copy the output before another check reuses it.
 
 The manuscript imports exact, inclusive ranges from the aligned WAT module. For example, the readback overlay contains the following directive.
 
 ~~~text
 %collapsedOverlay
-  %source[wat]{wasm-from-kotlin/pointfree.wat:224-237}
+  %source[wat]{typechecker.wat:224-237}
 ~~~
 
-The language selects the highlighter. The extractor merges overlapping references in source-line order and requires every line of the module to be covered. Run `node wasm-port/verify.mjs out/pointfree.wasm` to exercise the assembled checker. Section 6 states the equivalence to be proved between the module and the Kotlin checker. PDF controls use initially hidden optional-content groups implemented with `ocgx2`. [TeX Stack Exchange folding example](https://tex.stackexchange.com/questions/171898/fold-unfold-sections-to-expand-in-pdf) · [ocgx2 package documentation](https://github.com/agrahn/ocgx2#usage)
+The language selects the highlighter. The extractor merges overlapping references in source-line order and requires every line of the module to be covered. The Wasm checks cover 5,323 regression inputs, compare 5,277 certificates against Kotlin and check all 281 catalogue bytes. Section 6 states the equivalence to be proved between the module and the Kotlin checker. PDF controls use initially hidden optional-content groups implemented with `ocgx2`. [TeX Stack Exchange folding example](https://tex.stackexchange.com/questions/171898/fold-unfold-sections-to-expand-in-pdf) · [ocgx2 package documentation](https://github.com/agrahn/ocgx2#usage)
 
-To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --extract-only -o out typechecker.lkt`, then copy `out/typechecker.kt` to `typechecker.kt`. The project commands compare this file byte for byte with a fresh official extraction. The abstract counts non-empty lines through the end of the catalogue, including the package, production imports, named axiom families and `u`. The test imports, tests and their Rocq printing code are excluded.
+To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --extract-only -o etc/out typechecker.lkt`, then copy `etc/out/typechecker.kt` to `etc/typechecker.kt`. The project commands compare this file byte for byte with a fresh official extraction. The abstract counts non-empty lines through the end of the catalogue, including the package, production imports, named axiom families and `u`. The test imports, tests and their Rocq printing code are excluded.
 
-The published `typechecker.kt` uses the proposed value types. For execution on the JVM, `check.sh` asks the extractor for its `--jvm-records` translation. It represents singleton sums as enums, the term sums as sealed interfaces and their records as data classes. The two receiver-qualified `toString()` overrides in `CatalogueTest` translate to private printers in that test class. Its string interpolations select the appropriate printer for each nested normal form. The shared import `collections.immutable.Default.*` supplies `List`, `listOf` and `map`. Arguments, contexts and rank parameters accept any immutable `List`, including a slice. Appending with `+` shares the existing elements. The script compiles the checker and helpers with the generated `runtime/LiterateImmutable.kt` and `kotlinx-collections-immutable-jvm` 0.4.0. [Value-type proposal](https://akuklev.github.io/kotlin/kotlin_purity.pdf) · [Immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable/blob/v0.4.0/README.md)
+The published Kotlin in [etc/typechecker.kt](etc/typechecker.kt) uses the proposed value types. For execution on the JVM, `etc/check.sh` asks the extractor for its `--jvm-records` translation. It represents singleton sums as enums, the term sums as sealed interfaces and their records as data classes. The two receiver-qualified `toString()` overrides in `CatalogueTest` translate to private printers in that test class. Its string interpolations select the appropriate printer for each nested normal form. The shared import `collections.immutable.Default.*` supplies `List`, `listOf` and `map`. Arguments, contexts and rank parameters accept any immutable `List`, including a slice. Appending with `+` shares the existing elements. The script compiles the checker and helpers with the generated `runtime/LiterateImmutable.kt` and `kotlinx-collections-immutable-jvm` 0.4.0. [Value-type proposal](https://akuklev.github.io/kotlin/kotlin_purity.pdf) · [Immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable/blob/v0.4.0/README.md)
 
 The full run covers all 4,489 ordered rank-zero applications in both the checker and reader suites, plus a 35,651,573-byte certificate streamed directly from a generator with a 24 MiB heap. The kernel-only command runs the checker suite. The scripts use the compiler’s `kotlin-test` and JUnit adapter, JUnit 4.13.2, Hamcrest Core 1.3 and Okio 3.16.0 for the catalogue’s UTF-8 SHA-256 digest. Set `KOTLINC`, `JAVA_HOME` and `MAVEN_REPO_LOCAL` to override the defaults. [Kotlin test library](https://kotlinlang.org/api/core/kotlin-test/) · [Okio ByteString](https://github.com/square/okio/blob/parent-3.16.0/okio/src/commonMain/kotlin/okio/ByteString.kt)
 
@@ -95,10 +96,10 @@ The kernel suite regenerates 396 subject/type pairs and checks their digest. To 
 (cd "$reference" && PTSRK_DEV_BUILD_DIR="$reference/_build/pointfree-reference" \
     bash tools/check-rocq-dev.sh theories/CombinatoryLogic-rk/CatalogueFreshening.vo)
 export PTSRK_ROCQ_THEORIES="$reference/_build/pointfree-reference/default/theories"
-bash check.sh --kernel-only
+bash etc/check.sh --kernel-only
 ~~~
 
-The unit test hashes the 396 goals in memory. A separate command in `check.sh` writes the same goals to `KotlinCatalogue.v` in the printed build directory. The same reference libraries can check the 48-line catalogue-generation proof. Run this command in a scratch directory containing a copy of `CatalogueShapes.v`.
+The unit test hashes the 396 goals in memory. A separate command in `etc/check.sh` writes the same goals to `KotlinCatalogue.v` in the printed build directory. The same reference libraries can check the 48-line catalogue-generation proof. Run this command in a scratch directory containing a copy of `CatalogueShapes.v`.
 
 ~~~sh
 lib=$PTSRK_ROCQ_THEORIES
@@ -107,4 +108,6 @@ rocq compile -q -Q "$lib" PTSrk -Q "$lib/CombinatoryLogic-rk" PTSrk.Combinatory 
     -Q "$lib/NormalizationComplexity" PTSrk.NormalizationComplexity CatalogueShapes.v
 ~~~
 
-Starting with $P$, $I$, $K$ and $S$, the two closure rules reach all 66 catalogue shapes in 14 rounds. Rocq checks shape generation, row typing for arbitrary ranks and soundness. Agda proves that the pointfree and original systems derive the same closed judgements. [Shape generation](CatalogueShapes.v) · [Rocq catalogue](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/CatalogueHilbert.v) · [Agda equivalence](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/agda/NativeLiteralCompleteness.agda)
+Starting with $P$, $I$, $K$ and $S$, the two closure rules reach all 66 catalogue shapes in 14 rounds. Rocq checks shape generation, row typing for arbitrary ranks and soundness. Agda proves that the pointfree and original systems derive the same closed judgements. [Shape generation](etc/CatalogueShapes.v) · [Rocq catalogue](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/CatalogueHilbert.v) · [Agda equivalence](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/agda/NativeLiteralCompleteness.agda)
+
+The previous Rust and Wasm ports and the separate hand-compilation paper are preserved in Git commit `b1112aa27759` under `pointfree-typechecker/`.

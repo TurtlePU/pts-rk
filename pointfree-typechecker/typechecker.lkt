@@ -15,7 +15,7 @@ author:
 - GPT6:
     affiliation:
     - OpenAI
-lualatex: preamble.tex
+lualatex: etc/preamble.tex
 
 :::Abstract
 The recently introduced pure type system PTSrk is a promising target language for proof compilers, which translate proofs from general-purpose proof assistants into independently checkable certificates. We present a normalizer and bidirectional typechecker for PTSrk in 170 non-empty lines of Kotlin, including its 66-scheme axiom table. A closed pointfree certificate consists of universes, catalogue axioms and applications. First-order combinator rewrites compute both its subject and its dependent type. The maximum term size depends on the memory available on the host machine. The literate source yields the checker in the proposed value-type notation and its LaTeX exposition.
@@ -106,19 +106,19 @@ In a PDF viewer that supports layers, select the magnifying glass labeled **Wasm
 %collapsedOverlay
   The Kotlin package becomes one WebAssembly module. Its memory holds the input and the terms constructed during a call. Of the four mutable globals, `top` marks the next allocation, `cursor` and `end` delimit unread input, and `written` reports the result length.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:1-7}
+  %source[wat]{typechecker.wat:1-7}
 
   The allocator returns the old top and advances it by the requested length. It detects address wraparound before calculating how many 64 KiB pages the new top needs. A failed growth traps.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:8-20}
+  %source[wat]{typechecker.wat:8-20}
 
   The exported `prepare` starts each check with a fresh arena and reserves room for the certificate. After evaluation, `size` tells the caller how many bytes the two normal forms occupy.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:346-352}
+  %source[wat]{typechecker.wat:346-352}
 
   Three helpers implement the immutable list operations used by the checker. A vector starts with its length. `$get` indexes the words that follow, `$last` selects the final one and `$push` copies the elements into a fresh vector before appending. The old vector remains available to other branches of the typecheck. JUnit and Okio run on the host.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:36-49}
+  %source[wat]{typechecker.wat:36-49}
 
 `collections.immutable.Default.*` supplies the short collection names. `List` denotes an immutable list. Its empty value is `listOf()`, and `xs + x` appends an element while sharing storage with `xs`. The `Part.*` and `Term.*` imports bring their constructors into scope.
 
@@ -131,7 +131,7 @@ Predefined `Nat` represents non-negative integers with the same unbounded precis
 %collapsedOverlay
   Lambda and product have runtime tags 3 and 4. In a spine, comparing the cursor with the end of the lambda prefix selects the tag. The Kotlin aliases supply names when a term is printed.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:127-129}
+  %source[wat]{typechecker.wat:127-129}
 
 An alias in backticks introduces notation for a constructor in Academic Kotlin \autocite{academic}. Here `lam` denotes `Binder.Lambda` and `Π` denotes `Binder.Pi`. Aliases may contain parameters. In the declaration below, `𝒰 7` denotes `NormalTerm.Sort(7)`. Its default `toString()` fills the alias with the printed rank, giving the same spelling.
 
@@ -143,7 +143,7 @@ An alias in backticks introduces notation for a constructor in Academic Kotlin \
 %collapsedOverlay
   A normal universe carries its rank. The rank-zero universe has a shared record at address 16. A bare variable is a pair containing tag 1 and its index. Each argument adds a tag-2 node with the head on the left. A tag-3 or tag-4 node holds the domain and body of a binder. These constructors allocate two or three words.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:21-35}
+  %source[wat]{typechecker.wat:21-35}
 
 A normal form is a universe, an annotated binder or a variable applied to zero or more arguments. These alternatives inherit `NormalTerm`. Their immutable fields determine structural equality \autocite{purity}.
 
@@ -160,11 +160,11 @@ A normal form is a universe, an annotated binder or a variable applied to zero o
 %collapsedOverlay
   The six fields following a spine’s tag hold its cursor, the end of the domain list, the boundary between lambdas and products, the tail descriptor, the ranks and the matched arguments. If the cursor has reached the end, `$spine` immediately computes the tail.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:122-136}
+  %source[wat]{typechecker.wat:122-136}
 
   Reading the domain interprets one descriptor at the cursor. Advancing moves the cursor by one and appends the operand to the retained vector.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:137-144}
+  %source[wat]{typechecker.wat:137-144}
 
 A `Neutral` represents a variable whose value is still unknown. Its level records when it entered the context and its list holds the arguments supplied so far.
 
@@ -184,7 +184,7 @@ A `Spine` stores a catalogue rule, its universe ranks and the operands supplied 
 %collapsedOverlay
   A lambda (tag 3) advances. A bare neutral or a neutral application acquires another application node. The two cases ruled out by the Kotlin preconditions are unreachable after checked application.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:145-150}
+  %source[wat]{typechecker.wat:145-150}
 
 With a variable at the head, `f(x)` appends `x` to the neutral’s arguments. Applying a lambda spine advances it by one rewrite. Applying a product or a universe is an error. The checked operation on judgements below first establishes that the function accepts this argument.
 
@@ -196,7 +196,7 @@ With a variable at the head, `f(x)` appends `x` to the neutral’s arguments. Ap
 %collapsedOverlay
   Readback begins with the tag. A universe is already in normal form. A bare variable introduced at level $l$ becomes index $d-1-l$. On a neutral application the recursive calls quote both children. For a binder they quote the domain at the current depth, then open the body with a fresh neutral and quote it one level deeper. The two fresh levels under the lambdas of $K$ illustrate why the outer variable gets index 1.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:224-237}
+  %source[wat]{typechecker.wat:224-237}
 
 `eval` reads an annotated normal form, starting at depth zero for a closed term. A neutral introduced at level $l$ becomes a head with index $d-1-l$, followed by its recursively read arguments. For a binder at depth $d$, read its domain at $d$, pass a fresh `Neutral(d)` to the spine and read the resulting body at $d+1$. Naming the bound variable differently gives the same tree. A universe keeps its rank.
 
@@ -220,11 +220,11 @@ The checker works in two directions. `inferTy` infers a term’s type, and `chec
 %collapsedOverlay
   The context is a vector in introduction order. A sort returns the shared rank-zero sort. A bare neutral looks up its level after a bounds check. Recursion on the left child of an application implements the prefix of Kotlin’s fold. The last argument must check against the next domain before its product advances.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:262-277}
+  %source[wat]{typechecker.wat:262-277}
 
   A lambda needs an expected type. For a product, both recursive calls must return universes. Extending the context and using a fresh neutral opens the codomain. The final call to `$rho` combines its rank with the domain’s.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:278-287}
+  %source[wat]{typechecker.wat:278-287}
 
 For a neutral, `context[level]?` retrieves the head’s type because the context lists domains in introduction order. For a head applied to $x$ and $y$, `fold` checks $x$ against the first domain and advances the product with $x$. The resulting type supplies the domain against which it checks $y$.
 
@@ -242,11 +242,11 @@ A lambda returns `null` and is checked in the other direction. For a product, in
 %collapsedOverlay
   At a lambda, check the tag of the expected product and compare the two domains at the current depth. The same fresh neutral advances both bodies. In the remaining cases, infer the type and compare its normal form with the expected one.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:288-302}
+  %source[wat]{typechecker.wat:288-302}
 
   Equality first tests pointer identity. Otherwise it quotes both terms at the supplied depth, compares their canonical encodings, and restores the allocation mark. This comparison retains the domain annotations under binders.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:250-261}
+  %source[wat]{typechecker.wat:250-261}
 
 `checkTy` requires a product when the subject is a lambda. The two domain annotations may mention outer binders, so it compares their normal forms at the current depth. Passing the same fresh `x` to both spines opens the body and its expected type for that very argument. In the middle row of the identity example, the remaining judgement is $x:𝒰₀ ⊢ x ⇐ 𝒰₀$. For a variable or any other non-lambda, the last line compares the annotated β-normal forms of its inferred and expected types. Here inference retrieves $𝒰₀$ from the context.
 
@@ -266,7 +266,7 @@ A lambda returns `null` and is checked in the other direction. For a product, in
 %collapsedOverlay
   The constructor first infers the type of the proposed classifier and checks that its tag denotes a universe. Only then does it check the subject. It discards the temporary allocations before returning the pair. Checked application then compares the argument’s type with the domain, passes the same argument to the function and the product, and checks the resulting judgement.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:303-321}
+  %source[wat]{typechecker.wat:303-321}
 
 `Judgement(term, type)` uses both directions. Its first `require` infers a universe for the proposed type. Its second checks the subject against it. Once both judgements have passed these checks, `j hasType a` amounts to comparing the normal forms of `j.type` and `a.term`.
 
@@ -286,14 +286,14 @@ Rocq checks that these rules reach all 66 shapes, that the catalogue is closed u
 %collapsedOverlay
   A descriptor is a byte. For example, identity’s telescope consists of 0 for `Ua` and 4 for `A`. The family-specific strings below encode the telescopes in the constructor order chosen by the translator. The short final string supplies the domains for subsidiary products.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:50-56}
+  %source[wat]{typechecker.wat:50-56}
 
 @data Rule(domains : List<Part>, lambdas : Nat, tail : Part)
 
 %collapsedOverlay
   One catalogue row occupies four bytes: the number of ranks, the domain count, the lambda count and the tail descriptor. Adding the two counts to the telescope base reconstructs the end and split pointers. Kotlin’s `Rule` obtains its domain list from the family’s shared telescope.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:200-206}
+  %source[wat]{typechecker.wat:200-206}
 
 In a `Rule`, `domains` is a *telescope* of `Part` descriptors, one per binder. Each domain can depend on earlier operands. In the identity rule, the first operand is a type $A:𝒰_a$ and the second has type $A$. The field `lambdas` counts the leading lambda binders. After the last binder, `tail` gives the descriptor for the result.
 
@@ -320,15 +320,15 @@ In a `Rule`, `domains` is a *telescope* of `Part` descriptors, one per binder. E
 %collapsedOverlay
   The first branches select a rank or operand. `ITerm` returns the last operand and `KTerm` the third. The branches for `Bx` and `Cxy` apply the stored family to its matched arguments.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:155-169}
+  %source[wat]{typechecker.wat:155-169}
 
   The two substitution descriptors use the same last operand twice. Choosing the head from slot 3 or slot 2 gives the subject or its type. The four remaining descriptors construct products.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:170-183}
+  %source[wat]{typechecker.wat:170-183}
 
   These products start at the shared subsidiary telescope. Setting the split equal to its start makes every binder a product.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:151-154}
+  %source[wat]{typechecker.wat:151-154}
 
 `Spine.part` interprets a domain or tail. Its first eight cases select a universe, project an operand or form $B\,x$ or $C\,x\,y$. $I$ returns the last operand and $K$ the third. For $S$, choosing $f$ or $C$ as the head gives $f\,x\,(g\,x)$ or its type $C\,x\,(g\,x)$. The last four cases build the following products.
 
@@ -357,17 +357,17 @@ If a descriptor denotes a type, `Part.rank` computes the rank of the universe it
 %collapsedOverlay
   Rank zero is the sort of a universe descriptor. The other cases select a parameter or form a product rank. In the branch case, the inner call to `$rho` accounts for the product over $y$ before the outer call accounts for the product over $x$.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:184-199}
+  %source[wat]{typechecker.wat:184-199}
 
   The helper `$rho` computes $\max(a+1,b)$. `$max` selects one of its two sort records by comparing their digits.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:115-121}
+  %source[wat]{typechecker.wat:115-121}
 
   Ranks use big-endian bijective base 255. Length orders values of different lengths. For equal lengths the first unequal digit decides. Successor scans the trailing 255s, fills their positions with ones and increments the preceding digit. An all-255 suffix covering the whole rank requires a new leading digit.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:83-96}
+  %source[wat]{typechecker.wat:83-96}
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:97-114}
+  %source[wat]{typechecker.wat:97-114}
 
 For `Branch`, the inner product over $y:B\,x$ has rank $\max(b+1,c)$. Adding the outer binder $x:A$ gives $\max(a+1,b+1,c)$. The last arm catches a term-valued descriptor used where a universe rank is required.
 
@@ -387,7 +387,7 @@ For `Branch`, the inner product over $y:B\,x$ has rank $\max(b+1,c)$. Adding the
 %collapsedOverlay
   Instantiation builds both spines. Identity and constant select `A` as their type tail, while substitution selects `SType`. For the other rows, the cursor walks from the end back to the lambda boundary. Each step computes one more product rank. The last two calls build the subject with the whole telescope and the type with its lambda prefix.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:200-223}
+  %source[wat]{typechecker.wat:200-223}
 
 `instantiate` checks the rank count, then builds a spine for the subject and another for its type. The subject uses the entire row. To type the identity, keep the same two domains, turn both lambdas into products and replace the returned $x$ by its type $A$. This gives exactly the first line of the identity example. The tail for $K$ also has type $A$, and the tail for $S$ has type $C\,x\,(g\,x)$.
 
@@ -404,7 +404,7 @@ For a type-valued tail, `foldRight` starts with the tail’s universe rank. Each
 %collapsedOverlay
   The Kotlin builder runs before assembly. Each call to `row` produces one static entry, and `exposures` enumerates successive lambda counts. The identity entries show the pattern: the four single-rank rows come first, followed by three two-rank rows exposing zero, one and two lambdas.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:61-62}
+  %source[wat]{typechecker.wat:61-62}
 
 @val catalogue = listOf<Row>() ▸mutate fun(rows)
   def group(vararg domains : Part, body : Rows.() → Unit) = body(Rows(rows, listOf(*domains)))
@@ -436,7 +436,7 @@ For a type-valued tail, `foldRight` starts with the tail’s universe rank. Each
 %collapsedOverlay
   Kotlin groups the rows by family. In the data segment, each site occupies four bytes in that same order. For example the first product row records two rank parameters, three domains, two lambdas and tail 8 (`Bx`). The 66 entries therefore occupy 264 bytes.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:57-76}
+  %source[wat]{typechecker.wat:57-76}
 
 Each `group` supplies a shared telescope and `row` takes a prefix of it. Read `row(2, 3, 2, Bx)` as two rank parameters, three domains and two leading lambdas. It consumes $A$ and $B$, leaving the product $Π(x:A).B\,x$ used in Section 2.1. For a fixed prefix, `exposures` enumerates each possible number of leading lambdas. `Rows` holds the mutable list during construction \autocite{builders}.
 
@@ -450,18 +450,18 @@ The next three groups generate seven identity, eighteen constant and thirty subs
 %collapsedOverlay
   The four family boundaries select telescope addresses 32, 35, 37 and 41. The input tag of a row is its zero-based catalogue index plus two. Subtracting two and multiplying by four finds its entry. The first byte supplies the arity, so the loop reads exactly the parameters required by the row.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:77-82}
+  %source[wat]{typechecker.wat:77-82}
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:338-345}
+  %source[wat]{typechecker.wat:338-345}
 
 @def u(rank : Nat) = Judgement(Sort(rank), Sort(0))
 
 %collapsedOverlay
   The universe leaf obtains its rank, constructs the corresponding sort and checks it against the shared rank-zero sort. The reader scans to the zero terminator, advances the cursor, and retains the preceding digit slice as the rank. Running off the end rejects the leaf.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:322-331}
+  %source[wat]{typechecker.wat:322-331}
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:332-337}
+  %source[wat]{typechecker.wat:332-337}
 
 `Axioms` names the four families $P,I,K,S$ and looks up a one-based shape number within each family. For example, `Axioms.I(1, 0)` instantiates the first identity scheme at rank zero. The `List<Nat>` parameter of `instantiate` supplies the element type, so each integer rank is checked as the list is built. Calling `u(r)` constructs the judgement $𝒰_r:𝒰_0$.
 
@@ -519,11 +519,11 @@ JUnit discovers the annotated test methods through the Kotlin test library \auto
 %collapsedOverlay
   The assertions run on the host. The module operation exercised by the dependent-product example is checked application: compare the product domain, apply the subject and advance its type. For the test’s $P_{0,0}\,𝒰_0\,(I_0\,𝒰_0)$ the two resulting normal forms are $Π(X:𝒰_0).X$ and $𝒰_1$. Comparison with Kotlin exercises this same pair.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:313-320}
+  %source[wat]{typechecker.wat:313-320}
 
   The exported `run` applies the same operation to a serialized test case. Each leaf pushes a judgement. An application pops the argument and function and pushes their checked result. A missing operand or a rejected judgement returns zero. The final stack must hold exactly one judgement, whose subject and type the writer reads back.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:353-373}
+  %source[wat]{typechecker.wat:353-373}
 
 The first test constructs $Π(X:𝒰₀).X$, compares its normal form, checks its universe and rejects a family over the wrong domain. The second supplies all six operands of dependent $S$, compares the result’s subject and type with those of $I₀\,𝒰₇$ and rejects a mismatched application.
 
@@ -592,7 +592,7 @@ The conversion test compares two functions of equal type and different normal fo
 %collapsedOverlay
   The host tests judgement formation and enumerates 4,489 ordered pairs of rank-zero leaves. The constructor’s two guards below explain the malformed-type test: checking the subject alone would miss a classifier whose own type fails to be a universe. The native comparison feeds valid and rejected applications through the same guards.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:303-312}
+  %source[wat]{typechecker.wat:303-312}
 
 The formation test checks the two parts of a judgement independently. It rejects a product with a lambda as its codomain. It then replaces a valid domain with a lambda. Checking the subject against this malformed type alone succeeds, which explains why the constructor also checks the proposed type. The test supplies an immutable slice to a neutral head and a spine. Applying the head appends one operand. The judgement built from the original slice still evaluates to the identity after an operand is replaced.
 
@@ -644,9 +644,9 @@ The catalogue test interpolates each normal form into a Rocq goal. A binder prin
 %collapsedOverlay
   The SHA-256 assertion, Rocq goal printer and proof replay run on the host. Their counterpart in the module is the pair of normal forms used for comparison. The writer emits a universe with its digits, a variable with its index, or a binary node followed by its two children. At the end of a run the subject is written before the type, matching the order in each Rocq goal.
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:238-249}
+  %source[wat]{typechecker.wat:238-249}
 
-  %source[wat]{wasm-from-kotlin/pointfree.wat:374-382}
+  %source[wat]{typechecker.wat:374-382}
 
 The six rank assignments instantiate each row alongside its reference instance. The scheme builder prefixes substitution heads with `SubstitutionCatalogue.make` and supplies all four reference ranks. The final two interpolations evaluate the subject and type and print them using the sort alias and the two overrides above.
 
@@ -659,17 +659,17 @@ The local prefix notation binds more tightly than application, so Rocq reads `�
 From `pointfree-typechecker/`, extract the published sources and run the Kotlin tests with the configured compiler and dependencies.
 
 ~~~~sh
-python3 literate.py --extract out
-bash check.sh
+python3 etc/literate.py --extract etc/out
+bash etc/check.sh
 ~~~~
 
-`out/typechecker.kt` contains the checker, its catalogue and the unit tests. The mathematical value types and display aliases appear as written in the paper. For execution, the JVM projection represents sums by enums or sealed interfaces and records by data classes. It makes the two comparison printers local to `CatalogueTest`. Set `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals in Rocq.
+`etc/out/typechecker.kt` contains the checker, its catalogue and the unit tests. The mathematical value types and display aliases appear as written in the paper. For execution, the JVM projection represents sums by enums or sealed interfaces and records by data classes. It makes the two comparison printers local to `CatalogueTest`. Set `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals in Rocq.
 
-The abstract counts non-empty lines through the end of the executable catalogue, including the package, production imports, named families and `u`. The test imports, tests and Rocq printers are outside that count. Run `python3 literate.py --count` to reproduce it.
+The abstract counts non-empty lines through the end of the executable catalogue, including the package, production imports, named families and `u`. The test imports, tests and Rocq printers are outside that count. Run `python3 etc/literate.py --count` to reproduce it.
 
 ## Equivalence of the translation
 
-The WebAssembly core specification gives each instruction a formal operational semantics \autocite{wasm-execution}. This makes it possible to prove that the compiled module in `wasm-from-kotlin/pointfree.wat` is equivalent to the Literate Kotlin original. For every certificate whose evaluation fits the module’s resources, the two checkers should agree on acceptance and, on success, return the same annotated normal forms for the subject and its type. We have yet to mechanize this proof and hope to do so in future work.
+The WebAssembly core specification gives each instruction a formal operational semantics \autocite{wasm-execution}. This makes it possible to prove that the compiled module in `typechecker.wat` is equivalent to the Literate Kotlin original. For every certificate whose evaluation fits the module’s resources, the two checkers should agree on acceptance and, on success, return the same annotated normal forms for the subject and its type. We have yet to mechanize this proof and hope to do so in future work.
 
 %clearpage
 %printbibliography

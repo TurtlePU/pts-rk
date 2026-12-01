@@ -11,6 +11,14 @@ local sources = {
     comparison = {"HandCompile.lkt", "pointfree.wat"},
 }
 local edition = arg[3] or "kotlin"
+local current = false
+for i = 1, #entries, 2 do
+    if entries[i] == "typechecker.wat" then current = true end
+end
+if current then
+    sources.kotlin = {"typechecker.lkt", "typechecker.wat", "typechecker.kt", "helpers.kt", "preamble.tex"}
+end
+if lfs.attributes(directory, "mode") ~= "directory" then assert(lfs.mkdir(directory)) end
 local expected = {}
 for _, name in ipairs(assert(sources[edition], "unknown edition")) do expected[name] = true end
 local importsWat, embedsPreamble = false, false
@@ -21,18 +29,22 @@ for i = 1, #entries, 2 do
     expected[key] = nil
     local data = assert(pdfe.readwholestream(spec.EF.F, true))
     local folder = directory
-    if edition == "kotlin" and key == "typechecker.lkt" then
+    if current then
+        if key == "helpers.kt" or key == "typechecker.kt" or key == "preamble.tex" then
+            folder = directory .. "/etc"
+        end
+    elseif edition == "kotlin" and key == "typechecker.lkt" then
         importsWat = data:find("%%source%[wat%]") ~= nil
         embedsPreamble = data:match("\nlualatex:%s*preamble%.tex%s*\n") ~= nil
     elseif edition == "kotlin" and key == "pointfree.wat" then
         folder = directory .. "/wasm-from-kotlin"
-        if lfs.attributes(folder, "mode") ~= "directory" then assert(lfs.mkdir(folder)) end
     end
+    if lfs.attributes(folder, "mode") ~= "directory" then assert(lfs.mkdir(folder)) end
     local file = assert(io.open(folder .. "/" .. name, "wb"))
     assert(file:write(data))
     assert(file:close())
 end
-if edition == "kotlin" and not importsWat then expected["pointfree.wat"] = nil end
-if edition == "kotlin" and not embedsPreamble then expected["preamble.tex"] = nil end
+if not current and edition == "kotlin" and not importsWat then expected["pointfree.wat"] = nil end
+if not current and edition == "kotlin" and not embedsPreamble then expected["preamble.tex"] = nil end
 assert(not next(expected), "missing source attachment")
 pdfe.close(document)

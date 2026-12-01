@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-PAPER = HERE / "typechecker.lkt"
+PAPER = HERE.parent / "typechecker.lkt"
 
 
 def production_count(source):
@@ -57,7 +57,7 @@ def convert(directory, weave, jvm=False):
         sys.exit(f"The abstract must report {count} non-empty production lines")
     if directory.resolve() != HERE:
         shutil.copyfile(HERE / "helpers.kt", directory / "helpers.kt")
-    extract_wat(PAPER, directory / "pointfree.wat")
+    extract_wat(PAPER, directory / "typechecker.wat")
     if jvm:
         from literate_kotlin.immutable import expand_defaults
 
@@ -70,7 +70,7 @@ def convert(directory, weave, jvm=False):
         from literate_kotlin.paper import weave as weave_paper
 
         weave_paper(parts(PAPER.read_text(encoding="utf-8")), directory / "typechecker.tex",
-                    HERE, manuscript=PAPER)
+                    PAPER.parent, manuscript=PAPER)
     print(f"typechecker.kt matches typechecker.lkt, {count} non-empty production lines")
 
 
