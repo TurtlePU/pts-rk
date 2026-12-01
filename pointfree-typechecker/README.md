@@ -49,7 +49,7 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 2583729881f9472d7f49f31b09e087b8cf360db3
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 117797aedab2021423e4f713ba8c7e76c6260079
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. To build just the numbered source PDF, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --source-pdf -o etc typechecker.lkt`.
@@ -86,7 +86,7 @@ To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPA
 
 The published Kotlin in [etc/typechecker.kt](etc/typechecker.kt) uses the proposed value types. For execution on the JVM, `etc/check.sh` asks the extractor for its `--jvm-records` translation. It represents singleton sums as enums, the term sums as sealed interfaces and their records as data classes. Each `example module` becomes an internal Kotlin class. A parameterless `example` runs as a concrete check. A parameterized `example` remains callable with arbitrary inputs. The two receiver-qualified `toString()` overrides in `CatalogueTest` translate to private printers in that class. Its string interpolations select the appropriate printer for each nested normal form. The shared import `collections.immutable.Default.*` supplies `List`, `listOf` and `map`. Arguments, contexts and rank parameters accept any immutable `List`, including a slice. Appending with `+` shares the existing elements. The script compiles the checker and helpers with the generated `runtime/LiterateImmutable.kt` and `kotlinx-collections-immutable-jvm` 0.4.0. [Value-type proposal](https://akuklev.github.io/kotlin/kotlin_purity.pdf) · [Immutable collections](https://github.com/Kotlin/kotlinx.collections.immutable/blob/v0.4.0/README.md)
 
-The `variableIndex` example states a requirement for every pair of nondeterministic `some_*` inputs. Assuming the level is below the depth, readback must produce the index `depth − 1 − level`. Section 5 derives this from `eval`. A concrete run checks one pair. QuickCheck can search generated pairs for counterexamples. A proof covers every pair satisfying the assumption, as in QuickProof. [QuickCheck](https://github.com/nick8325/quickcheck) · [QuickProof](https://www.genproof.com/quickproof)
+The `variableIndex` example states a proof obligation over two nondeterministic `some_*` inputs. Assuming the level is below the depth, readback must produce the index `depth − 1 − level`. Section 5 derives this from `eval`. A concrete run checks one pair. QuickCheck can search generated pairs for counterexamples. A proof covers every pair satisfying the assumption, as in QuickProof. [QuickCheck](https://github.com/nick8325/quickcheck) · [QuickProof](https://www.genproof.com/quickproof)
 
 The full run covers all 4,489 ordered rank-zero applications in both the checker and reader suites, plus a 35,651,573-byte certificate streamed directly from a generator with a 24 MiB heap. The kernel-only command runs the checker examples. Okio 3.16.0 computes the catalogue’s UTF-8 SHA-256 digest. Set `KOTLINC`, `JAVA_HOME` and `MAVEN_REPO_LOCAL` to override the defaults. [Okio ByteString](https://github.com/square/okio/blob/parent-3.16.0/okio/src/commonMain/kotlin/okio/ByteString.kt)
 
