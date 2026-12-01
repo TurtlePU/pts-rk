@@ -112,7 +112,7 @@ Click the magnifier icon near a listing to see its AI-optimized aligned translat
 
   %source[wat]{typechecker.wat:346-352}
 
-  Three helpers implement the immutable list operations used by the checker. A vector starts with its length. `$get` indexes the words that follow, `$last` selects the final one and `$push` copies the elements into a fresh vector before appending. The old vector remains available to other branches of the typecheck. JUnit and Okio run on the host.
+  Three helpers implement the immutable list operations used by the checker. A vector starts with its length. `$get` indexes the words that follow, `$last` selects the final one and `$push` copies the elements into a fresh vector before appending. The old vector remains available to other branches of the typecheck.
 
   %source[wat]{typechecker.wat:36-49}
 
@@ -463,12 +463,12 @@ The next three groups generate seven identity, eighteen constant and thirty subs
 
 `Axioms` names the four families $P,I,K,S$ and looks up a one-based shape number within each family. For example, `Axioms.I(1, 0)` instantiates the first identity scheme at rank zero. The `List<Nat>` parameter of `instantiate` supplies the element type, so each integer rank is checked as the list is built. Calling `u(r)` constructs the judgement $𝒰_r:𝒰_0$.
 
-# Unit tests and comparison with Rocq
+# Executable examples and proof obligations
 
-Each `requirements module` groups related tests. The extractor gives each `def test` method the Kotlin test annotation so JUnit can discover it \autocite{kotlin-test}.
+An `example module` groups executable specifications. An `example` with fixed inputs checks a concrete case. A `some_*` parameter denotes a nondeterministic input. A guard states an assumption on these universally quantified variables. QuickProof expresses the same idea in C with `nondet_*()` and `qp_assume()` \autocite{quickproof}. QuickCheck can search generated inputs for counterexamples \autocite{quickcheck}. The proof obligation is to establish the assertion for every input satisfying the assumptions.
 
-@requirements module TypecheckerTest
-  def test dependentProduct()
+@example module TypecheckerTest
+  example dependentProduct()
     val product  = Axioms.P(1, 0, 0)(u(0))
     val identity = Axioms.I(1, 0)
     val result   = product(identity(u(0)))
@@ -478,7 +478,7 @@ Each `requirements module` groups related tests. The extractor gives each `def t
     val failure = assertFailsWith<IllegalArgumentException> { result.term(u(0).term) }
     assertText(failure.message)~ A product type cannot be applied
 
-  def test dependentSubstitution()
+  example dependentSubstitution()
     val identity = Axioms.I(1, 0)
     val constant = Axioms.K(1, 1, 0)
     val b = Axioms.P(4, 0, 0)
@@ -492,7 +492,7 @@ Each `requirements module` groups related tests. The extractor gives each `def t
     assertTrue(result hasType Axioms.P(5, 7, 7))
     assertFailsWith<IllegalArgumentException> { result(u(0)) }
 
-  def test betaConversionWithoutEta()
+  example betaConversionWithoutEta()
     val id = Axioms.I(1, 0)(u(0))
     val expanded = Axioms.P(6, 0, 0)(u(0))
     val short    = Axioms.I(1, 1)(Axioms.P(5, 0, 0))
@@ -504,14 +504,14 @@ Each `requirements module` groups related tests. The extractor gives each `def t
     val domain = Axioms.P(1, 0, 0)(u(0))(family)
     assertEquals(id.term ▸eval, Axioms.I(1, 1)(domain)(id).term ▸eval)
 
-  def test constantKeepsItsOuterVariable()
+  example constantKeepsItsOuterVariable()
     val projected = Axioms.K(1, 0, 0)(u(0))(u(0))
     val body = NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, NormalTerm.Head(1))
     assertEquals(NormalTerm.Bind(Binder.Lambda, u(0).term ▸eval, body), projected.term ▸eval)
     assertEquals(u(7).term ▸eval, projected(u(7))(u(4)).term ▸eval)
 
 %collapsedOverlay
-  The assertions run on the host. The module operation exercised by the dependent-product example is checked application: compare the product domain, apply the subject and advance its type. For the test’s $P_{0,0}\,𝒰_0\,(I_0\,𝒰_0)$ the two resulting normal forms are $Π(X:𝒰_0).X$ and $𝒰_1$. Comparison with Kotlin exercises this same pair.
+  The assertions run on the host. The module operation exercised by the dependent-product example is checked application: compare the product domain, apply the subject and advance its type. For the example’s $P_{0,0}\,𝒰_0\,(I_0\,𝒰_0)$ the two resulting normal forms are $Π(X:𝒰_0).X$ and $𝒰_1$. Comparison with Kotlin exercises this same pair.
 
   %source[wat]{typechecker.wat:313-320}
 
@@ -519,12 +519,12 @@ Each `requirements module` groups related tests. The extractor gives each `def t
 
   %source[wat]{typechecker.wat:353-373}
 
-The first test constructs $Π(X:𝒰₀).X$, compares its normal form, checks its universe and rejects a family over the wrong domain. The second supplies all six operands of dependent $S$, compares the result’s subject and type with those of $I₀\,𝒰₇$ and rejects a mismatched application.
+The first example constructs $Π(X:𝒰₀).X$, compares its normal form, checks its universe and rejects a family over the wrong domain. The second supplies all six operands of dependent $S$, compares the result’s subject and type with those of $I₀\,𝒰₇$ and rejects a mismatched application.
 
-The conversion test compares two functions of equal type and different normal forms. Applying them exercises β-conversion, including in a dependent domain. The final test reads the partial constant under two lambdas, checks the outer variable’s index and applies the constant to two different universes.
+The conversion example compares two functions of equal type and different normal forms. Applying them exercises β-conversion, including in a dependent domain. The final example in this module reads the partial constant under two lambdas, checks the outer variable’s index and applies the constant to two different universes.
 
-@requirements module JudgementTest
-  def test judgementFormation()
+@example module JudgementTest
+  example judgementFormation()
     val u0 = Sort(0)
     val identity = Axioms.I(1, 0)
     assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(2, 0))
@@ -553,11 +553,19 @@ The conversion test compares two functions of equal type and different normal fo
     assertEquals(expected.term ▸eval, good.term ▸eval)
     assertEquals(expected.type ▸eval, good.type ▸eval)
 
-  def test naturalRanksAndArity()
+  example variableIndex(some_level : Nat, some_depth : Nat)
+    if (some_level < some_depth)
+      val head = Neutral(some_level) ▸eval(some_depth)
+      assertEquals(NormalTerm.Head(some_depth - 1 - some_level), head)
+
+  example naturalRanksAndArity()
     val high : Nat = 18446744073709551616
     val next : Nat = 18446744073709551617
     assertFailsWith<IllegalArgumentException> { Nat(-1) }
     assertEquals(next, high + 1)
+    variableIndex(0, next)
+    variableIndex(high, next)
+    variableIndex(next, high)
     assertEquals(NormalTerm.Sort(high), u(high).term ▸eval)
     val product = Axioms.I(2, next)
     assertTrue(product hasType u(next + 1))
@@ -565,7 +573,7 @@ The conversion test compares two functions of equal type and different normal fo
     assertFailsWith<IllegalArgumentException> { Axioms.P(1, 0) }
     assertFailsWith<IllegalArgumentException> { Axioms.I(1, 0, 0) }
 
-  def test allRankZeroApplications()
+  example allRankZeroApplications()
     val zero : Nat = 0
     val leaves     = listOf(u(0)) + catalogue ▸map fun(row)
       row ▸instantiate((1..row.fields) ▸map { zero })
@@ -585,14 +593,20 @@ The conversion test compares two functions of equal type and different normal fo
 
   %source[wat]{typechecker.wat:303-312}
 
-The formation test checks the two parts of a judgement independently. It rejects a product with a lambda as its codomain. It then replaces a valid domain with a lambda. Checking the subject against this malformed type alone succeeds, which explains why the constructor also checks the proposed type. The test supplies an immutable slice to a neutral head and a spine. Applying the head appends one operand. The judgement built from the original slice still evaluates to the identity after an operand is replaced.
+  The bare-variable branch of `$quote` implements `variableIndex`. For a level below the depth, its two unsigned subtractions give $d-1-ℓ$.
 
-The arithmetic test checks the successor of $2^{64}$, instantiates the identity family at rank $2^{64}+1$ and rejects negative ranks and incorrect arities. The application test enumerates all 4,489 ordered pairs of rank-zero leaves. Each product domain predicts acceptance, and every accepted application must give the expected subject and result type.
+  %source[wat]{typechecker.wat:228-230}
 
-The catalogue test interpolates each normal form into a Rocq goal. A binder prints its kind (`lam` or `Π`), its domain and its body. A neutral head wraps `fzero` in `fsucc` once per index step, then folds applications onto the variable from left to right. For index 0 and one argument $a$, the result is `(app (var fzero) a)`.
+The formation example checks the two parts of a judgement independently. It rejects a product with a lambda as its codomain. It then replaces a valid domain with a lambda. Checking the subject against this malformed type alone succeeds, which explains why the constructor also checks the proposed type. It supplies an immutable slice to a neutral head and a spine. Applying the head appends one operand. The judgement built from the original slice still evaluates to the identity after an operand is replaced.
 
-@requirements module CatalogueTest
-  def test catalogueAgreesWithRocq()
+In `variableIndex`, the level $ℓ$ and depth $d$ range independently over all naturals. Under the assumption $ℓ < d$, the neutral branch of `eval` gives index $d-(ℓ+1)=d-1-ℓ$. Mapping `eval` over the empty argument list leaves it empty. This proves the asserted equality for every admissible pair.
+
+The arithmetic example checks the successor of $2^{64}$, instantiates the identity family at rank $2^{64}+1$ and rejects negative ranks and incorrect arities. The application example enumerates all 4,489 ordered pairs of rank-zero leaves. Each product domain predicts acceptance, and every accepted application must give the expected subject and result type.
+
+The catalogue example interpolates each normal form into a Rocq goal. A binder prints its kind (`lam` or `Π`), its domain and its body. A neutral head wraps `fzero` in `fsucc` once per index step, then folds applications onto the variable from left to right. For index 0 and one argument $a$, the result is `(app (var fzero) a)`.
+
+@example module CatalogueTest
+  example catalogueAgreesWithRocq()
     val digest = catalogueGoals() ▸encodeUtf8 ▸sha256 ▸hex
     assertText(digest)~ 8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb
 
@@ -640,20 +654,20 @@ The catalogue test interpolates each normal form into a Rocq goal. A binder prin
 
 The six rank assignments instantiate each row alongside its reference instance. The scheme builder prefixes substitution heads with `SubstitutionCatalogue.make` and supplies all four reference ranks. The final two interpolations evaluate the subject and type and print them using the sort alias and the two overrides above.
 
-The local prefix notation binds more tightly than application, so Rocq reads `𝒰 7` as one argument in `lam 𝒰 7 (var fzero)`. `catalogueGoals()` produces one string containing 396 goals. Each compares a subject and its declared type and closes by reflexivity, for a total of 792 normal forms. The unit test checks the SHA-256 digest of the UTF-8 string using Okio. The build driver passes the same string to Rocq. Each of the four reference families proves `scheme_typed` for every rank assignment \autocite{catalogue}.
+The local prefix notation binds more tightly than application, so Rocq reads `𝒰 7` as one argument in `lam 𝒰 7 (var fzero)`. `catalogueGoals()` produces one string containing 396 goals. Each compares a subject and its declared type and closes by reflexivity, for a total of 792 normal forms. The example checks the SHA-256 digest of the UTF-8 string using Okio. The build driver passes the same string to Rocq. Each of the four reference families proves `scheme_typed` for every rank assignment \autocite{catalogue}.
 
 # Extracting and running the checker
 
-From `pointfree-typechecker/`, extract the published sources and run the Kotlin tests with the configured compiler and dependencies.
+From `pointfree-typechecker/`, extract the published sources and run the concrete examples with the configured compiler and dependencies.
 
 ~~~~sh
 python3 etc/literate.py --extract etc/out
 bash etc/check.sh
 ~~~~
 
-`etc/out/typechecker.kt` contains the checker, its catalogue and the unit tests. The mathematical value types and display aliases appear as written in the paper. For execution, the JVM projection represents sums by enums or sealed interfaces and records by data classes. It makes the two comparison printers local to `CatalogueTest`. Set `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals in Rocq.
+`etc/out/typechecker.kt` contains the checker, its catalogue and the executable examples. The mathematical value types and display aliases appear as written in the paper. For execution, the JVM projection represents sums by enums or sealed interfaces and records by data classes. It makes the two comparison printers local to `CatalogueTest`. Set `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals in Rocq.
 
-The abstract counts non-empty lines through the end of the executable catalogue, including the module declaration, production imports, named families and `u`. The test imports, tests and Rocq printers are outside that count. Run `python3 etc/literate.py --count` to reproduce it.
+The abstract counts non-empty lines through the end of the executable catalogue, including the module declaration, production imports, named families and `u`. The example imports, examples and Rocq printers are outside that count. Run `python3 etc/literate.py --count` to reproduce it.
 
 ## Equivalence of the translation
 

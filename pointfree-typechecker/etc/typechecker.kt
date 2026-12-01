@@ -262,11 +262,20 @@ internal class JudgementTest {
     assertEquals(expected.term.eval(), good.term.eval())
     assertEquals(expected.type.eval(), good.type.eval())
   }
+  fun variableIndex(some_level : Nat, some_depth : Nat) {
+    if (some_level < some_depth) {
+      val head = Neutral(some_level).eval(some_depth)
+      assertEquals(NormalTerm.Head(some_depth - 1 - some_level), head)
+    }
+  }
   @kotlin.test.Test fun naturalRanksAndArity() {
     val high : Nat = Nat(java.math.BigInteger("18446744073709551616", 10))
     val next : Nat = Nat(java.math.BigInteger("18446744073709551617", 10))
     assertFailsWith<IllegalArgumentException> { Nat(-1) }
     assertEquals(next, high + 1)
+    variableIndex(Nat.ZERO, next)
+    variableIndex(high, next)
+    variableIndex(next, high)
     assertEquals(NormalTerm.Sort(high), u(high).term.eval())
     val product = Axioms.I(Nat(2), next)
     assertTrue(product hasType u(next + 1))

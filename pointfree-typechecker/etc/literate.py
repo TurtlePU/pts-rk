@@ -13,11 +13,11 @@ PAPER = HERE.parent / "typechecker.lkt"
 
 
 def production_count(source):
-    code, tests, _ = source.partition("\ninternal class TypecheckerTest")
-    if not tests:
-        raise ValueError("Could not find the first unit test class")
-    test_imports = {"import kotlin.test.*", "import okio.ByteString.Companion.encodeUtf8"}
-    return sum(bool(line.strip()) and line not in test_imports for line in code.splitlines())
+    code, examples, _ = source.partition("\ninternal class TypecheckerTest")
+    if not examples:
+        raise ValueError("Could not find the first example module")
+    example_imports = {"import kotlin.test.*", "import okio.ByteString.Companion.encodeUtf8"}
+    return sum(bool(line.strip()) and line not in example_imports for line in code.splitlines())
 
 
 def load_extractor():
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     action.add_argument("--count", action="store_true")
     action.add_argument("--check", action="store_true")
     action.add_argument("--extract", type=Path, metavar="DIR")
-    action.add_argument("--jvm", type=Path, metavar="DIR", help="also emit the JVM test projection in DIR/jvm")
+    action.add_argument("--jvm", type=Path, metavar="DIR", help="also emit the executable JVM projection in DIR/jvm")
     action.add_argument("--weave", type=Path, metavar="DIR")
     action.add_argument("--wat", type=Path, metavar="FILE", help="assemble the imported WAT source ranges")
     parser.add_argument("--source", type=Path, metavar="LKT", help="read --wat ranges from this manuscript")
