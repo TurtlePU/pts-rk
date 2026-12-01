@@ -691,12 +691,15 @@ $𝒰_r:𝒰_0$.
 
 # Executable examples and proof obligations
 
-An `example module` groups executable specifications. An `example` with fixed inputs
-checks a concrete case. A `some_*` parameter denotes a nondeterministic input. A guard
-states an assumption on these universally quantified variables. QuickProof expresses the
-same idea in C with `nondet_*()` and `qp_assume()` \autocite{quickproof}. QuickCheck can
-search generated inputs for counterexamples \autocite{quickcheck}. Each assertion is an
-obligation to be proven for every input satisfying the assumptions.
+An `example module` groups usage examples for documentation and testing. A simple
+`example` checks a concrete case, but employment of nondeterministic inputs and
+universally quantified assertions turns it into a proof obligation (see QuickProof
+\autocite{quickproof}).
+
+By designing these examples upfront, one can practice Test-driven/Contract-driven
+development. If contracts specify the required behaviour sufficiently, implementation can
+be delegated to AI and left out of the exposition (while the compiled version will still
+be there if the reader decides to click the magnifier icon).
 
 @example module TypecheckerTest
   example dependentProduct()
@@ -856,7 +859,11 @@ constructor also checks the proposed type. It supplies an immutable slice to a n
 head and a spine. Applying the head appends one operand. The judgement built from the
 original slice still evaluates to the identity after an operand is replaced.
 
-In `variableIndex`, the level $ℓ$ and depth $d$ range independently over all naturals.
+In `variableIndex`, the `some_*` parameters let the level $ℓ$ and depth $d$ range
+independently over all naturals. The guard plays the role of `qp_assume()` on QuickProof’s
+`nondet_*()` inputs. QuickCheck can search generated pairs for counterexamples
+\autocite{quickcheck}.
+
 Under the assumption $ℓ < d$, the neutral branch of `eval` gives index $d-(ℓ+1)=d-1-ℓ$.
 Mapping `eval` over the empty argument list leaves it empty. This proves the asserted
 equality for every admissible pair.
