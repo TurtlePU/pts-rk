@@ -32,11 +32,11 @@ okio=$(jar com/squareup/okio okio-jvm 3.16.0)
 testcp="$compiler_lib/kotlin-test.jar:$compiler_lib/kotlin-test-junit.jar:$junit:$hamcrest:$collections:$okio"
 "$compiler" -Werror -cp "$testcp" jvm/typechecker.kt jvm/helpers.kt jvm/runtime/LiterateImmutable.kt -include-runtime -d pointfree.jar
 "$java" -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore \
-    ptsrk.pointfree.TypecheckerTest ptsrk.pointfree.JudgementTest ptsrk.pointfree.CatalogueTest
+    ptsrk.pointfree.typechecker.TypecheckerTest ptsrk.pointfree.typechecker.JudgementTest ptsrk.pointfree.typechecker.CatalogueTest
 if [[ ${1:-} != --kernel-only ]]; then
-    "$java" -Xmx24m -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore ptsrk.pointfree.HelpersTest
+    "$java" -Xmx24m -cp "pointfree.jar:$testcp" org.junit.runner.JUnitCore ptsrk.pointfree.typechecker.HelpersTest
 fi
-"$java" -cp "pointfree.jar:$testcp" ptsrk.pointfree.HelpersKt > "$goals"
+"$java" -cp "pointfree.jar:$testcp" ptsrk.pointfree.typechecker.HelpersKt > "$goals"
 if [[ -n "${PTSRK_ROCQ_THEORIES:-}" ]]; then
     lib=$PTSRK_ROCQ_THEORIES
     "${ROCQ:-rocq}" compile -q -Q "$lib" PTSrk -Q "$lib/CombinatoryLogic-rk" PTSrk.Combinatory \

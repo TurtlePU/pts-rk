@@ -9,7 +9,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Cli
 ## Construct a checked term
 
 ~~~literate-kotlin
-@import ptsrk.pointfree.*
+@import ptsrk.pointfree.typechecker.*
 @import collections.immutable.Default.*
 
 @def main()
@@ -24,7 +24,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Cli
 
 The first product and identity schemes give Π(X : 𝒰₀). X of type 𝒰₁. Constructing `Judgement(t, a)` checks that `a` belongs to a universe and that `t` has type `a`. For checked judgements, `f(x)` checks application, `j.term.eval()` gives the annotated β-normal form of the subject, and `j.type.eval()` gives that of its type.
 
-The checker and its helpers share `ptsrk.pointfree`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
+The checker and its helpers share `ptsrk.pointfree.typechecker`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
 
 Literate Kotlin uses mathematical integers and naturals. The JVM helpers represent a natural by a nonnegative `BigInteger`. Literate Kotlin writes `0` at natural-number positions and uses `Nat` directly for list indices and slice bounds. The JVM projection emits `Nat.ZERO` for zero and widens a collection size when a natural is required. The memory available on the host for live operands, traversal and normal forms determines the size of terms the mathematical checker can handle.
 
@@ -42,7 +42,7 @@ Each rank field ends with a zero byte. Its preceding bytes are big-endian biject
 
 ## Extract, build and test
 
-The manuscript opens with `@module ptsrk.pointfree` and the title in backticks. The next three directives give the repository URL (`@origin`), ordered author records (`@author`) and LuaLaTeX preamble (`@texstyle etc/preamble.tex`). The module declaration and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The extracted Kotlin begins with the corresponding package declaration. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
+The manuscript opens with `@module ptsrk.pointfree.typechecker` and the title in backticks. The next three directives give the repository URL (`@origin`), ordered author records (`@author`) and LuaLaTeX preamble (`@texstyle etc/preamble.tex`). The module declaration and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The extracted Kotlin begins with the corresponding package declaration. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
 
 Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or newer and Pygments. The PDF build also uses Pandoc, LuaLaTeX, latexmk and Biber. To reproduce this edition, select the published Literate Kotlin revision with `LITERATE_KOTLIN_DIR`.
 

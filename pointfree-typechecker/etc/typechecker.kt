@@ -1,8 +1,8 @@
-package ptsrk.pointfree
+package ptsrk.pointfree.typechecker
 
 import collections.immutable.Default.*
-import ptsrk.pointfree.Part.*
-import ptsrk.pointfree.Term.*
+import ptsrk.pointfree.typechecker.Part.*
+import ptsrk.pointfree.typechecker.Term.*
 import kotlin.test.*
 import okio.ByteString.Companion.encodeUtf8
 

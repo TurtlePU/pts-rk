@@ -17,5 +17,5 @@ if [[ ! -f $collections ]]; then
 fi
 classpath="${kernel[0]}:$collections"
 "${KOTLINC:-kotlinc}" -Werror -cp "$classpath" "$here/WasmFixtures.kt" "$here/Compare.kt" -d "$out/comparison.jar"
-"${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$out/comparison.jar:$classpath" ptsrk.pointfree.CompareKt |
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" -cp "$out/comparison.jar:$classpath" ptsrk.pointfree.typechecker.CompareKt |
     node --wasm-max-mem-pages=2 "$here/compare.mjs" "$out/typechecker.wasm"
