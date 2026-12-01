@@ -8,23 +8,36 @@
 \newbox\overlay@buttonbox
 \newfontface\overlay@symbols{NotoEmoji-Regular.ttf}
 \newcount\overlay@id \newcount\overlay@frame
-\newdimen\overlay@width \newdimen\overlay@left \newdimen\overlay@height
+\newdimen\overlay@width \newdimen\overlay@column \newdimen\overlay@height
+\newdimen\overlay@gap \overlay@gap=4mm
 \AtBeginDocument{%
-  \overlay@width=\dimexpr\paperwidth-28mm\relax
-  \overlay@left=.38\overlay@width
+  % Two 4 mm margins, two 3 mm pads, and the two half-point rules.
+  \overlay@width=\dimexpr\paperwidth-14mm-1pt\relax
+  \overlay@column=\dimexpr(\overlay@width-\overlay@gap)/2\relax
   \overlay@height=\dimexpr\paperheight-53mm\relax}
 \def\overlay@title{Running the checker}
+% A single character width per listing preserves indentation. Exceptionally
+% long lines wrap once the font reaches 78 percent of its natural width.
+\newsavebox\overlay@measure
+\def\overlay@listing{%
+  \sbox\overlay@measure{\BUseVerbatim[breaklines=false]{overlayCode}}%
+  \ifdim\wd\overlay@measure>\linewidth
+    \edef\overlay@stretch{\fpeval{max(.78, (\linewidth - 1pt) / \wd\overlay@measure)}}%
+    \fvset{formatcom={\addfontfeatures{FakeStretch=\overlay@stretch}}}%
+  \fi
+  \UseVerbatim{overlayCode}}
 \def\overlay@type#1{%
   \hsize=#1\relax \linewidth=\hsize \columnwidth=\hsize \textwidth=\hsize
   \parindent=0pt \parskip=3pt \raggedright \normalfont\fontsize{9}{11}\selectfont
   \VerbatimPygments{\PYG}{\PYG}%
-  \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{%
-    fontsize=\fontsize{8.5}{10.5}\selectfont,breaklines=true,breakanywhere=true,
-    breakautoindent=false,breakindent=0pt,breaksymbolleft={},numbers=none,
-    listparameters={\setlength{\topsep}{2pt}}}}
+  \fvset{fontsize=\fontsize{7}{8.75}\selectfont,breaklines=true,breakanywhere=true,
+    breakautoindent=true,breakindent=0pt,breaksymbolleft={},numbers=none,
+    listparameters={\setlength{\topsep}{2pt}}}%
+  \renewenvironment{Verbatim}[1][]{\VerbatimEnvironment\begin{SaveVerbatim}[##1]{overlayCode}}%
+    {\end{SaveVerbatim}\overlay@listing}}
 \def\overlay@button#1{%
   \zref@labelbyprops{panel-\the\overlay@id}{abspage}%
-  \showocg{panel-\the\overlay@id-1}{\color{overlayink}\normalfont\sffamily\bfseries\scriptsize
+  \actionsocg{panel-\the\overlay@id}{\overlay@entryframe}{}{\color{overlayink}\normalfont\sffamily\bfseries\scriptsize
     \ifstrequal{#1}{wat}{Wasm}{\MakeUppercase{#1}}\nobreak\hspace{.35em}%
     {\mdseries\overlay@symbols\char"1F50D}}\kern2pt}
 % Only the first logical line gives up space for the link. A wrapped declaration
@@ -44,20 +57,22 @@
 % Save the Kotlin listing for the optional left column.
 \newenvironment{overlaySource}[1]{%
   \gdef\overlay@title{#1}%
-  \global\setbox\overlay@source=\vbox\bgroup\overlay@type{\overlay@left}%
+  \global\setbox\overlay@source=\vbox\bgroup\overlay@type{\overlay@column}%
 }{\par\egroup}
 \newenvironment{collapsedOverlay}[1]{%
   \global\advance\overlay@id by 1 \overlay@frame=0 \def\overlay@lang{#1}%
   \ifvoid\overlay@source \def\overlay@columns{1}\else\def\overlay@columns{2}\fi
   \global\setbox\overlay@target=\vbox\bgroup
   \ifnum\overlay@columns=1 \overlay@type{\overlay@width}%
-  \else\overlay@type{\dimexpr\overlay@width-\overlay@left-6mm}\fi
+  \else\overlay@type{\overlay@column}\fi
 }{%
   \par\egroup
   \overlay@saveifshort\overlay@source\overlay@leftcopy
   \overlay@saveifshort\overlay@target\overlay@rightcopy
   \splittopskip=7pt \splitmaxdepth=3pt \vbadness=10000
   \overlay@split
+  % Toggle the whole panel from any frame. Reopening starts at its first frame.
+  \xdef\overlay@entryframe{\ifnum\overlay@frame>1 panel-\the\overlay@id-1\fi}%
   % The previous TeX pass supplies the page of the listing's first line.
   \edef\overlay@page{\zref@extractdefault{panel-\the\overlay@id}{abspage}{0}}%
   \edef\next{\noexpand\csgappto{overlay@page@\overlay@page}{%
@@ -86,14 +101,18 @@
   \overlay@slice\overlay@target\overlay@rightcopy{R\the\overlay@id-\the\overlay@frame}%
   \ifdim\dimexpr\ht\overlay@source+\ht\overlay@target\relax>0pt \expandafter\overlay@split\fi}
 \def\overlay@drawall#1#2#3#4#5{%
+  \put(4mm,-10mm){\begin{ocg}[radiobtngrp=pointfreepanels,printocg=never]{#4}{panel-#1}{0}%
   \@tempcnta=0
   \loop\advance\@tempcnta by 1
     \edef\next{\noexpand\overlay@draw{#1}{\the\@tempcnta}{#2}{#3}{#4}{#5}}\next
-  \ifnum\@tempcnta<#2 \repeat}
+  \ifnum\@tempcnta<#2 \repeat
+  \end{ocg}}}
 \def\overlay@draw#1#2#3#4#5#6{%
-  \put(9mm,-10mm){\makebox(0,0)[lt]{%
-    \begin{ocg}[radiobtngrp=pointfreepanels,printocg=never]{#5 (#2/#3)}{panel-#1-#2}{0}%
-    \setlength{\fboxsep}{5mm}\setlength{\fboxrule}{.5pt}%
+  \makebox(0,0)[lt]{%
+    \ifnum#3>1
+      \begin{ocg}[radiobtngrp=frames-#1,printocg=never]{#5 (#2/#3)}{panel-#1-#2}{\ifnum#2=1 1\else 0\fi}%
+    \fi
+    \setlength{\fboxsep}{3mm}\setlength{\fboxrule}{.5pt}%
     \fcolorbox{overlayrule}{white}{\vbox{%
       \hsize=\overlay@width \linewidth=\hsize \parindent=0pt \normalfont
       \hbox to\hsize{\sffamily\bfseries\color{overlayink}#5\hfil
@@ -102,17 +121,17 @@
           #2/#3\quad
           \ifnum#2<#3\showocg{panel-#1-\the\numexpr#2+1\relax}{Next}\quad\fi
         \fi
-        \hideocg{panel-#1-#2}{Close}}%
+        \hideocg{panel-#1}{Close}}%
       \vskip2mm\hrule height .4pt\vskip3mm
       \hbox to\hsize{%
         \ifnum#6=2
-          \vtop{\hsize=\overlay@left \hbox{\sffamily\bfseries Kotlin}\vskip2mm
+          \vtop{\hsize=\overlay@column \hbox{\sffamily\bfseries Kotlin}\vskip2mm
             \unvcopy\csname overlay@L#1-#2\endcsname}%
-          \hskip6mm
+          \hskip\overlay@gap
         \fi
-        \vtop{\ifnum#6=2\hsize=\dimexpr\overlay@width-\overlay@left-6mm\relax
+        \vtop{\ifnum#6=2\hsize=\overlay@column
               \else\hsize=\overlay@width\fi
           \hbox{\sffamily\bfseries\MakeUppercase{#4}}\vskip2mm
           \unvcopy\csname overlay@R#1-#2\endcsname}\hss}}}%
-    \end{ocg}}}}
+    \ifnum#3>1 \end{ocg}\fi}}
 \AddToHook{shipout/foreground}{\csuse{overlay@page@\the\ReadonlyShipoutCounter}}

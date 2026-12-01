@@ -19,8 +19,11 @@ local function members(array)
     for i = 1, #array do result[ref(array, i)] = true end
     return result
 end
-local hidden, radio = members(layers.D.OFF), members(layers.D.RBGroups[1])
-local starts, nextFrame, closes = {}, {}, {}
+local hidden, radio = members(layers.D.OFF), {}
+for i = 1, #layers.D.RBGroups do
+    for id in pairs(members(layers.D.RBGroups[i])) do radio[id] = i end
+end
+local starts, entry, owner, nextFrame, closes = {}, {}, {}, {}, {}
 for page in ipairs(pdfe.pagestotable(doc)) do
     local links = pdfe.getpage(doc, page).Annots
     for i = 1, links and #links or 0 do
@@ -29,12 +32,18 @@ for page in ipairs(pdfe.pagestotable(doc)) do
             local state = link.A.State
             local target = ref(state, 2)
             if not link.OC then
-                assert(state[1] == "ON" and not starts[target], "Invalid panel control")
+                assert(state[1] == "Toggle" and not starts[target], "Magnifier must toggle its panel")
+                assert(#state == 2 or (#state == 4 and state[3] == "ON"), "Invalid opening action")
                 starts[target] = page
+                entry[target] = #state == 4 and ref(state, 4) or target
             else
-                local source = ref(link.OC.VE, 2)
+                local visible = link.OC.VE
+                assert(visible[1] == "And" and (#visible == 2 or #visible == 3), "Invalid link visibility")
+                local source, panel = ref(visible, 2), ref(visible, #visible)
+                assert(not owner[source] or owner[source] == panel, "Frame has two panels")
+                owner[source] = panel
                 if state[1] == "OFF" then
-                    assert(target == source, "Close targets another frame")
+                    assert(target == panel, "Close must hide the whole panel")
                     closes[source] = page
                 else
                     assert(state[1] == "ON", "Invalid navigation control")
@@ -45,17 +54,29 @@ for page in ipairs(pdfe.pagestotable(doc)) do
         end
     end
 end
-local count, reached = 0, {}
-local function visit(frame, page)
+local count, frames, reached, panelGroup = 0, 0, {}, nil
+local function visit(frame, panel, page)
+    assert(owner[frame] == panel and closes[frame] == page, "Frame belongs to the wrong panel or page")
     if reached[frame] then return end
-    assert(hidden[frame] and radio[frame] and closes[frame] == page, "Invalid overlay frame")
+    if frame ~= panel then
+        assert(radio[frame] and radio[frame] == radio[entry[panel]] and radio[frame] ~= radio[panel],
+               "Frames must share their own radio group")
+        assert((hidden[frame] == true) == (frame ~= entry[panel]), "Invalid initial frame")
+    end
+    frames = frames + 1
     reached[frame] = true
     for target, at in pairs(nextFrame[frame] or {}) do
         assert(at == page and (nextFrame[target] or {})[frame] == page, "Broken frame navigation")
-        visit(target, page)
+        visit(target, panel, page)
     end
 end
-for frame, page in pairs(starts) do count = count + 1; visit(frame, page) end
+for panel, page in pairs(starts) do
+    panelGroup = panelGroup or radio[panel]
+    assert(hidden[panel] and radio[panel] and radio[panel] == panelGroup, "Invalid initial panel")
+    visit(entry[panel], panel, page)
+    reached[panel] = true
+    count = count + 1
+end
 assert(count == expected and count > 0, "Mismatch between manuscript panels and PDF controls")
 for i = 1, #layers.OCGs do assert(reached[ref(layers.OCGs, i)], "Unreachable PDF layer") end
-print(string.format("%d collapsed panels, %d reachable and closable frames", count, #layers.OCGs))
+print(string.format("%d magnifiers toggle their panels, %d reachable and closable frames", count, frames))

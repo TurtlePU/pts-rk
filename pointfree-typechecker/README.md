@@ -4,7 +4,7 @@ Alexander Kuklev, Pavel Sokolov and GPT6
 
 The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its tests. [Paper](typechecker.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
 
-The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Select **Wasm 🔍** at the right of a listing’s first line to open the Kotlin and its AI-optimized aligned translation side by side. **Close** returns to the same place in the paper. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
+The Kotlin checker and its 66-scheme axiom table occupy 170 non-empty lines. Click the magnifier near a listing to open its aligned WebAssembly translation. Click it again or select **Close** to return to the text. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
 
 ## Construct a checked term
 
@@ -42,14 +42,14 @@ Each rank field ends with a zero byte. Its preceding bytes are big-endian biject
 
 ## Extract, build and test
 
-The manuscript starts with `@package ptsrk.pointfree` followed by the title, repository URL, structured author records and `lualatex: etc/preamble.tex`. The package, ISO date and optional Git revision share the line above the title. The title footnote links to the repository. The package is also the first declaration in the extracted Kotlin. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
+The manuscript starts with `@package ptsrk.pointfree` followed by the title, repository URL, structured author records and `lualatex: etc/preamble.tex`. The package and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The package is also the first declaration in the extracted Kotlin. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
 
 Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or newer and Pygments. The PDF build also uses Pandoc, LuaLaTeX, latexmk and Biber. To reproduce this edition, select the published Literate Kotlin revision with `LITERATE_KOTLIN_DIR`.
 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 7d68a8fafbc40998e6e85828cf660d7690c00bde
+git -C "$LITERATE_KOTLIN_DIR" switch --detach fb3135e2e82a08af163441ea0e660c896b2639b6
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment.

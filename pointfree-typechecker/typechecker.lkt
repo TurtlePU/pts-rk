@@ -18,8 +18,7 @@ author:
 lualatex: etc/preamble.tex
 
 :::Abstract
-The recently introduced pure type system PTSrk is a promising target language for proof compilers, which translate proofs from general-purpose proof assistants into independently checkable certificates. We present a normalizer and bidirectional typechecker for PTSrk in 170 non-empty lines of Kotlin, including its 66-scheme axiom table. A closed pointfree certificate consists of universes, catalogue axioms and applications. First-order combinator rewrites compute both its subject and its dependent type. The maximum term size depends on the memory available on the host machine. The literate source yields the checker in the proposed value-type notation and its LaTeX exposition.
-The source file also includes the complete compiled code in WebAssembly Text Format, aligned with the original Kotlin listings.
+The recently introduced pure type system PTSrk is a promising target language for proof compilers, which translate proofs from general-purpose proof assistants into independently checkable certificates. We present a normalizer and bidirectional typechecker for PTSrk in 170 non-empty lines of Kotlin, including its 66-scheme axiom table. A closed pointfree certificate consists of universes, catalogue axioms and applications. First-order combinator rewrites compute both its subject and its dependent type. The maximum term size depends on the memory available on the host machine. The literate source yields the checker in the proposed value-type notation, its %LaTeX.md exposition, and the complete compiled code in WebAssembly Text Format, aligned with original listings.
 :::
 
 # Introduction {#introduction}
@@ -91,9 +90,7 @@ To display $K_{0,0}\,𝒰₀\,𝒰₀$, read the next two binders using neutral 
 
 # The checker, line by line
 
-## Reading the AI-optimized aligned translation
-
-In a PDF viewer that supports layers, select the magnifying glass labeled **Wasm** on a Kotlin listing’s first line to read its AI-optimized aligned translation into WebAssembly Text Format. The two columns follow the same computation. For longer listings, **Next** and **Previous** step through the comparison. **Close** returns to the Kotlin text on the same page. In the Markdown edition, expand **Wasm** below a listing.
+Click the magnifier icon near a listing to see its AI-optimized aligned translation into WebAssembly Text Format. Switch frames with **Next** and **Previous**.
 
 ## Prelude
 
@@ -654,8 +651,6 @@ The local prefix notation binds more tightly than application, so Rocq reads `�
 
 # Extracting and running the checker
 
-## The Kotlin edition
-
 From `pointfree-typechecker/`, extract the published sources and run the Kotlin tests with the configured compiler and dependencies.
 
 ~~~~sh
@@ -671,5 +666,4 @@ The abstract counts non-empty lines through the end of the executable catalogue,
 
 The WebAssembly core specification gives each instruction a formal operational semantics \autocite{wasm-execution}. This makes it possible to prove that the compiled module in `typechecker.wat` is equivalent to the Literate Kotlin original. For every certificate whose evaluation fits the module’s resources, the two checkers should agree on acceptance and, on success, return the same annotated normal forms for the subject and its type. We have yet to mechanize this proof and hope to do so in future work.
 
-%clearpage
 %printbibliography
