@@ -2,14 +2,14 @@
 
 Alexander Kuklev, Pavel Sokolov and GPT6.2 Astra
 
-The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its executable examples. [Paper](typechecker.pdf) · [Numbered source PDF](etc/typechecker.listing.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
+The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its executable examples. [Paper](typechecker.pdf) · [Numbered source PDF](../typechecker/typechecker.listing.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
 
 The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. Click the magnifier near a listing to open its aligned WebAssembly translation. Click it again or select **Close** to return to the text. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
 
 ## Construct a checked term
 
 ~~~literate-kotlin
-@import ptsrk.pointfree.typechecker.*
+@import pts-rk.pointfree.typechecker.*
 @import collections.immutable.Default.*
 
 @def main()
@@ -24,7 +24,7 @@ The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. Cli
 
 The first product and identity schemes give Π(X : 𝒰₀). X of type 𝒰₁. Constructing `Judgement(t, a)` checks that `a` belongs to a universe and that `t` has type `a`. For checked judgements, `f(x)` checks application, `j.term.eval()` gives the annotated β-normal form of the subject, and `j.type.eval()` gives that of its type.
 
-The checker and its helpers share `ptsrk.pointfree.typechecker`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
+The checker and its helpers share the Kotlin package `ptsrk.pointfree.typechecker`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
 
 Literate Kotlin uses mathematical integers and naturals. The JVM helpers represent a natural by a nonnegative `BigInteger`. Literate Kotlin writes `0` at natural-number positions and uses `Nat` directly for list indices and slice bounds. The JVM projection emits `Nat.ZERO` for zero and widens a collection size when a natural is required. The memory available on the host for live operands, traversal and normal forms determines the size of terms the mathematical checker can handle.
 
@@ -42,17 +42,17 @@ Each rank field ends with a zero byte. Its preceding bytes are big-endian biject
 
 ## Extract, build and test
 
-The manuscript opens with `@module ptsrk.pointfree.typechecker` and the title in backticks. The next three directives give the repository URL (`@origin`), ordered author records (`@author`) and LuaLaTeX preamble (`@texstyle etc/preamble.tex`). The module declaration and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The extracted Kotlin begins with the corresponding package declaration. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
+The manuscript opens with `@module pts-rk.pointfree.typechecker` and the title in backticks. The next three directives give the repository URL (`@origin`), ordered author records (`@author`) and LuaLaTeX preamble (`@texstyle etc/preamble.tex`). The module declaration and ISO date share the line above the title, with space after the date for a seven-digit Git hash. An unmarked footnote links to the repository. The extractor drops the dash in the package name and imports, so Kotlin and Java see `ptsrk.pointfree.typechecker`. The preamble sets the page layout and fonts. The extractor also accepts a LuaLaTeX `.fmt` or an HTTP(S) URL for either file type. [Manuscript](typechecker.lkt) · [LuaLaTeX preamble](etc/preamble.tex)
 
 Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or newer and Pygments. The PDF build also uses Pandoc, LuaLaTeX, latexmk and Biber. To reproduce this edition, select the published Literate Kotlin revision with `LITERATE_KOTLIN_DIR`.
 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 75e34f43ea262df73ed9743ccc12990dc71866ca
+git -C "$LITERATE_KOTLIN_DIR" switch --detach cf4f2302c916275ea301dbf02055c24c3e61b8e0
 ~~~
 
-From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. To build just the numbered source PDF, run `python3 etc/literate.py --listing etc`.
+From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. To build just the numbered source PDF, run `python3 etc/literate.py --listing ../typechecker`.
 
 ~~~sh
 python3 etc/literate.py --extract etc/out
