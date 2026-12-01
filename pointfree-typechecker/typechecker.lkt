@@ -960,18 +960,11 @@ data classes. It makes the two comparison printers local to `CatalogueTest`. Set
 `PTSRK_ROCQ_THEORIES` to the compiled reference theories to replay the 396 catalogue goals
 in Rocq.
 
-The abstract counts non-empty lines through the end of the executable catalogue, including
-the module declaration, production imports, named families and `u`. The example imports,
-examples and Rocq printers are outside that count. Run `python3 etc/literate.py --count`
-to reproduce it.
-
-## Equivalence of the translation
+# Fidelity of the Wasm translation
 
 The WebAssembly core specification gives each instruction a formal operational semantics
 \autocite{wasm-execution}. This makes it possible to prove that the compiled module in
-`typechecker.wat` is equivalent to the Literate Kotlin original. For every certificate
-whose evaluation fits the module’s resources, the two checkers should agree on acceptance
-and, on success, return the same annotated normal forms for the subject and its type. We
-have yet to mechanize this proof and hope to do so in future work.
+`typechecker.wat` is equivalent to the original. We have yet to mechanize this proof and
+hope to do so in future work.
 
 %printbibliography
