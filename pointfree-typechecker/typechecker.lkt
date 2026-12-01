@@ -464,9 +464,9 @@ The next three groups generate seven identity, eighteen constant and thirty subs
 
 # Unit tests and comparison with Rocq
 
-Each `internal module` groups related tests. The extractor gives each `def test` method the Kotlin test annotation so JUnit can discover it \autocite{kotlin-test}.
+Each `requirements module` groups related tests. The extractor gives each `def test` method the Kotlin test annotation so JUnit can discover it \autocite{kotlin-test}.
 
-@internal module TypecheckerTest
+@requirements module TypecheckerTest
   def test dependentProduct()
     val product  = Axioms.P(1, 0, 0)(u(0))
     val identity = Axioms.I(1, 0)
@@ -522,7 +522,7 @@ The first test constructs $Π(X:𝒰₀).X$, compares its normal form, checks it
 
 The conversion test compares two functions of equal type and different normal forms. Applying them exercises β-conversion, including in a dependent domain. The final test reads the partial constant under two lambdas, checks the outer variable’s index and applies the constant to two different universes.
 
-@internal module JudgementTest
+@requirements module JudgementTest
   def test judgementFormation()
     val u0 = Sort(0)
     val identity = Axioms.I(1, 0)
@@ -590,7 +590,7 @@ The arithmetic test checks the successor of $2^{64}$, instantiates the identity 
 
 The catalogue test interpolates each normal form into a Rocq goal. A binder prints its kind (`lam` or `Π`), its domain and its body. A neutral head wraps `fzero` in `fsucc` once per index step, then folds applications onto the variable from left to right. For index 0 and one argument $a$, the result is `(app (var fzero) a)`.
 
-@internal module CatalogueTest
+@requirements module CatalogueTest
   def test catalogueAgreesWithRocq()
     val digest = catalogueGoals() ▸encodeUtf8 ▸sha256 ▸hex
     assertText(digest)~ 8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb
