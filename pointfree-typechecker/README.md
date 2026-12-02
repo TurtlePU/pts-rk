@@ -49,7 +49,7 @@ Run these commands in `pointfree-typechecker/`. Extraction needs Python 3.10 or 
 ~~~sh
 export LITERATE_KOTLIN_DIR=$(mktemp -d)
 git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTLIN_DIR"
-git -C "$LITERATE_KOTLIN_DIR" switch --detach 13f4fa7ad6f9c85a3591399d258b0767cadbcf3a
+git -C "$LITERATE_KOTLIN_DIR" switch --detach 46c396e04ba8ffb79ba0a2264c5e00806d8ebe39
 ~~~
 
 From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. Page breaks fall on blank lines and keep each heading with its opening paragraph or code block. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. Run `python3 etc/literate.py --listing` to rebuild `../typechecker/typechecker.listing.pdf`. The `typechecker.listing.pdf` link beside the paper opens that same file.
