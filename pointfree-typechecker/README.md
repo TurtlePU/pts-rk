@@ -4,7 +4,7 @@ Alexander Kuklev, Pavel Sokolov and GPT6.2 Astra
 
 The checker reads a closed postfix certificate and returns the annotated β-normal forms of its subject and inferred type. The paper introduces combinatory logic, works through a dependent application and explains the checker, its catalogue and its executable examples. [Paper](typechecker.pdf) · [Numbered source PDF](../typechecker/typechecker.listing.pdf) · [Literate Kotlin source](typechecker.lkt) · [WebAssembly source](typechecker.wat) · [Build and test files](etc/)
 
-The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. Click the magnifier near a listing to open its aligned WebAssembly translation. Click it again or select **Close** to return to the text. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
+The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. The magnifier beside a listing opens its aligned WebAssembly translation in Appendix I. **Back to listing** returns to the first line of the Kotlin code. The PDF embeds the manuscript, its LuaLaTeX preamble, the Kotlin checker, its helpers and the complete WAT module. The Markdown edition also has expandable comparisons.
 
 ## Construct a checked term
 
@@ -52,7 +52,7 @@ git clone --quiet https://github.com/akuklev/Literate_Kotlin.git "$LITERATE_KOTL
 git -C "$LITERATE_KOTLIN_DIR" switch --detach 7823876efc6e986ab902c9922050683130bc0c63
 ~~~
 
-From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every overlay and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. Page breaks fall on blank lines and keep each heading with its opening paragraph or code block. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. Run `python3 etc/literate.py --listing` to rebuild `../typechecker/typechecker.listing.pdf`. The `typechecker.listing.pdf` link beside the paper opens that same file.
+From this directory, the following commands extract the Kotlin, run its tests, assemble the WAT and compare both checkers. The paper build also checks every comparison link and attachment and prints the highlighted manuscript. The manuscript uses at most 90 characters per line. The numbered A4 listing fits each source line on one row and reserves space for four-digit line numbers. Page breaks fall on blank lines and keep each heading with its opening paragraph or code block. The header gives the filename with its inclusive line range and the source revision. The footer links the repository at left and shows the page number at right. Run `python3 etc/literate.py --listing` to rebuild `../typechecker/typechecker.listing.pdf`. The `typechecker.listing.pdf` link beside the paper opens that same file.
 
 ~~~sh
 python3 etc/literate.py --extract etc/out
@@ -73,14 +73,14 @@ node etc/verify.mjs etc/out/typechecker.wasm
 
 Call `prepare(n)`, copy the certificate to the returned offset in the exported `memory`, then call `run()`. A zero result signals rejection. On success, the result and `size()` delimit the subject and type. Read the current `memory.buffer` after the call and copy the output before another check reuses it.
 
-The manuscript imports exact, inclusive ranges from the aligned WAT module. For example, the readback overlay contains the following directive.
+The manuscript imports exact, inclusive ranges from the aligned WAT module. For example, the readback comparison contains the following directive.
 
 ~~~text
 %compiled[Wasm]
   %source[wat]{typechecker.wat:224-237}
 ~~~
 
-The language selects the highlighter. The extractor merges overlapping references in source-line order and requires every line of the module to be covered. The Wasm checks cover 5,323 regression inputs, compare 5,277 certificates against Kotlin and check all 281 catalogue bytes. Section 7 discusses the fidelity of the Wasm translation. PDF controls use initially hidden optional-content groups implemented with `ocgx2`. [TeX Stack Exchange folding example](https://tex.stackexchange.com/questions/171898/fold-unfold-sections-to-expand-in-pdf) · [ocgx2 package documentation](https://github.com/agrahn/ocgx2#usage)
+The language selects the highlighter. The extractor merges overlapping references in source-line order and requires every line of the module to be covered. The Wasm checks cover 5,323 regression inputs, compare 5,277 certificates against Kotlin and check all 281 catalogue bytes. Section 7 discusses the fidelity of the Wasm translation. Appendix I places all 21 comparisons on one scrolling page the same width as the article. Its links take readers straight to a comparison or back to its Kotlin listing at their current zoom. Both columns are selectable and searchable.
 
 To edit the checker, change the declarations in `typechecker.lkt`, run `PYTHONPATH="$LITERATE_KOTLIN_DIR" python3 -m literate_kotlin.cli --extract-only -o etc/out typechecker.lkt`, then copy `etc/out/typechecker.kt` to `etc/typechecker.kt`. The project commands compare this file byte for byte with a fresh official extraction.
 

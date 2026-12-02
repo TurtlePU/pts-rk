@@ -1,82 +1,80 @@
--- Verify the PDF layer controls against the panels declared in the manuscript.
+-- Check the named destinations at the actual positions of the source and appendix links.
 local manuscript = assert(io.open(arg[2], "r"))
-local expected = 0
+local listings = 0
 for line in manuscript:lines() do
-    if line:match("^%%compiled%[[%w_+%-]+%]%s*$") then
-        expected = expected + 1
-    end
+    if line:match("^%%compiled%[[%w_+%-]+%]%s*$") then listings = listings + 1 end
 end
 manuscript:close()
+assert(listings > 0, "No comparisons in the manuscript")
 
 local doc = assert(pdfe.open(arg[1]))
-local layers = assert(pdfe.getcatalog(doc).OCProperties)
-local function ref(array, index)
-    local _, _, id = pdfe.getfromarray(array, index)
-    return assert(id, "Expected a PDF object reference")
+local pages, page_tree = {}, pdfe.pagestotable(doc)
+for i, page in ipairs(page_tree) do pages[page[3]] = i end
+local last = #page_tree
+local body, appendix = pdfe.getpage(doc, 1).MediaBox, pdfe.getpage(doc, last).MediaBox
+assert(body[3] - body[1] == appendix[3] - appendix[1], "The appendix must keep the article width")
+assert(not pdfe.getcatalog(doc).OCProperties, "Unexpected PDF layers")
+
+local function comparison(name)
+    return type(name) == "string" and
+        (name:match("^listing%-%d+$") or name:match("^compiled%-%d+%-%d+$"))
 end
-local function members(array)
-    local result = {}
-    for i = 1, #array do result[ref(array, i)] = true end
-    return result
-end
-local hidden, radio = members(layers.D.OFF), {}
-for i = 1, #layers.D.RBGroups do
-    for id in pairs(members(layers.D.RBGroups[i])) do radio[id] = i end
-end
-local starts, entry, owner, nextFrame, closes = {}, {}, {}, {}, {}
-for page in ipairs(pdfe.pagestotable(doc)) do
-    local links = pdfe.getpage(doc, page).Annots
-    for i = 1, links and #links or 0 do
-        local link = links[i]
-        if link.A and link.A.S == "SetOCGState" then
-            local state = link.A.State
-            local target = ref(state, 2)
-            if not link.OC then
-                assert(state[1] == "Toggle" and not starts[target], "Magnifier must toggle its panel")
-                assert(#state == 2 or (#state == 4 and state[3] == "ON"), "Invalid opening action")
-                starts[target] = page
-                entry[target] = #state == 4 and ref(state, 4) or target
-            else
-                local visible = link.OC.VE
-                assert(visible[1] == "And" and (#visible == 2 or #visible == 3), "Invalid link visibility")
-                local source, panel = ref(visible, 2), ref(visible, #visible)
-                assert(not owner[source] or owner[source] == panel, "Frame has two panels")
-                owner[source] = panel
-                if state[1] == "OFF" then
-                    assert(target == panel, "Close must hide the whole panel")
-                    closes[source] = page
-                else
-                    assert(state[1] == "ON", "Invalid navigation control")
-                    nextFrame[source] = nextFrame[source] or {}
-                    nextFrame[source][target] = page
-                end
-            end
+
+local destinations, links = {}, {}
+local function read_names(node)
+    if node.Kids then
+        for i = 1, #node.Kids do read_names(node.Kids[i]) end
+    end
+    for i = 1, node.Names and #node.Names or 0, 2 do
+        local name = node.Names[i]
+        if comparison(name) then
+            local dest = node.Names[i + 1].D
+            local _, _, ref = pdfe.getfromarray(dest, 1)
+            assert(dest[2] == "XYZ" and type(dest[3]) == "number" and type(dest[4]) == "number", name)
+            assert(not dest[5] or dest[5] == 0, name .. " must preserve the reading zoom")
+            destinations[name] = {page = assert(pages[ref], name .. " is outside the page tree"), y = dest[4]}
         end
     end
 end
-local count, frames, reached, panelGroup = 0, 0, {}, nil
-local function visit(frame, panel, page)
-    assert(owner[frame] == panel and closes[frame] == page, "Frame belongs to the wrong panel or page")
-    if reached[frame] then return end
-    if frame ~= panel then
-        assert(radio[frame] and radio[frame] == radio[entry[panel]] and radio[frame] ~= radio[panel],
-               "Frames must share their own radio group")
-        assert((hidden[frame] == true) == (frame ~= entry[panel]), "Invalid initial frame")
-    end
-    frames = frames + 1
-    reached[frame] = true
-    for target, at in pairs(nextFrame[frame] or {}) do
-        assert(at == page and (nextFrame[target] or {})[frame] == page, "Broken frame navigation")
-        visit(target, panel, page)
+read_names(pdfe.getcatalog(doc).Names.Dests)
+for _, index in pairs(pages) do
+    local annotations = pdfe.getpage(doc, index).Annots
+    for i = 1, annotations and #annotations or 0 do
+        local link = annotations[i]
+        if link.A and link.A.S == "GoTo" and comparison(link.A.D) then
+            local name, rect = link.A.D, link.Rect
+            assert(destinations[name], "Unknown destination " .. name)
+            links[name] = links[name] or {}
+            table.insert(links[name], {page = index, y = (rect[2] + rect[4]) / 2})
+        end
     end
 end
-for panel, page in pairs(starts) do
-    panelGroup = panelGroup or radio[panel]
-    assert(hidden[panel] and radio[panel] and radio[panel] == panelGroup, "Invalid initial panel")
-    visit(entry[panel], panel, page)
-    reached[panel] = true
-    count = count + 1
+
+-- Match each control to the heading or declaration at its actual position.
+local function follow(from, to)
+    local source = assert(destinations[from], from)
+    for _, link in ipairs(links[to] or {}) do
+        if not link.used and link.page == source.page and math.abs(link.y - source.y) < 24 then
+            link.used = true
+            return
+        end
+    end
+    error("Missing or misplaced link from " .. from .. " to " .. to)
 end
-assert(count == expected and count > 0, "Mismatch between manuscript panels and PDF controls")
-for i = 1, #layers.OCGs do assert(reached[ref(layers.OCGs, i)], "Unreachable PDF layer") end
-print(string.format("%d magnifiers toggle their panels, %d reachable and closable frames", count, frames))
+
+local verified, previous_y = {}, appendix[4]
+for i = 1, listings do
+    local source, panel = "listing-" .. i, "compiled-" .. i .. "-1"
+    local listing, at = assert(destinations[source], source), assert(destinations[panel], panel)
+    assert(listing.page < last and at.page == last, "Expected link from article to appendix: " .. panel)
+    assert(at.y > appendix[2] and at.y < previous_y, "Comparison out of order or off the page: " .. panel)
+    follow(source, panel)
+    follow(panel, source)
+    previous_y = at.y
+    verified[source], verified[panel] = true, true
+end
+for name in pairs(destinations) do assert(verified[name], "Unreachable destination " .. name) end
+for name, controls in pairs(links) do
+    for _, link in ipairs(controls) do assert(link.used, "Unexpected link to " .. name) end
+end
+print(string.format("%d comparisons linked in both directions on the scrolling appendix page", listings))
