@@ -20,6 +20,4 @@ python3 "$here/literate.py" --source "$out/attachments/typechecker.lkt" --wat "$
 cmp "$out/typechecker.wat" "$out/recovered.wat"
 cmp "$out/typechecker.wat" "$root/typechecker.wat"
 cp "$out/typechecker.tex" "$here/"
-cp "$out/typechecker.pdf" "$root/"
-mkdir -p "$root/../typechecker"
-cp "$out/typechecker.listing.pdf" "$root/../typechecker/"
+cp "$out/typechecker.pdf" "$out/typechecker.listing.pdf" "$root/"
