@@ -2,7 +2,7 @@
 
 Alexander Kuklev, Pavel Sokolov and GPT6.2 Astra
 
-This checker reads annotated PTSrk terms with variables, applications, lambdas, dependent products and universes. It infers a type and returns the β-normal forms of both the subject and its type. The kernel occupies 80 non-empty lines of Kotlin. Its 245-line WebAssembly implementation assembles to 1,635 bytes with WABT 1.0.39. [Paper](typechecker.pdf) · [Numbered listing](typechecker.listing.pdf) · [Literate Kotlin](typechecker.lkt) · [WebAssembly](typechecker.wat)
+This checker reads annotated PTSrk terms with variables, applications, lambdas, dependent products and universes. It infers a type and returns the β-normal forms of both the subject and its type. The kernel occupies 80 non-empty lines of Kotlin. Its WebAssembly translation occupies 223 nonempty lines in WebAssembly Text Format and assembles to 1,635 bytes with WABT 1.0.39. [Paper](typechecker.pdf) · [Numbered listing](typechecker.listing.pdf) · [Literate Kotlin](typechecker.lkt) · [WebAssembly](typechecker.wat)
 
 ## A dependent identity
 
@@ -93,4 +93,4 @@ texlua etc/extract-pdf.lua typechecker.pdf etc/recovered
 
 The first command extracts the value-type Kotlin and all WAT ranges from the manuscript. The second emits compilable JVM Kotlin and its immutable-collections runtime. After editing the kernel, copy the new `etc/out/typechecker.kt` to `etc/typechecker.kt`. The build compares a fresh extraction with the published sources.
 
-The PDF build uses Pandoc, LuaLaTeX, latexmk and Biber. It publishes the paper and the numbered source listing beside the manuscript. Ten links lead to the corresponding WAT listings on the scrolling appendix page. The build checks both directions of every link, all source ranges, the bibliography and the eight embedded files, including both differential test drivers and the Rocq examples.
+The PDF build uses Pandoc, LuaLaTeX, latexmk and Biber. It publishes the paper and the numbered source listing beside the manuscript. Eleven links lead to the corresponding WAT listings on the scrolling appendix page. The build checks both directions of every link, all source ranges, the bibliography and the eight embedded files, including both differential test drivers and the Rocq examples.
