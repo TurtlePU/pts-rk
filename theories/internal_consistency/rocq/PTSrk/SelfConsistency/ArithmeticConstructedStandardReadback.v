@@ -1,0 +1,37 @@
+(** Construct all six trace models and apply the existing Standard-to-readback theorem. Retain only the actual original and normalized certificates and the original ReadN witness; all bounds follow from accepted model and readback facts. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticConstructedStandardReadbackSyntax ArithmeticHistoryStandardOutput ArithmeticStandardTraceParameters ArithmeticStandardTraceModelSyntax ArithmeticStandardTraceModelConstruction ArithmeticStandardTraceOutput.
+Module ArithmeticConstructedStandardReadback.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticConstructedStandardReadbackSyntax.ArithmeticConstructedStandardReadbackSyntax.
+Definition with_models G B R N H S n t j c V W K J Z Y
+ (HI:derives G (ArithmeticHistoryStandardOutput.point B n t c R N H S j))
+ (HM:derives G (ArithmeticStandardTraceModelSyntax.point (instance B R N H S) V W K J Z Y))
+ (BV:derives G (Le V (model_storage B)))
+ (BY:derives G (Le Y (model_storage B))) : derives G (package B n t c).
+Proof.
+ pose proof (ArithmeticStandardTraceOutput.readback G (instance B R N H S) V W K J Z Y n t j c (original G B R N H S (and_left _ _ _ HI)) HM (and_left _ _ _ (and_right _ _ _ HI)) (and_right _ _ _ (and_right _ _ _ HI))) as EX.
+ pose proof (renaming _ _ Datatypes.S HM) as PHM;rewrite ArithmeticStandardTraceModelSyntax.point_rename,instance_rename in PHM;cbn [rename_term] in PHM.
+ pose proof (renaming _ _ Datatypes.S BV) as PBV;cbn [rename_formula] in PBV;rewrite model_storage_rename in PBV;cbn [rename_term] in PBV.
+ pose proof (renaming _ _ Datatypes.S BY) as PBY;cbn [rename_formula] in PBY;rewrite model_storage_rename in PBY;cbn [rename_term] in PBY.
+ unfold ArithmeticStandardTraceOutput.result in EX;rewrite instance_rename in EX.
+ eapply ex_elim;[exact EX|];unfold shift_formula;rewrite package_rename.
+ eapply (introduce _ (shift_term B) (shift_term n) (shift_term t) (shift_term c) (shift_term V) (shift_term Y) (Var 0));[apply under;exact PBV|apply under;exact PBY|].
+ unfold point;apply and_intro;[exact (ArithmeticStandardTraceModelSyntax.target_syntax _ (instance (shift_term B) (shift_term R) (shift_term N) (shift_term H) (shift_term S)) (shift_term V) (shift_term W) (shift_term K) (shift_term J) (shift_term Z) (shift_term Y) (under _ _ _ PHM))|apply and_intro;[exact (ArithmeticStandardTraceModelSyntax.target_erasure _ (instance (shift_term B) (shift_term R) (shift_term N) (shift_term H) (shift_term S)) (shift_term V) (shift_term W) (shift_term K) (shift_term J) (shift_term Z) (shift_term Y) (under _ _ _ PHM))|]].
+ eapply and_right;eapply and_right;apply here.
+Defined.
+Definition from_point G B R N H S n t j c
+ (HI:derives G (ArithmeticHistoryStandardOutput.point B n t c R N H S j)) : derives G (package B n t c).
+Proof.
+ pose proof (ArithmeticBoundedQuantifierBlocks.push 6 (model_storage B) G _ HI) as PHI;unfold raise in PHI;rewrite ArithmeticHistoryStandardOutput.point_rename in PHI;cbn [rename_term] in PHI.
+ pose proof (ArithmeticStandardTraceModelConstruction.construct G (instance B R N H S)) as EX;unfold ArithmeticStandardTraceModelSyntax.package in EX;rewrite model_storage_instance in EX;unfold ArithmeticStandardTraceParameters.up_parameters in EX;rewrite instance_rename in EX.
+ eapply ArithmeticBoundedQuantifierBlocks.eliminate;[|exact EX];unfold raise;rewrite package_rename.
+ eapply (with_models _ (up 6 B) (up 6 R) (up 6 N) (up 6 H) (up 6 S) (up 6 n) (up 6 t) (up 6 j) (up 6 c) (Var 5) (Var 4) (Var 3) (Var 2) (Var 1) (Var 0));[apply under;exact PHI|apply here| |].
+ - pose proof (variable_bound 6 (model_storage B) G 5 ltac:(lia)) as HB;unfold up in HB;rewrite model_storage_rename in HB;apply under;exact HB.
+ - pose proof (variable_bound 6 (model_storage B) G 0 ltac:(lia)) as HB;unfold up in HB;rewrite model_storage_rename in HB;apply under;exact HB.
+Defined.
+Definition construct G B n t c (HI:derives G (ArithmeticHistoryStandardOutput.package B n t c)) : derives G (package B n t c).
+Proof. unfold ArithmeticHistoryStandardOutput.package in HI;eapply ArithmeticBoundedQuantifierBlocks.eliminate;[|exact HI];unfold raise;rewrite package_rename.
+ eapply (from_point _ (up 5 B) (Var 4) (Var 3) (Var 2) (Var 1) (up 5 n) (up 5 t) (Var 0) (up 5 c));apply here.
+Defined.
+
+End ArithmeticConstructedStandardReadback.
