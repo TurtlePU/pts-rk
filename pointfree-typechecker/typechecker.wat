@@ -48,7 +48,7 @@
     local.get $p)
 
   (data (i32.const 32)
-    "\00\0c\04"             ;; P: Ua, Family, A
+    "\00\0c\04"             ;; P (Π-type combinator): Ua, Family, A
     "\00\04"                 ;; I: Ua, A
     "\00\01\04\05"           ;; K: Ua, Ub, A, B
     "\00\0c\0d\0e\0f\04"     ;; S: Ua, Family, Motive, Branch, Section, A

@@ -14,15 +14,16 @@ The Kotlin checker and its 66-scheme axiom table occupy 178 non-empty lines. The
 
 @def main()
   val zero : Nat = 0
+  val one : Nat = 1
   val u0 = u(zero)
-  val product  = catalogue[0] ▸instantiate(listOf(zero, zero))
-  val identity = catalogue[11] ▸instantiate(listOf(zero))
-  val j = product(u0)(identity(u0))
+  val p = Axioms.P ▸row(one) ▸instantiate(listOf(zero, zero))
+  val identity = Axioms.I ▸row(one) ▸instantiate(listOf(zero))
+  val j = p(u0)(identity(u0))
   check(j.term ▸eval = NormalTerm.Bind(Binder.Pi, u0.term ▸eval, NormalTerm.Head(zero)))
-  check(j hasType u(zero + 1))
+  check(j hasType u(one))
 ~~~
 
-The first product and identity schemes give Π(X : 𝒰₀). X of type 𝒰₁. Constructing `Judgement(t, a)` checks that `a` belongs to a universe and that `t` has type `a`. For checked judgements, `f(x)` checks application, `j.term.eval()` gives the annotated β-normal form of the subject, and `j.type.eval()` gives that of its type.
+The first schemes for the Π-type combinator $P$ and identity $I$ give Π(X : 𝒰₀). X of type 𝒰₁. Constructing `Judgement(t, a)` checks that `a` belongs to a universe and that `t` has type `a`. For checked judgements, `f(x)` checks application, `j.term.eval()` gives the annotated β-normal form of the subject, and `j.type.eval()` gives that of its type.
 
 The checker and its helpers share the Kotlin package `ptsrk.pointfree.typechecker`. A `Term` represents a universe, a neutral variable with its arguments, or a partially applied catalogue rule. Calling `term.eval()` at depth zero yields its `NormalTerm`. Typechecking is bidirectional. `term.inferTy()` infers a type for a universe, a neutral or a product. `term.checkTy(type)` checks against an expected type. For a lambda, it opens the body and the expected product with the same fresh variable. Both operations start in the empty context by default.
 
@@ -36,7 +37,7 @@ Literate Kotlin uses mathematical integers and naturals. The JVM helpers represe
 | --- | --- |
 | 0 | Apply the preceding function to its argument |
 | 1 | Introduce a universe with one rank field |
-| 2–12, 13–19, 20–37, 38–67 | Introduce a product, identity, constant or substitution scheme, in catalogue order |
+| 2–12, 13–19, 20–37, 38–67 | Introduce a scheme for the Π-type combinator, identity, constant or substitution, in catalogue order |
 
 Each rank field ends with a zero byte. Its preceding bytes are big-endian bijective base-255 digits, with values 1–255. The empty digit sequence denotes zero. For example, ranks 255, 256 and 511 are `ff 00`, `01 01 00` and `02 01 00`. The complete certificate for the product above is `02 00 00 01 00 00 0d 00 01 00 00 00`. The JVM reader in [etc/helpers.kt](etc/helpers.kt) uses the JDK and constructs rank lists directly with Kotlin’s immutable collections library.
 
@@ -110,6 +111,6 @@ rocq compile -q -Q "$lib" PTSrk -Q "$lib/CombinatoryLogic-rk" PTSrk.Combinatory 
     -Q "$lib/NormalizationComplexity" PTSrk.NormalizationComplexity CatalogueShapes.v
 ~~~
 
-Starting with $P$, $I$, $K$ and $S$, the two closure rules reach all 66 catalogue shapes in 14 rounds. Rocq checks shape generation, row typing for arbitrary ranks and soundness. Agda proves that the pointfree and original systems derive the same closed judgements. [Shape generation](etc/CatalogueShapes.v) · [Rocq catalogue](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/CatalogueHilbert.v) · [Agda equivalence](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/agda/NativeLiteralCompleteness.agda)
+Starting with the Π-type combinator $P$, identity $I$, constant $K$ and substitution $S$, the two closure rules reach all 66 catalogue shapes in 14 rounds. Rocq checks shape generation, row typing for arbitrary ranks and soundness. Agda proves that the pointfree and original systems derive the same closed judgements. [Shape generation](etc/CatalogueShapes.v) · [Rocq catalogue](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/CatalogueHilbert.v) · [Agda equivalence](https://github.com/akuklev/pts-rk/blob/2990dd5527a4f6fad99f72a3fceb97a96f1209bd/theories/CombinatoryLogic-rk/agda/NativeLiteralCompleteness.agda)
 
 The previous Rust and Wasm ports and the separate hand-compilation paper are preserved in Git commit `b1112aa27759` under `pointfree-typechecker/`.

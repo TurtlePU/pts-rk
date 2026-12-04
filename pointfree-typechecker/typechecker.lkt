@@ -42,8 +42,11 @@ $$\frac{}{Γ ⊢ 𝒰_n : 𝒰_0} \qquad
 \frac{Γ ⊢ A : 𝒰_m \quad Γ,x:A ⊢ t : B}{Γ ⊢ λ(x:A).\,t : Π(x:A).\,B}.$$
 
 PTSrk is logically sound and strongly normalizing, and it can express nontrivial proofs
-and every $\mathsf{ELEMENTARY}$ computation using rank-indexed terms. See our main article
-for details \autocite{ranks}.
+and every $\mathsf{ELEMENTARY}$ computation using rank-indexed terms \autocite{ranks}.
+Most remarkably, PTSrk can express a proof of its own logical consistency
+\autocite{finite-diagram}, making it, to our knowledge, only the second natural formal
+system with this property, after Pakhomov’s finitistic set theory $\mathsf{H}_{<ω}$
+\autocite{pakhomov}.
 
 ## Combinatory logic and its purpose
 
@@ -76,7 +79,7 @@ the same closed judgements \autocite[Theorem~9.4]{bunder-dekkers}.
 
 Bunder and Dekkers’ algorithm for Hilbert-style pure type systems takes the rules of PTSrk
 and generates a *catalogue of combinators* together with their typing axioms
-\autocite[Definition~7.3]{bunder-dekkers}. It starts from the product combinator $P$,
+\autocite[Definition~7.3]{bunder-dekkers}. It starts from the Π-type combinator $P$,
 identity $I$, constant $K$ and substitution $S$. Each row is a scheme $M:A$ whose universe
 ranks determine both the closed term $M$ and its declared type $A$.
 
@@ -424,7 +427,7 @@ pair.
 
 Bunder and Dekkers give an algorithm that converts a supersorted pure type system into an
 illative combinatory logic \autocite[Definition~7.3]{bunder-dekkers}. Specializing it to
-PTSrk generates the entire executable table below. Start with the product combinator $P$,
+PTSrk generates the entire executable table below. Start with the Π-type combinator $P$,
 identity $I$, constant $K$ and substitution $S$. The first closure rule takes a scheme’s
 declared type as a new axiom subject when that type is not a sort. A repeated sort
 parameter may be freshened if the resulting scheme is well typed. The second rule exposes

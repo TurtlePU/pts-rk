@@ -1,4 +1,4 @@
--- Follow each manuscript citation to its bibliography entry and its external source.
+-- Verify each bibliography link and the external sources of published works.
 local function read(path)
     local file = assert(io.open(path, "rb"))
     local text = file:read("*a")
@@ -6,8 +6,9 @@ local function read(path)
     return text
 end
 local doc = assert(pdfe.open(arg[1]))
-local urls = {}
-for key, entry in read(arg[3]):gmatch("@%a+{([%w-]+),([^@]+)") do
+local urls, unpublished = {}, {}
+for kind, key, entry in read(arg[3]):gmatch("@(%a+){([%w-]+),([^@]+)") do
+    unpublished[key] = kind == "unpublished"
     local url = entry:match("url%s*=%s*{([^}]+)}")
     local doi = entry:match("doi%s*=%s*{([^}]+)}")
     local eprint = entry:match("eprint%s*=%s*{([^}]+)}")
@@ -41,7 +42,11 @@ end
 local text, checked = read(arg[2]), {}
 local function check(key)
     local page = assert(cited[key], "Missing citation link for " .. key)
-    assert(links[page][urls[key]], "Missing source link for " .. key)
+    if urls[key] then
+        assert(links[page][urls[key]], "Missing source link for " .. key)
+    else
+        assert(unpublished[key], "Missing source for " .. key)
+    end
     checked[key] = true
 end
 for group in text:gmatch("\\autocite[^{}]*{([^}]+)}") do
