@@ -20,7 +20,12 @@ for part in markdown.cls markdown.sty markdown verified-badges.sty badges; do
   ln -s "$shared/$part" "$work/$part"
 done
 cp -R "$shared/tex" "$work/tex"
-cat "$paper/tex/disclosure.tex" "$paper/tex/sources.tex" >> "$work/tex/preamble.tex"
+if [[ $stem == Internal-consistency ]]; then
+  cat "$edition_dir/disclosure.tex" >> "$work/tex/preamble.tex"
+else
+  cat "$paper/tex/disclosure.tex" >> "$work/tex/preamble.tex"
+fi
+cat "$paper/tex/sources.tex" >> "$work/tex/preamble.tex"
 if [[ $stem == internal-consisteny ]]; then
   cat "$paper/tex/math-notation.tex" >> "$work/tex/preamble.tex"
 fi
