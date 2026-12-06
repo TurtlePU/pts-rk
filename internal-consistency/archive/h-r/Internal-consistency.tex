@@ -1,0 +1,332 @@
+\documentclass[preamble=tex/preamble.tex,authorsonlines]{markdown}
+title: A finite-diagram internal consistency proof for PTS-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation:
+    - HSE University, Laboratory of Theoretical Computer Science
+formalization:
+  rocq-ai: https://github.com/TurtlePU/pts-rk/blob/8e3a7b67b571f6ab3fb7cc67e9dc7c0a214351ce/theories/
+  rocq: https://github.com/TurtlePU/pts-rk/blob/d22053fa22d6070c8a14af4da679e439dd012825/theories/
+msc2020: 03B38, 03D15, 03B70, 03B40, 68N18
+date: December 3, 2026
+
+:::Abstract
+In their earlier paper, the authors conjectured that %PTSrk{} could prove its own consistency, meaning that its rules cannot derive falsity without assumptions. We give a positive answer using a finite-diagram interpretation inspired by Pakhomov's finitistic set theory $H_{<\omega}$ [@pakhomov], an extremely weak non-Gödelian theory that proves its own consistency. To our knowledge, this makes %PTSrk{} the only natural formal system besides $H_{<\omega}$ with an internal proof of its own consistency. We express consistency as the assertion that the proof checker accepts no derivation of falsity. We construct a closed annotated %PTSrk{} term whose type says that the translated consistency assertion holds in every finite diagram satisfying the axiom instances used in the proof, where a finite diagram is a record of the truth values of basic assertions about the elements of a finite domain. Any accepting run of the checker on a derivation of falsity would yield a refutation of that same type. We formalize both constructions in Rocq, using classical reasoning in the metatheory.
+:::
+
+# From a conjecture to a typing judgment
+
+Falsity is represented by the type $\bot=\Pi X:\mathcal U_0.\,X$. A closed term of this type would give an inhabitant of every type in $\mathcal U_0$. The conjecture in the concluding paragraph of the %PTSrk{} paper [@pts] asks whether the calculus can prove *internally* that $\bot$ is empty, as normalization %RocqProof{Ranks.strong_normalization} already shows externally. To answer the conjecture we need a type expressing this consistency assertion and a closed inhabitant of it.
+
+We transfer the guarded checker theorem from elementary arithmetic to Pakhomov's weak first-order set theory $H$. We read the finite $H$ proof in Robinson's arithmetic $R$, whose interpretation in %PTSrk{} we formalized in the earlier %PTSrk{} paper [@pts]. Each finite diagram satisfying the proof's axiom instances satisfies its translated conclusion. The %PTSrk{} type $K$ expresses this assertion.
+
+Consistency means that the checker accepts no derivation of falsity. Let $p$ be a natural number coding a proposed typing derivation. Write $A(p,w)$ when $w$ is a natural number recording an accepting run of the original checker on $p$. Acceptance certifies that the derivation concludes $\varnothing\vdash b:\bot$ for some closed term $b$. Conversely, quoting any such derivation gives an accepted code $p$ %RocqProof{ExplicitBinaryProofs.bottom_coverage}, and its accepting run supplies $w$. Thus $\bot$ has no closed inhabitant exactly when $C=\forall p\,\forall w\,\neg A(p,w)$ holds in the natural numbers.
+
+:::Theorem[Internal consistency in the finite-diagram reading \RocqProof{Use.application}] {#main}
+Let $K$ be the finite-diagram interpretation of $C$ just described. There is^[Both $t$ and $K$ are explicit terms whose expanded forms appear to be prohibitively large. However, we have proved in Rocq that their computation successfully terminates.] a closed annotated term $t$ with $\varnothing\vdash t:K$ %RocqDef{Witness.witness}. This typing judgment exhibits the internal proof of consistency in that interpretation. For every $p,w$ satisfying $A(p,w)$, we can uniformly construct a closed term $u_{p,w}:K\to\bot$. Applying it to the same $t$ gives $\varnothing\vdash u_{p,w}\,t:\bot$.
+:::
+
+This makes %PTSrk{} an interesting minimal target language for proof compilers.
+
+A compiler from a general-purpose proof assistant can aim to emit an independently checkable certificate in a calculus with five term constructors. The companion checker in `normsubst-typechecker` reads annotated terms directly. Its kernel occupies 80 nonempty lines of literate Kotlin, excluding tests. Its WASM translation occupies 223 nonempty lines in WebAssembly Text Format and assembles to a 1635-byte module with WABT 1.0.39. To check a dependent application, it compares the argument's inferred type with the function's domain in normal form. It then substitutes the argument into the codomain, contracting any redexes exposed by substitution. The consistency theorem concerns the original explicit derivation checker. Running the companion checker on this witness would require serializing the annotated term and its classifier.
+
+# Which consistency assertion?
+
+A term of %PTSrk{} is a variable, a sort, a dependent product, an annotated abstraction or an application %RocqDef{Syntax.Term}. Every sort has type $\mathcal U_0$. If the domain and codomain of a product have ranks $i$ and $j$, the product has rank $\max(i+1,j)$ %RocqDef{Ranks.RankSorts}. In particular the circular sort axiom does not grant closure under products at that sort. The original empty type and the checker's numerical entry point are as follows.
+
+```coq
+Definition Bottom : Term nat 0 := Π (𝓤 0) (var fzero).
+```
+```coq
+Definition proof_of_bottom p : bool :=
+  match ProofBinaryCodec.decode p with
+  | Some c => ExplicitProofChecker.accepts_bottom c
+  | None => false
+  end.
+```
+
+For a successful decode, the checker verifies the explicit proof and its conclusion. Quotation goes in the other direction. The two directions are important because a consistency assertion for an incomplete collection of certificates could miss a derivable contradiction.
+
+```coq
+Theorem bottom_coverage t (d : typ ε t NativeProofCodes.NativeProofCodes.Bottom) :
+  proof_of_bottom (quote d) = true.
+```
+```coq
+Theorem bottom_original p : proof_of_bottom p = true ->
+  exists t, @Typing.typ nat RankSorts 0 ε t NativeProofCodes.NativeProofCodes.Bottom.
+```
+
+The numerical input $p$ encodes the derivation. A second numerical input $w$ encodes a computation of the predicate program on that derivation. The predicate-only trace formula $A$ has two free indices. After the quantifiers in $C$, index zero names the trace and index one names the proof.
+
+```coq
+Definition A:=predicate_trace program(invoke BottomQuery[Var 0]).
+Definition C:=All(All(Not(embed A))).
+```
+
+The following two declarations fix the meaning of the inputs in the theorem. Here `E` is the syntax and semantics of elementary arithmetic, `C.A` is the formula displayed above and `B` names the binary proof checker. The outer existential on the second line ranges over ordinary natural numbers in the metatheory.
+
+```coq
+Definition accepts p w :=
+ E.holds (E.extend w (E.extend p (fun _ => 0))) (E.embed C.A).
+```
+```coq
+Theorem trace_exact p :
+  (exists w, Trace.accepts p w) <-> B.proof_of_bottom p = true.
+```
+
+For example, to apply the theorem starting with an original typing derivation $d$ of Bottom, set $p$ to its quotation. The coverage theorem gives acceptance of $p$; the right-to-left implication in `trace_exact` supplies $w$. Conversely, if one starts with just two numbers, the required premise is the truth of the displayed trace predicate. Neither input is an annotation for our consistency witness.
+
+# Obtaining the finite set-theoretic proof
+
+The arithmetical argument has to fit in elementary arithmetic (EA). A bound for the length of normalization that grows with the rank of the input would be expensive to assert there. Let $S$ consist of the heights for which there exists a coded tower starting at $2$, with successive entries obtained by exponentiating base $2$. The proof uses the doubled cut $D$. A number $x$ belongs to $D$ when its integer half belongs to $S$ %RocqProof{ArithmeticDoubleTowerDomain.standard_domain}. EA can verify a supplied tower segment and shorten it. The guard makes precisely that resource available inside the deduction. Both numerical quantifiers and all quantifiers of the computation matrix are relativized. The actual statement and the last step of its deduction are short.
+
+```coq
+Definition consistency:=relativize D C.
+Theorem consistency_shape : consistency=All (Imp (domain_at D 0)
+  (All (Imp (domain_at D 0) (Not (relativize D (embed A)))))).
+Proof. reflexivity. Qed.
+```
+```coq
+Theorem consistency : derives [] ArithmeticCutCheckerTrace.consistency.
+Proof. exact (ManuscriptOuterPass.Endpoint.from_elaboration elaborate). Qed.
+```
+
+Here `elaborate` %RocqProof{Endpoint.elaborate} turns an original derivation of Bottom into a certificate usable by the normalization passes. It preserves the dependent classifier of an application, including when its operand changes. A pass at the maximal marked degree supplies a new typing certificate together with a witness relating the old and new subjects. Consider, for instance, a variable $f$ of type $Π(A:\mathcal U_0).A$. In the term $f\,((λX:\mathcal U_0.X)\,\mathcal U_0)$ the operand contracts and the head still is $f$. After that step the type obtained by the application rule is $\mathcal U_0$. Before the step it was the redex $((λX:\mathcal U_0.X)\,\mathcal U_0)$. A proof of preservation must construct the equality in the direction that converts the new result type back to the old one. The outer application may itself be the operand of a later contraction. Keeping a typing certificate at the old classifier and a forward equality for the subject gives the next pass both pieces of evidence it needs. Bounds for the checked input and for the successive passes are available on the cut. At the end, the form demanded of a closed normal inhabitant of the empty type is impossible. This is how the premise used by the transfer theorem is obtained within EA.
+
+Our formalization of Pakhomov's work [@pakhomov] includes full proofs of its two principal first-order results and the supporting lemmas. Lemma 5.2 relates arithmetic on the superexponential cut to natural-number statements in $H$ with a finite margin %RocqProof{EAHReverseTranslation.ea_h_superexp_equivalence}. Corollary 5.3 removes that margin when the arithmetic proof is available on the doubled cut %RocqProof{CertifiedForwardTranslation.ea_h_double_superexp_conservation}. By Theorem 5.4, $H$ proves the arithmetized consistency of $H_{<\omega}$ %RocqProof{HConsistencyNativeComplete.H_proves_THFinite_consistency}. Its extension $H_{<\omega}$ thus proves its own consistency. In the formal statements below, `TH` denotes $H$ and `Provable` denotes derivability in the indicated object theory.
+
+```coq
+Theorem ea_h_superexp_equivalence (classic : forall P : Prop, ~~P -> P) phi :
+  pi1_pred_sentenceb phi = true ->
+  (Provable TEA (ea_superexp_translation phi) <->
+    exists margin, Provable TH (full_nat_translation margin phi)).
+```
+```coq
+Theorem H_proves_THFinite_consistency (classic : forall P : Prop, ~~P -> P) :
+  Provable TH (full_nat_translation 0 ConPredH).
+```
+
+Every finite structure in a finite signature can be coded up to isomorphism by a hereditarily finite set, and $H_{<\omega}$ proves that each individual such set exists. At the level of theories, Visser showed that a computably enumerable first-order theory in a finite signature is interpretable in Tarski–Mostowski–Robinson arithmetic $R$ exactly when it is *locally finitely satisfiable*, meaning that each finite fragment has a finite model [@visser]. Since $R$ and $H_{<\omega}$ interpret each other, the same characterization holds for interpretability in $H_{<\omega}$ [@pakhomov].
+
+This development benefited the present proof at two distinct points. The doubled-cut specialization of the conservation theorem gives a proof in $H$ with *zero* margin. Later we reuse its bounded-formula correspondence and its lemmas for natural ordinals, addition, multiplication and exponentiation to test our type on a concrete pair $p,w$. Pakhomov's own consistency conclusion concerns a different checker. The argument for %PTSrk{} uses our EA deduction as the input to conservation.
+
+Write $P$ for the resulting $H$ sentence. In Rocq it is fixed by the following definition.
+
+```coq
+Definition target := full_nat_translation 0 HWFormulaC.encoded_C.
+```
+
+The link between these two formalizations is the following deduction. In the following code, `Target.target` is the same zero-margin formula $P$. The equality of the two presentations of the guard lets us apply conservation to the actual closed Step 2 deduction. The second definition selects a certified Hilbert proof from that derivability result.
+
+```coq
+Definition deduction (classic : forall P : Prop, ~~ P -> P) :
+    Theories.Provable Theories.TH Target.target :=
+  CertifiedForwardTranslation.ea_h_double_superexp_conservation classic
+    HWFormulaC.encoded_C HWFormulaC.encoded_C_guard
+    (Hilbert.D_MP (proj1 (HWFormulaAlignment.consistency_alignment
+       (HilbertGuard.hilbert_guard_equivalence classic)))
+       (HWDeduction.closed_proof _ Endpoint.consistency)).
+```
+
+```coq
+Definition source (classic : forall P : Prop, ~~ P -> P) :=
+  CertifiedProofSearch.certified_single_proof (Direct.deduction classic).
+```
+
+The source proof can be represented as a checked finite list of Hilbert lines. Its existence follows by conservation; the certified search for such a list is thus total in the classical metatheory. The explicit parameter `classic` has type `forall P : Prop, ~~ P -> P`. It enters the metatheoretic proof of conservation and the comparison of the set-theoretic reading with arithmetic. There is no assumption of classical logic in a %PTSrk{} typing context.
+
+# What the classifier says
+
+The data being quantified over can be understood without knowing how the Hilbert proof was found. Choose an upper bound $b$ for a finite carrier, a number $c$ specifying a residue coding scheme and a number $z$ containing a table of bits. For each atomic $H$ formula and assignment the table supplies one bit. Arithmetic formulas in $R$ express lookup of such a bit. Implications and negations retain their logical meaning. A universal quantifier ranges over $0,\ldots,b$. An assignment is a word in base $b+1$, with the newest variable in the least significant place. Extending an assignment $e$ by $x$ gives $x+(b+1)e$ %RocqDef{Reading.push}. The Rocq definition implements these clauses literally.
+
+```coq
+Fixpoint read {n} (top period data env : term n) (p : H.formula) : formula n :=
+  match p with
+  | H.Imp a b => implication (read top period data env a) (read top period data env b)
+  | H.Not a => neg (read top period data env a)
+  | H.All a => universal (implication (less_equal (variable fzero) (raise top))
+      (read (raise top) (raise period) (raise data)
+            (push (raise top) (variable fzero) (raise env)) a))
+  | atom => Lookup.row period data (numeral (Table.id atom)) env
+  end.
+```
+
+For example, testing a universally quantified implication requires showing that the implication holds at every assignment obtained by pushing an element of the carrier. Its truth value cannot be chosen by putting a bit for the *whole implication* in the table. The construction also has to record where an axiom is used. If a checked proof uses axiom $a$, record one leaf labelled $a$. If a line follows from lines $i,j$ by modus ponens, join their two requirements. If it follows by generalization, require its premise at every extension of the current assignment. Reuse of a line is allowed. All leaves can be traced to axiom instances validated by the Hilbert checker.
+
+```coq
+Inductive guard := leaf (a : H.formula) | fork (g h : guard) | bind (g : guard).
+Fixpoint test {n} (top c b env : term n) g : formula n :=
+ match g with
+ | leaf a => read top c b env a
+ | fork l r => conjunction (test top c b env l) (test top c b env r)
+ | bind l => universal (implication (less_equal (variable fzero) (raise top))
+     (test (raise top) (raise c) (raise b) (push (raise top) (variable fzero) (raise env)) l))
+ end.
+```
+```coq
+Definition close (g : guard) (p : H.formula) : formula 0 :=
+  universal (universal (universal
+    (let top := variable (fsucc (fsucc fzero)) in
+     let c := variable (fsucc fzero) in let b := variable fzero in
+     implication (test top c b zero g) (read top c b zero p)))).
+```
+
+Thus the sentence says that for every carrier bound, period and table, the requirements on the axiom instances imply the reading of $P$. The antecedent depends on the finite source proof; this is the sense in which the classifier is proof-specific. Its syntax is fixed independently of a putative counterexample. In particular its three parameters can later be specialized at levels of arbitrarily large standard size.
+
+:::Lemma[Replay \RocqProof{Inference.theoremhood}]
+For an accepted $H$ proof with conclusion $a$, arithmetic $R$ proves the sentence obtained by closing its requirements and the reading of $a$.
+:::
+
+```coq
+Theorem theoremhood cert a (ok : T.check_proof T.TH cert a = true) :
+ @derives 0 [] (close (conditions cert) a).
+```
+
+:::Proof
+Maintain, after each line, a derivation of its reading from its recorded requirements. For an axiom line this is the assumption rule. For modus ponens take the two conjuncts of the requirements, use the earlier derivations, and eliminate the implication. For generalization introduce a fresh variable and its bound. The inherited universal requirement can be specialized at this very variable, so the earlier derivation applies at the extended assignment. The Boolean checker validates the references to preceding lines and the final conclusion. Closing the free parameters yields the displayed empty-context deduction %RocqProof{Inference.advance}.
+:::
+
+# Why an accepting trace refutes this reading
+
+An implication guarded by facts that can never be established would tell us very little. Our finite structures give a way to discharge its antecedent which works for *any* genuine tree of requirements. For each natural number $k$ we use the coded sets of $V_{k+1}$. This domain contains the ordinal for every number at most $k$, including $k$ itself. Membership is read from the bits of a set code. The domain is finite and satisfaction for a specified formula and assignment is decidable. Every accepted base-$H$ axiom holds there %RocqProof{FiniteModel.base_model}. For each finite collection of atomic queries we encode their actual answers by divisibility. Address the pair $(i,j)$, consisting of a formula code and an assignment word, by $a=(i+j)^2+i$. Choose a positive period $c$ divisible by all positive address differences in the table. The integers $1+(a+1)c$ for its distinct addresses are then pairwise coprime. The payload is the product of those integers at the true entries. Testing whether the corresponding integer divides the payload recovers the answer at a false entry as well as a true one %RocqProof{Table.read}.
+
+There are two proof obligations. First $R$ must be able to report the answer from that table in either direction. A true atomic entry supplies a ground derivation of the row formula; a false entry supplies a ground derivation of its negation. Induct on the formula. At a true universal formula, every permitted numeral has a positive instance. Robinson arithmetic proves that an element bounded by the fixed numeral is one of those numerals, so finite case analysis discharges the universal. At a false universal, choose the element of the finite model at which the body fails and use its numeral. This argument uses a separate finite proof at each numerical bound; it requires no induction scheme in $R$. Second, a genuine axiom tree must pass the test. This follows by the first result for its axiom leaves and by conjunction and bounded universal introduction for its two internal constructors.
+
+```coq
+Theorem report k L p : forall d e n G, T.room k d p <= L -> e < D.size k ^ d ->
+ reports G (row_read k L p n (num e)) (T.den k e p).
+```
+```coq
+Theorem admission k L g (authentic : genuine g) : forall d e n G,
+ budget k d g <= L -> e < D.size k ^ d -> derives G (row_test k L g n (num e)).
+```
+
+In these statements `k` selects the model and `L` determines the table size. The variable `d` is the depth of the assignment word `e`. The bound on that word and the recursive bounds `room` and `budget` ensure that every queried entry fits. The predicate `reports` gives derivations of the formula when true and of its negation when false %RocqDef{ModelDiagram.reports}. In particular, proving the guard uses only authenticity of its leaves and the finite model. It has no premise about $P$.
+
+There is a direct check on nonvacuity. Take an equality axiom $a$ of the form $x=x$ as the only guard and use its negation as the proposed conclusion. At level zero the antecedent is a genuine axiom and the conclusion fails. The generic construction actually derives the refutation in $R$.
+
+```coq
+Example false_instance :
+  let a := Reading.H.Eq (Reading.H.Var 0) (Reading.H.Var 0) in
+  @derives 0 [] (neg (Reading.close (Reading.leaf a) (Reading.H.Not a))).
+```
+
+Now suppose the original computation on $p$ has accepting trace $w$. Take $k=\max(p,w)$ and interpret the two arithmetic variables by their actual ordinals in this single finite universe. The bounded correspondence theorem identifies the translated predicate matrix there with the original arithmetic matrix at those same numbers. Both numbers are admitted; the positive instance of the acceptance matrix falsifies the doubly universal rejection statement. This argument is needed even though the finite model contains $p$ and $w$. Membership of two numerals in a finite domain alone would say nothing about the values assigned to the operations inside the checker formula.
+
+```coq
+Theorem rejects_target (classic : h_classical) p w k
+ (hp : p <= k) (hw : w <= k) (accepted : accepts p w) rho :
+ ~ hs_formula_denote (M.model k) rho target.
+```
+
+:::Proof[Proof of counterexample adequacy]
+Choose a single table large enough for both the guard and $P$, by taking the larger of their two bounds at the empty assignment. Specialize the three quantifiers of the proposed sentence with the last element code of the finite domain, the period, and the payload of the actual atomic table. By `admission` the antecedent has an $R$ deduction. By `rejects_target` and the negative half of `report`, the consequent has an $R$ refutation. Consequently $R$ derives the negation of the proposed sentence. This construction uses the trace itself. It does not appeal to the impossibility of an accepting input or to the positive deduction of the sentence %RocqProof{Witness.counterinstance}.
+:::
+
+# Constructing and using the annotated witness
+
+The following definitions choose the particular sentence and classifier in Theorem <#main>. The syntactic operation `sentence_translation` interprets a closed formula of functional Robinson arithmetic as a closed %PTSrk{} term. Implication becomes an arrow, falsity becomes the original Bottom, and a universal quantifier becomes a dependent product over the numerical domain, with an argument certifying admission.
+
+```coq
+Definition leaves classic :=
+  Inference.conditions (Hilbert.certificate (Instance.source classic)).
+Definition sentence classic := Reading.close (leaves classic) Trace.target.
+Definition classifier classic := sentence_translation (sentence classic).
+```
+```coq
+Theorem deduction classic : @derives 0 [] (sentence classic).
+Proof.
+ exact (Inference.theoremhood _ _ (Hilbert.certificate_ok (Instance.source classic))).
+Qed.
+```
+```coq
+Definition witness classic :
+  {t : Term nat 0 | @typ nat RankSorts 0 ε t (classifier classic)} :=
+  DirectRTheorem7.Theorem7.effective_deduction _ (deduction classic).
+```
+
+For inspection, these are the underlying clauses of the formula translation. In the universal clause, `Domain` is a closed PTS type of numerical names and `GoodAt V0` is the admission condition on the bound name. At a sentence the translating environment is empty.
+
+```coq
+Fixpoint translate_formula {k} (f : formula k) {n}
+  (env : Fin k -> Term nat n) : Term nat n :=
+  match f with
+  | equal x y => EqAt (translate_term env x) (translate_term env y)
+  | less_equal x y => LeAt (translate_term env x) (translate_term env y)
+  | falsity => lift_closed Bottom
+  | implication A B => Arrow (translate_formula A env) (translate_formula B env)
+  | conjunction A B => Conj (translate_formula A env) (translate_formula B env)
+  | disjunction A B => FlatOr [translate_formula A env;translate_formula B env]
+  | universal A =>
+      Π (lift_closed Domain)
+        (Arrow (GoodAt V0) (translate_formula A (extend env)))
+  | existential A =>
+      Neg (Π (lift_closed Domain)
+        (Arrow (GoodAt V0) (Arrow (translate_formula A (extend env)) (lift_closed Bottom))))
+  end.
+```
+
+```coq
+Definition sentence_translation (f : formula 0) : closed_term :=
+  translate_formula f (fun i : Fin 0 => match i with end).
+```
+
+The pair in `witness` matters. Its first projection is an annotated syntax tree with zero free variables. Its second projection derives the original judgment for precisely that tree and precisely that classifier. The functional interpretation first proves preservation of deductions. Its certified search enumerates finite derivation trees, reconstructs the term and type, and compares the resulting type syntactically with the specified closed classifier. Completeness of the enumeration and deduction preservation establish termination; soundness of the reconstruction supplies the proof component. This construction specifies the witness without printing its expanded normal form.
+
+```coq
+Definition effective_deduction A (H : FunctionalSyntax.derives [] A) :
+  {p : Term nat 0 | @typ nat RankSorts 0 ε p (sentence_translation A)} :=
+  WitnessSearch.witness (sentence_translation A) (FunctionalDeduction.sentence_preservation A H).
+```
+
+We can use the witness even without hypothesizing an accepting trace. For any chosen level $k$, `evaluate` interprets the arithmetic deduction that specializes the sentence and proves the guard on its genuine diagram. Applying the resulting term to our witness gives the reading of $P$ at that particular level %RocqProof{Specialize.instantiate}. Here `level_type` is the functional translation of precisely that ground diagram instance %RocqDef{Use.level_type}.
+
+```coq
+Theorem at_level classic k :
+  @typ nat RankSorts 0 ε
+    (app (proj1_sig (evaluate classic k)) (proj1_sig (Witness.witness classic)))
+    (level_type classic k).
+```
+
+The theorem `counterinstance` refutes the arithmetic sentence independently of its positive deduction. The definition `attack` takes the term component of the interpreted refutation. The theorem `application` applies that term to the *first projection of the displayed witness*.
+
+```coq
+Theorem counterinstance classic p w (accept : Trace.accepts p w) :
+  @derives 0 [] (neg (sentence classic)).
+```
+```coq
+Definition attack classic p w (accept : Trace.accepts p w) :=
+  proj1_sig (DirectRTheorem7.Theorem7.effective_deduction _
+    (@Witness.counterinstance classic p w accept)).
+```
+```coq
+Theorem application classic p w (accept : Trace.accepts p w) :
+  @typ nat RankSorts 0 ε
+    (app (@attack classic p w accept) (proj1_sig (Witness.witness classic)))
+    N.Bottom.
+Proof.
+ apply (DirectRStructural.Structural.arrow_application ε _ _ (Witness.classifier classic) N.Bottom).
+ - exact (proj2_sig (DirectRTheorem7.Theorem7.effective_deduction _
+       (@Witness.counterinstance classic p w accept))).
+ - exact (proj2_sig (Witness.witness classic)).
+Qed.
+```
+
+The constructions inhabit the empty typing context on both sides of the application. In particular, a reviewer can check that the argument is the original witness, that the two occurrences of the classifier agree by construction, and that the conclusion of the application is the original $\bot$. Acceptance is used to evaluate the arithmetic matrix on a finite diagram. Merely decoding the hypothetical input as an already existing proof of Bottom would have bypassed the witness and would not establish this property.
+
+# Scope of the result
+
+The internal statement proved here is the single translated finite-diagram sentence with its axiom requirements. The adequacy statement is external and ranges over every ordinary proof number and every independent accepting computation. Its positive and negative uses meet at the same closed type. These quantifiers explain in what sense this answers the conjecture and why the result does not imply an unrelativized Hilbert consistency theorem for a theory satisfying the hypotheses of Gödel's second incompleteness theorem. In particular, the arithmetic deduction uses a cut and the diagram construction can choose a larger finite universe for a larger proposed trace. There is no assertion of a single successor-closed arithmetic domain inside $R$ interpreting all of $H$.
+
+The companion development records the original checker, the guarded EA deduction, conservation, finite-model semantics and the final original typing judgment. The directory `FiniteReflection` contains seven files. Start with `Use.v` for the final application and `Witness.v` for its classifier. Follow the positive deduction to `Inference.v`, the trace comparison to `Trace.v`, and the finite-model argument to `Diagram.v` and `Specialize.v`. Both sides use the same definitions in `Reading.v`. The paper's build checks every displayed Rocq extract against its source. A fresh Rocq 9.2 build checked the seven companion modules. All thirteen marked declarations had closed assumption reports, including the witness and its applications. The kernel's assumption summary matched a fresh build of the original project. The construction and the adequacy test can be checked at their Rocq declarations without expanding the searched-for certificate. Efficient extraction and delivery of a serialized witness to a small independent checker are separate practical questions. The distinction matters for proof compilers: a kernel-checked existence and construction theorem gives the compiler a target specification; the cost and format of shipping a certificate determine how useful that target is in practice.
+
+%printbibliography{}
+
+%RocqAppendix{}

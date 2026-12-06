@@ -1,0 +1,42 @@
+(** The cross-child pullback branch: a source step in the first child and a target step in the second. The first path is decremented exactly and the second pays its structural one-step charge inside the same parent budget. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticPullbackSetup ArithmeticPullbackNodeInput ArithmeticPullbackInput ArithmeticPullbackBounds ArithmeticPullbackSyntax ArithmeticPullbackJoin ArithmeticPullbackRebuild ArithmeticPullbackExport ArithmeticPullbackBudget ArithmeticProgressEnlargement ArithmeticStandardProgressSetup ArithmeticStandardProgressSyntax ArithmeticStandardProgressBounds ArithmeticNormalStepProgram ArithmeticStandardProgram ArithmeticStandardExtensionBounds ArithmeticStandardExtensionSetup ArithmeticCountedModelBounds ArithmeticStandardExtensionBudget ArithmeticStandardCongruenceSyntax ArithmeticAfterStepCarrier.
+Module ArithmeticPullbackCrossJoin.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticPullbackSetup.ArithmeticPullbackSetup.
+Definition value G q B R N H S f g K D Q U V L E h k X Y Z n t e x y v p a b h0 i j za zb s r c
+ (HM:derives G (models B R N H S f g K D Q U V L E h k X Y Z))
+ (HI:derives G (ArithmeticPullbackNodeInput.inputs q B R H S X (f 22) n t e x y (binary (tag q) x v) p a b h0 i j))
+ (HC:derives G (Eq p (Succ (Add za zb))))
+ (HG:derives G (ArithmeticPullbackJoin.guard q true (ArithmeticPullbackBounds.limit B) V Y n a))
+ (HP:derives G (ArithmeticStandardProgressSyntax.step_point B D Q n a i x s r))
+ (HB:derives G (Le c (ArithmeticStandardExtensionBudget.one_step zb j)))
+ (HF:derives G (ArithmeticStandardProgram.fact (ArithmeticStandardExtensionBounds.final_standard (ArithmeticPullbackBounds.limit B)) (k 6) (next q n) b c v)) :
+ derives G (ArithmeticPullbackSyntax.result B Y (k 6) n t (binary (tag q) x y) (binary (tag q) x v) p e).
+Proof.
+ pose proof (small G B R N H S f g K D Q U V L E h k X Y Z HM) as MB.
+ pose proof (progress G B R N H S f g K D Q U V L E h k X Y Z HM) as MP.
+ pose proof (large G B R N H S f g K D Q U V L E h k X Y Z HM) as MC.
+ pose proof (ArithmeticPullbackNodeInput.root G q B R H S X (f 22) n t e x y (binary (tag q) x v) p a b h0 i j HI) as HR.
+ pose proof (ArithmeticPullbackNodeInput.second G q B R H S X (f 22) n t e x y (binary (tag q) x v) p a b h0 i j HI) as HD.
+ pose proof (ArithmeticPullbackNodeInput.start_equal G q B R H S X (f 22) n t e x y (binary (tag q) x v) p a b h0 i j N (ArithmeticStandardExtensionSetup.head G B R N H S f g MB) HI) as ET.
+ pose proof (and_left _ _ _ HP) as ER.
+ pose proof (and_left _ _ _ (and_right _ _ _ HP)) as EO.
+ pose proof (and_left _ _ _ (and_right _ _ _ (and_right _ _ _ HP))) as ES.
+ pose proof (and_right _ _ _ (and_right _ _ _ (and_right _ _ _ HP))) as EC.
+ assert (BT:derives G (Le (binary (tag q) a b) B)).
+ { eapply left_equality;[exact ET|exact (ArithmeticPullbackInput.field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 1 HR)]. }
+ assert (BZ:derives G (Le p (ArithmeticCountedModelBounds.nodes (ArithmeticPullbackBounds.limit B)))).
+ { eapply transitive;[exact (ArithmeticPullbackInput.size_field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 1 HR)|apply ArithmeticPullbackExport.nodes_bound,ArithmeticPullbackBounds.seed_limit]. }
+ assert (BO:derives G (ArithmeticPullbackBounds.output B n (binary (tag q) x y) (binary (tag q) s b))).
+ { apply ArithmeticPullbackBounds.node;[apply ArithmeticPullbackBounds.progress_output;exact EO|apply ArithmeticPullbackBounds.original;apply reflects;exact (field_bound G S (Succ B) Context [next q n;b;j;y] 1 HD)]. }
+ eapply ArithmeticPullbackSyntax.equal_t;[apply symmetry;exact ET|].
+ eapply (ArithmeticPullbackJoin.value _ q true B U V L E h k Y n a b (binary (tag q) x y) x v s r c p e);
+ [exact MC|exact (output_step G B R N H S f g K D Q U V L E h k X Y Z HM)|exact (ArithmeticPullbackInput.field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 0 HR)|exact BT|exact (ArithmeticPullbackInput.field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 3 HR)|exact (ArithmeticPullbackInput.step_field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 2 HR)|exact BZ|exact (ArithmeticPullbackInput.field G B R S X (f 22) n t e (binary (tag q) x y) (binary (tag q) x v) p 2 HR)| |exact BO| |exact HG| |exact HF].
+ - eapply ArithmeticPullbackBudget.node_right;[exact (ArithmeticPullbackRebuild.parent_positive G p za zb HC)|exact (ArithmeticPullbackRebuild.child_le G false p za zb HC)|exact (ArithmeticPullbackBudget.tail G i r ER)|exact HB|exact (ArithmeticPullbackNodeInput.count_zero G q B R H S X (f 22) n t e x y (binary (tag q) x v) p a b h0 i j HI)].
+ - eapply ArithmeticProgressEnlargement.normal_step;
+   [exact MP|exact (ArithmeticStandardExtensionSetup.original G B R N H S f g MB)|exact MC|apply ArithmeticPullbackBounds.progress_limit|apply ArithmeticPullbackBounds.progress_limit|exact (ArithmeticStandardProgressSetup.normal_step G B R (Succ B) N H S K D Q MP)|exact (output_step G B R N H S f g K D Q U V L E h k X Y Z HM)|exact ES].
+ - eapply ArithmeticAfterStepCarrier.standard_export;[exact MC|].
+   exact (ArithmeticProgressEnlargement.standard G B R N H S K D Q (ArithmeticPullbackBounds.limit B) U V L E h k n s r x MP (ArithmeticStandardExtensionSetup.original G B R N H S f g MB) MC (ArithmeticPullbackBounds.progress_limit G B) EC).
+Defined.
+
+End ArithmeticPullbackCrossJoin.
