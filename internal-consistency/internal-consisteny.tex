@@ -1,0 +1,402 @@
+\def\AstraDisclosureModel{GPT6.2 Astra}
+\documentclass[preamble=tex/preamble.tex,authorsonlines]{markdown}
+title: A finite-diagram internal consistency proof for PTS-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation:
+    - Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation:
+    - HSE University, Laboratory of Theoretical Computer Science
+msc2020: 03B38, 03D15, 03B70, 03B40, 68N18
+date: December 6, 2026
+
+:::Abstract
+Can a type system express and prove that its own rules admit no closed derivation of falsity? We answer this question for %PTSrk{} in a finite-diagram interpretation. The inspiration is Pakhomov's finitistic set theory $H_{<ω}$, a weak non-Gödelian theory that proves its own consistency [@pakhomov]. Our construction proceeds directly from elementary arithmetic. We express consistency as the assertion that the proof checker accepts no derivation of falsity. We construct a closed annotated term $t$ and its type $K$ by reading a proof of this assertion on finite ranges of natural numbers. Every accepting computation would yield a closed refuter of $K$ and hence, by application to $t$, a closed term of the original empty type. Rocq verifies both constructions constructively. The complete term and type occupy 1,930 bytes together and are accepted by an independent checker.
+:::
+
+# Consistency as a typing judgment
+
+%PTSrk{} is a logically sound and strongly normalizing pure type system recently introduced by the authors. Remarkably for a PTS, it can express nontrivial proofs. Falsity in %PTSrk{} is the type $⊥ = ΠX : 𝒰₀. X$. A closed inhabitant would give an element of every type in $𝒰₀$. The concluding conjecture of the earlier %PTSrk{} paper [@pts] asks whether the calculus can itself prove that this type is empty. Externally its emptiness follows from normalization. An internal proof requires both a closed term and an explanation of how its type expresses consistency.
+
+Let $p$ code a proposed derivation in the original rules, and let $A(p, w)$ say that $w$ records an accepting computation of the binary checker for a closed derivation of $⊥$ on input $p$. Consistency is the arithmetic sentence $C = ∀p ∀w ¬A(p, w)$. Our interpretation uses a finite diagram consisting of the truth values of the sequents in an arithmetic proof when each successive quantifier ranges over a specified finite interval. The diagram must validate every rule instance used in that proof. Its ranges can grow with the proposed derivation and trace.
+
+:::Theorem[Internal consistency \RocqProof{WindowWitness.application}] {#main}
+There are explicit closed annotated %PTSrk{} terms $K$ and $t$ with $∅ ⊢ K : 𝒰₃$ and $∅ ⊢ t : K$. The type $K$ is the finite-diagram reading of the guarded proof of $C$ described below. For every $p, w$ satisfying $A(p, w)$, we can construct a closed term $u_{p, w}$ with $∅ ⊢ u_{p, w} : K → ⊥$ and $∅ ⊢ u_{p, w} t : ⊥$. The construction uses the same $K$ and $t$ for every input and requires no metatheoretic double-negation elimination.
+:::
+
+This makes %PTSrk{} a noteworthy target language for proof compilers. Proof assistants can emit certificates in the five-constructor annotated syntax of the %PTSrk{} calculus for independent checking %RocqDef{Syntax.Term}. The kernel of the checker by normalizing substitution occupies 80 nonempty lines of literate Kotlin. Its WASM translation occupies 223 nonempty lines in WebAssembly Text Format and assembles to a 1635-byte module that checks the certificate $t : K$ of Theorem <#main> in about $0.041 \mathrm{ms}$.
+
+%Needspace{7em}
+
+:::Theorem[Proof-relative conversion from EA to PTS-rk \RocqDef{TowerReading.witness}] {#conversion}
+Let $d$ be an EA deduction in the empty context of a closed cut-relativized sentence $B$. We can construct a classifier $K_d$ and a closed inhabitant. For every supplied finite reading that validates the rule instances used by $d$, we can construct a closed map from $K_d$ to the truth type of $B$ in that reading %RocqDef{TowerReading.specialize}.
+:::
+
+The classifier in Theorem <#conversion> can depend on the deduction. For consistency we also prove that a suitable reading can be found for *every* proposed input to the checker. The conversion explains the form of the positive certificate. The existence of these readings explains why its classifier detects every counterexample.
+
+## Transfer for elementary equations
+
+There is a second way to choose the certificate type if the aim is to recover a source deduction from *any* inhabitant. It applies directly to logic-free elementary recursive arithmetic (ERA), the equational subsystem of primitive recursive arithmetic with function symbols for the elementary recursive functions. Free variables in an ERA equation stand for arbitrary natural numbers. For a fixed bounded arithmetic formula $δ(x⃗)$, let $χ_δ$ be its elementary characteristic function, with $1$ for true. For example, a bounded universal quantifier becomes the product of the characteristic values over its range %RocqProof{Equations.equation}. In the usual elementary-function presentation, ordinary EA proves $∀x⃗ δ(x⃗)$ exactly when logic-free ERA proves the open equation $χ_δ(x⃗) = 1$ [@avigad, §2].
+
+Fix an effective finitary presentation of ERA, using finite elementary-function definitions as symbol names. Give its local rule instances numerical codes. At stage $b$ take all valid instances with code at most $b$, including substitution and equational induction with their side conditions. Give each distinct judgment in the resulting table, and the query equation $e$, a type variable $Xⱼ : 𝒰₁$. Judgments with local hypotheses retain their entire context. An instance with premises $j₁, …, jᵣ$ and conclusion $j$ contributes the type $X_{j₁} → ⋯ → X_{jᵣ} → Xⱼ$. Define $J_b(e)$ by universally binding the type variables, taking these rule types as successive arguments, and returning $Xₑ$ %RocqDef{HornProofEncoding.proof_type}. Fixing the order by code makes $J_b(e)$ independent of the choice of proof.
+
+:::Corollary[Direct transfer for logic-free ERA] {#era}
+For every open ERA equation $e$,
+$$
+ \mathrm{ERA} ⊢ e \quad ⟺ \quad
+ ∃b, t\; (∅ ⊢ t : J_b(e)).
+$$
+A given ERA derivation yields a closed annotated witness at every stage covering its rule instances. Conversely, an inhabitant at any single stage yields an ERA derivation. Each $J_b(e)$ has a universe rank at most three %RocqProof{HornProofEncoding.proof_type_rank_bound}.
+:::
+
+For the forward implication take the largest rule-instance code in the finite derivation. At each inference apply its rule argument to the terms for its premises, then abstract the type and rule arguments. For the converse, mark the conclusions of premise-free rules and repeatedly mark a conclusion when all its premises have been marked. This process terminates on the finite table. If $e$ were unmarked, assigning the inhabited truth type to marked judgments and $⊥$ to unmarked ones would supply every rule argument. Specializing the alleged inhabitant at this assignment would give a closed term of $⊥$. Thus $e$ is marked. Recording the first rule that marks each judgment reconstructs a derivation using the original ERA rules.
+
+The following is the Rocq theorem used at each stage. Here $k$ counts the judgments, `clauses` is the table, and $a$ is the position of $e$. The original PTS typing judgment appears on the left. The right side means derivability by the listed rules.
+
+```coq
+Theorem proof_inhabited_exact k clauses a :
+  (exists p, @typ nat RankSorts 0 ε p (E.proof_type k clauses a)) <->
+  FiniteHorn.Derives clauses a.
+```
+
+A numerical counterexample has a concrete consequence. If the two sides of $e$ differ at a standard tuple, soundness of the ERA rules in the natural numbers ensures that $e$ stays unmarked at every stage. The same assignment then gives a closed map $J_b(e) → ⊥$ for each $b$ %RocqProof{HornInternalSoundness.false_query_internal_refuter}.
+
+Rocq proves the displayed equivalence for every finite rule table. The corollary instantiates it on paper by enumerating ERA rules, and the identification of ordinary EA theorems with provable elementary equations uses the proof-theoretic result cited above. This argument goes directly from equational inference to PTS typing. Its stage $b$ bounds proof syntax. The ranges in Theorem <#conversion> instead give numerical meanings to the quantifiers in an arithmetic proof.
+
+For Pakhomov's two cuts, the ERA query can be given explicitly. Write $T(x, z)$ for the bounded arithmetic test that $z$ is the final value of the exponential tower of height $x$ starting at zero. Then $x ∈ S$ means $∃z T(x, z)$, and $x ∈ 2S$ means $⌊x/2⌋ ∈ S$. Let $δ$ be a bounded matrix in the predicate-only arithmetic language. For one input, EA proves $∀x ∈ S δ(x)$ exactly when it proves $∀x, z (T(x, z) → δ(x))$. For $2S$ the antecedent becomes $h = ⌊x/2⌋ ∧ T(h, z)$, with $h$ universally quantified. For a tuple, supply a witness for each coordinate. The Rocq proof uses classical model completeness to compare provability and downward closure of the cut to recover the ordinary meaning of every bounded quantifier in $δ$ %RocqProof{Padding.provability}. The resulting matrix is bounded, so its elementary characteristic equation %RocqProof{Equation.meaning} is an ordinary ERA query for the preceding corollary. Thus the rule types also characterize provability on each cut for the full class.
+
+Can one use the simpler equation $χ_δ(x⃗) = 1$ on the original inputs alone? Even for closed sentences the answer is no. We give the separation because it distinguishes two possible meanings of a transfer to ERA. The guarded equation gives an exact provability test. Deleting its guard can turn a theorem into an unprovable equation.
+
+Let $Q^P$ be Robinson arithmetic in its universal presentation with a predecessor function. Take the Hilbert proof checker for $Q^P$ used by Ferreira and Ferreira [@ferreira, §8]. Write $V(p,w⃗)$ for its bounded computation check that $p$ proves $0=1$, with the verification trace supplied among $w⃗$. Use its usual arithmetization over addition and multiplication. Graphs of intermediate calculations can be written relationally by supplying their values with the trace. Consider the closed universal sentence $φ$ denying
+$$
+ V(p,w⃗) ∧ p ≤ b ∧ (∀i<|w⃗|\; w_i ≤ b) ∧ a=2^b ∧ q=2^a .
+$$
+Here the tuple has fixed arity, so its displayed bound is a finite conjunction. In ordinary EA, exponentiation is total and a finite tuple has a maximum. Consequently $φ$ is equivalent to $\mathrm{Con}(Q^P)$. A proof of contradiction in Robinson’s $Q$ converts by an elementary substitution of proofs into one in $Q^P$. Thus ordinary EA cannot prove $φ$, by the Wilkie–Paris theorem that EA cannot prove $\mathrm{Con}(Q)$ [@buss, §4.3].
+
+In an EA model, suppose a countertuple lies in $2S$. From $q=2^a$ we have $a≤⌊q/2⌋$ and hence $a∈S$. If $b$ is standard, $p$ and its whole trace are standard, which rules out the countertuple. Otherwise write $ℓ$ for the binary length of $b$. The initial segment obtained as the union of the intervals $[0,2^{ℓ^j}]$, for standard $j≥1$, contains $b$. It lies in $S$ since $ℓ^j≤b$ for each such $j$ and $2^b=a∈S$. It is closed under addition, multiplication and $x↦2^{|x|^2}$, and bounded induction is absolute there. It therefore satisfies $IΔ₀+Ω₁$. The proof of Lemma 3 in Ferreira and Ferreira shows that such a subcut of the superlogarithmic cut contains no Hilbert refutation of $Q^P$ [@ferreira, §8]. The bounded check $V$ is absolute on this initial segment, which contains both $p$ and every verifier input. This excludes the countertuple. By classical completeness EA proves $φ^{2S}$, and the same argument gives $φ^S$. Rocq checks the general two-exponential padding and its reduction to a subcut exclusion %RocqProof{ShortcutTuple.from_subcut}. The consistency and unprovability results about Robinson arithmetic used to instantiate that reduction come from the cited proofs.
+
+## What an arithmetic diagram certificate establishes
+
+The rule types $J_b(e)$ above record an ERA deduction. The arithmetic diagram types have a different definition. Fix a predicate-only $Π₁$ sentence $φ$. Let $H_m(φ)$ be its finite-set translation at margin $m$, and let $D_b(p)$ assert in Robinson’s $R$ that every diagram satisfying the first $b$ stages of the axiom enumeration satisfies $p$. The original arithmetic classifier $K_{φ,m,b}$ is the %PTSrk{} translation of $D_b(H_m(φ))$.
+
+For every closed well-formed $H$ sentence $p$, we have the constructive equivalence
+$$
+ H ⊢ p \quad⟺\quad ∃b\; R ⊢ D_b(p).
+$$
+The reverse implication accepts any $R$ deduction, including one whose intermediate formulas lie outside the diagram language %RocqProof{ConstructiveOrigin.h_exact}. To see how it works, start with an interpretation of $H$ and extend the standard numerals by elements that represent diagram parameters, variable assignments and table addresses. Addition and multiplication retain their required values on numerals. On the new elements, a lookup reports exactly the truth value of the corresponding $H$ atom. A proof of $D_b(p)$ therefore establishes $p$ in this interpretation. To obtain an $H$ deduction constructively, give falsity an arbitrary meaning $B$ and interpret an atomic assertion $P$ as $(P → B) → B$. Completeness for these interpretations recovers the deduction %RocqProof{ExplodingH.completeness}.
+
+Together with Pakhomov’s transfer, this yields $\mathrm{EA} ⊢ φ^S$ exactly when $∃m,b\;R ⊢ D_b(H_m(φ))$ %RocqProof{Origin.cut_exact}. The existing Rocq proof of this equivalence uses metatheoretic double-negation elimination in passing between cut arithmetic and finite sets. In the forward direction the classical proof interprets arithmetic in set models and uses compactness to select a finite margin. In the reverse direction it converts a counterexample in an EA model into a finite set model and appeals to ordinary completeness for EA. The preceding $H$–$R$ equivalence and Theorem <#main> require no such principle.
+
+One can now select the margin constructively under a precise semantic hypothesis. Write $φ=∀x⃗\,δ(x⃗)$, and interpret the bounded matrix in an $H$ model with the answer $B$ for falsity as above. Require the matrix to hold for every such $B$ and model and every tuple whose entries belong to every natural-ordinal margin. This condition is equivalent to $∃m\; H ⊢ H_m(φ)$ %RocqProof{ConstructiveMargin.exact_core}. The same tuple must satisfy all the margin conditions. Naming its entries allows constructive completeness to extract a finite set of conditions from a proof, and nesting of the margins lets us take their maximum. Certified search then returns a margin and the corresponding family of original PTS witnesses. For $S$ one finite certificate now suffices for every input sentence %RocqProof{CalibratedForward.single}. It is an $H$ proof that, on a sufficiently deep common margin, the published graphs of addition, multiplication and exponentiation agree with disjoint union, Cartesian product and powerset up to bijection. The reconstructed arithmetic model validates every EA axiom, including bounded induction. Reading the given EA deduction in that model and extracting its margin uses no metatheoretic DNE. The existence proof for this fixed certificate invokes DNE %RocqProof{CalibratedForward.seed_exists}.
+
+For both cuts together one binary integer suffices. It encodes 19 Hilbert proofs of fixed sentences %RocqProof{TransferStock.count}. Seven are EA proofs comparing the arithmetic relations on a pair of summands with their values on the sum. The twelve $H$ proofs consist of three successor laws for addition, multiplication and exponentiation, seven arithmetic comparisons on natural ordinals and two lemmas about subsums. The successor laws also establish the graph comparison used for $S$. The three corresponding zero laws have constructive Rocq proofs. Given an integer that passes these 19 checks, the compiler produces original empty-context typing judgments for every sufficiently late diagram stage. For $2S$ it does so at margin zero %RocqDef{TransferStock.compile}. The integer is independent of the input sentence, proof, cut and margin. We have yet to exhibit an accepted integer. The Rocq proof of its existence uses metatheoretic DNE in the semantic proofs of the EA comparisons and the $H$ laws and in converting their validity into Hilbert deductions %RocqProof{TransferStock.existence}. Checking the integer and applying the compiler require no DNE.
+
+There is also a constructive set-theoretic proof of the full forward implication. Given the codes $i,d$ of a sentence and an EA deduction on the specified cut, enumerate pairs $m,w$. The test accepts invalid inputs immediately. For a valid input it checks that $w$ records a stage $b$ and an original annotated typing derivation at $K_{φ,m,b}$. On $2S$ the test fixes the margin at zero. Success at one stage gives inhabitants at every later stage. Rocq checks that termination on all inputs is equivalent to the existence of the full compiler %RocqProof{DirectNumbers.exact}.
+
+This statement about termination has the form $∀i,d\,∃m,w\;T(i,d,m,w)$. The test is computable, so its successful computation history can be included in the output to give an arithmetical $Π⁰₂$ sentence. The classical transfer proof establishes this sentence in ZF. Its uses of completeness and compactness concern countable first-order languages, and its models and finite proof codes are sets. By Friedman's conservation theorem [@friedman], intuitionistic ZF with Collection proves the same arithmetical $Π⁰₂$ sentence. Searching for the first successful trace therefore gives the witnesses in that constructive metatheory. The appeal to Friedman's theorem is on paper. In Rocq we can already extract the original PTS family from an explicitly supplied classical second-order arithmetic deduction of a bounded computation specification and a decoder for successful traces %RocqProof{SecondOrderBounds.original}. Constructing that particular deduction would make the termination argument independently replayable there.
+
+An arbitrary closed term of type $K_{φ,m,b}$ supplies a third kind of evidence. It forces the diagram test to pass at every triple of ordinary numbers, including triples that do not encode the intended set model %RocqProof{TableTest.from_witness}. Evaluating the three arithmetic graphs in suitable finite levels then gives the truth of $φ$ on every standard tuple, constructively %RocqProof{ReverseGround.truth}. The target of the converse is a deduction valid also on nonstandard cut inputs. A deduction of the diagram sentence in $R$ would suffice %RocqProof{Origin.readback_criterion}. In fact ordinary EA suffices. For each fixed $m,b$, EA proves that its arithmetical reading of $D_b(H_m(φ))$ implies $φ^S$ %RocqProof{FiniteCostReadCriterion.at_stage}. Recovering a cut deduction from every inhabitant is therefore equivalent, in the classical metatheory, to recovering an ordinary EA deduction of a diagram sentence at some margin and stage %RocqProof{FiniteCostReadCriterion.arbitrary_pts}.
+
+For any triple falsifying the bounded diagram test, we construct a primitive Robinson deduction refuting that diagram. The ranks of the translated formulas at every intermediate inference have a common bound fixed before the triple is chosen %RocqProof{GroundProofDiagram.canonical}. For each fixed diagram there is also a polynomial $P$, determined before the input is given, such that the very same deduction has at most $P(\max(x,c,d))$ primitive inferences on a numerical counterexample $(x,c,d)$ %RocqProof{GroundProofCostDiagram.canonical_bound}. For a bounded quantifier, a live variable $x≤N$ gives $N+1$ possible equalities $x=i$. We can use each equality to compare the assertion at $x$ with its value at $i$, and combine the resulting proofs in the original PTS context %RocqProof{GroundOpenRange.decision}. The bound on their ranks is independent of $N$. The compiler now evaluates the upper expression and handles arbitrary nesting. For every numerical triple falsifying the diagram matrix, it constructs an original closed refuter $r$ with $∅ ⊢ r : K_{φ,m,b} → ⊥$. One rank bound, chosen from the diagram before the triple, covers every such $r$ %RocqProof{GroundBinderCanonical.original}. The diagram also determines a polynomial $P_K$. If $M$ is the largest of the three inputs, the same term $r$ has at most $P_K(M)$ syntax nodes %RocqProof{GroundBinderPolynomialBound.original}. This bound also controls the combined sizes of its annotated syntax and rank labels %RocqProof{GroundBinderInputBound.original}. The remaining step is to carry out that construction inside EA with a bound on the entire typing certificate, including the intermediate types and conversion proofs. The native construction on ordinary numerals does not yet justify it at a nonstandard input.
+
+# The arithmetic statement has the right checker
+
+The word “checker” occurs at two different levels here. The checker *mentioned in* $C$ takes a number encoding an explicit derivation. The independent checker *used on* our certificate takes the syntax of a subject and an asserted type. Changing the first would change the consistency assertion. The second can be replaced by any correct implementation of the original typing rules.
+
+Here are the empty type and the numerical acceptance test. In the first line, the zero in `Term nat 0` means that no variable is free. The variable `fzero` in the body of the product is the type just bound.
+
+```coq
+Definition Bottom : Term nat 0 := Π (𝓤 0) (var fzero).
+```
+
+```coq
+Definition proof_of_bottom p : bool :=
+  match ProofBinaryCodec.decode p with
+  | Some c => ExplicitProofChecker.accepts_bottom c
+  | None => false
+  end.
+```
+
+Two implications connect the Boolean to the calculus. Quoting an original closed typing derivation at Bottom gives a code accepted by the test. Conversely, an accepted code decodes to an original closed typing judgment. In particular, even a closed inhabitant presented without any machine trace would come under the quantifiers in $C$.
+
+```coq
+Theorem bottom_coverage t (d : typ ε t NativeProofCodes.NativeProofCodes.Bottom) :
+  proof_of_bottom (quote d) = true.
+```
+
+```coq
+Theorem bottom_original p : proof_of_bottom p = true ->
+  exists t, @Typing.typ nat RankSorts 0 ε t NativeProofCodes.NativeProofCodes.Bottom.
+```
+
+The bounded arithmetic formula $A$ describes a run of that very program. In `A_exact`, the environment $v$ gives the input number at position zero, and `extend w v` supplies the trace. The theorem quantifies over all natural numbers that might serve as traces.
+
+```coq
+Definition A:=predicate_trace program(invoke BottomQuery[Var 0]).
+Definition C:=All(All(Not(embed A))).
+```
+
+```coq
+Theorem A_exact v:
+ (exists w,holds(extend w v)(embed A))<->ExplicitBinaryProofs.proof_of_bottom(v 0)=true.
+```
+
+For specified numbers the ground observer uses the bounded evaluator on the very same formula. Its environment puts the trace at index zero and the proof code at index one. Correctness of this evaluator identifies a successful Boolean test with arithmetic truth at that environment %RocqProof{Observation.exact_eval}.
+
+```coq
+Definition environment p w := extend w (extend p (fun _ => 0)).
+Definition accepts F p w := eval F (environment p w).
+```
+
+Elementary arithmetic (EA) proves a relativization of $C$. Its domain predicate $D$ says that the integer quotient by two belongs to the superexponential cut %RocqDef{ArithmeticDoubleTowerDomain.domain}. This is where the bound needed for the normalization argument enters. The two outer quantifiers leave *two* domain tests, one on the proof and one on the trace. The bounded checker formula is relativized as well.
+
+```coq
+Definition consistency:=relativize D C.
+Theorem consistency_shape : consistency=All (Imp (domain_at D 0)
+  (All (Imp (domain_at D 0) (Not (relativize D (embed A)))))).
+```
+
+```coq
+Theorem consistency : derives [] ArithmeticCutCheckerTrace.consistency.
+```
+
+The last line is an object-language deduction with an empty list of hypotheses. Its proof elaborates a putative original derivation into a tagged derivation and preserves typing through successive reducing passes %RocqProof{Endpoint.elaborate}. In a dependent application, reducing the argument may change the result type. A pass must recover the original classifier to reuse the enclosing derivation. On the cut, the construction pays for these intermediate derivations and reaches a normal form, where a closed inhabitant of $ΠX : 𝒰₀. X$ is impossible. The direct interpretation starts with this EA deduction. The formalization of the two main results of Pakhomov's paper and their supporting lemmas helped us develop the cut argument [@pakhomov]. The Rocq files reuse definitions of arrows, falsity and finite selectors from the earlier arithmetic library. The argument from the EA deduction to the term uses only the proof table constructed below.
+
+# From a deduction to a finite diagram
+
+A sequent $Γ ⊢ B$ names the universal closure of $Γ ⇒ B$. Closing its free variables gives every row a truth value even when an inference inside the proof has parameters. A *wire* consists of a list of premise addresses and one conclusion address. Its assertion says that the truth of all the named premises implies the truth of the named conclusion. The *ledger* is the conjunction of these assertions. To establish that the ledger comes from EA, we retain a genuine local rule instance at every wire.
+
+```coq
+Definition sequent := (list formula * formula)%type.
+Definition body q := fold_right Imp (snd q)(fst q).
+Definition sentence (q:sequent) := bind (arity(body q))(body q).
+```
+
+```coq
+Definition spec (names:list sequent) (w:wire) :=
+ clause(map(label names)(fst w))(label names(snd w)).
+Definition local {names} (w:wire) := instance(map(label names)(fst w))(label names(snd w)).
+Definition ledger names ws := fold_right And unit (map(spec names)ws).
+Definition writable names ws := forall w,In w ws -> inhabited (@local names w).
+```
+
+The compiler uses the arity of each inference. A leaf has a rule with no premises, a unary inference has one actual child deduction, and so on. Three children suffice, including for disjunction elimination. In the code, `sheet q` is indexed by the sequent proved at its root. The following two lines after the constructors identify precisely which source proof is used in this paper.
+
+```coq
+Inductive sheet : sequent -> Type :=
+| zero q : instance [] q -> sheet q
+| one q a : instance [a] q -> sheet a -> sheet q
+| two q a b : instance [a;b] q -> sheet a -> sheet b -> sheet q
+| three q a b c : instance [a;b;c] q -> sheet a -> sheet b -> sheet c -> sheet q.
+```
+
+```coq
+Definition A := Observation.Published.A.
+Definition data : sheet([],negative A) := compile _ _ Endpoint.consistency.
+```
+
+The function `compile` treats every constructor of the EA deduction, including excluded middle as an object-language rule %RocqDef{Sheet.compile}. Flattening the tree in preorder puts the root at address zero. Every premise address is strictly greater than its conclusion address and lies inside the table %RocqProof{Order.closed_sheet}. The exported dictionary and wiring are projections of this one compiled proof. Thus the proof of consistency fixes the formulas and the permissible inferences before any counterexample is proposed.
+
+```coq
+Definition dictionary := labels Witness.data.
+Definition rules := layout Witness.data 0.
+Theorem identifies : Query.code bottom_query dictionary rules = K.
+Proof. unfold Query.code,dictionary,rules;now rewrite Order.closed_sheet. Qed.
+```
+
+Fix a list of upper bounds $L = (r₀, r₁, …)$. At quantifier depth $i$ we try all numbers from $0$ through $rᵢ$, inclusively. Arithmetic terms still have their ordinary natural-number values. This allows successor and exponentiation to take values outside the interval. Evaluating the closed sequents gives a list of bits $b₀, …, b_{N−1}$, and evaluating the ledger checks their rule implications. Different choices of $L$ can give different answers to a quantified formula %RocqDef{Ladder.eval}. Section <#search> proves that the observations needed for consistency can be made simultaneously.
+
+# The term and the fourteen fields of its type
+
+The number of sequents in the source proof does not determine the size of the delivered term. To see why, suppose the diagram has a false sequent. Choose its *last* false sequent, at address $j$. Every premise of the rule concluding at $j$ is later than $j$, hence true. The rule implication would therefore make row $j$ true. If all sequents are true, choose the root instead. In either case we have three facts: the selected premises are available, the rule takes them to the selected conclusion, and truth of that conclusion implies truth of the root. The last implication in the false-row case holds because its source is false. These facts explain the small fragment of the table that the type needs.
+
+```coq
+Definition view bs ws := let j:=chosen bs in let args:=row_at ws j in
+ [bits_entry bs 0;bits_entry bs j;slot bs args 0;slot bs args 1;rest bs args].
+Definition methods (forward:bool) : list wire :=
+ [([1],0);([2;3;4],1)] ++ if forward then [([],2);([],3);([],4)] else [].
+```
+
+Write $Pᵢ = F(i)$, where $i$ stands for the Church selector for field $i$ and $F$ assigns each selector a type in $𝒰₁$. Under a diagram the fields have the following meanings. A true bit denotes the inhabited type $⊤$ and a false bit denotes $⊥$ %RocqDef{Fold.truth}.
+
+- $P₀$ and $P₁$ record the root and the selected sequent.
+- $P₂$ and $P₃$ record the first and second premises. $P₄$ records the conjunction of the remaining premises. Missing premises contribute truth.
+- $P₅$ denotes falsity. Fields $6$ through $11$ are unused and set to false by the specialization.
+- $P₁₂$ and $P₁₃$ record the proof-check and Bottom-check trace bits, in opcode order, for the *same* numbers $p, w$.
+
+Here is the definition of the query-specific type. An implication with premise addresses $0$ and $13$ and conclusion $5$ becomes $P₀ → P₁₃ → P₅$. The argument `ordered` records the result of the address check on the source table. It is true for the compiled deduction. The definition of `signature` binds $F$ and interprets each implication by a %PTSrk{} arrow %RocqDef{Proposition.reader} %RocqDef{Proposition.signature}.
+
+```coq
+Definition wires q ordered : list wire := ([0;address q],5)::Frontier.methods ordered.
+Definition goal q := arr(col(address q))(col 5).
+Definition K q ordered := signature 14 (contract (wires q ordered)(goal q)).
+```
+
+In ordinary binder notation the complete shape of $K$ is
+$$
+\begin{aligned}
+Π F.\; &P₄ → P₃ → P₂ → (P₂ → P₃ → P₄ → P₁) → {}\\
+          &(P₁ → P₀) → (P₀ → P₁₃ → P₅) → P₁₃ → P₅ .
+\end{aligned}
+$$
+Call the three premise arguments $a₄, a₃, a₂$, the selected rule $r$, the map to the root $s$, and the final implication $h$. Then the body of $t$ after these binders is $h (s (r a₂ a₃ a₄))$, of type $P₁₃ → P₅$. This is an ordinary proof by application. The presence of $P₁₃$ rather than $P₁₂$ matters: an accepted proof of *some* judgment need not prove falsity. The syntax generator supplies every omitted binder annotation and selector %RocqDef{Query.replay} %RocqDef{Query.table}.
+
+```coq
+Definition t q := proj1_sig(observation 14 _ (replay q)).
+```
+
+```coq
+Definition K : Term nat 0 := Query.K bottom_query true.
+Definition t : Term nat 0 := Query.t bottom_query.
+```
+
+```coq
+Theorem formed : Typed ε K(𝓤 3).
+Proof. apply Query.formed. Qed.
+Theorem typed : Typed ε t K.
+Proof. exact(Query.typed bottom_query). Qed.
+```
+
+To instantiate $F$, the reader constructs a closed table of fourteen truth types. Applying that table to the Church selector for $i$ reduces up to $β$-conversion to the truth type of bit $i$ %RocqProof{GroundTerms.table_read}. A valid wire also gives an actual term for its curried implication. If its conclusion is true, the term returns the canonical inhabitant of $⊤$. If its conclusion is false, one of its premises must be false; the term returns that premise's argument, which already has type $⊥$ %RocqDef{GroundTerms.clause_args}. This is the step that turns Boolean checks into arguments that the annotated term can consume.
+
+A small term of this implicational shape could be constructed without proving consistency. What gives this particular instance its force is the ground interpretation of its arguments. The theorem `identifies` above equates the type computed from the actual source table with the delivered $K$. We still owe the last implication $h$ for every proposed $p, w$. That is the purpose of the observer and the search.
+
+# Why the search succeeds constructively {#search}
+
+First consider what can be checked on proposed data. The observer receives the ledger formula $a$, a bounded checker formula $f$, the two numbers, and a candidate list of ranges. It asks that both numbers fit, that the ledger holds, that both domain tests succeed, and that evaluation of the relativized formula agrees with the actual Boolean trace test. The changes of environment and the two successive tails of $L$ implement the two quantifiers of $C$.
+
+```coq
+Definition verify (a:formula) f p w (L:list nat) : bool :=
+ match L with r::s::tail =>
+ (p <=? r) && (w <=? s) && eval L zero_env a &&
+ eval (s::tail)(extend p zero_env)dom && eval tail(Observation.environment p w)dom &&
+ Bool.eqb (eval tail(Observation.environment p w)(scoped f))(Observation.accepts f p w)
+ | _=>false end.
+```
+
+If these tests succeed and the checker bit is true, the root must read false: its two quantified variables admit $p, w$, both guards hold and the negated matrix fails %RocqProof{Observer.rejects}. This gives exactly the implication $h$ needed in the preceding section. The public reader checks the root formula, the presence of a root row and the supplied diagram, then constructs a closed map. Its input consists only of public data. It does not consult the type derivation of $t$ to establish what the checker did.
+
+```coq
+Definition built {n} (G:Ctx nat n) A := {t:Term nat n|Typed G t A}.
+```
+
+```coq
+Definition result q names ws p w :=
+ built ε(Arrow(Query.code q names ws)(Arrow(Fold.truth(Observation.accepts(Query.matrix q)p w))Bottom)).
+```
+
+```coq
+Definition run q names ws p w (L:list nat) : option(result q names ws p w).
+Proof.
+ destruct(same_formula(sentence(label names 0))(negative(Query.matrix q)))as [root|bad];[|exact None].
+ destruct(Nat.ltb_spec0 0 (length names))as [live|empty];[|exact None].
+ destruct(Bool.bool_dec (verify(ledger names ws)(Query.matrix q)p w L)true)as [passed|failed];[|exact None].
+ exact(Some(from_window q names ws p w L root live passed)).
+Defined.
+```
+
+The harder direction is existence. A procedure that merely waits until all the tests succeed would leave open whether the proposed interpretation ever covers a particular trace. We prove that, given *any* bounds $P, W$, a single list works for every $p ≤ P$ and $w ≤ W$. The dependent pair in the second declaration contains that list and a proof that it passes.
+
+```coq
+Definition test names ws q upper bound L :=
+ forallb(fun pair=>verify(ledger names ws)(Query.matrix q)(fst pair)(snd pair)L)(pairs upper bound).
+```
+
+```coq
+Definition rectangle names ws (fields:writable names ws) q upper bound :
+ {L|Rectangle.test names ws q upper bound L=true}.
+```
+
+Here `fields` certifies the individual EA rule instances in the ledger. The source logic includes classical reasoning, so a constructive proof of existence cannot simply decide whether each unbounded quantified sequent is true in the natural numbers. Instead fix an answer proposition $R$: *there exists a list passing this particular rectangle test*. For a proposition $P$, put $J_R(P) = (P → R) → R$. A proof of $J_R(P)$ can be used whenever the remainder of the argument takes a proof of $P$ to success of this same search.
+
+```coq
+Definition J (P:Prop) := (P -> R) -> R.
+Definition bit (b:bool) := if b then True else R.
+```
+
+```coq
+Fixpoint truth v a : Prop := match a with
+| Eq s t => bit (term_value v s =? term_value v t)
+| Le s t => bit (term_value v s <=? term_value v t)
+| Bot => R
+| And b c => truth v b /\ truth v c
+| Imp b c => truth v b -> truth v c
+| Or b c => J (truth v b \/ truth v c)
+| All b => forall x,truth (extend x v) b
+| Ex b => J (exists x,truth (extend x v) b)
+end.
+```
+
+This interpretation makes the EA rules valid constructively. In particular $J_R(P ∨ (P → R))$ has a proof for arbitrary $P$ %RocqProof{Reading.decide_relative}. Given a continuation for the disjunction, try its right branch. If that branch receives a proof of $P$, the left branch supplies $R$. Falsity itself is read as $R$; every interpreted formula is stable under $J_R$ %RocqProof{Reading.stable}. The local rule proof therefore supplies the interpreted ledger, including the classical EA rule and the arithmetic axiom instances %RocqProof{Rules.lawful}. Two more facts bind this interpretation to the proposed counterexample. Every standard number satisfies the interpreted domain predicate %RocqProof{Bounded.domain}. For the bounded checker matrix, relative truth agrees with the relative reading of its computed Boolean value.
+
+```coq
+Lemma measured f v : truth R v (scoped f) <-> bit R (Observation.eval f v).
+```
+
+For each of finitely many formulas and environments, the finite-range proof chooses a sufficient threshold under $J_R$. For an existential, a witness, when available, supplies such a threshold. For a universal, a counterexample supplies one if a counterexample must be considered. Taking the maximum handles a finite list. Once the outer range is fixed, only finitely many instances remain at the next, smaller quantifier depth. Induction on this depth gives simultaneous agreement. The following three-level version places the ledger at the top, the first domain test one level down, and the second domain test and the checker matrix two levels down. The requirement on the first two bounds keeps every requested $p, w$ within range.
+
+```coq
+Theorem three floor (a b c:list query) : J R(exists r s L, floor<=r /\ floor<=s /\
+ exact(r::s::L)a /\ exact(s::L)b /\ exact L c).
+```
+
+To finish, evaluate the decidable rectangle test. At each required observation the proof yields the desired Boolean result or $R$ %RocqProof{Reading.bits}. In the former case the chosen range list passes; in the latter we already have the required existence statement. Thus the continuation argument yields $R$ itself. At stage $n$ the search tries lists of length at most $n$ with entries at most $n$. The existence proof ensures that some stage succeeds, so the search returns a witness in Rocq's computational universe %RocqDef{Search.choose}. Taking $P = p$ and $W = w$ provides a diagram for any particular pair. The construction proves termination. It provides no practical running-time estimate for the full source proof.
+
+# Reading a counterexample back at the original Bottom
+
+For the actual dictionary, the proof that the ledger consists of legal rule instances is derived from the compiled sheet. These declarations select a shared list and guarantee that the public reader returns a map for every pair in the rectangle.
+
+```coq
+Definition ranges upper bound := Search.rectangle Export.dictionary Export.rules
+ (Ports.public Witness.data) bottom_query upper bound.
+Theorem readable upper bound p w (first:p<=upper)(second:w<=bound) :
+ Public.run bottom_query Export.dictionary Export.rules p w (proj1_sig(ranges upper bound))<>None.
+```
+
+For any $p, w$, that map has type $K → (\operatorname{truth}(A(p, w)) → ⊥)$. If the checker accepts, its truth type is $⊤$. Applying the returned map to an input of type $K$ and the canonical inhabitant of $⊤$, then abstracting over the input, constructs $u_{p, w}$. Here is the final application in the original calculus. Its proof uses the typing rule for application, the typing component of the refuter, and the independently established typing of the exported term.
+
+```coq
+Theorem application p w (hit:Observation.accepts Witness.A p w=true) :
+ Typed ε (app(proj1_sig(refuter p w hit)) Export.t) Bottom.
+Proof. exact(arrow_application _ _ _ _ _ (proj2_sig(refuter p w hit)) Export.typed). Qed.
+```
+
+To make every binder and both uses of the same term visible, here are the independent type ascriptions checked by Rocq. In these lines `arr` is the ordinary arrow and `bot` is $ΠX : 𝒰₀. X$.
+
+```coq
+Definition positive : @typ nat RankSorts 0 ε Export.t Export.K := Export.typed.
+```
+
+```coq
+Definition contradiction p w (yes:Observation.accepts Observation.Published.A p w=true) :
+ {u:Term nat 0 | @typ nat RankSorts 0 ε u (arr Export.K bot) /\
+   @typ nat RankSorts 0 ε (app u Export.t) bot}.
+```
+
+The single existential witness $u$ occurs both as the subject of the first typing judgment and as the function applied to `Export.t` in the second. Its construction calls the ground reader on the observed trace %RocqDef{WindowWitness.refuter}. Simply decoding $p$ as a purported derivation would never establish this connection to $K$. Conversely, quoting a putative closed inhabitant of $⊥$ supplies $p$, and trace exactness supplies $w$. Together these implications give both directions of the correspondence claimed in Theorem <#main>.
+
+A negative control distinguishes authentic rule data from an arbitrary declaration that the root is true. Append a fresh row asserting falsity and a premise-free wire concluding at that row, leaving all existing addresses unchanged. Its rule implication evaluates to false in every diagram. The verified observer then rejects *every* list of ranges, at every $p, w$ %RocqProof{DirectStatement.corrupt_row}. This is why the existence proof needs evidence for the actual EA rules even though checking a proposed diagram takes only a list of formulas, wires and numbers.
+
+# Checking the delivered proof
+
+The PDF attachment includes the complete annotated subject (`t.bin`, 915 bytes), its classifier (`K.bin`, 1,015 bytes), and their concatenation (`witness.bin`). The encoder's output was decoded and compared with the Rocq syntax, including the universe numbers and de Bruijn indices. The independent normalizing-substitution checker accepts the pair. It also checks the formation of the classifier at rank three. Changing the query classifier while keeping the subject fixed makes the typing check fail.
+
+To reproduce the byte check from a repository checkout, assemble the checker and give it the attached pair. With the distributed files, the commands are
+
+```sh
+wat2wasm normsubst-typechecker/typechecker.wat -o /tmp/pts-checker.wasm
+node docs/direct-r-handoff/verification/direct-binary/check.mjs \
+  /tmp/pts-checker.wasm \
+  docs/direct-r-handoff/verification/direct-window/witness.bin 1
+```
+
+The expected verdict is $1$. We timed `check()` on an Apple M1 Pro running Node.js 20.2.0. The time reported in Section 1 is the median of 101 checks after 20 warm-up runs. Each check used a fresh instance of the compiled module with the certificate already in memory. The byte check establishes an original closed typing judgment. The constructive interpretation has also been checked in Rocq 9.2. The direct constructive library and its independent statement checks gave 15 closed assumption reports against a pristine baseline. The three declarations that connect the byte check to consistency are `A_exact` (which checker is observed), `Witness.data` (which deduction is interpreted), and `WindowWitness.application` (which inhabitant a counterexample refutes). The fixed term quantifies over a family of fourteen types. The proof that its instances cover all ordinary proof and trace numbers is a constructive theorem about that term. Corollary <#era> recovers source deductions for the finite rule types. Recovering a cut-arithmetic deduction from an arbitrary inhabitant of a type interpreting the arithmetic itself remains a separate conservativity question. The ground adequacy theorem proved here has the precise conclusion $∅ ⊢ u_{p, w} t : ⊥$.
+
+%printbibliography{}
+
+%RocqAppendix{}

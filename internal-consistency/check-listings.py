@@ -1,147 +1,160 @@
-"""Match verbatim listings and build the PDF destinations for their Rocq badges."""
+"""Verify the paper's Rocq listings, badge destinations and pinned attachments."""
+import argparse
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
-import argparse
 import hashlib
 import json
-import zipfile
+from pathlib import Path
 import re
+import zipfile
 
-paper = Path(__file__).resolve().parent
-repo = paper.parent
-proof = repo / "theories/internal_consistency"
-src = proof / "rocq"
-sc = src / "PTSrk/SelfConsistency"
-fr = src / "FiniteReflection"
-hw = src / "Hw"
-companion = proof / "pakhomov/rocq/Hw"
-pins = json.loads((paper / "badge-sources.json").read_text())
-sources = [
-    sc/"NativeProofCodes.v", sc/"ExplicitBinaryProofs.v", sc/"ExplicitBinaryProofs.v",
-    sc/"ExplicitBinaryProofs.v", sc/"ArithmeticCheckerArithmetization.v",
-    fr/"Trace.v", fr/"Use.v", sc/"ArithmeticCutCheckerTrace.v",
-    src/"ManuscriptStepTwo/Endpoint.v",
-    companion/"EAHReverseTranslation.v", companion/"HConsistencyNativeComplete.v", fr/"Trace.v",
-    src/"ProofSpecific/Direct.v",
-    src/"RankFragmentTarget/Instance.v",
-    fr/"Reading.v", fr/"Reading.v", fr/"Reading.v", fr/"Inference.v", fr/"Diagram.v",
-    fr/"Diagram.v", fr/"Specialize.v", fr/"Trace.v", fr/"Witness.v", fr/"Witness.v", fr/"Witness.v",
-    src/"Interpretation_of_R/functional/DirectRFirstOrder.v",
-    src/"Interpretation_of_R/functional/DirectRFirstOrder.v",
-    src/"Interpretation_of_R/functional/DirectRTheorem7.v", fr/"Use.v", fr/"Witness.v",
-    fr/"Use.v", fr/"Use.v",
-]
 
-# Declarations referred to in the prose outside the verbatim extracts.
-extra_sources = [
-    proof/"kernel/Syntax.v", proof/"kernel/Ranks.v",
-    sc/"ArithmeticDoubleTowerDomain.v", hw/"CertifiedForwardTranslation.v",
-    src/"AppendixA/FiniteModel.v", src/"ModelData/Table.v",
-    src/"Robinson/ModelDiagram.v",
-]
-declaration = re.compile(
-    r"^(Definition|Fixpoint|Inductive|Instance|Lemma|Theorem|Example) (\w+)", re.M)
-proof_kinds = {"Theorem", "Lemma", "Example"}
+PAPER = Path(__file__).resolve().parent
+PROOF = PAPER.parent / "theories/internal_consistency"
+CURRENT = """
+HornInternalSoundness NativeProofCodes ExplicitBinaryProofs ExplicitBinaryProofs ExplicitBinaryProofs
+ArithmeticCheckerArithmetization ArithmeticCheckerArithmetization Observation ArithmeticCutCheckerTrace
+Endpoint Sequent Ports Sheet Witness Export Frontier Query Query Export Export Observer Proposition
+Public Public Rectangle WindowSearch Reading Reading Bounded Cover WindowWitness WindowWitness
+DirectStatement DirectStatement
+""".split()
+ARCHIVED = """
+NativeProofCodes ExplicitBinaryProofs ExplicitBinaryProofs ExplicitBinaryProofs ArithmeticCheckerArithmetization
+Trace Use ArithmeticCutCheckerTrace Endpoint EAHReverseTranslation HConsistencyNativeComplete Trace
+Direct Instance Reading Reading Reading Inference Diagram Diagram Specialize Trace Witness Witness Witness
+DirectRFirstOrder DirectRFirstOrder DirectRTheorem7 Use Witness Use Use
+""".split()
+DECLARATION = re.compile(r"^(Definition|Fixpoint|Inductive|Instance|Lemma|Theorem|Example) (\w+)", re.M)
+PROOF_END = re.compile(r"\b(?:Qed|Defined)\.\s*$")
 
 
 @dataclass(frozen=True)
 class Entry:
-    path: Path
+    module: str
     name: str
-    kind: str
+    badge: str
     first: int
     last: int
 
     @property
     def key(self):
-        return f"{self.path.stem}.{self.name}"
-
-    @property
-    def badge(self):
-        return "Proof" if self.kind in proof_kinds else "Def"
+        return f"{self.module}.{self.name}"
 
 
-def locate(path, name):
-    lines = path.read_text().splitlines()
+def locate(module, content, name, full_definitions):
+    lines = content.splitlines()
     starts = [(i, m[1]) for i, line in enumerate(lines)
-              if (m := declaration.match(line)) and m[2] == name]
+              if (m := DECLARATION.match(line)) and m[2] == name]
     if len(starts) != 1:
-        raise ValueError(f"Expected one declaration of {name} in {path}")
+        raise ValueError(f"Expected one declaration of {module}.{name}")
     first, kind = starts[0]
+    badge = "Proof" if kind in {"Theorem", "Lemma", "Example"} else "Def"
     for i in range(first, len(lines)):
-        if i > first and declaration.match(lines[i]):
+        if i > first and DECLARATION.match(lines[i]):
             break
-        if kind in proof_kinds:
-            ended = re.search(r"\b(?:Qed|Defined)\.\s*$", lines[i])
+        if badge == "Proof":
+            ended = PROOF_END.search(lines[i])
         else:
             ended = lines[i].rstrip().endswith(".")
         if ended:
-            return Entry(path, name, kind, first + 1, i + 1)
-    raise ValueError(f"Missing end of {path}:{name}")
+            if (badge == "Def" and full_definitions and i + 1 < len(lines)
+                    and lines[i + 1].lstrip().startswith("Proof.")):
+                for j in range(i + 1, len(lines)):
+                    if PROOF_END.search(lines[j]):
+                        return Entry(module, name, badge, first + 1, j + 1)
+                raise ValueError(f"Unterminated proof of {module}.{name}")
+            return Entry(module, name, badge, first + 1, i + 1)
+    raise ValueError(f"Missing end of {module}.{name}")
 
 
-def collect():
-    article = (paper/"Internal-consistency.tex").read_text()
+def verified(path, digest):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"SHA-256 mismatch for {path}")
+    return data
+
+
+def edition(archived):
+    if archived:
+        pins = json.loads((PAPER / "badge-sources.json").read_text())
+        return PAPER / "archive/h-r/Internal-consistency.tex", ARCHIVED, pins, {}
+    manifest = json.loads((PAPER / "badge-sources-current.json").read_text())
+    pins = {}
+    for line in (PROOF / manifest["source_table"]).read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        member, local, module, digest = line.split("\t")
+        if local in pins:
+            raise ValueError(f"Duplicate packaged source in {manifest['source_table']}: {local}")
+        pins[local] = {"archive": member, "sha256": digest,
+                       "module": manifest["module_aliases"].get(module, Path(local).stem)}
+    return PAPER / "internal-consisteny.tex", CURRENT, pins, manifest["certificate"]
+
+
+def collect(article, order, pins, certificates, archived):
+    modules, members = {}, {}
+    for local, pin in sorted(pins.items(), key=lambda item: item[1]["archive"]):
+        module = pin.get("module", Path(local).stem)
+        member = pin["archive"]
+        if module in modules or member in members:
+            raise ValueError(f"Duplicate module or archive path for {local}")
+        members[member] = verified(PROOF / local, pin["sha256"])
+        modules[module] = members[member].decode("utf-8")
+    for member in ("certificate/t.bin", "certificate/K.bin", "certificate/witness.bin"):
+        if not archived:
+            members[member] = verified(PAPER / member, certificates[member])
+
+    article = article.read_text(encoding="utf-8")
     blocks = re.findall(r"^```coq\n(.*?)\n```$", article, re.M | re.S)
-    if len(blocks) != len(sources):
-        raise ValueError(f"Found {len(blocks)} extracts for {len(sources)} sources")
+    if len(blocks) != len(order):
+        raise ValueError(f"Found {len(blocks)} extracts for {len(order)} listed sources")
     entries, marks, expected = {}, [], Counter()
-    for listing, (block, path) in enumerate(zip(blocks, sources), 1):
-        content = path.read_text()
+    for listing, (block, module) in enumerate(zip(blocks, order), 1):
+        content = modules[module]
         if content.count(block + "\n") != 1:
-            raise ValueError(f"Cannot identify verbatim extract in {path}: {block.splitlines()[0]}")
-        declarations = list(declaration.finditer(block))
-        if not declarations:
+            raise ValueError(f"Cannot identify verbatim extract {listing} in {module}")
+        start = content.count("\n", 0, content.index(block + "\n"))
+        matches = list(DECLARATION.finditer(block))
+        if not matches:
             raise ValueError(f"No badge target for extract {listing}")
-        for match in declarations:
-            entry = locate(path, match[2])
+        for match in matches:
+            entry = locate(module, content, match[2], not archived)
             line = block.count("\n", 0, match.start()) + 1
-            if content.count("\n", 0, content.index(block)) + line != entry.first:
+            if start + line != entry.first:
                 raise ValueError(f"Misplaced badge for {entry.key}")
             entries[entry.key] = entry
             marks.append((listing, line, entry))
             expected[entry.key] += 1
-    files = {path.stem: path for path in [*sources, *extra_sources]}
-    if len(files) != len(set([*sources, *extra_sources])):
-        raise ValueError("Ambiguous Rocq module basename")
     for badge, key in re.findall(r"Rocq(Def|Proof)\{([\w.]+)\}", article):
         module, name = key.split(".")
-        entry = locate(files[module], name)
+        entry = locate(module, modules[module], name, not archived)
         if entry.badge != badge:
             raise ValueError(f"Wrong badge kind for {key}")
         entries[key] = entry
         expected[key] += 1
-    return entries, marks, expected
+    used = {entry.module for entry in entries.values()}
+    if used != modules.keys():
+        raise ValueError(f"Pinned sources without badge references: {sorted(modules.keys() - used)}")
+    return modules, members, entries, marks, expected
 
 
-def archive_path(path):
-    return Path(pins[str(path.relative_to(proof))]["archive"])
-
-
-def checked_files(entries):
-    paths = sorted({entry.path for entry in entries.values()}, key=archive_path)
-    files = {path: path.read_bytes() for path in paths}
-    for path, data in files.items():
-        if hashlib.sha256(data).hexdigest() != pins[str(path.relative_to(proof))]["sha256"]:
-            raise ValueError(f"Badge source differs from the verified revision: {path}")
-    return files
-
-
-def write_sources(work, entries, marks, expected, files):
-    (work/"rocq").mkdir()
-    with zipfile.ZipFile(work/"Rocq-sources.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        for path, data in files.items():
-            (work/"rocq"/path.name).write_bytes(data)
-            member = zipfile.ZipInfo(str(archive_path(path)))
-            archive.writestr(member, data, compress_type=zipfile.ZIP_DEFLATED)
-    with (work/"rocq-lines.tex").open("w") as out:
+def write_sources(work, modules, members, entries, marks, expected):
+    (work / "rocq").mkdir()
+    for module, content in modules.items():
+        (work / "rocq" / f"{module}.v").write_bytes(content.encode("utf-8"))
+    with zipfile.ZipFile(work / "Rocq-sources.zip", "w") as archive:
+        for member, data in members.items():
+            info = zipfile.ZipInfo(member)
+            info.create_system = 3
+            info.external_attr = 0o600 << 16
+            archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+    with (work / "rocq-lines.tex").open("w", encoding="utf-8") as out:
         for listing, line, entry in marks:
             print(rf"\RocqLine{{{listing}}}{{{line}}}{{\Rocq{entry.badge}{{{entry.key}}}}}", file=out)
-    with (work/"rocq-sources.tex").open("w") as out:
+    with (work / "rocq-sources.tex").open("w", encoding="utf-8") as out:
         for e in entries.values():
-            print(rf"\RocqSource{{{e.key}}}{{{e.path.name}}}{{{e.first}}}{{{e.last}}}", file=out)
-    with (work/"rocq-links.tsv").open("w") as out:
+            print(rf"\RocqSource{{{e.key}}}{{{e.module}.v}}{{{e.first}}}{{{e.last}}}", file=out)
+    with (work / "rocq-links.tsv").open("w", encoding="utf-8") as out:
         for key, count in expected.items():
             print(f"rocq.{key}\t{count}", file=out)
 
@@ -149,10 +162,14 @@ def write_sources(work, entries, marks, expected, files):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dir", type=Path)
+    editions = parser.add_mutually_exclusive_group()
+    editions.add_argument("--archived", action="store_true", help="check the archived H/R edition")
+    editions.add_argument("--updated", action="store_true", help="check the current edition (default)")
     args = parser.parse_args()
-    entries, marks, expected = collect()
-    files = checked_files(entries)
+    article, order, pins, certificates = edition(args.archived)
+    result = collect(article, order, pins, certificates, args.archived)
+    expected = result[-1]
     if args.build_dir:
-        write_sources(args.build_dir, entries, marks, expected, files)
-    print(f"{len(sources)} verbatim Rocq extracts checked; "
-          f"{sum(expected.values())} badges for {len(entries)} source declarations.")
+        write_sources(args.build_dir, *result)
+    print(f"{len(order)} verbatim Rocq extracts checked; "
+          f"{sum(expected.values())} badges for {len(expected)} source declarations.")

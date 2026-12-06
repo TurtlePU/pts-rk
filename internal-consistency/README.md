@@ -1,19 +1,19 @@
 # A finite-diagram internal consistency proof for PTS-rk
 
-[Read the paper (PDF)](Internal-consistency.pdf) · [Editable manuscript](Internal-consistency.tex) · [Check the proofs](../theories/internal_consistency/README.md)
+[Read the paper](internal-consisteny.pdf) · [LaTeX source](internal-consisteny.tex) · [Theorem 1 in Rocq](../theories/internal_consistency/rocq/DirectConstructiveWindow/DirectStatement.v) · [Download the certificate](certificate/witness.bin)
 
-The paper constructs a closed annotated PTS-rk witness at a finite-diagram interpretation of the consistency assertion. [Witness.v](../theories/internal_consistency/rocq/FiniteReflection/Witness.v) gives its term and typing derivation. [Use.v](../theories/internal_consistency/rocq/FiniteReflection/Use.v) shows how a purported accepting trace for a derivation of falsity refutes the type of this same term. The construction is stated with classical double-negation elimination in the metatheory. The formal artifact gives the witness by definition and proves its typing; the fully expanded term has yet to be exported.
-
-The badges in the PDF jump to the numbered Rocq declarations and complete proofs in Appendix A. The PDF also contains an attachment, `Rocq-sources.zip`, with the 25 source files cited by the badges. The [source pins](badge-sources.json) map the paths in the attachment to the files in this checkout.
+Theorem 1 constructs a closed annotated PTS-rk term $t$ and its type $K$. For every proof number and trace that the original checker accepts as a derivation of falsity, the construction gives a closed term of type $K → ⊥$. Applying it to the same $t$ gives a closed term of type $⊥$. The accompanying certificate contains both $t$ (915 bytes) and $K$ (1,015 bytes). Section 7 gives the independent byte-check command. [Formalization](../theories/internal_consistency/README.md)
 
 ## Rebuild the paper
 
-From the repository root, run:
+From the repository root, run
 
 ```sh
 bash internal-consistency/build.sh
 ```
 
-The build requires Python 3, LuaLaTeX, latexmk, Biber, minted and the LaTeX packages imported by the bundled class and preamble. It checks all 32 verbatim extracts, typesets the paper, verifies the 57 PDF links to 50 Rocq declarations and compares the embedded archive to the source files.
+The build requires Python 3, LuaLaTeX, latexmk, Biber, minted and the packages used by the paper’s class and preamble. It checks 34 verbatim Rocq extracts before typesetting. It then verifies all 107 badge links to 106 source declarations and reads the source and certificate attachment back from the finished PDF. The script prints the temporary build directory containing the log.
 
-The separate [companion typechecker](https://github.com/TurtlePU/pts-rk/pull/7) checks annotated PTS-rk terms by normalizing substitution.
+## Earlier edition
+
+The [archived H/R paper](archive/h-r/Internal-consistency.pdf) and its [LaTeX source](archive/h-r/Internal-consistency.tex) present the earlier proof through set theory and arithmetic. Use `bash internal-consistency/build.sh --archived` to rebuild that edition. [Archived proof and build notes](archive/h-r/README.md)

@@ -1,0 +1,29 @@
+% The Markdown math renderers receive the complete expression, so consecutive
+% Unicode digits can form one subscript and a vector accent can bind its base.
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{𝒰}{\ensuremath{\mathcal{U}}}
+\newunicodechar{⌊}{\ensuremath{\lfloor}}
+\newunicodechar{⌋}{\ensuremath{\rfloor}}
+\newunicodechar{ }{\,}
+\newunicodechar{−}{\ensuremath{-}}
+\ExplSyntaxOn
+\tl_new:N \l_paper_math_tl
+\cs_new_protected:Npn \paper_script_digit:nn #1#2
+  { \regex_replace_all:nnN {#1}{#2} \l_paper_math_tl }
+\cs_new_protected:Npn \paper_math:Nn #1#2
+  {
+    \tl_set:Nn \l_paper_math_tl {#2}
+    \regex_replace_all:nnN { ⁰ } { \c{sp} \cB\{ 0 \cE\} } \l_paper_math_tl
+    \regex_replace_all:nnN { ([₀-₉ᵢⱼₑᵣ]+) }
+      { \c{sb} \cB\{ \1 \cE\} } \l_paper_math_tl
+    \tl_map_inline:nn { {₀0}{₁1}{₂2}{₃3}{₄4}{₅5}{₆6}{₇7}{₈8}{₉9}{ᵢi}{ⱼj}{ₑe}{ᵣr} }
+      { \paper_script_digit:nn ##1 }
+    \regex_replace_all:nnN { ([A-Za-z])⃗ }
+      { \c{vec} \cB\{ \1 \cE\} } \l_paper_math_tl
+    \exp_args:NV #1 \l_paper_math_tl
+  }
+\markdownSetup{renderers={
+  inlineMath={\paper_math:Nn \markdownRendererInlineMathPrototype {#1}},
+  displayMath={\paper_math:Nn \markdownRendererDisplayMathPrototype {#1}}
+}}
+\ExplSyntaxOff
