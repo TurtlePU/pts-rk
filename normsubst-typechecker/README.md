@@ -2,7 +2,7 @@
 
 Alexander Kuklev, Pavel Sokolov and GPT6.2 Astra
 
-This checker reads annotated PTSrk terms with variables, applications, lambdas, dependent products and universes. It infers a type and returns the β-normal forms of both the subject and its type. The kernel occupies 80 non-empty lines of Kotlin. Its WebAssembly translation occupies 223 nonempty lines in WebAssembly Text Format and assembles to 1,635 bytes with WABT 1.0.39. [Paper](typechecker.pdf) · [Numbered listing](typechecker.listing.pdf) · [Literate Kotlin](typechecker.lkt) · [WebAssembly](typechecker.wat)
+This checker reads annotated PTSrk terms with variables, applications, lambdas, dependent products and universes. It infers a type and returns the β-normal forms of both the subject and its type. The kernel occupies 80 non-empty lines of Kotlin. Its 223 non-empty lines of WebAssembly text (245 lines in total) assemble to 1,635 bytes with WABT 1.0.39. [Paper](typechecker.pdf) · [Numbered listing](typechecker.listing.pdf) · [Literate Kotlin](typechecker.lkt) · [WebAssembly](typechecker.wat)
 
 ## A dependent identity
 
@@ -29,9 +29,9 @@ bash etc/check.sh
 bash etc/check-wasm.sh
 ~~~
 
-The first command compiles the JVM checker and runs its kernel and binary-reader tests. The second also builds the pointfree reference and runs the differential unit test. The third assembles both Wasm modules with WABT and replays the Kotlin cases in Node.js. Each command prints its temporary build directory. The kernel and its Wasm implementation can be built independently. The reference is needed for the differential suites. [Kernel examples](typechecker.lkt) · [Reader tests](etc/helpers.kt) · [Kotlin comparison](etc/Compare.kt) · [Wasm comparison](etc/compare.mjs)
+The first command compiles the JVM checker and runs its kernel and binary-reader tests. The second also builds the archived 66-scheme pointfree reference and runs the differential unit test. The third assembles all three Wasm modules and checks the same cases against the telescope checker as well. Each command prints its temporary build directory. The kernel and its Wasm implementation can be built independently. The reference is needed for the differential suites. [Kernel examples](typechecker.lkt) · [Reader tests](etc/helpers.kt) · [Kotlin comparison](etc/Compare.kt) · [Wasm comparison](etc/compare.mjs)
 
-The shared extractor needs Python 3.10+ and Pygments. The scripts use an installed `literate_kotlin` package, `~/air/Literate_Kotlin` or the checkout selected by `LITERATE_KOTLIN_DIR`. The tested tool revision is `7823876`. The JVM build uses a Kotlin compiler, a JDK, and released versions of Kotlin’s immutable collections, Okio and the Kotlin test dependencies. It reads the local Maven cache first. Set `KOTLINC`, `JAVA_HOME` or `MAVEN_REPO_LOCAL` to override their defaults. For the reference, `POINTFREE_DIR` defaults to the sibling `pointfree-typechecker`. [Extractor revision](https://github.com/akuklev/Literate_Kotlin/tree/7823876efc6e986ab902c9922050683130bc0c63) · [Pointfree reference revision](https://github.com/akuklev/pts-rk/tree/ee954612f44aff581e9aaf36c62049b70909aad0/pointfree-typechecker)
+The shared extractor needs Python 3.10+ and Pygments. The scripts use an installed `literate_kotlin` package, `~/air/Literate_Kotlin` or the checkout selected by `LITERATE_KOTLIN_DIR`. The tested tool revision is `7823876`. The JVM build uses a Kotlin compiler, a JDK, and released versions of Kotlin’s immutable collections, Okio and the Kotlin test dependencies. It reads the local Maven cache first. Set `KOTLINC`, `JAVA_HOME` or `MAVEN_REPO_LOCAL` to override their defaults. `POINTFREE_DIR` defaults to the sibling `pointfree-typechecker`. For separate checkouts, point it to the directory containing the telescope checker and its `archive/66-scheme` subdirectory. [Pointfree checker and archive](https://github.com/akuklev/pts-rk/tree/pointfree-typechecker/pointfree-typechecker) · [Extractor revision](https://github.com/akuklev/Literate_Kotlin/tree/7823876efc6e986ab902c9922050683130bc0c63)
 
 ### What the comparison measures
 
@@ -45,9 +45,9 @@ For each common input, the generator builds an ordinary annotated term and a pos
 | Claimed types | Each accepted term with its reported type and a different type, plus a matrix of independently constructed subjects and candidate classifiers |
 | Direct syntax and wire errors | Capture and shadowing, dependent lookup, both product-rank branches, ill-typed discarded arguments, free indices, unknown tags, truncation, trailing bytes and Wasm memory growth |
 
-Both Kotlin kernels and both WebAssembly modules agree on 13,147 term cases. They accept 807 and reject 12,340. They also agree on 5,256 independently paired subjects and candidate types. The substitution checker additionally tests each accepted term against its inferred type and a different type, for 1,614 further checks.
+The substitution and archived pointfree Kotlin kernels and all three WebAssembly modules agree on 13,147 term cases. They accept 807 and reject 12,340. They also agree on 5,256 independently paired subjects and candidate types. The substitution checker additionally tests each accepted term against its inferred type and a different type, for 1,614 further checks.
 
-Set `PTSRK_ROCQ_THEORIES` to the compiled `theories/` directory from the [formalization checkout](https://github.com/akuklev/pts-rk/tree/2990dd5527a4f6fad99f72a3fceb97a96f1209bd) to replay the identity, rank-mismatch and capture examples in Rocq as part of `check.sh`. The rank-mismatch proof covers every positive specialization rank and every universe supplied as an argument. [Rocq examples](etc/KernelExamples.v)
+Set `PTSRK_ROCQ_THEORIES` to the compiled `theories/` from the [formalization checkout](https://github.com/akuklev/pts-rk/tree/2990dd5527a4f6fad99f72a3fceb97a96f1209bd) to replay the identity, rank-mismatch and capture examples in Rocq as part of `check.sh`. The rank-mismatch proof covers every positive specialization rank and every universe supplied as an argument. [Rocq examples](etc/KernelExamples.v)
 
 ## Binary interface
 

@@ -8,7 +8,11 @@
 \expandafter\addbibresource\expandafter{\NormsubstBibliography}
 \RequirePackage{hyperref,orcidlink,embedfile}
 \RequirePackage{collapsedOverlay}
-\newcommand{\LinkedWork}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\newcommand{\RepositoryRoot}{..}
+\newcommand{\LinkedWork}[1]{%
+  \iffieldundef{file}
+    {\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+    {\href{\RepositoryRoot/\thefield{file}}{#1}}}
 \DeclareFieldFormat{title}{\mkbibemph{\LinkedWork{#1}}}
 \DeclareFieldFormat[article,inproceedings]{title}{\mkbibquote{\LinkedWork{#1}}\isdot}
 \DeclareFieldFormat{url}{}

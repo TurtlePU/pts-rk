@@ -181,7 +181,7 @@ private fun compare(emit: Emit = { _, _, _, _ -> }): String {
         if (expected) valid++
     }
     val pairs = subjects.size * candidates.size
-    assertTrue(valid in 1 until pairs)
+    assertTrue(valid in 1..<pairs)
     assertTrue(successes > 700 && failures > 8_000)
     return "$successes accepted, $failures rejected, $claims type claims; " +
            "${partials.size} accepted rank-zero pairs extended with all 67 atoms; " +

@@ -41,7 +41,8 @@ if [[ -n ${PTSRK_ROCQ_THEORIES:-} ]]; then
 fi
 if [[ ${1:-} == --kernel-only ]]; then exit 0; fi
 
-reference=${POINTFREE_DIR:-$here/../../pointfree-typechecker}
+pointfree=${POINTFREE_DIR:-$here/../../pointfree-typechecker}
+reference="$pointfree/archive/66-scheme"
 python3 "$reference/etc/literate.py" --jvm "$out/reference"
 okio=$(jar com/squareup/okio okio-jvm 3.16.0)
 cp="$cp:$okio"

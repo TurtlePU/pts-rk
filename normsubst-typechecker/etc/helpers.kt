@@ -130,7 +130,7 @@ internal class HelpersTest {
 
     @Test fun rejectsIncompleteAndTrailingInput() {
         val input = lam(zero, v(Nat.ZERO))(u(Nat(9))).bytes()
-        for (n in 0 until input.size)
+        for (n in 0..<input.size)
             assertFailsWith<IllegalArgumentException> { verify(input.copyOf(n).inputStream()) }
         for (tag in 5..255)
             assertFailsWith<IllegalArgumentException> { verify(byteArrayOf(tag.toByte()).inputStream()) }

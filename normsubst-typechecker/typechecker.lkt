@@ -17,14 +17,13 @@
 @texstyle etc/preamble.tex
 
 :::Abstract
-The recently introduced pure type system PTSrk is a promising target language for proof
-compilers, which translate proofs from general-purpose proof assistants into independently
-checkable certificates. We present a normalizer and typechecker for PTSrk in 80 non-empty
+The recently introduced pure type system PTSrk is a promising target language for
+exporting proofs from general-purpose proof assistants into independently checkable
+certificates. We present a normalizer and typechecker for PTSrk in 80 non-empty
 lines of Kotlin.
 The maximum term size depends on the memory and call stack available to the checker.
-The literate source yields the checker in the proposed value-type notation,
-its %LaTeX.md exposition, and the complete code in WebAssembly Text Format, aligned
-with the original listings.
+The literate source yields the checker, its %LaTeX.md exposition, and the complete code
+in WebAssembly Text Format, aligned with the original listings.
 :::
 
 # Introduction {#introduction}
@@ -421,7 +420,8 @@ The pointfree PTSrk catalogue gives 66 schemes for the product, identity, consta
 and substitution combinators and their types \autocite{pointfree}. The suite in
 `etc/Compare.kt` expands each catalogue telescope into annotated lambdas and products,
 and translates each application into a `Term.App`. The pointfree checker reads the
-corresponding catalogue bytecode. Each checker receives only its own input.
+corresponding catalogue bytecode. The Wasm comparison also expands that bytecode for the
+49-scheme pointfree checker. Each checker receives only its own input.
 
 The suite compares rejection or the complete pair of annotated normal forms. It
 exercises all 66 rows at mixed ranks, every ordered pair of the 67 closed atoms at

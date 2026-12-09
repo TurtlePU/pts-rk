@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
 
 async function load(path) {
     const { instance } = await WebAssembly.instantiate(await readFile(path));
@@ -34,10 +35,19 @@ function check(module, input) {
 }
 
 const [direct, pointfree] = await Promise.all(process.argv.slice(2, 4).map(load));
+const archived = await load(process.argv[5]);
+const { fullCatalogue } = await import(pathToFileURL(process.argv[6]));
+const { translate } = fullCatalogue(archived.memory);
 const normalForms = new Map();
+function runBothPointfree(certificate) {
+    const bytes = Buffer.from(certificate, "hex");
+    const result = run(archived, bytes);
+    assert.equal(run(pointfree, translate(bytes)), result, "telescope checker " + certificate);
+    return result;
+}
 function pointfreeForms(certificate) {
     if (normalForms.has(certificate)) return normalForms.get(certificate);
-    const result = run(pointfree, Buffer.from(certificate, "hex"));
+    const result = runBothPointfree(certificate);
     assert.notEqual(result, "!");
     const bytes = Buffer.from(result, "hex");
     let end = 0, pending = 1;
@@ -73,15 +83,15 @@ for await (const line of lines) {
     } else {
         assert.equal(kind, "T");
         assert.equal(run(direct, input), expected, "substitution " + raw);
-        assert.equal(run(pointfree, Buffer.from(reference, "hex")), expected, "pointfree " + reference);
+        assert.equal(runBothPointfree(reference), expected, "pointfree " + reference);
         if (expected === "!") rejected++; else accepted++;
     }
 }
 assert.ok(accepted > 700 && rejected > 8_000);
 assert.equal(claims, 2 * accepted);
 assert.ok(paired > 4_489);
-console.log(`Both Wasm modules match Kotlin on ${accepted} accepted and ${rejected} rejected inputs; ${claims} claims checked.`);
-console.log(`${paired} independently paired subject/classifier judgements agree in all four implementations.`);
+console.log(`All three Wasm modules match Kotlin on ${accepted} accepted and ${rejected} rejected inputs; ${claims} claims checked.`);
+console.log(`${paired} independently paired subject/classifier judgements agree in all five implementations.`);
 
 const concat = (...parts) => Buffer.concat(parts);
 const sort = n => {
