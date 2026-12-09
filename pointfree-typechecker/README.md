@@ -30,16 +30,16 @@ Both modules were assembled with WABT 1.0.39 and default options.
 
 | Exposition | Telescope checker | 66-scheme checker |
 | --- | ---: | ---: |
-| Main text, words | 2,608 | 2,986 |
-| Sections 1–4 (included in main text) | 2,392 | 2,214 |
+| Main text, words | 2,615 | 2,986 |
+| Sections 1–4 (included in main text) | 2,399 | 2,214 |
 | Wasm appendix commentary, words | 770 | 1,388 |
-| Main text and appendix commentary, words | 3,378 | 4,374 |
+| Main text and appendix commentary, words | 3,385 | 4,374 |
 | PDF pages including references and the scrolling appendix | 12 | 14 |
 
 The main text includes the abstract, headings, tables, footnotes and prose around
 the examples. The word count treats inline code spans as one word and omits formulas,
 citations, code listings, metadata and the bibliography. The telescope edition uses
-178 more words in §§1–4, where it derives the 49 shapes. Its main text is 378 words
+185 more words in §§1–4, where it derives the 49 shapes. Its main text is 371 words
 shorter overall, and its Wasm commentary is 618 words shorter.
 Run `python3 etc/build.py prose` to reproduce the word counts for both papers.
 
