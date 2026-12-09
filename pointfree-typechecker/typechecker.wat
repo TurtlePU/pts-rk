@@ -1,8 +1,8 @@
 (module
   (memory (export "memory") 1)
-  (global $top (mut i32) (i32.const 512))
-  (global $cursor (mut i32) (i32.const 512))
-  (global $end (mut i32) (i32.const 512))
+  (global $top (mut i32) (i32.const 96))
+  (global $cursor (mut i32) (i32.const 96))
+  (global $end (mut i32) (i32.const 96))
   (global $written (mut i32) (i32.const 0))
 
   (func $take (param $n i32) (result i32)
@@ -54,31 +54,13 @@
     "\00\0c\0d\0e\0f\04"     ;; S: Ua, Family, Motive, Branch, Section, A
     "\04\08")                ;; subsidiary products: A, Bx
 
+  ;; Each family gives telescope address, length, shortest prefix, rank fields, body and result.
+  ;; The Π-type combinator has a type-valued body and a zero result field.
   (data (i32.const 64)
-    "\02\03\02\08" "\03\02\00\03" "\03\02\01\03" "\02\01\01\03"   ;; P1–4
-    "\02\01\00\03" "\02\03\03\08" "\03\03\00\03" "\03\02\02\03"   ;; P5–8
-    "\03\03\01\03" "\03\03\02\03" "\03\03\03\03"                  ;; P9–11
-    "\01\02\02\06" "\01\02\00\04" "\01\02\01\04" "\01\02\02\04"   ;; I1–4
-    "\02\02\00\03" "\02\02\01\03" "\02\02\02\03"                  ;; I5–7
-    "\02\04\04\07" "\02\04\00\04" "\02\04\01\04" "\02\04\02\04"   ;; K1–4
-    "\02\04\03\04" "\02\04\04\04" "\03\04\00\03" "\03\04\01\03"   ;; K5–8
-    "\03\04\02\03" "\03\04\03\03" "\03\04\04\03" "\03\02\00\03"   ;; K9–12
-    "\03\02\01\03" "\03\02\02\03" "\03\03\00\03" "\03\03\01\03"   ;; K13–16
-    "\03\03\02\03" "\03\03\03\03"                                 ;; K17–18
-    "\03\06\06\0a" "\03\06\00\0b" "\03\06\01\0b" "\03\06\02\0b"   ;; S1–4
-    "\03\06\03\0b" "\03\06\04\0b" "\03\06\05\0b" "\03\06\06\0b"   ;; S5–8
-    "\04\03\00\03" "\04\03\01\03" "\04\03\02\03" "\04\03\03\03"   ;; S9–12
-    "\04\04\00\03" "\04\04\01\03" "\04\04\02\03" "\04\04\03\03"   ;; S13–16
-    "\04\04\04\03" "\04\05\00\03" "\04\05\01\03" "\04\05\02\03"   ;; S17–20
-    "\04\05\03\03" "\04\05\04\03" "\04\05\05\03" "\04\06\00\03"   ;; S21–24
-    "\04\06\01\03" "\04\06\02\03" "\04\06\03\03" "\04\06\04\03"   ;; S25–28
-    "\04\06\05\03" "\04\06\06\03")                                ;; S29–30
-
-  (func $telescope (param $tag i32) (result i32)
-    (if (i32.lt_u (local.get $tag) (i32.const 13)) (then (return (i32.const 32))))
-    (if (i32.lt_u (local.get $tag) (i32.const 20)) (then (return (i32.const 35))))
-    (if (i32.lt_u (local.get $tag) (i32.const 38)) (then (return (i32.const 37))))
-    i32.const 41)
+    "\20\03\02\02\08\00"  ;; P (Π-type combinator)
+    "\23\02\02\01\06\04"  ;; I
+    "\25\04\03\02\07\04"  ;; K
+    "\29\06\03\03\0a\0b") ;; S
 
   ;; Compare digit strings by length, then lexicographically. Zero means equal.
   (func $cmp (param $a i32) (param $n i32) (param $b i32) (param $m i32) (result i32)
@@ -181,44 +163,32 @@
       (return (call $pi (i32.const 2) (i32.const 9) (local.get $r) (local.get $xs)))))
     (call $pi (i32.const 1) (i32.const 8) (local.get $r) (local.get $xs))) ;; Section
 
-  (func $rank (param $p i32) (param $r i32) (result i32)
-    (local $a i32) (local $b i32)
-    (if (i32.le_u (local.get $p) (i32.const 3)) (then (return (i32.const 16)))) ;; universe
-    (local.set $a (call $get (local.get $r) (i32.const 0)))
-    (if (i32.eq (local.get $p) (i32.const 4)) (then (return (local.get $a)))) ;; A
-    (if (i32.eq (local.get $p) (i32.const 12)) (then (return (call $succ (local.get $a))))) ;; Family
-    (local.set $b (call $get (local.get $r) (i32.const 1)))
-    (if (i32.or (i32.eq (local.get $p) (i32.const 5)) (i32.eq (local.get $p) (i32.const 8)))
-      (then (return (local.get $b)))) ;; B, Bx
-    (if (i32.eq (local.get $p) (i32.const 11)) (then (return (call $get (local.get $r) (i32.const 2))))) ;; SType
-    (if (i32.eq (local.get $p) (i32.const 13)) (then (return (call $succ (call $max (local.get $a) (local.get $b)))))) ;; Motive
-    (if (i32.eq (local.get $p) (i32.const 14)) (then ;; Branch
-      (return (call $rho (local.get $a) (call $rho (local.get $b) (call $get (local.get $r) (i32.const 2)))))))
-    (if (i32.eq (local.get $p) (i32.const 15)) (then (return (call $rho (local.get $a) (local.get $b))))) ;; Section
-    unreachable)
+  (func $bodyRank (param $term i32) (param $ctx i32) (result i32)
+    (local $x i32) (local $sort i32)
+    (if (i32.eq (i32.load (local.get $term)) (i32.const 3)) (then
+      (local.set $x (call $pair (i32.const 1) (i32.load (local.get $ctx))))
+      (return (call $bodyRank
+        (call $advance (local.get $term) (local.get $x))
+        (call $push (local.get $ctx) (call $domain (local.get $term)))))))
+    (local.set $sort (call $inferTy (local.get $term) (local.get $ctx)))
+    (if (i32.or (i32.eqz (local.get $sort)) (i32.load (local.get $sort))) (then (return (i32.const 0))))
+    local.get $sort)
 
-  (func $instantiate (param $row i32) (param $tel i32) (param $r i32) (result i32)
-    (local $end i32) (local $split i32) (local $tail i32) (local $typeTail i32)
-    (local $tr i32) (local $i i32) (local $rank i32)
-    (local.set $end (i32.add (local.get $tel) (i32.load8_u offset=1 (local.get $row))))
-    (local.set $split (i32.add (local.get $tel) (i32.load8_u offset=2 (local.get $row))))
-    (local.set $tail (i32.load8_u offset=3 (local.get $row)))
+  (func $instantiate (param $tel i32) (param $end i32) (param $split i32)
+                     (param $tail i32) (param $r i32) (result i32)
+    (local $term i32) (local $typeTail i32) (local $tr i32) (local $rank i32)
+    (local.set $term (call $spine (local.get $tel) (local.get $end) (local.get $split)
+                                  (local.get $tail) (local.get $r) (i32.const 0)))
     (local.set $tr (local.get $r))
     (if (i32.or (i32.eq (local.get $tail) (i32.const 6)) (i32.eq (local.get $tail) (i32.const 7)))
       (then (local.set $typeTail (i32.const 4))) ;; I, K : A
       (else (if (i32.eq (local.get $tail) (i32.const 10))
         (then (local.set $typeTail (i32.const 11))) ;; S : SType
         (else
-          (local.set $rank (call $rank (local.get $tail) (local.get $r)))
-          (local.set $i (local.get $end))
-          (block $done (loop $fold
-            (br_if $done (i32.eq (local.get $i) (local.get $split)))
-            (local.set $i (i32.sub (local.get $i) (i32.const 1)))
-            (local.set $rank (call $rho (call $rank (i32.load8_u (local.get $i)) (local.get $r)) (local.get $rank)))
-            (br $fold)))
+          (local.set $rank (call $bodyRank (local.get $term) (i32.const 0)))
+          (if (i32.eqz (local.get $rank)) (then (return (i32.const 0))))
           (local.set $typeTail (i32.const 3)) (local.set $tr (call $push (local.get $r) (local.get $rank)))))))
-    (call $judgement
-      (call $spine (local.get $tel) (local.get $end) (local.get $split) (local.get $tail) (local.get $r) (i32.const 0))
+    (call $judgement (local.get $term)
       (call $spine (local.get $tel) (local.get $split) (local.get $tel) (local.get $typeTail) (local.get $tr) (i32.const 0))))
 
   (func $quote (param $v i32) (param $d i32) (result i32)
@@ -330,21 +300,47 @@
     (call $sort (local.get $start) (i32.sub (local.get $p) (local.get $start))))
 
   (func $leaf (param $tag i32) (result i32)
-    (local $row i32) (local $r i32) (local $u i32)
+    (local $family i32) (local $meta i32) (local $tel i32) (local $n i32)
+    (local $prefix i32) (local $cut i32) (local $tail i32) (local $fields i32)
+    (local $r i32) (local $u i32)
     (if (i32.eq (local.get $tag) (i32.const 1)) (then
       (local.set $u (call $readRank))
       (if (i32.eqz (local.get $u)) (then (return (i32.const 0))))
       (return (call $judgement (local.get $u) (i32.const 16)))))
-    (local.set $row (i32.add (i32.const 64) (i32.shl (i32.sub (local.get $tag) (i32.const 2)) (i32.const 2))))
-    (loop $fields
+    (local.set $family (i32.shr_u (local.get $tag) (i32.const 6)))
+    (local.set $meta (i32.add (i32.const 64) (i32.mul (local.get $family) (i32.const 6))))
+    (local.set $tel (i32.load8_u (local.get $meta)))
+    (local.set $n (i32.load8_u offset=1 (local.get $meta)))
+    (local.set $fields (i32.load8_u offset=3 (local.get $meta)))
+    (local.set $prefix (i32.and (i32.shr_u (local.get $tag) (i32.const 3)) (i32.const 7)))
+    (local.set $cut (i32.and (local.get $tag) (i32.const 7)))
+    (block $decoded
+      (if (i32.eqz (local.get $prefix)) (then
+        (local.set $tail (i32.load8_u offset=4 (local.get $meta)))
+        (if (i32.lt_u (local.get $cut) (i32.sub (local.get $n) (i32.eqz (local.get $family))))
+          (then (return (i32.const 0))))
+        (br $decoded)))
+      (if (i32.eq (local.get $prefix) (i32.const 7)) (then
+        (local.set $tail (i32.load8_u offset=5 (local.get $meta)))
+        (if (i32.eqz (local.get $tail)) (then (return (i32.const 0))))
+        (br $decoded)))
+      (if (i32.or (i32.lt_u (local.get $prefix) (i32.load8_u offset=2 (local.get $meta)))
+                  (i32.gt_u (local.get $prefix) (local.get $n))) (then (return (i32.const 0))))
+      (local.set $n (local.get $prefix))
+      (local.set $fields (i32.add (local.get $fields) (i32.const 1)))
+      (local.set $tail (i32.const 3)))
+    (if (i32.or (i32.eqz (local.get $cut)) (i32.gt_u (local.get $cut) (local.get $n)))
+      (then (return (i32.const 0))))
+    (loop $read
       (local.set $u (call $readRank))
       (if (i32.eqz (local.get $u)) (then (return (i32.const 0))))
       (local.set $r (call $push (local.get $r) (local.get $u)))
-      (br_if $fields (i32.lt_u (i32.load (local.get $r)) (i32.load8_u (local.get $row)))))
-    (call $instantiate (local.get $row) (call $telescope (local.get $tag)) (local.get $r)))
+      (br_if $read (i32.lt_u (i32.load (local.get $r)) (local.get $fields))))
+    (call $instantiate (local.get $tel) (i32.add (local.get $tel) (local.get $n))
+      (i32.add (local.get $tel) (local.get $cut)) (local.get $tail) (local.get $r)))
 
   (func (export "prepare") (param $n i32) (result i32)
-    (global.set $top (i32.const 512))
+    (global.set $top (i32.const 96))
     (global.set $written (i32.const 0))
     (call $take (local.get $n))
     (global.set $end (global.get $top)))
@@ -353,14 +349,13 @@
   (func (export "run") (result i32)
     (local $s i32) (local $tag i32) (local $x i32) (local $term i32) (local $ty i32) (local $out i32)
     (global.set $top (global.get $end))
-    (global.set $cursor (i32.const 512))
+    (global.set $cursor (i32.const 96))
     (global.set $written (i32.const 0))
     (block $done (loop $read
       (br_if $done (i32.eq (global.get $cursor) (global.get $end)))
       (local.set $tag (i32.load8_u (global.get $cursor)))
       (global.set $cursor (i32.add (global.get $cursor) (i32.const 1)))
       (if (local.get $tag) (then
-        (if (i32.gt_u (local.get $tag) (i32.const 67)) (then (return (i32.const 0))))
         (local.set $term (call $leaf (local.get $tag))))
         (else
           (if (i32.eqz (local.get $s)) (then (return (i32.const 0))))

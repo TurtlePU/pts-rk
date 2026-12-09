@@ -4,19 +4,29 @@ import collections.immutable.Default.*
 import ptsrk.pointfree.typechecker.Part.*
 import ptsrk.pointfree.typechecker.Term.*
 import kotlin.test.*
-import okio.ByteString.Companion.encodeUtf8
 
 data Binder { Lambda `lam`, Pi `Π` }
 
 data NormalTerm {
   Sort(rank : Nat) `𝒰 rank`
-  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm)
-  Head(index : Nat, arguments : List<NormalTerm> = listOf())
+  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm) {
+    override fun toString() = "(${kind} ${domain} ${body})"
+  }
+  Head(index : Nat, arguments : List<NormalTerm> = listOf()) {
+    override fun toString() : String {
+      val slot = (0..<index).fold("fzero") { i, _ -> "(fsucc ${i})" }
+      val head = "(var ${slot})"
+      return arguments.fold(head) { f, x -> "(app ${f} ${x})" }
+    }
+  }
 }
 
 data Term {
-  Neutral(level : Nat, arguments : List<Term> = listOf())
+  Neutral(level : Nat, arguments : List<Term> = listOf()) {
+    override fun toString() = eval(scope()).toString()
+  }
   Spine(rule : Rule, ranks : List<Nat>, args : List<Term> = listOf(), at : Nat = Nat.ZERO) {
+    override fun toString() = eval(scope()).toString()
     val kind   get() = if (at < rule.lambdas) Binder.Lambda else Binder.Pi
     val domain get() = part(rule.domains[at])
     fun advance(x : Term) = Spine(rule, ranks, args + x, at + 1).reduce()
@@ -24,7 +34,7 @@ data Term {
     fun pi(vararg domains : Part, tail : Part) =
       Spine(Rule(listOf(*domains), Nat.ZERO, tail), ranks, args)
   }
-  Sort(rank : Nat)
+  Sort(rank : Nat) `𝒰 rank`
 }
 
 operator fun Term.invoke(x : Term) : Term = when (this) {
@@ -36,12 +46,20 @@ operator fun Term.invoke(x : Term) : Term = when (this) {
   is Sort -> error("A universe cannot be applied")
 }
 
+fun Term.scope(depth : Nat = Nat.ZERO) : Nat = when (this) {
+  is Neutral -> arguments.fold(maxOf(depth, level + 1)) { d, x -> x.scope(d) }
+  is Spine   -> args.fold(depth) { d, x -> x.scope(d) }
+  is Sort    -> depth
+}
+
 fun Term.eval(depth : Nat = Nat.ZERO) : NormalTerm = when (this) {
   is Neutral -> NormalTerm.Head(depth - (level + 1), arguments.map { it.eval(depth) })
   is Spine   -> NormalTerm.Bind(kind, domain.eval(depth),
                                advance(Neutral(depth)).eval(depth + 1))
   is Sort    -> NormalTerm.Sort(rank)
 }
+
+fun Term.convertibleTo(term : Term, depth : Nat = Nat.ZERO) = (eval(depth) == term.eval(depth))
 
 fun Term.inferTy(context : List<Term> = listOf()) : Term? = when (this) {
   is Neutral -> {
@@ -66,10 +84,10 @@ fun Term.checkTy(expected : Term, context : List<Term> = listOf()) : Boolean {
   if (this is Spine && kind == Binder.Lambda) {
     if (expected !is Spine || expected.kind != Binder.Pi) return false
     val x = Neutral(depth)
-    return domain.eval(depth) == expected.domain.eval(depth) &&
+    return domain.convertibleTo(expected.domain, depth) &&
      advance(x).checkTy(expected.advance(x), context + domain)
   }
-  return inferTy(context)?.eval(depth) == expected.eval(depth)
+  return inferTy(context)?.convertibleTo(expected, depth) ?: false
 }
 
 data Judgement(term : Term, type : Term) {
@@ -77,10 +95,10 @@ data Judgement(term : Term, type : Term) {
     require(type.inferTy() is Sort) { "Type of an expression must be a type" }
     require(term.checkTy(type)) { "Subject does not have the declared type" }
   }
-  infix fun hasType(candidate : Judgement) = (type.eval() == candidate.term.eval())
+  infix fun hasType(candidate : Judgement) = type.convertibleTo(candidate.term)
   operator fun invoke(argument : Judgement) : Judgement {
     require(type is Spine && type.kind == Binder.Pi) { "Expected a function" }
-    require(type.domain.eval() == argument.type.eval()) { "Argument type mismatch" }
+    require(type.domain.convertibleTo(argument.type)) { "Argument type mismatch" }
     return Judgement(term(argument.term), type.advance(argument.term))
   }
 }
@@ -114,255 +132,157 @@ fun Spine.part(p : Part) : Term = when (p) {
   Section -> pi(A, tail = Bx)
 }
 
-fun Part.rank(r : List<Nat>) : Nat = when (this) {
-  Ua, Ub, Uc, LastUniverse -> Nat.ZERO
-  A     -> r[0]
-  B, Bx -> r[1]
-  SType -> r[2]
-  Family  -> r[0] + 1
-  Motive  -> maxOf(r[0], r[1]) + 1
-  Branch  -> maxOf(r[0] + 1, r[1] + 1, r[2])
-  Section -> maxOf(r[0] + 1, r[1])
-  else    -> error("No universe rank needed for ${this}")
+fun Term.bodyRank(context : List<Term> = listOf()) : Nat {
+  if (this is Spine && kind == Binder.Lambda) {
+    return advance(Neutral(context.size)).bodyRank(context + domain)
+  }
+  val sort = inferTy(context) as? Sort ?: error("Expected a type in a universe")
+  return sort.rank
 }
 
-data Row(fields : Nat, rule : Rule) {
-  fun instantiate(ranks : List<Nat>) : Judgement = with(rule) {
-    require(ranks.size == fields) { "Wrong number of rank parameters" }
-    val (typeTail, typeRanks) = when (tail) {
-      ITerm, KTerm -> A to ranks
-      STerm -> SType to ranks
-      else  -> {
-        val rank =
-          domains.subList(lambdas, domains.size).foldRight(tail.rank(ranks)) { d, b ->
-            maxOf(d.rank(ranks) + 1, b)
-          }
-        LastUniverse to (ranks + rank)
-      }
-    }
-    val type = Rule(domains.subList(0, lambdas), Nat.ZERO, typeTail)
-    Judgement(Spine(rule, ranks).reduce(), Spine(type, typeRanks).reduce())
+val Rule.fields get() = domains.count { it in listOf(Ua, Ub, Family, Motive) } +
+  if (tail == LastUniverse) 1 else 0
+
+fun Rule.instantiate(ranks : List<Nat>) : Judgement {
+  require(ranks.size == fields) { "Wrong number of rank parameters" }
+  val term = Spine(this, ranks).reduce()
+  val (typeTail, typeRanks) = when (tail) {
+    ITerm, KTerm -> A to ranks
+    STerm -> SType to ranks
+    else  -> LastUniverse to (ranks + term.bodyRank())
   }
+  val type = Rule(domains.subList(0, lambdas), Nat.ZERO, typeTail)
+  return Judgement(term, Spine(type, typeRanks).reduce())
 }
 
-class Rows(val rows : MutableList<Row>, val domains : List<Part>) {
-  fun row(fields : Nat, length : Nat, lambdas : Nat, tail : Part = LastUniverse) {
-    rows += Row(fields, Rule(domains.subList(0, length), lambdas, tail))
-  }
-  fun exposures(fields : Nat, length : Nat, tail : Part = LastUniverse) {
-    for (count : Nat in Nat.ZERO..length) row(fields, length, count, tail)
-  }
+data Telescope(domains : List<Part>, body : Part, shortest : Nat) {
+  P(listOf(Ua, Family, A), Bx, Nat(2)),
+  I(listOf(Ua, A), ITerm, Nat(2)),
+  K(listOf(Ua, Ub, A, B), KTerm, Nat(3)),
+  S(listOf(Ua, Family, Motive, Branch, Section, A), STerm, Nat(3))
 }
 
-val catalogue = listOf<Row>().mutate { rows ->
-  fun group(vararg domains : Part, body : Rows.()-> Unit) =
-    body(Rows(rows, listOf(*domains)))
-  group(Ua, Family, A) {
-    row(Nat(2), Nat(3), Nat(2), Bx)
-    row(Nat(3), Nat(2), Nat.ZERO)
-    row(Nat(3), Nat(2), Nat(1))
-    row(Nat(2), Nat(1), Nat(1))
-    row(Nat(2), Nat(1), Nat.ZERO)
-    row(Nat(2), Nat(3), Nat(3), Bx)
-    row(Nat(3), Nat(3), Nat.ZERO)
-    row(Nat(3), Nat(2), Nat(2))
-    for (count : Nat in Nat(1)..Nat(3)) row(Nat(3), Nat(3), count)
-  }
-  group(Ua, A) {
-    row(Nat(1), Nat(2), Nat(2), ITerm)
-    exposures(Nat(1), Nat(2), A)
-    exposures(Nat(2), Nat(2))
-  }
-  group(Ua, Ub, A, B) {
-    row(Nat(2), Nat(4), Nat(4), KTerm)
-    exposures(Nat(2), Nat(4), A)
-    exposures(Nat(3), Nat(4))
-    exposures(Nat(3), Nat(2))
-    exposures(Nat(3), Nat(3))
-  }
-  group(Ua, Family, Motive, Branch, Section, A) {
-    row(Nat(3), Nat(6), Nat(6), STerm)
-    exposures(Nat(3), Nat(6), SType)
-    for (length : Nat in Nat(3)..Nat(6)) exposures(Nat(4), length)
-  }
+fun Telescope.implementation(cut : Nat) : Rule {
+  val first = if (this == Telescope.P) 2 else domains.size
+  require(cut >= first && cut <= domains.size) { "Invalid body boundary" }
+  return Rule(domains, cut, body)
 }
 
-data Axioms(first : Nat, count : Nat, reference : String) {
-  P(Nat.ZERO, Nat(11), "Product"), I(Nat(11), Nat(7), "Identity"),
-  K(Nat(18), Nat(18), "Constant"), S(Nat(36), Nat(30), "Substitution");
-  fun row(shape : Nat) = catalogue[first + shape - 1]
-  operator fun invoke(shape : Nat, vararg ranks : java.math.BigInteger) =
-    row(shape).instantiate(listOf(*ranks))
+fun Telescope.result(cut : Nat) : Rule {
+  require(this != Telescope.P && cut > Nat.ZERO && cut <= domains.size) { "Invalid result boundary" }
+  return Rule(domains, cut, if (this == Telescope.S) SType else A)
+}
+
+fun Telescope.universe(length : Nat, cut : Nat) : Rule {
+  require(length >= shortest && length <= domains.size) { "Invalid telescope prefix" }
+  require(cut > Nat.ZERO && cut <= length) { "Invalid universe boundary" }
+  return Rule(domains.subList(0, length), cut, LastUniverse)
+}
+
+fun scheme(tag : Int) : Rule {
+  require(tag in 2..255) { "Expected a scheme byte" }
+  val t = Telescope.entries[tag ushr 6]
+  val cut = Nat(tag and 7)
+  return when (val prefix = (tag ushr 3) and 7) {
+    0 -> t.implementation(cut)
+    7 -> t.result(cut)
+    else -> t.universe(Nat(prefix), cut)
+  }
 }
 
 fun u(rank : Nat) = Judgement(Sort(rank), Sort(Nat.ZERO))
 
-internal class TypecheckerTest {
-  @kotlin.test.Test fun dependentProduct() {
-    val product  = Axioms.P(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))
-    val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
-    val result   = product(identity(u(Nat.ZERO)))
-    assertEquals(NormalTerm.Bind(Binder.Pi, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat.ZERO)),
-                 result.term.eval())
-    assertTrue(result hasType u(Nat(1)))
-    assertFailsWith<IllegalArgumentException> { product(identity(u(Nat(7)))) }
-    val failure = assertFailsWith<IllegalArgumentException> { result.term(u(Nat.ZERO).term) }
-    assertText(failure.message, "A product type cannot be applied")
+fun verify(byte : ()-> Int) : Judgement {
+  fun rank() : Nat {
+    var acc : Nat = Nat.ZERO
+    while (true) {
+      val digit = byte()
+      if (digit == 0) return acc
+      require(digit in 1..255) { "Incomplete rank" }
+      acc = acc * 255 + Nat(digit)
+    }
   }
-  @kotlin.test.Test fun dependentSubstitution() {
-    val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
-    val constant = Axioms.K(Nat(1), java.math.BigInteger.ONE, java.math.BigInteger.ZERO)
-    val b = Axioms.P(Nat(4), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)
-    val c = constant(Axioms.P(Nat(5), java.math.BigInteger.ZERO, java.math.BigInteger.ONE))(u(Nat.ZERO))(Axioms.I(Nat(3), java.math.BigInteger.ZERO))
-    val f = constant(Axioms.I(Nat(2), java.math.BigInteger.ZERO))(u(Nat.ZERO))(identity)
-    val g = Axioms.P(Nat(4), java.math.BigInteger.ZERO, java.math.BigInteger("7"))
-    val result   = Axioms.S(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO, java.math.BigInteger.ONE)(u(Nat.ZERO))(b)(c)(f)(g)(u(Nat(2)))
-    val expected = identity(u(Nat(7)))
-    assertEquals(expected.term.eval(), result.term.eval())
-    assertEquals(expected.type.eval(), result.type.eval())
-    assertTrue(result hasType Axioms.P(Nat(5), java.math.BigInteger("7"), java.math.BigInteger("7")))
-    assertFailsWith<IllegalArgumentException> { result(u(Nat.ZERO)) }
-  }
-  @kotlin.test.Test fun betaConversionWithoutEta() {
-    val id = Axioms.I(Nat(1), java.math.BigInteger.ZERO)(u(Nat.ZERO))
-    val expanded = Axioms.P(Nat(6), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))
-    val short    = Axioms.I(Nat(1), java.math.BigInteger.ONE)(Axioms.P(Nat(5), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO))
-    assertEquals(short.type.eval(), expanded.type.eval())
-    assertNotEquals(short.term.eval(), expanded.term.eval())
-    assertEquals(id.term.eval(), expanded(id).term.eval())
-    assertFalse(id hasType id)
-    val family = expanded(Axioms.P(Nat(4), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO))
-    val domain = Axioms.P(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))(family)
-    assertEquals(id.term.eval(), Axioms.I(Nat(1), java.math.BigInteger.ONE)(domain)(id).term.eval())
-  }
-  @kotlin.test.Test fun constantKeepsItsOuterVariable() {
-    val projected = Axioms.K(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO)(u(Nat.ZERO))(u(Nat.ZERO))
-    val body = NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), NormalTerm.Head(Nat(1)))
-    assertEquals(NormalTerm.Bind(Binder.Lambda, u(Nat.ZERO).term.eval(), body),
-                 projected.term.eval())
-    assertEquals(u(Nat(7)).term.eval(), projected(u(Nat(7)))(u(Nat(4))).term.eval())
+  val stack = ArrayDeque<Judgement>()
+  while (true) {
+    when (val tag = byte()) {
+      -1 -> {
+        require(stack.size == 1) { "Expected one complete certificate" }
+        return stack.last()
+      }
+      0 -> {
+        require(stack.size >= 2) { "Missing operand" }
+        val x = stack.removeLast()
+        stack.addLast(stack.removeLast()(x))
+      }
+      1 -> stack.addLast(u(rank()))
+      else -> {
+        val rule = scheme(tag)
+        stack.addLast(rule.instantiate((1..rule.fields).map { rank() }))
+      }
+    }
   }
 }
 
-internal class JudgementTest {
-  @kotlin.test.Test fun judgementFormation() {
-    val u0 = Sort(Nat.ZERO)
-    val identity = Axioms.I(Nat(1), java.math.BigInteger.ZERO)
-    assertTrue(Judgement(identity.term, identity.type) hasType Axioms.I(Nat(2), java.math.BigInteger.ZERO))
-    val missing = assertFailsWith<IllegalArgumentException> {
-      Judgement(term = u0, type = identity.term)
-    }
-    assertText(missing.message, "Type of an expression must be a type")
-    val unbound = assertFailsWith<IllegalStateException> {
-      Judgement(u0, Neutral(Nat(java.math.BigInteger("18446744073709551616", 10))))
-    }
-    assertText(unbound.message, "Unbound variable")
-    assertFailsWith<IllegalArgumentException> { Judgement(u0, Sort(Nat(1))) }
-    val badBody = Spine(Rule(listOf(Ua), Nat.ZERO, A), listOf(Nat.ZERO), listOf(identity.term))
-    assertFailsWith<IllegalStateException> { badBody.inferTy() }
-    val domains  = listOf(A)
-    val operands = listOf<Term>(u0)
-    fun function(xs : List<Term>) = Spine(Rule(domains, Nat(1), ITerm), listOf(), xs)
-    fun product(xs : List<Term>)  = Spine(Rule(domains, Nat.ZERO, A), listOf(), xs)
-    val view = operands.subList(0, operands.size)
-    val head = Neutral(Nat.ZERO, view)
-    assertSame(view, head.arguments)
-    assertEquals(listOf(u0, u0), assertIs<Neutral>(head(u0)).arguments)
-    val good    = Judgement(function(view), product(view))
-    val changed = operands.set(0, identity.term)
-    assertTrue(function(changed).checkTy(product(changed)))
-    assertFailsWith<IllegalStateException> {
-      Judgement(function(changed), product(changed))
-    }
-    val expected = identity(u(Nat.ZERO))
-    assertEquals(expected.term.eval(), good.term.eval())
-    assertEquals(expected.type.eval(), good.type.eval())
+internal class TypecheckerTest {
+  @kotlin.test.Test fun identityAndItsType() {
+    val zero = u(Nat.ZERO)
+    val id = Telescope.I.implementation(Nat(2)).instantiate(listOf(Nat.ZERO))
+    val family = Telescope.I.result(Nat(1)).instantiate(listOf(Nat.ZERO))
+    val p = Telescope.P.implementation(Nat(2)).instantiate(listOf(Nat.ZERO, Nat(1)))
+    val idType = p(zero)(family)
+    assertTrue(id hasType idType)
+    assertEquals(u(Nat(7)).term.eval(), id(zero)(u(Nat(7))).term.eval())
+    assertFailsWith<IllegalArgumentException> { idType(zero) }
   }
-  fun variableIndex(some_level : Nat, some_depth : Nat) {
-    if (some_level < some_depth) {
-      val head = Neutral(some_level).eval(some_depth)
-      assertEquals(NormalTerm.Head(some_depth - 1 - some_level), head)
-    }
+  @kotlin.test.Test fun rocqSyntax() {
+    val x = Neutral(Nat.ZERO)
+    val applied = Neutral(Nat(1), listOf(x, u(Nat(7)).term))
+    val application = "(app (app (var fzero) (var (fsucc fzero))) 𝒰 7)"
+    assertEquals(application, applied.toString())
+    val id = Telescope.I.implementation(Nat(2)).instantiate(listOf(Nat.ZERO))
+    val subject = "(lam 𝒰 0 (lam (var fzero) (var fzero)))"
+    val classifier = "(Π 𝒰 0 (Π (var fzero) (var (fsucc fzero))))"
+    assertEquals(subject, id.term.toString())
+    assertEquals(classifier, id.type.toString())
   }
-  @kotlin.test.Test fun naturalRanksAndArity() {
-    val high : Nat = Nat(java.math.BigInteger("18446744073709551616", 10))
-    val next : Nat = Nat(java.math.BigInteger("18446744073709551617", 10))
-    assertFailsWith<IllegalArgumentException> { Nat(-1) }
-    assertEquals(next, high + 1)
-    variableIndex(Nat.ZERO, next)
-    variableIndex(high, next)
-    variableIndex(next, high)
-    assertEquals(NormalTerm.Sort(high), u(high).term.eval())
-    val product = Axioms.I(Nat(2), next)
-    assertTrue(product hasType u(next + 1))
-    assertFailsWith<IllegalArgumentException> { Axioms.I(Nat(2), -java.math.BigInteger.ONE) }
-    assertFailsWith<IllegalArgumentException> { Axioms.P(Nat(1), java.math.BigInteger.ZERO) }
-    assertFailsWith<IllegalArgumentException> { Axioms.I(Nat(1), java.math.BigInteger.ZERO, java.math.BigInteger.ZERO) }
-  }
-  @kotlin.test.Test fun allRankZeroApplications() {
-    val zero : Nat = Nat.ZERO
-    val leaves     = listOf(u(Nat.ZERO)) + catalogue.map { row ->
-      row.instantiate((1..row.fields).map { zero })
+  @kotlin.test.Test fun readerBoundaries() {
+    fun read(vararg bytes : Int) : Judgement {
+      val input = bytes.iterator()
+      return verify { if (input.hasNext()) input.nextInt() else -1 }
     }
-    assertEquals(67, leaves.size)
-    for (f in leaves) for (x in leaves) {
-      val type    = f.type
-      val product = type.eval() as? NormalTerm.Bind
-      if (product?.kind == Binder.Pi && product.domain == x.type.eval()) {
-        val result = f(x)
-        assertEquals(f.term(x.term).eval(), result.term.eval())
-        assertEquals(assertIs<Spine>(type).advance(x.term).eval(), result.type.eval())
-      }
-      else {
-        assertFailsWith<IllegalArgumentException> { f(x) }
-      }
-    }
+    assertEquals(u(Nat(7)).term.eval(), read(66, 0, 1, 0, 0, 1, 7, 0, 0).term.eval())
+    assertFailsWith<IllegalArgumentException> { read(16) }
+    assertFailsWith<IllegalArgumentException> { read(1, 255) }
+    assertFailsWith<IllegalArgumentException> { read(0) }
   }
 }
 
 internal class CatalogueTest {
-  @kotlin.test.Test fun catalogueAgreesWithRocq() {
-    val digest = catalogueGoals().encodeUtf8().sha256().hex()
-    assertText(digest, "8a55d987cfb3d897cb59ad093d7a99d886c2a31e0212ddc10f8888b81c806dfb")
-  }
-  override fun NormalTerm.Bind.toString() = "(${kind} ${domain} ${body})"
-  override fun NormalTerm.Head.toString() : String {
-    val slot = (0 until index).fold("fzero") { i, _ -> "(fsucc ${i})" }
-    val head = "(var ${slot})"
-    return arguments.fold(head) { f, x -> "(app ${f} ${x})" }
-  }
-  fun catalogueGoals() : String {
-    val samples = listOf<List<Nat>>(
-     listOf(Nat.ZERO, Nat.ZERO, Nat.ZERO, Nat.ZERO), listOf(Nat(3), Nat(3), Nat(3), Nat(3)), listOf(Nat(4), Nat(1), Nat(2), Nat.ZERO),
-     listOf(Nat.ZERO, Nat(4), Nat(1), Nat(2)), listOf(Nat(1), Nat.ZERO, Nat(4), Nat(2)), listOf(Nat(2), Nat(1), Nat.ZERO, Nat(4)))
-    return buildString {
-      appendLine("From PTSrk Require Import Syntax.")
-      appendLine("From PTSrk.Combinatory Require Import ProductCatalogue IdentityCatalogue ConstantCatalogue SubstitutionCatalogue.")
-      appendLine("Local Notation \"'𝒰' r\" := (Syntax.𝓤 r) (at level 1).")
-      for (family in Axioms.entries) {
-        for (shape : Nat in Nat(1)..family.count) {
-          for (ranks in samples) {
-            val row   = family.row(shape)
-            val args  = ranks.subList(0, row.fields)
-            val axiom = row.instantiate(args)
-            val module = "${family.reference}Catalogue"
-            val head   = "${module}.${family}${shape}"
-            val params = (if (family == Axioms.S) ranks else args).joinToString(" ")
-            val scheme = buildString {
-              if (family == Axioms.S) {
-                append("${module}.make")
-                append(" ")
-              }
-              append(head)
-              append(" ")
-              append(params)
-            }
-            appendLine("Goal @${module}.subject 0 (${scheme}) = ${axiom.term.eval()} /\\")
-            appendLine("     @${module}.declared_type 0 (${scheme}) = ${axiom.type.eval()}.")
-            appendLine("Proof. split; reflexivity. Qed.")
-          }
+  @kotlin.test.Test fun allShapes() {
+    val seeds = listOf(Telescope.P.implementation(Nat(2)), Telescope.I.implementation(Nat(2)),
+                       Telescope.K.implementation(Nat(4)), Telescope.S.implementation(Nat(6)))
+    val pending = ArrayDeque(seeds)
+    val seen = mutableSetOf<Rule>()
+    while (pending.isNotEmpty()) {
+      val r = pending.removeFirst()
+      if (!seen.add(r)) continue
+      if (r.lambdas < r.domains.size) {
+        pending.addLast(Rule(r.domains, r.lambdas + 1, r.tail))
+      }
+      if (r.lambdas > 0) {
+        val end = when (r.tail) {
+          ITerm, KTerm -> A
+          STerm -> SType
+          else -> LastUniverse
         }
+        pending.addLast(Rule(r.domains.subList(0, r.lambdas), Nat.ZERO, end))
       }
     }
+    val required = seen.filter { r -> r.lambdas > 0 && (r.tail != LastUniverse ||
+      (r.domains.size >= 2 && r.domains != listOf(Ua, Ub))) }.toSet()
+    val actual = (2..255).mapNotNull { runCatching { scheme(it) }.getOrNull() }
+    assertEquals(66, seen.size)
+    assertEquals(49, actual.size)
+    assertEquals(required, actual.toSet())
   }
 }

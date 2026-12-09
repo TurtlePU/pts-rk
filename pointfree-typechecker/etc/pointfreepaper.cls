@@ -8,7 +8,11 @@
 \expandafter\addbibresource\expandafter{\PointfreeBibliography}
 \RequirePackage{hyperref,orcidlink,embedfile}
 \RequirePackage{collapsedOverlay}
-\newcommand{\LinkedWork}[1]{\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+\newcommand{\RepositoryRoot}{..}
+\newcommand{\LinkedWork}[1]{%
+  \iffieldundef{file}
+    {\iffieldundef{url}{#1}{\href{\thefield{url}}{#1}}}
+    {\href{\RepositoryRoot/\thefield{file}}{#1}}}
 \DeclareFieldFormat{title}{\mkbibemph{\LinkedWork{#1}}}
 \DeclareFieldFormat[article,inproceedings]{title}{\mkbibquote{\LinkedWork{#1}}\isdot}
 \DeclareFieldFormat{url}{}
@@ -31,12 +35,12 @@
 \newcommand{\PointfreeAttachments}{%
   \embedfile[mimetype=text/plain,desc={Literate Kotlin manuscript}]{typechecker.lkt}%
   \embedfile[filespec=typechecker.kt,mimetype=text/plain,desc={Extracted Kotlin checker, catalogue and tests}]{etc/typechecker.kt}%
-  \embedfile[filespec=helpers.kt,mimetype=text/plain,desc={Kotlin helpers and their tests}]{etc/helpers.kt}%
+  \embedfile[filespec=helpers.kt,mimetype=text/plain,desc={Kotlin platform helpers}]{etc/helpers.kt}%
   \embedfile[mimetype=text/plain,desc={AI-optimized aligned WebAssembly translation}]{typechecker.wat}}
 \AtBeginDocument{%
   \let\rightsquigarrow\PointfreeRewrite
   \PointfreeAuthorMetadata
-  \hypersetup{pdfsubject={Combinator rewrites, dependent types and the 66-scheme pointfree catalogue}}%
+  \hypersetup{pdfsubject={A bidirectional pointfree checker with four telescopes and 49 rank-indexed schemes}}%
   \PointfreeAttachments
   \RecustomVerbatimEnvironment{Verbatim}{Verbatim}{fontsize=\footnotesize,numbers=none,
     breaklines=true,breakanywhere=true,breaksymbolleft={},listparameters={\setlength{\topsep}{3pt}}}}
