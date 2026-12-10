@@ -1,0 +1,13 @@
+sort obj;
+strict provable sort wff;
+term all {x: obj} (P: wff x): wff;
+term atom (t: obj): wff;
+term conj (P Q: wff): wff;
+pub theorem early (A: wff) (h: $ A $): $ A $ = 'h;
+local def wrap {_x .d: obj} (P: wff _x) (Q: wff): wff _x = $ all d ( conj P ( conj Q ( atom d ) ) ) $;
+local def alias {_x: obj} (P: wff _x) (Q: wff): wff _x = $ wrap _x P Q $;
+theorem hidden {x d: obj} (P: wff x) (Q: wff)
+  (h: $ all x ( all d ( conj P ( conj Q ( atom d ) ) ) ) $): $ all x ( alias x P Q ) $ = 'h;
+pub theorem scoped {x d: obj} (P: wff x) (Q: wff)
+  (h: $ all x ( all d ( conj P ( conj Q ( atom d ) ) ) ) $):
+  $ all x ( all d ( conj P ( conj Q ( atom d ) ) ) ) $ = '(!! hidden x d h);

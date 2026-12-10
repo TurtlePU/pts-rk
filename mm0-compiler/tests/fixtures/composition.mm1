@@ -1,0 +1,15 @@
+strict provable sort wff;
+strict provable sort arr;
+term imp (A B: wff): arr;
+axiom mp (A B: wff) (_f: $ imp A B $) (_p: $ A $): $ B $;
+theorem keep (A B: wff) (_f: $ imp A B $) (p: $ A $): $ A $ = 'p;
+theorem one (A B: wff) (f: $ imp A B $) (p: $ A $): $ B $ = '(mp f p);
+pub theorem two (P Q R: wff) (p: $ P $) (pq: $ imp P Q $) (qr: $ imp Q R $): $ R $ =
+  '(one qr (one pq p));
+pub theorem direct (P Q R: wff) (p: $ P $) (pq: $ imp P Q $) (qr: $ imp Q R $): $ R $ =
+  '(mp qr (mp pq p));
+theorem choose (A: wff) (_a: $ A $) (b: $ A $): $ A $ = 'b;
+pub theorem shared (P Q R: wff) (p: $ P $) (pq: $ imp P Q $) (qr: $ imp Q R $): $ R $ =
+  (focus
+    (have 'q '(one pq p))
+    '(one qr (choose q q)));

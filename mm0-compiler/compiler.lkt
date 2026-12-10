@@ -1,0 +1,129 @@
+@package pts-rk.mmzero.compiler
+title: Compiling MM0 hypothesis projections to annotated PTS-rk
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# What comes back from a Hilbert proof?
+
+For an arbitrary MM0 theory the compiler interprets the selected theorem at
+a PTS-rk type determined by the public declarations. There is a stronger
+result when the theory is the 55-rule Hilbert presentation of PTS-rk itself.
+Its public judgment records both the subject and the classifier. Given an
+original closed typing $∅ ⊢ M : A$, the constructive Rocq producer finds a
+finite Hilbert proof. If its instructions fit the stripped MMB format and the
+file fits in 1 MiB, reading that file alone returns the canonical bytes of $M$
+followed by those of $A$, including every binder annotation. In the converse
+direction, every file the reference byte reader accepts decodes to an original
+closed typing. These are the theorems `RoundTrip.exact` and `RoundTrip.read_typed`.
+
+For example, the 67-byte certificate for the identity on a reducible domain
+comes back unchanged through an 8,170-byte MMB. Both the Kotlin and Wasm
+intakes read this proof. The specialized reader expands their records and
+checks the recovered judgment with the extracted Rocq code. General proof
+search can exceed its deadline, and the two intakes bound expression depth
+at 64. The [companion proof paper](paper/hilbert-roundtrip.pdf) gives the
+construction, its binary bounds and the independent replay tests.
+
+# Lowering a checked hypothesis reference
+
+Interpret each independent formula parameter as a type in $𝒰₀$. The public
+statement lists the parameter for each hypothesis; it may list one parameter
+twice. The proof determines which hypothesis is used. The statement determines
+the result type. Check agreement for every declaration before returning the
+selected closed judgement.
+
+@def writeVariable(out : ByteArray, pos : Int32, index : Int32)
+  out.set(pos, 1)
+  for (k in 0..3)
+    out.set(pos + 1 + k, (index ushr (8 * k)).toByte())
+
+%compiled[Wasm]
+  Variables use four little-endian bytes after their tag.
+  %source[wat]{compiler.wat:1-6}
+
+@def projectionTerm(tag : Int32, n : Int32, premises : ByteArray, tail : Int32) : ByteArray
+  val out = ByteArray(3 * n + 6 * premises.size + 5)
+  var pos = 0
+  for (i in 0..<n)
+    out.set(pos, tag.toByte())
+    pos += 3
+  for (i in premises.indices)
+    out.set(pos, tag.toByte())
+    val param = premises[i].toInt() and 255
+    writeVariable(out, pos + 1, n + i - 1 - param)
+    pos += 6
+  writeVariable(out, pos, tail)
+  return out
+
+%compiled[Wasm]
+  At hypothesis $i$, formula parameter $j$ has de Bruijn index $n+i-1-j$.
+  The annotation is written outside the new binder. Both source and type use
+  this telescope, with lambda and product tags respectively.
+  %source[wat]{compiler.wat:7-27}
+
+@def encode(binder : Int32, n : Int32, selected : Int32) : ByteArray
+  if (binder !in 3..4 || n !in 1..255 || selected !in 0..<n) return ByteArray(0)
+  val premises = ByteArray(n) { it.toByte() }
+  val hypothesis = n - 1 - selected
+  return projectionTerm(binder, n, premises, if (binder == 4) n + hypothesis else hypothesis)
+
+%compiled[Wasm]
+  This entry retains the ordered-premise interface for callers that supply
+  exactly one hypothesis per formula, in declaration order.
+  %source[wat]{compiler.wat:28-44}
+
+@def linkProjection(signature : ByteArray, proof : ByteArray) : ByteArray
+  if (signature.size !in 4..1048576 || proof.size > 1048576) return ByteArray(0)
+  var wanted = 0
+  for (i in 0..3)
+    wanted ≔ wanted or ((signature[i].toInt() and 255) shl (8 * i))
+  var s = 4
+  var p = 0
+  var ordinal = 0
+  var answer = ByteArray(0)
+  while (s < signature.size)
+    if (signature.size - s < 3 || proof.size - p < 4) return ByteArray(0)
+    val n = signature[s].toInt() and 255
+    val h = signature[s + 1].toInt() and 255
+    val goal = signature[s + 2].toInt() and 255
+    val selected = proof[p + 3].toInt() and 255
+    if (goal >= n || selected >= h) return ByteArray(0)
+    for (i in 0..2)
+      if (signature[s + i] != proof[p + i]) return ByteArray(0)
+    s += 3
+    p += 4
+    if (h > signature.size - s || h > proof.size - p) return ByteArray(0)
+    for (i in 0..<h)
+      if (signature[s + i] != proof[p + i] || (signature[s + i].toInt() and 255) >= n) return ByteArray(0)
+    if ((signature[s + selected].toInt() and 255) != goal) return ByteArray(0)
+    if (ordinal == wanted)
+      val premises = signature.copyOfRange(s, s + h)
+      val term = projectionTerm(3, n, premises, h - 1 - selected)
+      val type = projectionTerm(4, n, premises, n + h - 1 - goal)
+      answer ≔ term + type
+    s += h
+    p += h
+    ordinal += 1
+  return if (p == proof.size) answer else ByteArray(0)
+
+%compiled[Wasm]
+  The statement reader supplies the selected ordinal and the public rows.
+  The MMB reader supplies independently replayed rows and proof ordinals.
+  Compare their arities, conclusion and every premise in order. Even a
+  mismatch after the requested theorem invalidates the pair of files.
+  Under all $h$ hypotheses the selected proof is $h-1-i$; the requested
+  conclusion parameter $j$ is $n+h-1-j$.
+  %source[wat]{compiler.wat:45-96}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

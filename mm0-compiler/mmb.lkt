@@ -1,0 +1,137 @@
+@package pts-rk.mmzero.compiler
+title: Reading public hypothesis projections from MMB v1
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Command operands and file offsets
+
+The low six bits identify a command. Its two high bits select zero, one,
+two or four little-endian operand bytes. The pointer and command readers
+use signed 32-bit results: every usable offset and operand fits below the
+one-mebibyte input limit. A negative result therefore rejects the field.
+
+@def mmbByte(input : ByteArray, at : Int32) : Int32 = input.get(at).toInt() and 255
+
+@def mmbWord(input : ByteArray, at : Int32) : Int32
+  var word = 0
+  for (i in 0..<4)
+    word ≔ word or (mmbByte(input, at + i) shl (8 * i))
+  return word
+
+@class MmbCursor(val input : ByteArray, var pos : Int32, val limit : Int32)
+  def take(op : Int32) : Int32
+    if (pos >= limit) return -1
+    val tag = mmbByte(input, pos)
+    if ((tag and 63) != op) return -1
+    val form = tag ushr 6
+    val width = if (form == 3) 4 else form
+    if (width > limit - pos - 1) return -1
+    pos += 1
+    var value = 0
+    for (i in 0..<width)
+      value ≔ value or (mmbByte(input, pos + i) shl (8 * i))
+    pos += width
+    return value
+
+%compiled[Wasm]
+  The decoder returns the operand and leaves the address of the next command
+  in a private global. Every load follows a check against the active stream.
+  %source[wat]{mmb.wat:1-21}
+
+# The statement and its proof
+
+The expression variables occupy heap slots zero through $n-1$. Each
+`Ref a; Hyp` appends a proof of parameter $a$ to that heap. The last
+`Ref` must select one of these proof slots. The unification program lists
+the goal first and the premises in reverse; it checks the actual parameters
+independently, even when two hypotheses have the same formula.
+
+@def mmbRecord(input : ByteArray, entry : Int32, dataStart : Int32, proofStart : Int32, body : MmbCursor, output : ByteArray, record : Int32) : Int32
+  val n = mmbWord(input, entry)
+  val args = mmbWord(input, entry + 4)
+  if (n !in 1..255 || args < dataStart || args > proofStart - 8 * n || (args and 7) != 0) return 0
+  for (at in args..<args + 8 * n)
+    if (input.get(at).toInt() != 0) return 0
+  if (record > output.size - 4) return 0
+  var h = 0
+  var ref = body.take(0x12)
+  while (ref in 0..<n)
+    if (h == 255 || record + 4 + h >= output.size || body.take(0x16) != 0) return 0
+    output.set(record + 4 + h, ref.toByte())
+    h += 1
+    ref ≔ body.take(0x12)
+  if (ref < n || ref >= n + h || body.pos != body.limit - 1 || input.get(body.pos).toInt() != 0) return 0
+  val ordinal = ref - n
+  val unify = MmbCursor(input, args + 8 * n, proofStart)
+  val goal = unify.take(0x32)
+  if (goal != mmbByte(output, record + 4 + ordinal)) return 0
+  for (i in h - 1 downTo 0)
+    if (unify.take(0x36) != 0 || unify.take(0x32) != mmbByte(output, record + 4 + i)) return 0
+  if (unify.pos >= proofStart || input.get(unify.pos).toInt() != 0) return 0
+  output.set(record, n.toByte())
+  output.set(record + 1, h.toByte())
+  output.set(record + 2, goal.toByte())
+  output.set(record + 3, ordinal.toByte())
+  return 4 + h
+
+%compiled[Wasm]
+  The record begins with the two arities, the goal parameter and the selected
+  proof ordinal, followed by the premise parameters in source order.
+  %source[wat]{mmb.wat:22-77}
+
+# Stripped file envelope
+
+Read the public theorem table in declaration order. The sort byte is
+6 (strict and provable). For this independent-variable profile each entire
+eight-byte argument descriptor is zero. In the stripped layout the theorem
+records follow their table and precede the proof stream. The stream ends
+with a literal END and four zero read-ahead bytes.
+
+@def readMmb(input : ByteArray) : ByteArray
+  val size = input.size
+  if (size !in 46..1048576) return ByteArray(0)
+  if (mmbWord(input, 0) != 0x42304d4d || mmbWord(input, 4) != 257 || mmbWord(input, 8) != 0) return ByteArray(0)
+  if (mmbWord(input, 28) != 0 || mmbWord(input, 32) != 0 || mmbWord(input, 36) != 0 || mmbByte(input, 40) != 6) return ByteArray(0)
+  val count = mmbWord(input, 12)
+  val terms = mmbWord(input, 16)
+  val table = mmbWord(input, 20)
+  val proof = mmbWord(input, 24)
+  val end = size - 5
+  if (terms < 41 || terms > table || (terms and 7) != 0 || (table and 7) != 0) return ByteArray(0)
+  if (table > proof || proof > end || count < 1 || count > ((proof - table) ushr 3)) return ByteArray(0)
+  if (mmbByte(input, end) != 0 || mmbWord(input, end + 1) != 0) return ByteArray(0)
+  val dataStart = table + 8 * count
+  val stream = MmbCursor(input, proof, end)
+  val sortSpan = stream.take(4)
+  if (sortSpan != stream.pos - proof) return ByteArray(0)
+  val out = ByteArray(size)
+  var written = 0
+  for (i in 0..<count)
+    val start = stream.pos
+    val span = stream.take(6)
+    if (span <= stream.pos - start || span > end - start) return ByteArray(0)
+    val next = start + span
+    val length = mmbRecord(input, table + 8 * i, dataStart, proof, MmbCursor(input, stream.pos, next), out, written)
+    if (length == 0) return ByteArray(0)
+    written += length
+    stream.pos ≔ next
+  if (stream.pos != end) return ByteArray(0)
+  return out.copyOf(written)
+
+%compiled[Wasm]
+  The Wasm caller supplies the input at byte zero. A successful read returns
+  the byte count at address 1048576. A zero return rejects the entire file.
+  %source[wat]{mmb.wat:78-132}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}
