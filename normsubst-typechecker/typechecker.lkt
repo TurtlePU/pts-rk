@@ -1,0 +1,456 @@
+@module pts-rk.normsubst.typechecker `Typechecking PTSrk by normalizing substitution`
+
+@origin https://github.com/TurtlePU/pts-rk
+
+@author
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+
+@texstyle etc/preamble.tex
+
+:::Abstract
+The recently introduced pure type system PTSrk is a promising target language for
+exporting proofs from general-purpose proof assistants into independently checkable
+certificates. We present a normalizer and typechecker for PTSrk in 80 non-empty
+lines of Kotlin.
+The maximum term size depends on the memory and call stack available to the checker.
+The literate source yields the checker, its %LaTeX.md exposition, and the complete code
+in WebAssembly Text Format, aligned with the original listings.
+:::
+
+# Introduction {#introduction}
+
+## The pure type system PTSrk
+
+PTSrk is a *pure type system*, i.e. a typed lambda calculus of the pure kind in the sense
+that all PTSrk terms besides types are λ-terms. Its terms have the grammar
+$$t,u,A,B \;::=\; x \mid t\,u \mid λ(x:A).\,t \mid Π(x:A).\,B \mid 𝒰_n,$$
+where $x$ is a variable and $n$ is a natural number. A context $Γ$ lists the types of
+the variables in scope, and $Γ ⊢ t:A$ means that $t$ has type $A$ in that context.
+The universes, dependent products and abstractions obey the following rules for $m,n∈ℕ$.
+$$\frac{}{Γ ⊢ 𝒰_n : 𝒰_0} \qquad
+\frac{Γ ⊢ A : 𝒰_m \quad Γ,x:A ⊢ B : 𝒰_n}{Γ ⊢ Π(x:A).\,B : 𝒰_{\max(m+1,n)}} \qquad
+\frac{Γ ⊢ A : 𝒰_m \quad Γ,x:A ⊢ t : B}{Γ ⊢ λ(x:A).\,t : Π(x:A).\,B}.$$
+
+For example, the domain and body of $Π(X:𝒰_0).X$ both have type $𝒰_0$ in their
+respective contexts, so the product has type $𝒰_{\max(0+1,0)}=𝒰_1$.
+
+PTSrk is logically sound and strongly normalizing, and it can express nontrivial proofs
+and every $\mathsf{ELEMENTARY}$ computation using rank-indexed terms \autocite{ranks}.
+Most remarkably, PTSrk can express a proof of its own logical consistency
+\autocite{finite-diagram}, making it, to our knowledge, only the second natural formal
+system with this property, after Pakhomov’s finitistic set theory $\mathsf{H}_{<ω}$
+\autocite{pakhomov}.
+
+## β-reduction and capture-avoiding substitution
+
+Applying a lambda to an argument substitutes that argument for the free occurrences of
+its parameter in the body. Such an application is a *β-redex*, and the step is called
+*β-reduction*.
+$$(λ(x:A).\,t)\,u \rightsquigarrow t[u/x].$$
+
+The λ-term $(λx.λy.x)\,y$, with annotations suppressed, illustrates why substitution
+must respect binders. Copying the argument into the body as written would capture its
+free $y$. The correct result is $λz.y$, which returns the original $y$ for any argument.
+The checker uses *de Bruijn indices*, which record each variable’s distance to its
+binder. Moving an argument under a binder increases its free variables’ indices so
+that they still refer to the same declarations.
+
+## Why substitution normalizes as it goes
+
+A term is in *β-normal form* when it contains no β-redex, even in a binder annotation.
+Strong normalization means that every sequence of β-reductions of a well-typed term
+is finite.
+
+Substituting one normal term into another can create a redex. Suppose $f:Π(x:𝒰_0).𝒰_0$.
+Both $f\,𝒰_7$ and $λ(x:𝒰_0).x$ are normal. Substituting the latter for $f$ gives
+$$(λ(x:𝒰_0).x)\,𝒰_7 \rightsquigarrow 𝒰_7.$$
+*Normalizing substitution*, also called *hereditary substitution*, performs this step
+as soon as the lambda reaches function position. The result is again a normal form
+\autocite{hereditary}.
+
+## What the typechecker must know
+
+In a dependent function type $Π(x:A).B$, the result type $B$ may mention $x$. If $g$
+has this type, the checker accepts $g\,s$ when the inferred type of $s$ agrees with
+$A$. It computes the result type by substituting $s$ for $x$ in $B$. Two types agree
+when their annotated β-normal forms agree up to renaming bound variables. For a proof
+certificate, the checker infers the proof’s type and verifies that the claimed
+proposition is a type with the same normal form.
+
+Take the identity $I=λ(A:𝒰_0).λ(x:A).x$, of type $Π(A:𝒰_0).Π(x:A).A$. The first
+argument determines the domain of the second. Choosing $A=𝒰_0$ gives a function of
+type $Π(x:𝒰_0).𝒰_0$. It can accept $𝒰_7$ because $𝒰_7:𝒰_0$.
+$$I\,𝒰_0\,𝒰_7 \rightsquigarrow (λ(x:𝒰_0).x)\,𝒰_7 \rightsquigarrow 𝒰_7.$$
+Choosing $A=𝒰_7$ would require the next argument to have type $𝒰_7$, so the checker
+rejects $I\,𝒰_7\,𝒰_7$.
+
+# Syntax and normal forms
+
+Click a listing’s magnifier to open its WebAssembly translation. The return link leads
+back to the declaration.
+
+## Opening
+
+@import collections.immutable.Default.*
+@import pts-rk.normsubst.typechecker.NormalTerm.*
+@import kotlin.test.*
+
+%compiled[Wasm]
+  The module owns a growing arena. Zero denotes failure, address 16 holds $𝒰_0$, and
+  input starts at 64. `$take` checks address overflow and grows memory before writing.
+  Judgements and context entries use two words. A syntax node has a tag and two fields.
+
+  %source[wat]{typechecker.wat:1-36}
+
+The immutable list holds the operands of a variable. Predefined `Nat` supplies unbounded
+non-negative integers. The test import supports the examples at the end of the paper.
+
+## The two grammars
+
+@data Binder { Lambda, Pi }
+
+@data Term
+  Sort(rank : Nat)
+  Var(index : Nat)
+  App(function : Term, argument : Term)
+  Bind(kind : Binder, domain : Term, body : Term)
+
+@val zero : Nat = 0
+@def u(rank : Nat) = Term.Sort(rank)
+@def v(index : Nat) = Term.Var(index)
+@def lam(domain : Term, body : Term) = Term.Bind(Binder.Lambda, domain, body)
+@def pi(domain : Term, body : Term)  = Term.Bind(Binder.Pi, domain, body)
+@def operator Term.invoke(x : Term) = Term.App(this, x)
+
+A de Bruijn index counts outwards from the occurrence. In $λx.λy.x$ the occurrence of
+$x$ has index 1. A binder scopes its body. Its annotation lives in the outer context.
+The five constructors above mirror the grammar, with one tag distinguishing the binders.
+
+@data NormalTerm
+  Sort(rank : Nat) `𝒰 rank`
+  Bind(kind : Binder, domain : NormalTerm, body : NormalTerm)
+  Head(index : Nat, args : List<NormalTerm> = listOf())
+
+%compiled[Wasm]
+  Tags 0 and 1 denote a universe and a variable. Tag 2 adds an argument to a head.
+  Tags 3 and 4 carry the annotation and body of a lambda or product. `$equal` compares
+  ranks by their digits, variables by index and compound nodes by their two children.
+
+  %source[wat]{typechecker.wat:76-94}
+
+A `Head` represents $x\,u_1 \cdots u_k$. Its operands are themselves normal.
+There is no constructor that puts a lambda in function position in this grammar.
+The domain of a lambda or product participates in structural equality.
+
+# Substituting into a normal form
+
+## Passing under a binder
+
+Weakening and substitution both act on free variables. Under a binder, the newly bound
+variable stays in place and the images of outer variables must remain in scope
+\autocite{weakening}. The cutoff `cut` counts the intervening binders. For a variable
+at or above it, `image(index, cut)` gives the normal term to put at the head.
+
+@def NormalTerm.walk(cut : Nat, image : (Nat, Nat)-> NormalTerm) : NormalTerm =
+  when (this)
+    is Sort ↦ this
+    is Bind ↦ Bind(kind, domain ▸walk(cut, image), body ▸walk(cut + 1, image))
+    is Head ↦
+      val head = if (index < cut) Head(index) else image(index, cut)
+      args ▸fold(head) { f, a ↦ f ▸applyTo(a ▸walk(cut, image)) }
+
+%compiled[Wasm]
+  `$walk` returns the input node for a universe or a variable below the cutoff. At the
+  cutoff it lifts a supplied replacement. Other affected indices move by `$delta`.
+  The right child gains a binder for tags 3 and 4. At tag 2, `$apply` reapplies the
+  transformed argument to the transformed function.
+
+  %source[wat]{typechecker.wat:95-111}
+
+A universe has no variables. A binder scopes its body, so only the body raises the
+cutoff. In $x\,a_1\cdots a_n$, an index below the cutoff keeps its variable. The fold
+visits each argument at the same cutoff and applies it to the result so far. If the
+new head is a lambda, the first application can already perform a β-reduction.
+
+## Weakening and substitution
+
+@def NormalTerm.lift(by : Nat, cut : Nat = 0) : NormalTerm =
+  if (by = zero) this else walk(cut) { i, _ ↦ Head(i + by) }
+
+%compiled[Wasm]
+  A displacement of zero returns the input. Otherwise `$lift` supplies the displacement
+  and a null replacement, so `$walk` shifts each index at or above the cutoff.
+
+  %source[wat]{typechecker.wat:112-115}
+
+When the context gains `by` entries, each free index increases by that distance.
+
+@def NormalTerm.subst(x : NormalTerm, at : Nat = 0) : NormalTerm =
+  walk(at) { i, k ↦ if (i = k) x ▸lift(k) else Head(i - 1) }
+
+%compiled[Wasm]
+  `$subst` supplies the replacement and a displacement of $-1$. The replacement
+  pointer selects the substitution case at the target index.
+
+  %source[wat]{typechecker.wat:116-118}
+
+`subst(x)` opens the nearest binder. At the target $i=k$, the replacement crosses $k$
+binders, so its free indices increase by $k$. Removing the binder decreases each index
+above the target by 1.
+
+For example, in a context containing $y:𝒰_0$,
+$$(λ(x:𝒰_0).λ(z:𝒰_0).x)\,y \rightsquigarrow λ(z:𝒰_0).y.$$
+At the occurrence of $x$ the cutoff is 1. Lifting the argument $y$ changes its index
+from 0 to 1, preserving its reference to the outer declaration.
+
+## Applying a normal function
+
+@def NormalTerm.applyTo(x : NormalTerm) : NormalTerm = when (this)
+  is Head ↦ Head(index, args + x)
+  is Bind ↦
+    require(kind = Binder.Lambda)~ Expected a lambda
+    body ▸subst(x)
+  is Sort ↦ error~ A universe cannot be applied
+
+%compiled[Wasm]
+  A lambda calls substitution on its body at index 0. For a neutral, a binary
+  application node extends the spine. The caller has already checked the product type.
+
+  %source[wat]{typechecker.wat:119-124}
+
+A variable-headed function stays normal when an operand is appended. Applying a lambda
+substitutes the operand for index 0 in its body. If that exposes another application of
+a lambda, the fold in `walk` contracts it in turn. Products and universes cannot serve
+as functions.
+
+# Computing the subject and type together
+
+## Looking up a variable
+
+@data Context(domain : NormalTerm, outer : Context?)
+@data Judgement(term : NormalTerm, type : NormalTerm)
+
+@def lookup(ctx : Context?, index : Nat, distance : Nat = index + 1) : NormalTerm
+  require(ctx != null)~ Unbound variable
+  return if (index = zero) ctx.domain ▸lift(distance)
+         else lookup(ctx.outer, index - 1, distance)
+
+%compiled[Wasm]
+  A context cell contains its domain and a pointer to the older entries. The loop
+  remembers the original distance and rejects a lookup that passes the outermost cell.
+
+  %source[wat]{typechecker.wat:125-137}
+
+A declaration was checked before its variable was introduced. Looking up index $i$
+therefore moves its type across $i+1$ binders, including the variable’s own binder.
+In $A:𝒰_0,x:A$, the type stored for $x$ was index 0. It becomes index 1 on lookup.
+
+## Binders and applications
+
+@def Term.Bind.deriveBinder(ctx : Context?) : Judgement
+  val a = domain ▸derive(ctx)
+  val s = a.type
+  require(s is Sort)~ A binder domain must be a type
+  val b = body ▸derive(Context(a.term, ctx))
+  val value = Bind(kind, a.term, b.term)
+  if (kind = Binder.Lambda) return Judgement(value, Bind(Binder.Pi, a.term, b.type))
+  val t = b.type
+  require(t is Sort)~ A product body must be a type
+  return Judgement(value, Sort(maxOf(s.rank + 1, t.rank)))
+
+%compiled[Wasm]
+  `$binder` extends the context once the domain checks. The lambda branch constructs
+  a product from the domain and inferred body type. The product branch calls `$rho`.
+
+  %source[wat]{typechecker.wat:158-171}
+
+  `$cmp` orders bijective base-255 digit strings by length and then lexicographically.
+  `$succ` propagates the carry across trailing digits 255. `$rho` takes the maximum of
+  the successor of the domain rank and the unchanged codomain rank.
+
+  %source[wat]{typechecker.wat:37-75}
+
+Every annotation must itself have a universe as its type. In the product branch `s`
+and `t` are the universes assigned to domain and body. A lambda can have an arbitrary
+well-typed body. Its inferred type retains that body’s type under the same binder.
+
+@def Term.App.deriveApp(ctx : Context?) : Judgement
+  val f = function ▸derive(ctx)
+  val p = f.type
+  require(p is Bind ∧ p.kind = Binder.Pi)~ Expected a function
+  val x = argument ▸derive(ctx)
+  require(p.domain = x.type)~ Argument type mismatch
+  return Judgement(f.term ▸applyTo(x.term), p.body ▸subst(x.term))
+
+%compiled[Wasm]
+  Check the product tag, derive the operand, and compare its type with the domain.
+  The two result words come from applying the function and opening the codomain.
+
+  %source[wat]{typechecker.wat:172-183}
+
+Both values in the equality test are already normal. Consequently an argument whose
+type becomes the domain by β-reduction passes the same check as a syntactic match.
+The subject and its dependent result type receive exactly the same normal operand.
+
+@def Term.derive(ctx : Context? = null) : Judgement = when (this)
+  is Term.Sort ↦ Judgement(Sort(rank), Sort(0))
+  is Term.Var  ↦ Judgement(Head(index), lookup(ctx, index))
+  is Term.Bind ↦ deriveBinder(ctx)
+  is Term.App  ↦ deriveApp(ctx)
+
+%compiled[Wasm]
+  The input is prefix syntax. `$derive` reads one node and dispatches while carrying the
+  context. The reader borrows universe digits from the input. A variable has a four-byte
+  unsigned index. A missing terminator, truncated index or unknown tag rejects the term.
+
+  %source[wat]{typechecker.wat:138-157}
+
+  The first child of a binder is its annotation. The first child of an application
+  is its function. Each successful call has consumed exactly one entire term.
+
+  %source[wat]{typechecker.wat:184-200}
+
+The default context is empty. Recursive calls on an open body use the well-formed
+context constructed by `deriveBinder`. Each successful branch returns a normal subject
+and a normal type. Strong normalization of well-typed PTSrk terms justifies contracting
+the redexes reached by this algorithm \autocite{ranks}.
+
+@def Term.eval() = derive().term
+@def Term.checkTy(expected : Term) : Boolean
+  val j = derive()
+  val a = expected ▸derive
+  return a.type is Sort ∧ j.type = a.term
+
+%compiled[Wasm]
+  `prepare` reserves input space. `run` accepts one closed term and emits its normal
+  subject followed by its normal type. `size` gives the length. `check` reads a subject
+  and a claimed type and returns whether the typing judgement holds.
+
+  %source[wat]{typechecker.wat:201-245}
+
+`eval` projects the subject. `checkTy` first checks both inputs and requires the claimed
+type to inhabit a universe. A well-typed pair with a different classifier returns false.
+An ill-formed Kotlin input raises an argument error. Wasm returns zero on rejection.
+
+# Executable examples
+
+@example module TypecheckerTest
+  example dependentIdentity()
+    val id = lam(u(0), lam(v(0), v(0)))
+    val j  = id(u(0))(u(7)) ▸derive
+    assertEquals(Judgement(Sort(7), Sort(0)), j)
+    assertTrue(u(7) ▸checkTy(id(u(0))(u(0))))
+    assertFalse(u(7) ▸checkTy(u(1)))
+    assertFalse(u(7) ▸checkTy(id))
+
+  example captureUnderBinders()
+    val k = lam(u(0), lam(u(0), v(1)))
+    assertEquals(lam(u(0), lam(u(0), v(1))) ▸eval, lam(u(0), k(v(0))) ▸eval)
+    val choose = lam(u(0), lam(v(0), lam(v(1), v(1))))
+    val j = lam(u(0), choose(v(0))) ▸derive
+    assertEquals(Bind(Binder.Lambda, Sort(0),
+                 Bind(Binder.Lambda, Head(0), Bind(Binder.Lambda, Head(1), Head(1)))),
+                 j.term)
+
+  example indicesAcrossABinder()
+    val body = Head(2, listOf(Head(1), Head(0)))
+    val t = Bind(Binder.Pi, Head(0), body)
+    assertEquals(Bind(Binder.Pi, Head(2), Head(4, listOf(Head(3), Head(0)))),
+                 t ▸lift(2))
+    assertEquals(Bind(Binder.Pi, Head(1), Head(1, listOf(Head(2), Head(0)))),
+                 t ▸subst(Head(1)))
+
+  example newlyExposedApplications()
+    val arrows = pi(u(0), pi(u(0), u(0)))
+    val body   = lam(arrows, v(0)(u(2))(u(7)))
+    val first  = lam(u(0), lam(u(0), v(1)))
+    assertEquals(Judgement(Sort(2), Sort(0)), body(first) ▸derive)
+
+  example asymmetricProductRanks()
+    val a = lam(u(255), pi(v(0), u(0)))
+    assertEquals(Bind(Binder.Pi, Sort(255), Sort(256)), a ▸derive().type)
+    val b = lam(u(7), lam(u(42), pi(v(1), v(1))))
+    assertEquals(Bind(Binder.Pi, Sort(7), Bind(Binder.Pi, Sort(42), Sort(42))),
+                 b ▸derive().type)
+
+  example dependentLookup()
+    val ctx = Context(Head(0), Context(Sort(7), null))
+    val more = Context(Head(1), ctx)
+    assertEquals(Head(1), v(0) ▸derive(ctx).type)
+    assertEquals(Head(2), v(0) ▸derive(more).type)
+    assertEquals(Head(2), v(1) ▸derive(more).type)
+    assertEquals(Sort(7), v(2) ▸derive(more).type)
+
+  example equalityRetainsAnnotationsAndEta()
+    val arrow = pi(u(0), u(0))
+    val short = lam(arrow, v(0)) ▸derive
+    val long  = lam(arrow, lam(u(0), v(1)(v(0)))) ▸derive
+    assertEquals(short.type, long.type)
+    assertNotEquals(short.term, long.term)
+    assertNotEquals(lam(u(0), v(0)) ▸eval, lam(u(1), v(0)) ▸eval)
+
+  example rejectsInvalidSubterms()
+    val id = lam(u(0), v(0))
+    val self = lam(u(0), v(0)(v(0)))
+    assertFailsWith<IllegalArgumentException> { lam(id, u(0)) ▸derive }
+    assertFailsWith<IllegalArgumentException> { pi(u(0), id) ▸derive }
+    assertFailsWith<IllegalArgumentException> { lam(u(0), u(7))(self) ▸derive }
+    assertFailsWith<IllegalArgumentException> { self(self) ▸derive }
+    assertFailsWith<IllegalArgumentException> { pi(u(0), u(0))(u(0)) ▸derive }
+    assertFailsWith<IllegalArgumentException> { lam(u(0), v(1)) ▸derive }
+
+In a context declaring $B$, a type family $F$, and then $A$, `indicesAcrossABinder`
+uses $Π(z:A).F\,A\,z$. In the body, $F,A,z$ have indices $2,1,0$. Substituting $B$
+for $A$ gives $Π(z:B).F\,B\,z$, where $F,B,z$ have indices $1,2,0$.
+
+The Rocq examples establish the typing of $I\,𝒰_0\,𝒰_n$ for every $n$ in the original
+PTSrk judgement. They also show that $I\,𝒰_m\,𝒰_n$ has no type for $m>0$ and verify
+the capture example from Section 3.
+
+The pointfree PTSrk catalogue gives 66 schemes for the product, identity, constant
+and substitution combinators and their types \autocite{pointfree}. The suite in
+`etc/Compare.kt` expands each catalogue telescope into annotated lambdas and products,
+and translates each application into a `Term.App`. The pointfree checker reads the
+corresponding catalogue bytecode. The Wasm comparison also expands that bytecode for the
+49-scheme pointfree checker. Each checker receives only its own input.
+
+The suite compares rejection or the complete pair of annotated normal forms. It
+exercises all 66 rows at mixed ranks, every ordered pair of the 67 closed atoms at
+two rank assignments, and partially and fully saturated dependent applications.
+Each accepted rank-zero pair is applied to all 67 atoms again. A separate matrix
+pairs subjects with candidate classifiers, including β-reducible classifiers.
+The tests also insert β-redexes into terms and their annotations. The Wasm tests submit
+the corresponding inputs to both modules and compare their output bytes with Kotlin.
+These are finite comparisons. A proof of equivalence for these implementations is open.
+
+# Extracting and running the checker
+
+Run the following commands from `normsubst-typechecker/`.
+
+~~~~sh
+python3 etc/literate.py --extract etc/out
+bash etc/check.sh
+bash etc/check-wasm.sh
+bash etc/build-paper.sh
+~~~~
+
+The PDF contains its literate source, extracted Kotlin, JVM helpers, module, preamble,
+both comparison drivers and the Rocq examples. The numbered listing reproduces the
+manuscript. The appendix covers every line of `typechecker.wat`.
+The README specifies the binary format and
+gives a complete example to run. Kotlin ranks and Wasm rank digit strings have
+variable length. In practice the host’s heap and call stack bound the computation.
+The Wasm32 module also uses 32-bit addresses and four-byte variable indices.
+
+%printbibliography
+
+%printcompiledappendix{Appendix I: WebAssembly translation}
