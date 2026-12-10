@@ -1,0 +1,464 @@
+@package pts-rk.mmzero.compiler
+title: Elaborating MM0 binding expressions into annotated PTS-rk
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Dependency declarations
+
+Each source parameter has a sort and an allowed-dependency mask in the
+declaration's atom order. A bound argument carries its own singleton mask.
+The definition reader gives each dummy its own slot after the parameters.
+
+@class BindingArg(val sort : Int32, val atom : Boolean, val mask : Long)
+@class BindingTelescope(val args : List<BindingArg>, val dummies : IntArray)
+  val atoms = args.indices.filter { args[it].atom }
+
+  def size() = args.size + dummies.size
+  def sort(slot : Int32) = if (slot < args.size) args[slot].sort else dummies[slot - args.size]
+  def isAtom(slot : Int32) = slot >= args.size || args[slot].atom
+
+@class BindingExpr(val head : Int32, val sort : Int32, val children : List<BindingExpr>)
+@class BindingOperator(val env : BindingTelescope, val result : Int32, val retained : Long, val body : BindingExpr?, val level : Int32)
+  def keeps(slot : Int32) = !env.args[slot].atom || (env.args[slot].mask and retained) != 0L
+
+@class BindingProofNode(val callee : Int32, val actuals : List<BindingExpr>, val premises : IntArray, val hypothesis : Int32)
+@class BindingJudgment(val kind : Int32, val frame : BindingTelescope, val formulas : List<BindingExpr>, val proof : List<BindingProofNode>, val root : Int32)
+  var level = -1
+  def hyps() = formulas.lastIndex
+
+@class BindingProgram(val words : NbWords)
+  val carriers = IntArray(128)
+  val families = IntArray(128) { -1 }
+  val inhabitants = IntArray(128) { -1 }
+  val sortFlags = IntArray(128)
+  val operators = ArrayList<BindingOperator>()
+  val judgments = ArrayList<BindingJudgment>()
+  var sortCount = 0
+  var theory = 0
+  var selected = -1
+
+  def mask() : Long
+    val low = words.take().toLong() and 0xffffffffL
+    return low or (words.take().toLong() shl 32)
+
+  def sort() : Int32
+    val value = words.take()
+    require(value in 0..<sortCount)
+    return value
+
+  def arguments(count : Int32) : List<BindingArg>
+    require(count in 0..255)
+    val args = ArrayList<BindingArg>()
+    var atoms = 0
+    repeat(count) {
+      val sort = sort()
+      val tag = words.take()
+      val mask = mask()
+      require(tag in 0..1)
+      if (tag == 1)
+        require(atoms < 55 && mask == 1L shl atoms)
+        atoms += 1
+      else
+        require(mask >= 0L && mask < (1L shl atoms))
+      args.add(BindingArg(sort, tag == 1, mask))
+    }
+    return args
+
+  def expression(frame : BindingTelescope, depth : Int32) : BindingExpr
+    require(depth <= 64)
+    val head = words.take()
+    if (head < 256)
+      require(head in 0..<frame.size())
+      return BindingExpr(head, frame.sort(head), emptyList())
+    require(head - 256 in operators.indices)
+    val op = operators[head - 256]
+    return BindingExpr(head, op.result, actuals(op.env, frame, depth + 1))
+
+  def actuals(formal : BindingTelescope, frame : BindingTelescope, depth : Int32) : List<BindingExpr>
+    val children = ArrayList<BindingExpr>()
+    val atoms = HashSet<Int32>()
+    for (arg in formal.args)
+      val child = expression(frame, depth)
+      require(child.sort == arg.sort)
+      if (arg.atom)
+        require(child.head < 256 && frame.isAtom(child.head) && atoms.add(child.head))
+      children.add(child)
+    return children
+
+  def declarations()
+    set sortCount = words.take()
+    val count = words.take()
+    require(sortCount in 1..128 && count in 0..4096)
+    for (i in 0..<sortCount)
+      val flags = words.take()
+      require(flags in 0..15)
+      sortFlags[i] ≔ flags
+      carriers[i] ≔ theory
+      theory += 1
+      if ((flags and 4) != 0)
+        families[i] ≔ theory
+        theory += 1
+    repeat(count) {
+      val defined = words.take()
+      val n = words.take()
+      val result = sort()
+      val retained = mask()
+      val args = arguments(n)
+      require(defined in 0..1)
+      val dummyCount = if (defined == 1) words.take() else 0
+      require(dummyCount in 0..55 && n + dummyCount <= 256)
+      val env = BindingTelescope(args, IntArray(dummyCount) { sort() })
+      require(retained >= 0L && retained < (1L shl env.atoms.size))
+      val body = if (defined == 1) expression(env, 1) else null
+      require(body == null || body.sort == result)
+      operators.add(BindingOperator(env, result, retained, body, theory))
+      if (defined == 0)
+        theory += 1
+    }
+
+  def projection()
+    val n = words.take()
+    val h = words.take()
+    val picked = words.take()
+    require(h in 1..255 && picked in 0..<h)
+    val frame = BindingTelescope(arguments(n), IntArray(0))
+    val formulas = List(h + 1) { expression(frame, 1) }
+    judgments.add(BindingJudgment(6, frame, formulas, emptyList(), picked))
+    set selected = 0
+
+  def proof(frame : BindingTelescope, h : Int32, count : Int32) : List<BindingProofNode>
+    val nodes = ArrayList<BindingProofNode>()
+    for (i in 0..<count)
+      val callee = words.take()
+      if (callee == -1)
+        val hyp = words.take()
+        require(hyp in 0..<h)
+        nodes.add(BindingProofNode(-1, emptyList(), IntArray(0), hyp))
+      else
+        require(callee in judgments.indices)
+        val rule = judgments[callee]
+        val args = actuals(rule.frame, frame, 1)
+        val premises = IntArray(rule.hyps()) { words.take() }
+        require(premises.all { it in 0..<i })
+        nodes.add(BindingProofNode(callee, args, premises, -1))
+    return nodes
+
+  def callDeclarations()
+    val rows = words.take()
+    set selected = words.take()
+    require(rows in 1..4096 && selected in 0..<rows)
+    repeat(rows) {
+      val kind = words.take()
+      val n = words.take()
+      val h = words.take()
+      require((kind == 2 || kind == 6 || kind == 14) && h in 0..255)
+      val args = arguments(n)
+      val frame = BindingTelescope(args, IntArray(0))
+      val formulas = List(h + 1) { expression(frame, 1) }
+      require(formulas.all { families[it.sort] >= 0 })
+      val dummyCount = words.take()
+      require(dummyCount in 0..55 && n + dummyCount <= 256)
+      val dummies = IntArray(dummyCount) { sort() }
+      require(dummies.all { (sortFlags[it] and 10) == 0 })
+      val count = words.take()
+      val root = words.take()
+      require(count >= 0 && count <= words.end - words.pos)
+      require(if (kind == 2) dummyCount == 0 && count == 0 && root == 0 else root in 0..<count)
+      val internal = BindingTelescope(args, dummies)
+      judgments.add(BindingJudgment(kind, internal, formulas, proof(internal, h, count), root))
+    }
+    require(judgments[selected].kind == 6)
+    for (decl in judgments)
+      if (decl.kind == 2)
+        decl.level ≔ theory
+        theory += 1
+    for (i in 0..<sortCount)
+      if ((sortFlags[i] and 10) == 0)
+        inhabitants[i] ≔ theory
+        theory += 1
+    dependencies()
+
+  def dependencies()
+    judgments[selected].level ≔ 0
+    for (i in selected downTo 0)
+      val decl = judgments[i]
+      if (decl.kind != 2 && decl.level >= 0)
+        val live = BooleanArray(decl.proof.size)
+        live[decl.root] ≔ true
+        for (j in decl.root downTo 0)
+          if (live[j])
+            val node = decl.proof[j]
+            if (node.callee >= 0 && judgments[node.callee].kind != 2)
+              judgments[node.callee].level ≔ 0
+            for (p in node.premises)
+              live[p] ≔ true
+    var level = theory
+    for (decl in judgments)
+      if (decl.kind != 2 && decl.level >= 0)
+        decl.level ≔ level
+        level += 1
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:1-171}
+  The call-aware reader also checks the proof graph and marks the reachable rows.
+
+  %source[wat]{binding.wat:488-632}
+
+# Abstraction with the declared dependencies
+
+A regular metavariable is a function of its listed atoms. A reference applies
+that function to the current meanings of those atoms. At an operation
+application, each regular argument is abstracted over the atoms in the
+operation's own mask. Its other free atoms keep their surrounding meanings.
+A primitive operation takes an explicit atom argument only if that argument
+appears in its result mask.
+
+@class BindingScope(val env : BindingTelescope)
+  val level = IntArray(env.size()) { -1 }
+
+@class BindingWriter(val program : BindingProgram)
+  val out = ByteArray(1048576)
+  var size = 0
+
+  def put(value : Int32)
+    if (size >= out.size) throw java.nio.BufferOverflowException()
+    out[size] ≔ value.toByte()
+    size += 1
+
+  def universe(rank : Int32)
+    put(0)
+    if (rank != 0)
+      put(rank)
+    put(0)
+
+  def variable(level : Int32, depth : Int32)
+    require(level in 0..<depth)
+    if (size > out.size - 5) throw java.nio.BufferOverflowException()
+    writeVariable(out, size, depth - 1 - level)
+    size += 5
+
+  def domain(env : BindingTelescope, arg : BindingArg, depth : Int32)
+    var inside = depth
+    if (!arg.atom)
+      for ((index, slot) in env.atoms.withIndex())
+        if ((arg.mask and (1L shl index)) != 0L)
+          put(4)
+          variable(program.carriers[env.sort(slot)], inside)
+          inside += 1
+    variable(program.carriers[arg.sort], inside)
+
+  def bind(env : BindingTelescope, slot : Int32, depth : Int32, tag : Int32)
+    put(tag)
+    domain(env, env.args[slot], depth)
+
+  def prefix(tag : Int32)
+    for (i in 0..<program.sortCount)
+      put(tag)
+      universe(0)
+      val family = program.families[i]
+      if (family >= 0)
+        put(tag)
+        put(4)
+        variable(program.carriers[i], family)
+        universe(i)
+    for (op in program.operators)
+      if (op.body == null)
+        put(tag)
+        var inside = op.level
+        for (i in op.env.args.indices)
+          if (op.keeps(i))
+            bind(op.env, i, inside, 4)
+            inside += 1
+        variable(program.carriers[op.result], inside)
+
+  def reference(expr : BindingExpr, scope : BindingScope, depth : Int32)
+    val slot = expr.head
+    val mask = if (scope.env.isAtom(slot)) 0L else scope.env.args[slot].mask
+    repeat(java.lang.Long.bitCount(mask)) { put(2) }
+    variable(scope.level[slot], depth)
+    for ((i, atom) in scope.env.atoms.withIndex())
+      if ((mask and (1L shl i)) != 0L)
+        variable(scope.level[atom], depth)
+
+  def argument(expr : BindingExpr, formal : BindingTelescope, slot : Int32, actuals : List<BindingExpr>, scope : BindingScope, depth : Int32, fuel : Int32)
+    val arg = formal.args[slot]
+    val opened = ArrayList<Pair<Int32, Int32>>()
+    var inside = depth
+    if (!arg.atom)
+      for ((i, atom) in formal.atoms.withIndex())
+        if ((arg.mask and (1L shl i)) != 0L)
+          val name = actuals[atom].head
+          opened.add(Pair(name, scope.level[name]))
+          put(3)
+          variable(program.carriers[formal.sort(atom)], inside)
+          scope.level[name] ≔ inside
+          inside += 1
+    expression(expr, scope, inside, fuel)
+    for ((name, prior) in opened)
+      scope.level[name] ≔ prior
+
+  def expression(expr : BindingExpr, scope : BindingScope, depth : Int32, fuel : Int32)
+    require(fuel > 0)
+    if (expr.head < 256)
+      reference(expr, scope, depth)
+      return
+    val op = program.operators[expr.head - 256]
+    for (i in op.env.args.indices)
+      if (op.keeps(i))
+        put(2)
+    val body = op.body
+    if (body == null)
+      variable(op.level, depth)
+    else
+      val local = BindingScope(op.env)
+      var inside = depth
+      for (i in op.env.args.indices)
+        if (op.keeps(i))
+          bind(op.env, i, inside, 3)
+          local.level[i] ≔ inside
+          inside += 1
+      expression(body, local, inside, fuel - 1)
+    for (i in op.env.args.indices)
+      if (op.keeps(i))
+        argument(expr.children[i], op.env, i, expr.children, scope, depth, fuel - 1)
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:172-374}
+
+# Converted hypotheses and theorem calls
+
+A definition is a literal annotated lambda over its retained atom
+arguments and regular metavariables. Its body starts with no level for a
+dummy. Binding that atom in an argument establishes a level there only.
+Application of the definition therefore reduces by ordinary PTS-rk β.
+
+The verified MMB reader supplies either a hypothesis ordinal or a proof
+graph. A conversion keeps the proof node and the classifier retains the
+original definition application as a β-redex. For theorem calls, the
+callee's masks govern abstraction of the actual arguments. An unbound
+proof-level dummy uses the inhabitant in the public theory telescope.
+Required earlier theorems each receive a single annotated let binding.
+
+@def BindingWriter.proposition(expr : BindingExpr, scope : BindingScope, depth : Int32)
+  put(2)
+  variable(program.families[expr.sort], depth)
+  expression(expr, scope, depth, 128)
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:375-384}
+
+@def BindingWriter.proof(judgment : BindingJudgment, scope : BindingScope, first : Int32, depth : Int32)
+  val pending = ArrayDeque<Int32>()
+  pending.add(judgment.root)
+  while (pending.isNotEmpty())
+    val node = judgment.proof[pending.removeLast()]
+    if (node.callee == -1)
+      variable(first + node.hypothesis, depth)
+    else
+      val callee = program.judgments[node.callee]
+      repeat(node.actuals.size + node.premises.size) { put(2) }
+      variable(callee.level, depth)
+      for (i in node.actuals.indices)
+        argument(node.actuals[i], callee.frame, i, node.actuals, scope, depth, 128)
+      for (i in node.premises.lastIndex downTo 0)
+        pending.add(node.premises[i])
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:672-750}
+
+@def BindingWriter.clause(judgment : BindingJudgment, base : Int32, tag : Int32)
+  val scope = BindingScope(judgment.frame)
+  var depth = base
+  for (i in judgment.frame.args.indices)
+    bind(judgment.frame, i, depth, tag)
+    scope.level[i] ≔ depth
+    depth += 1
+  val first = depth
+  for (i in 0..<judgment.hyps())
+    put(tag)
+    proposition(judgment.formulas[i], scope, depth)
+    depth += 1
+  if (tag == 3)
+    if (judgment.proof.isEmpty())
+      variable(first + judgment.root, depth)
+    else
+      for ((i, sort) in judgment.frame.dummies.withIndex())
+        scope.level[judgment.frame.args.size + i] ≔ program.inhabitants[sort]
+      proof(judgment, scope, first, depth)
+  else
+    proposition(judgment.formulas.last(), scope, depth)
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:385-423}
+  %source[wat]{binding.wat:633-651}
+
+@def BindingWriter.theoryPrefix(tag : Int32)
+  prefix(tag)
+  for (decl in program.judgments)
+    if (decl.kind == 2)
+      put(tag)
+      clause(decl, decl.level, 4)
+  for (i in 0..<program.sortCount)
+    val inhabitant = program.inhabitants[i]
+    if (inhabitant >= 0)
+      put(tag)
+      variable(program.carriers[i], inhabitant)
+
+%compiled[Wasm]
+  %source[wat]{binding.wat:652-671}
+
+@def BindingWriter.certificate(calls : Boolean)
+  val selected = program.judgments[program.selected]
+  theoryPrefix(3)
+  if (calls)
+    for (i in 0..<program.selected)
+      val decl = program.judgments[i]
+      if (decl.kind != 2 && decl.level >= 0)
+        put(2)
+        put(3)
+        clause(decl, decl.level, 4)
+    for (i in program.selected downTo 0)
+      val decl = program.judgments[i]
+      if (decl.kind != 2 && decl.level >= 0)
+        clause(decl, decl.level, 3)
+  else
+    clause(selected, program.theory, 3)
+  theoryPrefix(4)
+  clause(selected, program.theory, 4)
+
+@def linkBinding(words : ByteArray, calls : Boolean = false) : ByteArray
+  if (words.size % 4 != 0 || words.size > 1048576) return ByteArray(0)
+  try {
+    val program = BindingProgram(NbWords(words))
+    program.declarations()
+    if (calls)
+      program.callDeclarations()
+    else
+      program.projection()
+    require(program.words.pos == program.words.end)
+    val writer = BindingWriter(program)
+    writer.certificate(calls)
+    return writer.out.copyOf(writer.size)
+  } catch (e : IllegalArgumentException) {
+    return ByteArray(0)
+  }
+
+%compiled[Wasm]
+  The two entry points share expression lowering and clause emission. The
+  extended linker restores the normalized proof graph, assigns theory and
+  lemma levels, and emits reachable proofs in lexical order.
+  %source[wat]{binding.wat:424-487}
+  %source[wat]{binding.wat:751-804}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

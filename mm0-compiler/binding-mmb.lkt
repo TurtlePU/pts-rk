@@ -1,0 +1,685 @@
+@package pts-rk.mmzero.compiler
+title: Reading verified MM0 binder conversions
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Descriptor and expression records
+
+All normalized words are little endian. Each parameter retains its sort,
+name flag and allowed dependency mask as two words. Definition dummies receive slots
+after the formal parameters, in the order of the declaration unifier.
+
+@class BindingIntake(val bytes : ByteArray, val wanted : Int32, val calls : Boolean, val concrete : Boolean)
+  val out = ByteArray(1048576)
+  val prefix = IntArray(262144)
+  val ends = IntArray(257)
+  val dummies = IntArray(256)
+  val nodes = IntArray(262144)
+  val stack = IntArray(65536)
+  val heap = IntArray(65536)
+  val hypothesisCounts = IntArray(4096)
+  val localTerms = BooleanArray(4096)
+  val judgmentOffsets = IntArray(4096)
+  val selectedRows = IntArray(4096) { -1 }
+  var current = 0
+  var selected = -1
+  var proofCount = 0
+  var written = 0
+  var used = 0
+  var pos = 0
+  var operand = 0
+  var ns = 0
+  var sorts = 0
+  var nt = 0
+  var tt = 0
+  var jt = 0
+  var proof = 0
+  var n = 0
+  var args = 0
+  var atoms = 0
+  var nd = 0
+  var unifySlots = 0
+  var top = 0
+  var count = 0
+  var free = 1
+
+  def byte(at : Int32) = bytes[at].toInt() and 255
+  def word(at : Int32) = byte(at) or (byte(at+1) shl 8) or (byte(at+2) shl 16) or (byte(at+3) shl 24)
+  def mask(at : Int32) = ((word(at+4) and 0xffffff).toLong() shl 32) or (word(at).toLong() and 0xffffffffL)
+  def patch(at : Int32, v : Int32)
+    for (i in 0..3)
+      out.set(at+i,(v ushr (8*i)).toByte())
+
+  def emit(v : Int32)
+    if (written > out.size-4) throw java.nio.BufferOverflowException()
+    patch(written,v)
+    written += 4
+
+  def emitMask(at : Int32)
+    emit(word(at))
+    emit(word(at+4) and 0xffffff)
+
+  def cmd(limit : Int32) : Int32
+    require(pos < limit)
+    val tag = byte(pos)
+    val form = tag ushr 6
+    val width = if (form == 3) 4 else form
+    pos += 1
+    require(width <= limit-pos)
+    operand ≔ 0
+    for (i in 0..<width)
+      operand ≔ operand or (byte(pos+i) shl (8*i))
+    pos += width
+    require(operand >= 0)
+    return tag and 63
+
+  def checkDesc(at : Int32, result : Boolean)
+    val ty = byte(at+7)
+    val mask = mask(at)
+    require((ty and 127) < sorts)
+    if (ty >= 128)
+      require(!result && atoms < 55 && mask == (1L shl atoms) && (byte(40+(ty and 127)) and 2) == 0)
+      atoms += 1
+    else
+      require((mask ushr atoms) == 0L)
+
+  def emitArgs()
+    for (i in 0..<n)
+      val at = args+8*i
+      emit(byte(at+7) and 127)
+      emit(byte(at+7) ushr 7)
+      emitMask(at)
+
+  def argType(i : Int32) = byte(args+8*i+7)
+  def termEntry(id : Int32) = tt+8*id
+  def arity(id : Int32) = word(termEntry(id)) and 65535
+  def argBase(id : Int32) = word(termEntry(id)+4)
+  def resultSort(id : Int32) = byte(termEntry(id)+2) and 127
+  def typeFits(actual : Int32, expected : Int32) : Boolean
+    if (expected < 0) return (byte(40+(actual and 127)) and 4) != 0
+    return (actual and 127) == (expected and 127) && (expected < 128 || actual >= 128)
+
+%compiled[Wasm]
+  All three entries share the descriptor reader and proof machine. Public
+  ordinals count axioms and theorems. Binary judgment IDs also count locals.
+
+  %source[wat]{binding-mmb.wat:1-136}
+
+## Decoding a declaration expression
+
+@def BindingIntake.reserveUnify() : Int32
+  require(n+unifySlots < 65536)
+  val at = 4*unifySlots
+  unifySlots += 1
+  nodes.set(at,0)
+  nodes.set(at+1,0)
+  nodes.set(at+2,0)
+  return at
+
+@def BindingIntake.expr(expect : Int32, depth : Int32, live : Int32, defining : Boolean, allowLocal : Boolean) : Int32
+  require(depth <= 64 && used < prefix.size)
+  val op = cmd(if (defining) jt else proof)
+  val id = operand
+  if (op == 0x30 || (calls && op == 0x31))
+    require(id < live && typeFits(resultSort(id),expect))
+    require(allowLocal || !localTerms[id])
+    val start = used
+    val saved = if (op == 0x31) reserveUnify() else -1
+    prefix.set(used,256+id)
+    used += 1
+    var height = 1
+    for (i in 0..<arity(id))
+      val child = expr(byte(argBase(id)+8*i+7),depth+1,live,defining,allowLocal)
+      height ≔ maxOf(height,1+child)
+    if (saved >= 0)
+      nodes.set(saved,start)
+      nodes.set(saved+1,used-start)
+      nodes.set(saved+2,resultSort(id))
+      nodes.set(saved+3,height)
+    return height
+  if (op == 0x33)
+    require(defining && id < sorts && (byte(40+id) and 10) == 0 && atoms+nd < 55 && n+nd < 256)
+    require(typeFits(id+128,expect))
+    val at = reserveUnify()
+    nodes.set(at,-1-n-nd)
+    nodes.set(at+2,128+id)
+    prefix.set(used,n+nd)
+    used += 1
+    dummies.set(nd,id)
+    nd += 1
+    return 1
+  require(op == 0x32 && id < n+unifySlots)
+  if (id < n)
+    require(typeFits(argType(id),expect))
+    prefix.set(used,id)
+    used += 1
+    return 1
+  val at = 4*(id-n)
+  val start = nodes[at]
+  val length = nodes[at+1]
+  require(typeFits(nodes[at+2],expect))
+  if (start < 0)
+    prefix.set(used,-1-start)
+    used += 1
+    return 1
+  val height = nodes[at+3]
+  require(length > 0 && length <= prefix.size-used && depth+height-1 <= 64)
+  prefix.copyInto(prefix,used,start,start+length)
+  used += length
+  return height
+
+%compiled[Wasm]
+  An open saved term has length zero until its children are complete.
+  Saved terms and fresh dummy slots share the declaration unifier heap.
+
+  %source[wat]{binding-mmb.wat:137-241}
+
+## The proof stack and heap
+
+@def BindingIntake.allocate(size : Int32) : Int32
+  require(size <= nodes.size-free)
+  val p = free
+  free += size
+  return p
+
+@def BindingIntake.push(x : Int32)
+  require(top < stack.size)
+  stack.set(top,x)
+  top += 1
+
+@def BindingIntake.pop() : Int32
+  require(top > 0)
+  top -= 1
+  return stack[top]
+
+@def BindingIntake.expressionNode(x : Int32) : Int32
+  require(x > 0 && x < 0x20000000)
+  return x
+
+@def BindingIntake.obligation() : Int32
+  val tag = pop()
+  require(tag >= 0x40000000)
+  return tag-0x40000000
+
+@def BindingIntake.save(x : Int32)
+  require(count < heap.size)
+  heap.set(count,x)
+  count += 1
+
+@def BindingIntake.variable(ty : Int32, slot : Int32) : Int32
+  val p = allocate(2)
+  nodes.set(p,-1-slot)
+  nodes.set(p+1,ty)
+  return p
+
+@def BindingIntake.proven(index : Int32, subject : Int32) : Int32
+  val p = allocate(2)
+  nodes.set(p,index)
+  nodes.set(p+1,subject)
+  return -p
+
+@def BindingIntake.applyTerm(id : Int32) : Int32
+  val a = arity(id)
+  require(a <= top)
+  val p = allocate(2+a)
+  nodes.set(p,id)
+  nodes.set(p+1,resultSort(id))
+  top -= a
+  for (i in 0..<a)
+    val child = expressionNode(stack[top+i])
+    require(typeFits(nodes[child+1],byte(argBase(id)+8*i+7)))
+    nodes.set(p+2+i,child)
+  return p
+
+%compiled[Wasm]
+  Expression nodes store the term number and its children. The proof stack holds references to those nodes.
+
+  %source[wat]{binding-mmb.wat:242-314}
+
+## Recording proof dependencies
+
+@def BindingIntake.graphWord(value : Int32)
+  require(used < prefix.size)
+  prefix.set(used,value)
+  used += 1
+
+@def BindingIntake.serializeActual(p : Int32, depth : Int32)
+  require(depth <= 64)
+  val head = nodes[p]
+  if (head < 0)
+    graphWord(-1-head)
+  else
+    graphWord(256+head)
+    for (i in 0..<arity(head))
+      serializeActual(nodes[p+2+i],depth+1)
+
+@def BindingIntake.applyTheorem(id : Int32) : Int32
+  require(id < current)
+  val subject = expressionNode(pop())
+  require(typeFits(nodes[subject+1],-1))
+  val entry = jt+8*id
+  val parameters = word(entry)
+  val parameterTypes = word(entry+4)
+  val hypotheses = hypothesisCounts[id]
+  require(parameters+hypotheses <= top)
+  top -= parameters
+  graphWord(if (concrete) selectedRows[id] else id)
+  for (i in 0..<parameters)
+    val actual = expressionNode(stack[top+i])
+    require(typeFits(nodes[actual+1],byte(parameterTypes+8*i+7)))
+    serializeActual(actual,1)
+  top -= hypotheses
+  for (i in 0..<hypotheses)
+    val witness = stack[top+i]
+    require(witness < 0)
+    graphWord(nodes[-witness])
+  val index = proofCount
+  proofCount += 1
+  return proven(index,subject)
+
+%compiled[Wasm]
+  A theorem call records the actual expressions and the indices of its premise proofs in declaration order.
+
+  %source[wat]{binding-mmb.wat:383-457}
+
+## Replaying a proof and its conversions
+
+@def BindingIntake.replay(kind : Int32, live : Int32, end : Int32, h : Int32, expected : Int32) : Int32
+  top ≔ 0
+  free ≔ 1
+  count ≔ 0
+  for (i in 0..<n)
+    save(variable(argType(i),i))
+  val recording = calls && (kind == 6 || kind == 14)
+  if (recording)
+    used ≔ 0
+    nd ≔ 0
+    proofCount ≔ 0
+  var hyps = 0
+  var names = atoms
+  while (pos < end-1)
+    val op = cmd(end-1)
+    val id = operand
+    when (op)
+      0x10,0x11 ->
+        require(id < live)
+        val p = applyTerm(id)
+        push(p)
+        if (op == 0x11) save(p)
+      0x12 ->
+        require(id < count)
+        val value = heap[id]
+        if (value >= 0x20000000)
+          val pair = value-0x20000000
+          require(calls && nodes[pair] == obligation() && nodes[pair+1] == expressionNode(pop()))
+        else
+          push(value)
+      0x13 ->
+        require(id < sorts && (byte(40+id) and 10) == 0 && names < 55)
+        names += 1
+        val slot = n+names-atoms-1
+        if (recording)
+          require(slot < 256)
+          dummies.set(nd,id)
+          nd += 1
+        val p = variable(id+128,slot)
+        save(p)
+        push(p)
+      0x14,0x15 ->
+        require(recording)
+        val p = applyTheorem(id)
+        push(p)
+        if (op == 0x15) save(p)
+      0x16 ->
+        require(kind != 5 && id == 0 && hyps < h)
+        val p = expressionNode(pop())
+        require(typeFits(nodes[p+1],-1))
+        if (recording)
+          graphWord(-1)
+          graphWord(hyps)
+          save(proven(proofCount,p))
+          proofCount += 1
+        else
+          save(proven(hyps,p))
+        hyps += 1
+      0x1f ->
+        require(id == 0 && top > 0 && stack[top-1] < 0x40000000)
+        save(stack[top-1])
+      0x17 ->
+        val witness = pop()
+        require(id == 0 && kind != 5 && witness < 0)
+        val left = expressionNode(pop())
+        push(proven(nodes[-witness],left))
+        push(nodes[-witness+1])
+        push(0x40000000+left)
+      0x18 ->
+        val left = obligation()
+        require(id == 0 && left == expressionNode(pop()))
+      0x19 ->
+        val left = obligation()
+        val right = expressionNode(pop())
+        require(id == 0)
+        push(left)
+        push(0x40000000+right)
+      0x1a ->
+        val left = obligation()
+        val right = expressionNode(pop())
+        val head = nodes[left]
+        require(id == 0 && head >= 0 && nodes[right] == head)
+        for (i in arity(head)-1 downTo 0)
+          push(nodes[right+2+i])
+          push(0x40000000+nodes[left+2+i])
+      0x1c ->
+        require(calls && id == 0)
+        val left = obligation()
+        val right = expressionNode(pop())
+        val pair = allocate(2)
+        nodes.set(pair,left)
+        nodes.set(pair+1,right)
+        push(0x20000000+pair)
+        push(right)
+        push(0x40000000+left)
+      0x1e ->
+        val pair = pop()
+        require(calls && id == 0 && pair in 0x20000000..<0x40000000)
+        save(pair)
+      0x1b ->
+        val expansion = expressionNode(pop())
+        val left = obligation()
+        val head = nodes[left]
+        require(id == 0 && head >= 0 && byte(termEntry(head)+2) >= 128)
+        require(top > 0 && expressionNode(stack[top-1]) > 0 && (nodes[expansion+1] and 127) == resultSort(head))
+        push(0x40000000+expansion)
+      else -> throw IllegalArgumentException()
+  require(pos == end-1 && byte(pos) == 0 && top == 1 && hyps == h)
+  pos += 1
+  val last = pop()
+  if (kind == 2 || kind == 5)
+    require(typeFits(nodes[expressionNode(last)+1],expected))
+    return 255
+  require(last < 0 && typeFits(nodes[nodes[-last+1]+1],-1))
+  return nodes[-last]
+
+%compiled[Wasm]
+  Each proof value pairs its hypothesis or graph node number with its
+  current subject. Conversion carries that number across the obligation.
+
+  %source[wat]{binding-mmb.wat:315-382}
+
+  A call consumes earlier proofs, actual arguments, and the proposed
+  conclusion. The call record writes arguments and premise node indices in
+  declaration order. The source verifier checks the original substitution,
+  disjointness and unfolding conditions on the same input bytes.
+
+  %source[wat]{binding-mmb.wat:458-638}
+
+## Reading term and judgment declarations
+
+@def BindingIntake.term(id : Int32, end : Int32, local : Boolean)
+  val entry = termEntry(id)
+  n ≔ arity(id)
+  args ≔ argBase(id)
+  val sort = resultSort(id)
+  val defn = byte(entry+2) >= 128
+  require(n <= 255 && sort < sorts && (byte(40+sort) and 1) == 0 && byte(entry+3) == 0)
+  require(!local || defn)
+  localTerms.set(id,local)
+  require((args and 7) == 0 && args in (tt+8*nt)..(jt-8*(n+1)))
+  atoms ≔ 0
+  for (i in 0..<n)
+    checkDesc(args+8*i,false)
+  val ret = args+8*n
+  checkDesc(ret,true)
+  require(byte(ret+7) == sort)
+  emit(if (defn) 1 else 0)
+  emit(n)
+  emit(sort)
+  emitMask(ret)
+  emitArgs()
+  if (defn)
+    val body = pos
+    pos ≔ ret+8
+    used ≔ 0
+    nd ≔ 0
+    unifySlots ≔ 0
+    expr(sort,1,id,true,local || concrete)
+    require(pos < jt && byte(pos) == 0)
+    emit(nd)
+    for (i in 0..<nd)
+      emit(dummies[i])
+    for (i in 0..<used)
+      emit(prefix[i])
+    pos ≔ body
+    replay(5,id,end,0,sort)
+  else
+    require(pos == end)
+
+%compiled[Wasm]
+  A term declaration records the argument masks, result sort and any definition body.
+
+  %source[wat]{binding-mmb.wat:639-713}
+
+@def BindingIntake.emitJudgment(h : Int32, pick : Int32)
+  emit(n)
+  emit(h)
+  if (!calls) emit(pick)
+  emitArgs()
+  for (i in h downTo 0)
+    for (j in ends[i]..<ends[i+1])
+      emit(prefix[j])
+
+@def BindingIntake.judgment(entry : Int32, first : Int32, kind : Int32, end : Int32, live : Int32, select : Boolean)
+  val body = pos
+  n ≔ word(entry)
+  args ≔ word(entry+4)
+  require(n in 0..255 && (args and 7) == 0 && args in first..(proof-8*n))
+  atoms ≔ 0
+  for (i in 0..<n)
+    checkDesc(args+8*i,false)
+  pos ≔ args+8*n
+  used ≔ 0
+  nd ≔ 0
+  unifySlots ≔ 0
+  var h = 0
+  ends.set(0,0)
+  while (true)
+    expr(-1,1,live,false,kind == 14)
+    ends.set(h+1,used)
+    require(pos < proof)
+    if (byte(pos) == 0) break
+    require(h < 255 && cmd(proof) == 0x36 && operand == 0)
+    h += 1
+  if (select) require(kind == 6)
+  if (calls)
+    hypothesisCounts.set(current,h)
+    emit(kind)
+    emitJudgment(h,0)
+  pos ≔ body
+  val root = replay(kind,live,end,h,-1)
+  if (calls)
+    if (kind == 2)
+      repeat(3) { emit(0) }
+    else
+      require(root in 0..<proofCount)
+      emit(nd)
+      for (i in 0..<nd)
+        emit(dummies[i])
+      emit(proofCount)
+      emit(root)
+      for (i in 0..<used)
+        emit(prefix[i])
+  else if (select)
+    require(root < h)
+    emitJudgment(h,root)
+
+%compiled[Wasm]
+  In calls mode every judgment has a row. Its dummy sort list precedes
+  the proof count, root node index and nodes in construction order.
+  Axioms carry a zero dummy count, proof count and root. References to
+  saved proofs reuse their node index.
+
+  %source[wat]{binding-mmb.wat:714-838}
+
+## Selecting the public theorem
+
+@def BindingIntake.statements(end : Int32, nj : Int32, readTerms : Boolean, selectedAt : Int32)
+  sorts ≔ 0
+  var terms = 0
+  var rows = 0
+  var publicIndex = 0
+  while (pos < end)
+    val start = pos
+    val kind = cmd(end)
+    require(operand >= pos-start && operand <= end-start)
+    val next = start+operand
+    if (kind == 4)
+      require(sorts < ns && next == pos && (calls || (terms == 0 && rows == 0)))
+      sorts += 1
+    else if (kind == 5 || kind == 13)
+      require(terms < nt && (calls || (kind == 5 && rows == 0)))
+      if (readTerms)
+        term(terms,next,kind == 13)
+      terms += 1
+    else
+      require((kind == 2 || kind == 6 || kind == 14) && rows < nj && next > pos)
+      val select = kind != 14 && publicIndex == wanted
+      if (concrete && readTerms)
+        judgmentOffsets.set(rows,start)
+        if (select)
+          require(kind == 6)
+          selected ≔ rows
+        if (select || kind == 2)
+          selectedRows.set(rows,0)
+      if (!readTerms && (!concrete || selectedRows[rows] >= 0))
+        current ≔ rows
+        if (calls && select) patch(selectedAt,if (concrete) selectedRows[rows] else rows)
+        judgment(jt+8*rows,jt+8*nj,kind,next,terms,select)
+      if (kind != 14) publicIndex += 1
+      rows += 1
+    pos ≔ next
+  require(pos == end && sorts == ns && terms == nt && rows == nj)
+  require(wanted < publicIndex)
+
+%compiled[Wasm]
+  Each scan follows the original declaration boundaries and preserves term-table order.
+
+  %source[wat]{binding-mmb.wat:839-912}
+
+@def BindingIntake.reachable(end : Int32, nj : Int32) : Int32
+  require(selected >= 0)
+  for (row in selected downTo 0)
+    if (selectedRows[row] == 0)
+      val start = judgmentOffsets[row]
+      pos ≔ start
+      val kind = cmd(end)
+      val stop = start+operand-1
+      if (kind != 2)
+        while (pos < stop)
+          val op = cmd(stop)
+          if (op == 0x14 || op == 0x15)
+            require(operand < row)
+            selectedRows.set(operand,0)
+        require(pos == stop && byte(stop) == 0)
+  var count = 0
+  for (row in 0..<nj)
+    if (selectedRows[row] >= 0)
+      selectedRows.set(row,count)
+      count += 1
+  return count
+
+%compiled[Wasm]
+  Concrete mode follows references to earlier proofs from the selected theorem.
+
+  %source[wat]{binding-mmb.wat:913-947}
+
+@def BindingIntake.decode() : ByteArray
+  val end = bytes.size-5
+  require(word(0) == 0x42304d4d && byte(4) == 1 && (word(4) ushr 16) == 0)
+  require(word(28) == 0 && word(32) == 0 && word(36) == 0 && byte(end) == 0 && word(end+1) == 0)
+  ns ≔ byte(5)
+  nt ≔ word(8)
+  val nj = word(12)
+  tt ≔ word(16)
+  jt ≔ word(20)
+  proof ≔ word(24)
+  require(ns in 1..128 && nt in 0..4096 && nj in 1..4096)
+  require(tt in (40+ns)..end && jt in (tt+8*nt)..end && proof in (jt+8*nj)..end && ((tt or jt) and 7) == 0)
+  emit(ns)
+  emit(nt)
+  for (i in 0..<ns)
+    require(byte(40+i) <= 15)
+    emit(byte(40+i))
+  pos ≔ proof
+  statements(end,nj,true,0)
+  var selectedAt = 0
+  if (calls)
+    emit(if (concrete) reachable(end,nj) else nj)
+    selectedAt ≔ written
+    emit(0)
+  pos ≔ proof
+  statements(end,nj,false,selectedAt)
+  return out.copyOf(written)
+
+%compiled[Wasm]
+  Calls mode admits sorts, public terms and local definitions interleaved
+  with judgments. The first scan collects term descriptors in term-table
+  order. The second keeps the original declaration boundary at every
+  judgment. Public judgment headers mention only public terms. The
+  explicit-equation modes apply the same restriction to public bodies.
+  Concrete mode takes definitions from the verified proof, where a body
+  omitted in the interface can use earlier private definitions. It emits
+  all axioms and the selected theorem's reachable proof rows, renumbering
+  those rows in declaration order. The original source verifier checks
+  the entire binary.
+  Each entry returns the byte count at address 1048576. A zero return
+  discards the entire result.
+
+  %source[wat]{binding-mmb.wat:948-1014}
+
+## Binary reader entry points
+
+@def bindingDecode(input : ByteArray, publicOrdinal : Int32, calls : Boolean, concrete : Boolean = false) : ByteArray
+  if (input.size !in 46..1048576 || publicOrdinal < 0) return ByteArray(0)
+  try
+    return BindingIntake(input,publicOrdinal,calls,concrete).decode()
+  catch (bad : IllegalArgumentException)
+    return ByteArray(0)
+
+%compiled[Wasm]
+  All three modes use this bounded input and output interface.
+
+  %source[wat]{binding-mmb.wat:1015-1027}
+
+@def readBindingMmb(input : ByteArray, publicOrdinal : Int32) : ByteArray = bindingDecode(input,publicOrdinal,false)
+
+%compiled[Wasm]
+  Read a converted hypothesis projection.
+
+  %source[wat]{binding-mmb.wat:1028-1029}
+
+@def readBindingCallsMmb(input : ByteArray, publicOrdinal : Int32) : ByteArray = bindingDecode(input,publicOrdinal,true)
+
+%compiled[Wasm]
+  Read a theorem with earlier calls.
+
+  %source[wat]{binding-mmb.wat:1030-1031}
+
+@def readBindingConcreteMmb(input : ByteArray, publicOrdinal : Int32) : ByteArray = bindingDecode(input,publicOrdinal,true,true)
+
+%compiled[Wasm]
+  Use the definitions supplied by the verified proof.
+
+  %source[wat]{binding-mmb.wat:1032-1033}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

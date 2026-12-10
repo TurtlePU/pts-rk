@@ -1,0 +1,10 @@
+sort obj;
+strict provable sort wff;
+term atom (t: obj): wff;
+term mix (A B: wff): wff;
+def mark (A: wff): wff = $ A $;
+axiom step {_x _y: obj} (C: wff _x) (_h: $ C $): $ C $;
+theorem relay {_x _y: obj} (C: wff _x) (h: $ C $): $ C $ =
+  '(!! step _x _y h);
+pub theorem routed {u _v: obj} (A: wff u) (h: $ mix A ( atom u ) $): $ mark ( mix A ( atom u ) ) $ =
+  '(!! relay u _v (!! relay u _v h));

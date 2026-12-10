@@ -1,0 +1,368 @@
+@package pts-rk.mmzero.compiler
+title: Elaborating nonbinding MM0 proof applications
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Public declarations and local proof scopes
+
+The two readers normalize declarations independently. A public row in the
+proof stream must agree with the entire row from the specification. Local
+theorems count toward MMB theorem IDs and have no public row. Every axiom
+gets a parameter from the public specification. The selected proof's
+earlier dependencies get ordinary PTS-rk let bindings in proof-stream order.
+
+@class NbWords(val bytes : ByteArray)
+  val end = bytes.size ushr 2
+  var pos = 0
+
+  def at(i : Int32) : Int32 = mmbWord(bytes, 4 * i)
+
+  def take() : Int32
+    require(pos < end)
+    val word = at(pos)
+    pos += 1
+    return word
+
+  def skip(count : Int32)
+    require(count >= 0 && count <= end - pos)
+    pos += count
+
+@class NbTerm(val arity : Int32, val level : Int32, val result : Int32, val arguments : IntArray)
+@class NbJudgment(val kind : Int32, val params : Int32, val hyps : Int32, val start : Int32, val pub : Int32, val commands : Int32, var slot : Int32)
+
+@class NbProgram(val spec : NbWords, val binary : NbWords)
+  val carriers = IntArray(16)
+  val families = IntArray(16) { -1 }
+  val terms = ArrayList<NbTerm>()
+  val judgments = ArrayList<NbJudgment>()
+  var sorts = 0
+  var theory = 0
+  var selected = -1
+
+  def matched() : Int32
+    val word = spec.take()
+    require(word == binary.take())
+    return word
+
+  def term(symbol : Int32) : NbTerm
+    require(symbol >= 256 && symbol - 256 < terms.size)
+    return terms[symbol - 256]
+
+  def expression(words : NbWords, start : Int32, n : Int32) : Int32
+    var i = start
+    var slots = 1
+    while (slots > 0)
+      require(i < words.end)
+      val symbol = words.at(i)
+      i += 1
+      slots -= 1
+      if (symbol >= 256)
+        slots += term(symbol).arity
+      else
+        require(symbol in 0..<n)
+    return i
+
+  def read()
+    val wanted = spec.take()
+    require(wanted >= 0 && binary.take() == 0)
+    set sorts = matched()
+    val termCount = matched()
+    require(sorts in 1..16 && termCount in 0..255)
+    for (i in 0..<sorts)
+      val flags = matched()
+      require(flags == 2 || flags == 6)
+      carriers[i] ≔ theory
+      theory += 1
+      if (flags == 6)
+        families[i] ≔ theory
+        theory += 1
+    for (i in 0..<termCount)
+      val arity = matched()
+      val result = matched()
+      require(arity in 0..255 && result in 0..<sorts)
+      val args = IntArray(arity) { matched() }
+      require(args.all { it in 0..<sorts })
+      terms.add(NbTerm(arity, theory, result, args))
+      theory += 1
+    var publicIndex = 0
+    while (binary.pos < binary.end)
+      require(judgments.size < 4096)
+      val start = binary.pos
+      val kind = binary.take()
+      val n = binary.take()
+      val h = binary.take()
+      require((kind == 2 || kind == 6 || kind == 14) && n in 0..255 && h in 0..255)
+      repeat(n) { require(binary.take() in 0..<sorts) }
+      repeat(h + 1) { binary.pos ≔ expression(binary, binary.pos, n) }
+      val pub = spec.pos
+      if (kind != 14)
+        for (i in start..<binary.pos)
+          require(binary.at(i) == spec.take())
+        if (publicIndex == wanted)
+          require(kind == 6)
+          set selected = judgments.size
+        publicIndex += 1
+      val commands = binary.pos
+      val count = binary.take()
+      require(count > 0 && count <= ((binary.end - binary.pos) ushr 1))
+      binary.skip(2 * count)
+      val slot = if (kind == 2) theory else -1
+      if (kind == 2)
+        theory += 1
+      judgments.add(NbJudgment(kind, n, h, start, pub, commands, slot))
+    require(spec.pos == spec.end && selected >= 0)
+
+  def dependencies()
+    judgments[selected].slot ≔ 0
+    for (i in selected downTo 0)
+      val decl = judgments[i]
+      if (decl.kind != 2 && decl.slot >= 0)
+        var at = decl.commands + 1
+        repeat(binary.at(decl.commands)) {
+          val op = binary.at(at)
+          if (op == 0x14 || op == 0x15)
+            val id = binary.at(at + 1)
+            require(id in 0..<i)
+            if (judgments[id].kind != 2)
+              judgments[id].slot ≔ 0
+          at += 2
+        }
+    var slot = 0
+    for (decl in judgments)
+      if (decl.kind != 2 && decl.slot >= 0)
+        decl.slot ≔ slot
+        slot += 1
+
+%compiled[Wasm]
+  %source[wat]{nonbinding.wat:1-200}
+
+# Annotated terms
+
+An abstract model has a carrier $F_i:𝒰₀$ for every source sort. For each
+provable sort it has $Pr_i:F_i→𝒰_i$. Term symbols are operations on the
+carriers. Formula codes translate to applications of those operations.
+An occurrence as a premise or conclusion additionally applies its proof
+family. Scope levels are converted to de Bruijn indices at the moment
+of writing.
+
+@class NbOutput(val program : NbProgram)
+  val bytes = ByteArray(1048576)
+  var written = 0
+
+  def put(value : Int32)
+    require(written < bytes.size)
+    bytes[written] ≔ value.toByte()
+    written += 1
+
+  def universe(rank : Int32)
+    put(0)
+    if (rank != 0)
+      put(rank)
+    put(0)
+
+  def variable(level : Int32, depth : Int32)
+    require(level in 0..<depth && written <= bytes.size - 5)
+    writeVariable(bytes, written, depth - 1 - level)
+    written += 5
+
+  def theory(tag : Int32)
+    for (i in 0..<program.sorts)
+      put(tag)
+      universe(0)
+      val family = program.families[i]
+      if (family >= 0)
+        put(tag)
+        put(4)
+        variable(program.carriers[i], family)
+        universe(i)
+    for (term in program.terms)
+      put(tag)
+      var depth = term.level
+      for (sort in term.arguments)
+        put(4)
+        variable(program.carriers[sort], depth)
+        depth += 1
+      variable(program.carriers[term.result], depth)
+    for (decl in program.judgments)
+      if (decl.kind == 2)
+        put(tag)
+        clause(program.spec, decl.pub, decl, decl.slot, 4)
+
+  def formula(words : NbWords, start : Int32, params : Int32, n : Int32, depth : Int32) : Int32
+    val end = program.expression(words, start, n)
+    for (i in start..<end)
+      val symbol = words.at(i)
+      if (symbol < 256)
+        variable(params + symbol, depth)
+      else
+        val term = program.term(symbol)
+        repeat(term.arity) { put(2) }
+        variable(term.level, depth)
+    return end
+
+  def proposition(words : NbWords, start : Int32, parameters : Int32, n : Int32, expr : Int32, depth : Int32) : Int32
+    val symbol = words.at(expr)
+    val sort = if (symbol < 256) words.at(start + 3 + symbol) else program.term(symbol).result
+    put(2)
+    variable(program.families[sort], depth)
+    return formula(words, expr, parameters, n, depth)
+
+  def clause(words : NbWords, start : Int32, decl : NbJudgment, base : Int32, tag : Int32)
+    var depth = base
+    for (i in 0..<decl.params)
+      put(tag)
+      variable(program.carriers[words.at(start + 3 + i)], depth)
+      depth += 1
+    var wire = start + 3 + decl.params
+    for (i in 0..<decl.hyps)
+      put(tag)
+      wire ≔ proposition(words, start, base, decl.params, wire, depth)
+      depth += 1
+    if (tag == 4)
+      proposition(words, start, base, decl.params, wire, depth)
+
+%compiled[Wasm]
+  %source[wat]{nonbinding.wat:201-322}
+
+# Proof replay and lemma bindings
+
+The value stack distinguishes formulas from proofs. The heap retains signed
+node IDs, so a saved value and its uses share the same graph. A theorem command
+takes the claimed conclusion above the expression arguments and premise proofs.
+The original MM0 verifier validates unification on the input bytes. Elaboration
+applies the selected PTS-rk function to the expression arguments and proofs.
+The independent target checker checks the resulting applications.
+
+@class NbNode(val left : Int32, val right : Int32)
+
+@class NbProof(val out : NbOutput, val decl : NbJudgment, val index : Int32)
+  val graph = ArrayList<NbNode>()
+  val heap = ArrayList<Int32>()
+  val stack = ArrayList<Int32>()
+  val base = out.program.theory + decl.slot
+  val depth = base + decl.params + decl.hyps
+
+  def node(left : Int32, right : Int32) : Int32
+    require(graph.size < 131072)
+    graph.add(NbNode(left, right))
+    return graph.size
+
+  def apply(level : Int32, formulas : Int32, proofs : Int32, isTheorem : Boolean) : Int32
+    val end = stack.size - (if (isTheorem) 1 else 0)
+    val start = end - formulas - proofs
+    require(start >= 0 && (!isTheorem || stack[end] > 0))
+    val firstArg = start + proofs
+    var answer = node(level, 0)
+    for (i in firstArg..<end)
+      require(stack[i] > 0)
+      answer ≔ node(answer, stack[i])
+    for (i in start..<firstArg)
+      require(stack[i] < 0)
+      answer ≔ node(answer, -stack[i])
+    stack.subList(start, stack.size).clear()
+    val result = if (isTheorem) -answer else answer
+    stack.add(result)
+    return result
+
+  def replay() : Int32
+    val words = out.program.binary
+    for (i in 0..<decl.params)
+      heap.add(node(base + i, 0))
+    var at = decl.commands + 1
+    var hyps = 0
+    repeat(words.at(decl.commands)) {
+      val op = words.at(at)
+      val operand = words.at(at + 1)
+      at += 2
+      if (op == 0x10 || op == 0x11)
+        require(operand in out.program.terms.indices)
+        val head = out.program.terms[operand]
+        val term = apply(head.level, head.arity, 0, false)
+        if (op == 0x11)
+          heap.add(term)
+      else if (op == 0x12)
+        require(operand in heap.indices)
+        stack.add(heap[operand])
+      else if (op == 0x14 || op == 0x15)
+        require(operand in 0..<index)
+        val head = out.program.judgments[operand]
+        val level = if (head.kind == 2) head.slot else out.program.theory + head.slot
+        val proof = apply(level, head.params, head.hyps, true)
+        if (op == 0x15)
+          heap.add(proof)
+      else if (op == 0x16)
+        require(operand == 0 && hyps < decl.hyps && stack.isNotEmpty())
+        require(stack.removeAt(stack.lastIndex) > 0)
+        heap.add(-node(base + decl.params + hyps, 0))
+        hyps += 1
+      else
+        require(op == 0x1f && operand == 0 && stack.isNotEmpty())
+        heap.add(stack.last())
+    }
+    require(hyps == decl.hyps && stack.size == 1 && stack[0] < 0)
+    return -stack[0]
+
+  def write()
+    val root = replay()
+    stack.clear()
+    stack.add(root)
+    while (stack.isNotEmpty())
+      val value = graph[stack.removeAt(stack.lastIndex) - 1]
+      if (value.right == 0)
+        out.variable(value.left, depth)
+      else
+        out.put(2)
+        stack.add(value.right)
+        stack.add(value.left)
+
+%compiled[Wasm]
+  %source[wat]{nonbinding.wat:323-469}
+
+@def linkNonbinding(signature : ByteArray, binary : ByteArray) : ByteArray
+  if (signature.size % 4 != 0 || binary.size % 4 != 0 || signature.size > 1048576 || binary.size > 1048576)
+    return ByteArray(0)
+  try {
+    val program = NbProgram(NbWords(signature), NbWords(binary))
+    program.read()
+    program.dependencies()
+    val out = NbOutput(program)
+    out.theory(3)
+    for (i in 0..<program.selected)
+      val decl = program.judgments[i]
+      if (decl.kind != 2 && decl.slot >= 0)
+        out.put(2)
+        out.put(3)
+        out.clause(program.binary, decl.start, decl, program.theory + decl.slot, 4)
+    for (i in program.selected downTo 0)
+      val decl = program.judgments[i]
+      if (decl.kind != 2 && decl.slot >= 0)
+        val base = program.theory + decl.slot
+        out.clause(program.binary, decl.start, decl, base, 3)
+        NbProof(out, decl, i).write()
+    out.theory(4)
+    val target = program.judgments[program.selected]
+    out.clause(program.spec, target.pub, target, program.theory, 4)
+    return out.bytes.copyOf(out.written)
+  } catch (e : IllegalArgumentException) {
+    return ByteArray(0)
+  }
+
+%compiled[Wasm]
+  The enclosing applications encode let bindings for the referenced theorems.
+  Their arguments are emitted in reverse order after the selected proof.
+  The classifier is generated from the public rows, with the same theory
+  parameter order in both backends.
+  %source[wat]{nonbinding.wat:470-517}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}
