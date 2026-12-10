@@ -113,6 +113,15 @@ rankOf' (Γ ,x:= _ ∷ _) (` (suc x)) = rankOf' Γ (` x)
 rankOf' Γ (λ' T t) = rankOf' (Γ ,x: T) t
 rankOf' Γ (t $ t₁) = rankOf' Γ t
 
+-- Since result is monotonic in values, we can take even cruder approximation
+-- and assume that value is always an upper bound
+rankOfC : ∀ {n} → Syn n → ℕ → ℕ
+rankOfC (𝓤 _)    _ = 0
+rankOfC (Π T U)  d = suc (rankOfC T d) ⊔ rankOfC U d
+rankOfC (` _)    d = d
+rankOfC (λ' _ t) d = rankOfC t d
+rankOfC (t $ _)  d = rankOfC t d
+
 -- 'maxAbsRank Γ t us default' assumes that 't us' is a well-typed term and
 -- computes overapproximation of a maximal rank of abstractions present in 't'
 -- (where 'default' is some upper bound for rank of variables)
@@ -136,6 +145,14 @@ maxAbsRank' _ (` _) _ = 0
 maxAbsRank' Γ (λ' T t) d =
     rankOf' Γ T d ⊔ maxAbsRank' Γ T d ⊔ maxAbsRank' (Γ ,x: T) t d
 maxAbsRank' Γ (t $ u) d = maxAbsRank' Γ t d ⊔ maxAbsRank' Γ u d
+
+-- maxAbsRank using cruder version of rankOf.
+maxAbsRankC : ∀ {n} → Syn n → ℕ → ℕ
+maxAbsRankC (𝓤 _)    _ = 0
+maxAbsRankC (Π T U)  d = maxAbsRankC T d ⊔ maxAbsRankC U d
+maxAbsRankC (` _)    _ = 0
+maxAbsRankC (λ' T t) d = rankOfC T d ⊔ maxAbsRankC T d ⊔ maxAbsRankC t d
+maxAbsRankC (t $ u)  d = maxAbsRankC t d ⊔ maxAbsRankC u d
 
 -- rankOf' + maxAbsRank' in a single traversal
 rankOf'' : ∀ {n} → Ctx n → Syn n → ℕ → ℕ × ℕ
@@ -175,18 +192,18 @@ rankOf''' Γ (t $ u) d =
 traversal : ∀ {n} → Vec ℕ n → Syn n → ℕ → ℕ × ℕ × ℕ
 traversal _ (𝓤 r) _ = r , 0 , 0
 traversal Γ (Π T U) d =
-    let (vᵀ , rᵀ , aᵀ) = traversal Γ T d
-        (vᵁ , rᵁ , aᵁ) = traversal (vᵀ ∷ Γ) U d
-     in (vᵁ , suc rᵀ ⊔ rᵁ , aᵀ ⊔ aᵁ)
-traversal Γ (` x) d = (d , lookup Γ x , 0)
+    let vᵀ , rᵀ , aᵀ = traversal Γ T d
+        vᵁ , rᵁ , aᵁ = traversal (vᵀ ∷ Γ) U d
+     in vᵁ , suc rᵀ ⊔ rᵁ , aᵀ ⊔ aᵁ
+traversal Γ (` x) d = d , lookup Γ x , 0
 traversal Γ (λ' T t) d =
-    let (vᵀ , rᵀ , aᵀ) = traversal Γ T d
-        (vᵗ , rᵗ , aᵗ) = traversal (vᵀ ∷ Γ) t d
-     in (vᵗ , rᵗ , rᵀ ⊔ aᵀ ⊔ aᵗ)
+    let vᵀ , rᵀ , aᵀ = traversal Γ T d
+        vᵗ , rᵗ , aᵗ = traversal (vᵀ ∷ Γ) t d
+     in vᵗ , rᵗ , rᵀ ⊔ aᵀ ⊔ aᵗ
 traversal Γ (t $ u) d =
-    let (vᵗ , rᵗ , aᵗ) = traversal Γ t d
-        (_  , _  , aᵘ) = traversal Γ u d
-     in (vᵗ , rᵗ , aᵗ ⊔ aᵘ)
+    let vᵗ , rᵗ , aᵗ = traversal Γ t d
+        _  , _  , aᵘ = traversal Γ u d
+     in vᵗ , rᵗ , aᵗ ⊔ aᵘ
 
 maxRankLiteral : ∀ {n} → Syn n → ℕ
 maxRankLiteral (𝓤 x) = x
