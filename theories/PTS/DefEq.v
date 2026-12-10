@@ -23,44 +23,39 @@ Qed.
 Lemma equiv_𝓤_inversion {L n} ℓ ℓ':
   def_equiv L n (𝓤 ℓ) (𝓤 ℓ') -> ℓ = ℓ'.
 Proof.
-rewrite def_equiv_prop. intros [u [H H']].
-inversion H. 2: easy. subst. inversion H'; easy.
+  rewrite def_equiv_prop. intros [u [H H']].
+  apply rtc_𝓤_repr in H, H'. subst. inversion H'. easy.
 Qed.
 
 Lemma equiv_Π_inversion {L n} (T T': Term L n)
   (U U': Term L (S n)):
   Π T U =ᵝ Π T' U' -> T =ᵝ T' /\ U =ᵝ U'.
 Proof.
-rewrite def_equiv_prop. intros [u [H1 H2]].
-assert (H := H1). apply rtc_Π_repr in H.
-destruct H as [T1 [U1 H]]. subst.
-apply rtc_Π_inversion in H1, H2.
-destruct H1 as [H1 H3]. destruct H2 as [H2 H4].
-split; rewrite def_equiv_prop;
-[exists T1 | exists U1]; auto.
+  setoid_rewrite def_equiv_prop. intros [u [H1 H2]].
+  rtc_Π_repr H1. apply rtc_Π_inversion in H1, H2.
+  intuition; eauto.
 Qed.
 
 Lemma equiv_sub {L n} (f: Term L (S n))
   (t t': Term L n):
   t =ᵝ t' -> f ◁ t =ᵝ f ◁ t'.
 Proof.
-rewrite def_equiv_prop. intros [u [H H']].
-rewrite def_equiv_prop. exists (f ◁ u).
-constructor; apply rtc_sub; auto.
+  setoid_rewrite def_equiv_prop.
+  intros [u []]. eauto using rtc_sub.
 Qed.
 
 Lemma rename_equiv {L m n}
   (f: Fin m -> Fin n) (t t': Term L m):
   t =ᵝ t' -> rename f t =ᵝ rename f t'.
-Proof. intro. apply eq_unmap.
-apply eq_map with (Q := step L m).
-apply rename_step. assumption.
+Proof.
+  intro. eapply eq_unmap, eq_map.
+  apply rename_step. assumption.
 Qed.
 
 Lemma replace_equiv {L m n}
   (f: Fin m -> Term L n) (t t': Term L m):
   t =ᵝ t' -> replace f t =ᵝ replace f t'.
-Proof. intro. apply eq_unmap.
-apply eq_map with (Q := step L m).
-apply replace_step. assumption.
+Proof.
+  intro. eapply eq_unmap, eq_map.
+  apply replace_step. assumption.
 Qed.

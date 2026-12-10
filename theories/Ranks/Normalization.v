@@ -2,22 +2,7 @@ From Stdlib Require Import PeanoNat.
 From Stdlib.Arith Require Import Wf_nat.
 From Equations Require Import Equations.
 From PTSrk.PTS Require Import Preservation SN.
-
-Instance RankSorts : Sort_sig nat :=
-  { axiom := fun x y => y = 0
-  ; rule := fun x y z => z = max (S x) y
-  }.
-
-(* TODO: improve naming in RankSorts_fun *)
-
-#[refine]
-Instance RankSorts_fun :
-  Sort_functional_sig nat := {}.
-Proof. all: intros; rewrite H0; assumption. Qed.
-
-#[refine]
-Instance RankSorts_total : Sort_total_sig nat := {}.
-Proof. all: intros; eexists; reflexivity. Qed.
+From PTSrk.Ranks Require Import PTS.
 
 Definition AL r := (* Application lemma *)
   forall n (Γ: Ctx nat n) f t T U,
@@ -206,14 +191,15 @@ Qed.
 
 Lemma main_lemma {n} Γ (t T: Term nat n):
   wf Γ -> Γ ⊢ t ⇐ T -> SN t.
-Proof. intros X H. induction H;
-try solve [constructor; constructor]; auto.
-- apply SN_SNx. eauto using SNx, wf.
-- apply SN_λ; eauto using wf.
-- pose proof H. apply type_is_correct in H; auto.
-  destruct H. pose proof (AL_holds x) as H2.
-  unfold AL in H2.
-  apply H2 with (Γ := Γ) (T := U) (U := T); auto.
+Proof.
+  induction 2; try solve [constructor; constructor];
+  auto.
+  - apply SN_SNx. eauto using SNx, wf.
+  - eauto using SN_λ, wf.
+  - pose proof H. apply type_is_correct in H; auto.
+    destruct H. pose proof (AL_holds x) as H2.
+    unfold AL in H2.
+    apply H2 with (Γ := Γ) (T := U) (U := T); auto.
 Qed.
 
 Theorem strong_normalization {n} Γ (t T: Term nat n):

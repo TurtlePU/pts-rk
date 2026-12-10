@@ -8,12 +8,11 @@ Derive Signature for Acc.
 
 Fact acc_step {A} {R: relation A} x y:
   R x y -> Acc R x -> Acc R y.
-Proof. intros H H0. destruct H0. auto. Qed.
+Proof. destruct 2; auto. Qed.
 
 Fact acc_steps {A} {R: relation A} x y:
   RTC R x y -> Acc R x -> Acc R y.
-Proof. intros H H0. induction H; eauto using acc_step.
-Qed.
+Proof. induction 1; eauto using acc_step. Qed.
 
 Definition sn {L n}: Term L n -> Prop := Acc (step L n).
 
@@ -27,32 +26,30 @@ Proof. easy. Qed.
 
 Fact Π_sn {L n} (T: Term L n) U:
   sn T -> sn U -> sn (Π T U).
-Proof. intros. induction H. induction H0. constructor.
-intros. inversion H3; subst.
-- apply H1. auto.
-- apply H2. auto. intros.
-  apply acc_step with (x := Π y x0); [ | apply H1 ];
-  auto with cong.
+Proof.
+  intros. induction H. induction H0. constructor.
+  intros. inversion H3; subst; [ apply H1 | apply H2 ];
+  auto. intros. apply acc_step with (x := Π y x0);
+  [ | apply H1 ]; auto with cong.
 Qed.
 
 (* TODO: improve situation with names in λ_sn *)
 
 Fact λ_sn {L n} (T: Term L n) t:
   sn T -> sn t -> sn ([T] t).
-Proof. intros. induction H. induction H0. constructor.
-intros. inversion H3; subst.
-- apply H1. auto.
-- apply H2. auto. intros.
-  apply acc_step with (x := [y] x0); [ | apply H1];
-  auto with cong.
+Proof.
+  intros. induction H. induction H0. constructor.
+  intros. inversion H3; subst; [ apply H1 | apply H2 ];
+  auto. intros. apply acc_step with (x := [y] x0);
+  [ | apply H1]; auto with cong.
 Qed.
 
 (* TODO: improve situation with names in head_sn *)
 
 Fact head_sn {L n} (t u: Term L n): sn (t $ u) -> sn t.
 Proof.
-intro H. depind H. constructor. intros.
-apply H0 with (y := y $ u) (u := u); auto with cong.
+  intro H. depind H. constructor. intros.
+  eapply H0; eauto with red.
 Qed.
 
 (* TODO: improve situation with names in sn_unsub *)
@@ -60,8 +57,8 @@ Qed.
 Fact sn_unsub {L m n} (t: Term L (S m + n)) u:
   sn (t ◁ᵢ u) -> sn t.
 Proof.
-intros. depind H. constructor. intros.
-inversion H1; subst; eapply H0; eauto with red.
+  intros. depind H. constructor. intros.
+  inversion H1; subst; eapply H0; eauto with red.
 Qed.
 
 Inductive Atomic {L n}: Term L n -> Prop :=
@@ -203,19 +200,17 @@ with whr_sn_snx := Minimality for WHR_SN Sort Prop.
 
 Lemma rename_SN {L m n} (f: Fin m -> Fin n) t:
   @SN L _ t -> SN (rename f t).
-Proof. intros. generalize dependent n.
-apply sn_whr_snx with
-(P := fun m t =>
-  forall n (f: Fin m -> Fin n), SNx (rename f t))
-(P0 := fun m t =>
-  forall n (f: Fin m -> Fin n), SN (rename f t))
-(P1 := fun m t t' =>
-  forall n (f: Fin m -> Fin n),
-    WHR_SN (rename f t) (rename f t'));
-try solve [constructor; auto]; intros.
-- eauto using SN_WHR.
-- rewrite rename_subst. constructor; auto.
-- auto.
+Proof.
+  intros. generalize dependent n.
+  induction H using sn_whr_snx with
+    (P := fun m t =>
+      forall n (f: Fin m -> Fin n), SNx (rename f t))
+    (P1 := fun m t t' =>
+      forall n (f: Fin m -> Fin n),
+      WHR_SN (rename f t) (rename f t'));
+  try solve [constructor; auto]; intros.
+  - eauto using SN_WHR.
+  - rewrite rename_subst. constructor; auto.
 Qed.
 
 Lemma strong_neutral_weakening {L n} (t: Term L n):
@@ -227,15 +222,10 @@ Lemma reduction_weakening {L n} (t t': Term L n):
 Proof. induction 1; eauto with red. Qed.
 
 Theorem SN_soundness {L n} (t: Term L n): SN t -> sn t.
-Proof. intros. apply sn_whr_snx with (P := fun _ => sn)
-(P1 := fun _ => WHR_sn); intros; auto.
-- apply sort_sn.
-- apply Π_sn; auto.
-- apply var_sn.
-- apply atomic_app_sn. apply strong_neutral_weakening.
-  all: auto.
-- apply λ_sn; auto.
-- apply sn_backward_closure with (t' := u); auto.
-- apply whr_sn_here; auto.
-- constructor. auto.
+Proof.
+  induction 1 using sn_whr_snx with
+    (P := fun _ => sn) (P1 := fun _ => WHR_sn);
+  eauto using sort_sn, Π_sn, var_sn, atomic_app_sn,
+              strong_neutral_weakening, λ_sn, WHR_sn,
+              sn_backward_closure.
 Qed.

@@ -103,6 +103,10 @@ Lemma replace_rtc {L m n} (f: Fin m -> Term L n) t t':
   t ↠ᵝ t' -> replace f t ↠ᵝ replace f t'.
 Proof. induction 1; eauto with red. Qed.
 
+Lemma rtc_𝓤_repr {L n} (ℓ: L) (t: Term L n):
+  𝓤 ℓ ↠ᵝ t -> t = 𝓤 ℓ.
+Proof. inversion 1; easy. Qed.
+
 Lemma rtc_Π_repr {L n} (T t: Term L n)
   (U: Term L (S n)):
   Π T U ↠ᵝ t -> exists T' U', t = Π T' U'.
@@ -111,6 +115,17 @@ Proof.
   try inversion H; subst;
   eauto with ar.
 Qed.
+
+Ltac rtc_Π_repr H :=
+  lazymatch type of H with Π _ _ ↠ᵝ ?x =>
+  let H' := fresh "H" in
+  assert (H' := H);
+  apply rtc_Π_repr in H';
+  let T := fresh "T" in
+  let U := fresh "U" in
+  destruct H' as [T [U H']];
+  subst x
+  end.
 
 Corollary rtc_Π_inversion {L n} (T T': Term L n)
   (U U': Term L (S n)):

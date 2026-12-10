@@ -132,10 +132,7 @@ Corollary subject_reduction' {L n Γ} `{Sort_total_sig L}
    Γ ⊢ t ⇐ T -> wf Γ -> t ↠ᵝ t' ->
 (* ------------------------------- *)
             Γ ⊢ t' ⇐ T.
-Proof. intros H1 X H2. induction H2.
-- assumption.
-- apply IHRTC, subject_reduction with (t := x); auto.
-Qed.
+Proof. induction 3; eauto using subject_reduction. Qed.
 
 Theorem type_stability {L n} `{sig: Sort_sig L}
   `{@Sort_total_sig L sig}
@@ -145,9 +142,9 @@ Theorem type_stability {L n} `{sig: Sort_sig L}
 (* ---------------------------------------------- *)
                       T =ᵝ T'.
 Proof.
-intros H1 H2 X H3.
-apply def_equiv_prop in H3. destruct H3 as [u []].
-apply uniqueness_of_typing with (Γ := Γ) (t := u).
-- apply subject_reduction' with (t := t); auto.
-- apply subject_reduction' with (t := t'); auto.
+  intros.
+  lazymatch goal with | [ H: t =ᵝ t' |- _ ] =>
+      apply def_equiv_prop in H; unpack H
+  end.
+  eauto using uniqueness_of_typing, subject_reduction'.
 Qed.
