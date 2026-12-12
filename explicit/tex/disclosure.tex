@@ -1,0 +1,10 @@
+\addtolength{\droptitle}{-30pt}
+\setlength{\emergencystretch}{1.5em}
+\AddToHook{begindocument/before}{\hypersetup{pdftitle={\thetitle}}}
+\makeatletter
+\apptocmd{\maketitle}{%
+  \begingroup\let\thefootnote\@empty
+  \footnotetext{\textbf{AI-Use Disclosure.} \AstraDisclosureText}%
+  \endgroup
+}{}{\PackageError{paper}{Cannot attach AI-use footnote}{}}
+\makeatother
