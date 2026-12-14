@@ -1,0 +1,116 @@
+(** The four original beta premises select the body and its classifier in the same typed singleton. *)
+From Stdlib Require Import Lists.List Lia.
+From PTSrk.SelfConsistency Require Import ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions
+  ArithmeticOrderDeductions ArithmeticDiscreteOrder ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticPrefixRules
+  ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticBoundedQuantifierBlocks ArithmeticBoundedClauseSyntax
+  ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts
+  ArithmeticNumericEnvelopes ArithmeticNaturalModelRecovery ArithmeticScopeCarrier.
+From PTSrk.SelfConsistency Require Import ArithmeticDomainDeductions ArithmeticStrongInduction ArithmeticDigitBounds ArithmeticAdditionCancellation ArithmeticSuccessorDeductions ArithmeticPairDeductions ArithmeticCallSyntax ArithmeticCallBounds ArithmeticCallCongruence ArithmeticHornProofs ArithmeticHornCases ArithmeticClauseArguments ArithmeticBinaryConstructors ArithmeticScopeConstructors ArithmeticScopeClauseViews ArithmeticStructuralCallBounds ArithmeticQuantifierBlocks.
+From PTSrk.SelfConsistency Require Import StructuralCodes ArithmeticHornModelSubstitution ArithmeticFiniteSetActions ArithmeticFormulaScopes ArithmeticFiniteComprehension ArithmeticTreeDeductions ArithmeticCheckerRules ArithmeticCallCongruence ArithmeticFiniteLeastRelation ArithmeticFactTransport ArithmeticArgumentPruning ArithmeticClauseAssignments ArithmeticWitnessAssignments ArithmeticTraceFiniteModel ArithmeticTraceInputBounds ArithmeticCheckerArithmetization ArithmeticOriginalModelExistence ArithmeticProfileConstruction ArithmeticTerminalWorkerProfile ArithmeticPartialWorkerProfile.
+From PTSrk.SelfConsistency Require Import ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax ArithmeticTypedEnvironmentSyntax ArithmeticNormalizedFacts ArithmeticNormalizedProgram ArithmeticReadbackFunctionality ArithmeticNormalReadIdentity ArithmeticNormalizedConstruction ArithmeticDigitSubstitution.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourcePackets ArithmeticTypedSortRule ArithmeticTypingLocalConstructors ArithmeticNormalConstructors ArithmeticReadbackConstructors ArithmeticNumericConstructors ArithmeticNormalEnvironmentBounds.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceBinderPackets ArithmeticRelativeHornCases ArithmeticRelativeHornArguments ArithmeticReadbackNodeCases ArithmeticReadbackLambdaCases ArithmeticNormalizedInversion ArithmeticRelativeHornActions ArithmeticNormalizedFacts.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceProductRead ArithmeticTypingInversion ArithmeticNormalViews ArithmeticNormalAtomicView ArithmeticNaturalFunctionality ArithmeticMaximumFunctionality.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceProductTyping.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceImages.
+From PTSrk.SelfConsistency Require Import ArithmeticJointReadbackExport ArithmeticJointReadbackOutputPackage
+ ArithmeticJointReadbackInitialSetup ArithmeticJointReadbackInitialApplication ArithmeticJointReadbackResources
+ ArithmeticJointReadbackSetup ArithmeticJointReadbackData ArithmeticJointReadbackUniformApplication ArithmeticReadbackWitness
+ ArithmeticRelativeModelCarrier ArithmeticTypedSourceTransfer ArithmeticHereditaryFacts ArithmeticHereditaryProgram.
+From PTSrk.SelfConsistency Require Import ArithmeticModelCarrier ArithmeticTypedSourceApplicationReadback ArithmeticRawReadbackPackage
+ ArithmeticRawSingleModelSyntax ArithmeticRawSingleModels ArithmeticHereditaryCarrier ArithmeticJointReadbackReplacementInput
+ ArithmeticJointReadbackUniformReplacement ArithmeticElementaryReadbackNaturality ArithmeticFiniteSetActions.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceLeafPackets ArithmeticTypedSourceClassifierReadback ArithmeticEnvironmentQuotationModels
+ ArithmeticConstructedSingleReadback ArithmeticSingleReadbackOutput ArithmeticSingleReadbackInput ArithmeticNormalEnvironmentBounds
+ ArithmeticHereditaryConstructors ArithmeticEnvironmentReadbackProgram.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceSingletonReadback ArithmeticTypedSourceSubstitutionExposure
+ ArithmeticVariableListBounds ArithmeticElementaryIdentityModels ArithmeticIdentityModelSyntax ArithmeticIdentityEnvironmentSyntax
+ ArithmeticReadbackScopes ArithmeticReadbackScopeSyntax ArithmeticReadbackScopeBounds ArithmeticHereditaryCarrier
+ ArithmeticTypedSourceLambda ArithmeticTypedSourceLeafPackets.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceSubstituteReadback ArithmeticTypedSourceNormalizationClosure
+ ArithmeticTypedSourceSortedWorker ArithmeticTypedSourceImageApplication ArithmeticTypedSourceProductTyping
+ ArithmeticTypedSourceImageBinders ArithmeticPolynomialWorkerScope ArithmeticFusedDomainQuotation.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceEqualityPackets ArithmeticTypedSourceApplicationClosure.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceEqualityReadback ArithmeticTypedSourceSubstituteReadback ArithmeticHereditaryConstructors ArithmeticTypedSourceLeafPackets.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceApplicationEquality ArithmeticTypedSourceSortedWorker
+ ArithmeticTypedSourceNormalizationClosure ArithmeticSourceEqualityPackets.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceCompletedApplication ArithmeticTypedSourcePairedWorker ArithmeticFusedWorkerStep.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceBetaRule ArithmeticTypedSourceImageApplication.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceWorkerTransfer ArithmeticTypedSourceWorkerSelection
+ ArithmeticTypedSourceLambdaHeadRule ArithmeticTypedSourceNeutralRule ArithmeticTypedSourceNeutralEquality
+ ArithmeticTypedSingleSetup ArithmeticIdentityReplaceSetup ArithmeticFusedWorkerRow ArithmeticFusedWorkerStep
+ ArithmeticFusedDataEnvironment ArithmeticTypedSourceNeutralWorker ArithmeticWorkerTransportNeutral ArithmeticSubstitutionModelRecovery.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceSuppliedApplication ArithmeticRigidReadback ArithmeticTypingContext ArithmeticTypedSingleOperations ArithmeticTypedLiftSetup ArithmeticFusedBetaReset.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceBetaFrame.
+Module ArithmeticTypedSourceSuppliedBeta.
+Import ListNotations ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic
+  ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions
+  ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax
+  ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming
+  ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax
+  ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments
+  ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts
+  ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes.
+
+Import ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallCongruence.ArithmeticCallCongruence ArithmeticHornProofs.ArithmeticHornProofs ArithmeticHornCases.ArithmeticHornCases ArithmeticClauseArguments.ArithmeticClauseArguments ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticScopeConstructors.ArithmeticScopeConstructors ArithmeticScopeClauseViews.ArithmeticScopeClauseViews ArithmeticStructuralCallBounds.ArithmeticStructuralCallBounds ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks.
+
+Import StructuralCodes ArithmeticClauseArguments.ArithmeticClauseArguments ArithmeticTreeCodes.ArithmeticTreeCodes.
+Import ArithmeticHereditaryNormalSetup.ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax.ArithmeticHereditaryNormalSyntax ArithmeticTypedEnvironmentSyntax.ArithmeticTypedEnvironmentSyntax.
+Import ArithmeticTypedSourcePackets.ArithmeticTypedSourcePackets ArithmeticNormalizedProgram.ArithmeticNormalizedProgram.
+Import ArithmeticTypedSourceBinderPackets.ArithmeticTypedSourceBinderPackets.
+
+
+
+
+
+
+
+Module S0:=ArithmeticTypedSingleSetup.ArithmeticTypedSingleSetup.
+Module W:=ArithmeticFusedWorkerRow.ArithmeticFusedWorkerRow.
+Module F:=ArithmeticFusedWorkerStep.ArithmeticFusedWorkerStep.
+Module K:=ArithmeticFusedDataEnvironment.ArithmeticFusedDataEnvironment.
+Module G0:=ArithmeticTypedSourceWorkerSelection.ArithmeticTypedSourceWorkerSelection.
+Module V0:=ArithmeticTypedSourceWorkerTransfer.ArithmeticTypedSourceWorkerTransfer.
+Module X:=ArithmeticTypedSourceImageApplication.ArithmeticTypedSourceImageApplication.
+Module E:=ArithmeticSourceEqualityPackets.ArithmeticSourceEqualityPackets.
+Module I:=ArithmeticTypedSourceImages.ArithmeticTypedSourceImages.
+Module LA:=ArithmeticTypedSourceLambdaHeadRule.ArithmeticTypedSourceLambdaHeadRule.
+Module NA:=ArithmeticTypedSourceNeutralRule.ArithmeticTypedSourceNeutralRule.
+Module NE:=ArithmeticTypedSourceNeutralEquality.ArithmeticTypedSourceNeutralEquality.
+Module C:=ArithmeticTypedSourceApplicationClosure.ArithmeticTypedSourceApplicationClosure.
+Module S:=ArithmeticTypedSourceSingletonReadback.ArithmeticTypedSourceSingletonReadback.
+Module B:=ArithmeticTypedSourceSubstituteReadback.ArithmeticTypedSourceSubstituteReadback.
+Module L:=ArithmeticTypedSourceLeafPackets.ArithmeticTypedSourceLeafPackets.
+Module J:=ArithmeticHereditaryProgram.ArithmeticHereditaryProgram.
+Module H:=ArithmeticWorkerTransportNeutral.ArithmeticWorkerTransportNeutral.
+Module A0:=ArithmeticTypedSourceSuppliedApplication.ArithmeticTypedSourceSuppliedApplication.
+Module BR:=ArithmeticTypedSourceBetaRule.ArithmeticTypedSourceBetaRule.
+Module BS:=ArithmeticFusedBetaReset.ArithmeticFusedBetaReset.
+Module LB:=ArithmeticTypedLiftSetup.ArithmeticTypedLiftSetup.
+Module IB:=ArithmeticTypedSourceImageBinders.ArithmeticTypedSourceImageBinders.
+Definition readback_room:=ArithmeticTypedSourceBetaFrame.readback_room.
+Definition at_sort:=ArithmeticTypedSourceBetaFrame.at_sort.
+Definition with_worker:=ArithmeticTypedSourceBetaFrame.with_worker.
+Theorem beta G H0 P Q W0 R0 n D A Cc t u a av b bv (wa wc wt wx:nat->term) s res J0 B0 M
+ (BASE:derives G (A0.common H0 P Q W0 R0 u Cc s))
+ (SB:derives G (fact R0 (Succ W0) Substitute [Zero;u;t;res]))
+ (NA:derives G (nat_value (S0.source H0) a av)) (NB:derives G (nat_value (S0.source H0) b bv))
+ (HA:derives G (E.left_point (S0.source H0) n D A (sort a) wa))
+ (HC:derives G (E.left_point (S0.source H0) (Succ n) (ext D (wa 7)) Cc (sort b) wc))
+ (HT:derives G (E.left_point (S0.source H0) (Succ n) (ext D (wa 7)) t Cc wt))
+ (HX:derives G (E.left_point (S0.source H0) n D u A wx))
+ (B1:derives G (Le av (ArithmeticIdentityReplaceSetup.syntax_bound (S0.identity H0))))
+ (ROW:derives G (W.row (S0.new_source H0) (S0.target H0) J0 B0 av))
+ (DB:derives G (W.data J0 (wt 7) (wc 7) (K.limit n D (wa 7) (wx 7))))
+ (DC:derives G (W.data J0 (wc 7) (sort b) (K.limit n D (wa 7) (wx 7))))
+ (RB:derives G (F.reset_room (S0.target H0) B0 av n D (wt 7) (wc 7) (wx 7)))
+ (RC:derives G (F.reset_room (S0.target H0) B0 av n D (wc 7) (sort b) (wx 7)))
+ (HQ:derives G (F.guards (S0.target H0) B0 av n (wa 7) (wt 7) (wc 7) (wx 7)))
+ (BM:derives G (Le B0 M))
+ (ROOM:derives G (readback_room P Q n A t u (wx 7) Cc (wa 5) (wt 5) (wa 7) (wt 7) M)):
+ derives G (E.equality Q n D (binary TApp (lam A t) u) res s).
+Proof. eapply (with_worker G H0 P Q W0 R0 n D A Cc t u a av b bv wa wc wt wx s res J0 B0 M);[exact BASE|exact SB|exact NA|exact NB|exact HA|exact HC|exact HT|exact HX|exact B1|exact ROW|exact DB|exact DC|exact RB|exact RC|exact HQ|exact BM|exact ROOM|].
+ intros I0 W0';eapply BR.beta;[exact I0|exact W0'].
+Qed.
+End ArithmeticTypedSourceSuppliedBeta.
+Print Assumptions ArithmeticTypedSourceSuppliedBeta.beta.

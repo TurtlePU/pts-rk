@@ -1,0 +1,32 @@
+(** Exact one-count decrease for the normalizing Standard path after a source normal step. The continuation remains in the genuine final pullback model; the existential count is bounded by its original value. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticStandardProgram ArithmeticStandardExtensionBounds ArithmeticPullbackBounds ArithmeticWitnessAssignments.
+Module ArithmeticForwardDecreaseSyntax.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors .
+Definition carrier B:=ArithmeticStandardExtensionBounds.final_standard (ArithmeticPullbackBounds.limit B).
+Lemma carrier_rename B f : rename_term f (carrier B)=carrier (rename_term f B).
+Proof. unfold carrier;rewrite ArithmeticStandardExtensionBounds.final_standard_rename,ArithmeticPullbackBounds.limit_rename;reflexivity. Qed.
+Lemma carrier_subst B f : subst_term f (carrier B)=carrier (subst_term f B).
+Proof. unfold carrier;rewrite ArithmeticStandardExtensionBounds.final_standard_subst,ArithmeticPullbackBounds.limit_subst;reflexivity. Qed.
+Definition point B D n s j c k:=And (Eq j (Succ k)) (ArithmeticStandardProgram.fact (carrier B) D n s k c).
+Lemma point_rename B D n s j c k f : rename_formula f (point B D n s j c k)=point (rename_term f B) (rename_term f D) (rename_term f n) (rename_term f s) (rename_term f j) (rename_term f c) (rename_term f k).
+Proof. unfold point;cbn [rename_formula rename_term];rewrite ArithmeticStandardProgram.fact_rename,carrier_rename;reflexivity. Qed.
+Lemma point_subst B D n s j c k f : subst_formula f (point B D n s j c k)=point (subst_term f B) (subst_term f D) (subst_term f n) (subst_term f s) (subst_term f j) (subst_term f c) (subst_term f k).
+Proof. unfold point;cbn [subst_formula subst_term];rewrite ArithmeticStandardProgram.fact_subst,carrier_subst;reflexivity. Qed.
+Lemma point_bounded B D n s j c k : bounded (point B D n s j c k).
+Proof. apply bounded_and;[constructor|apply ArithmeticStandardProgram.fact_bounded]. Qed.
+Definition result B D n s j c:=exists_block 1 j (point (up 1 B) (up 1 D) (up 1 n) (up 1 s) (up 1 j) (up 1 c) (Var 0)).
+Lemma result_rename B D n s j c f : rename_formula f (result B D n s j c)=result (rename_term f B) (rename_term f D) (rename_term f n) (rename_term f s) (rename_term f j) (rename_term f c).
+Proof. unfold result;rewrite ArithmeticBoundedClauseSyntax.block_rename,point_rename,!up_rename;cbn [rename_term lift_many lift_rename lifts lift_subst];reflexivity. Qed.
+Lemma result_subst B D n s j c f : subst_formula f (result B D n s j c)=result (subst_term f B) (subst_term f D) (subst_term f n) (subst_term f s) (subst_term f j) (subst_term f c).
+Proof. unfold result;rewrite ArithmeticGroundHornSyntax.block_subst,point_subst,!lifted_up;cbn [subst_term lift_many lift_rename lifts lift_subst];reflexivity. Qed.
+Lemma result_bounded B D n s j c : bounded (result B D n s j c).
+Proof. apply exists_bounded,point_bounded. Qed.
+Definition introduce G B D n s j c k (HP:derives G (point B D n s j c k)) : derives G (result B D n s j c).
+Proof.
+ unfold result;eapply (ArithmeticWitnessAssignments.witnesses _ 1 _ _ (fun _=>k)).
+ - intros [|i] HI;try lia;apply forget_successor;eapply left_equality;[eapply and_left;exact HP|apply reflexive].
+ - rewrite point_subst,!assign_up;cbn [subst_term];exact HP.
+Defined.
+
+End ArithmeticForwardDecreaseSyntax.

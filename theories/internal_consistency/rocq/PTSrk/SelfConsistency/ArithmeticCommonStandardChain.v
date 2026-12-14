@@ -1,0 +1,36 @@
+(** Construct precisely four genuine models at one common carrier inside EA. The original counted-chain transport derives all required compatibility facts separately; no coherent model-family premise is introduced. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticStandardChainSyntax ArithmeticModelTelescope ArithmeticFiniteSetActions ArithmeticWitnessAssignments.
+Module ArithmeticCommonStandardChain.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticStandardChainSyntax.ArithmeticStandardChainSyntax ArithmeticModelTelescope.ArithmeticModelTelescope.
+Definition package E:=exists_block 4 (ArithmeticFiniteSetActions.capacity (Succ E)) (common (up 4 E) (Var 3) (Var 2) (Var 1) (Var 0)).
+Lemma package_rename E f : rename_formula f (package E)=package (rename_term f E).
+Proof. unfold package;rewrite ArithmeticBoundedClauseSyntax.block_rename,common_rename,up_rename;reflexivity. Qed.
+Lemma package_subst E f : subst_formula f (package E)=package (subst_term f E).
+Proof. unfold package;rewrite ArithmeticGroundHornSyntax.block_subst,common_subst,lifted_up;reflexivity. Qed.
+Lemma package_bounded E : bounded (package E).
+Proof. apply exists_bounded,common_bounded. Qed.
+Definition introduce G E R N H S (BR:derives G (Le R (ArithmeticFiniteSetActions.capacity (Succ E)))) (BN:derives G (Le N (ArithmeticFiniteSetActions.capacity (Succ E)))) (BH:derives G (Le H (ArithmeticFiniteSetActions.capacity (Succ E)))) (BS:derives G (Le S (ArithmeticFiniteSetActions.capacity (Succ E)))) (HM:derives G (common E R N H S)) : derives G (package E).
+Proof. unfold package;eapply (ArithmeticWitnessAssignments.witnesses _ 4 _ _ (fun i=>match i with 0=>S|1=>H|2=>N|_=>R end));[intros [|[|[|[|i]]]] Hi;try lia;assumption|rewrite common_subst,assign_up;exact HM]. Defined.
+Definition requests E:=[Original E;Normalized (up 1 E) (Var 0) (up 1 E);Head (up 2 E) (Var 0) (up 2 E);Standard (up 3 E) (Var 0) (up 3 E)].
+Lemma certificates_ready E : ArithmeticModelTelescope.certificates (requests E)=And (And (Le (Var 3) (ArithmeticFiniteSetActions.capacity (Succ (up 4 E)))) (certificate (Original (up 4 E)) (Var 3))) (And (And (Le (Var 2) (ArithmeticFiniteSetActions.capacity (Succ (up 4 E)))) (certificate (Normalized (up 4 E) (Var 3) (up 4 E)) (Var 2))) (And (And (Le (Var 1) (ArithmeticFiniteSetActions.capacity (Succ (up 4 E)))) (certificate (Head (up 4 E) (Var 2) (up 4 E)) (Var 1))) (And (And (Le (Var 0) (ArithmeticFiniteSetActions.capacity (Succ (up 4 E)))) (certificate (Standard (up 4 E) (Var 1) (up 4 E)) (Var 0))) (Eq Zero Zero)))).
+Proof. unfold requests,ArithmeticModelTelescope.certificates;cbn [length];unfold raise;cbn [rename_formula];rewrite !certificate_rename;cbn [map_request rename_term];unfold shift_term,up,ArithmeticModelTelescope.storage,ArithmeticModelTelescope.carrier,ArithmeticFiniteSetActions.capacity;cbn [rename_term];rewrite !rename_term_comp;reflexivity. Qed.
+Definition construct G E : derives G (package E).
+Proof.
+ eapply (ArithmeticModelTelescope.use_certificates G (requests E)).
+ unfold raise;rewrite package_rename;cbn [requests length].
+ match goal with |-derives ?C _=>pose proof (eq_rect _ (fun A=>derives C A) (here (ArithmeticModelTelescope.context (requests E) G) (ArithmeticModelTelescope.certificates (requests E))) _ (certificates_ready E)) as HM end.
+ pose proof (and_left _ _ _ HM) as HR.
+ pose proof (and_right _ _ _ HM) as TAIL1.
+ pose proof (and_left _ _ _ TAIL1) as HN.
+ pose proof (and_right _ _ _ TAIL1) as TAIL2.
+ pose proof (and_left _ _ _ TAIL2) as HH.
+ pose proof (and_right _ _ _ TAIL2) as TAIL3.
+ pose proof (and_left _ _ _ TAIL3) as HS.
+ eapply (introduce _ (up 4 E) (Var 3) (Var 2) (Var 1) (Var 0));[eapply and_left;exact HR|eapply and_left;exact HN|eapply and_left;exact HH|eapply and_left;exact HS|].
+ unfold common,chain;apply and_intro;[eapply and_right;exact HR|apply and_intro;[eapply and_right;exact HN|apply and_intro;[eapply and_right;exact HH|eapply and_right;exact HS]]].
+Defined.
+Definition universal : derives [] (All (package (Var 0))).
+Proof. apply all_intro,construct. Defined.
+
+End ArithmeticCommonStandardChain.

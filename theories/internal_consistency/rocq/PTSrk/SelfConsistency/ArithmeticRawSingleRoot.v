@@ -1,0 +1,30 @@
+(** Fixed actual models for agreement of raw replacement with ORIGINAL single substitution. No agreement or operation law is a premise. *)
+From Stdlib Require Import Lists.List Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticStructuralCallBounds ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticHereditaryProgram ArithmeticHereditaryFacts ArithmeticRawReplacementProgram ArithmeticEnvironmentInsertionProgram ArithmeticInsertionShiftSyntax ArithmeticEnvironmentLookupShiftConstruction ArithmeticVariableEnvironmentProgram ArithmeticVariableEnvironmentBounds ArithmeticElementaryIdentityExport ArithmeticVariableListBounds ArithmeticWitnessAssignments.
+From PTSrk.SelfConsistency Require Import ArithmeticRawSingleSetup ArithmeticModelCarrier ArithmeticHereditaryCarrier ArithmeticSharedEnvironmentAgreement ArithmeticEnvironmentLookupReconstruction ArithmeticEnvironmentLookupTotality ArithmeticEnvironmentLookupTotalSyntax ArithmeticVariableLookup ArithmeticEnvironmentLookupFunctionality.
+From PTSrk.SelfConsistency Require Import ArithmeticRawSingleOperations.
+From PTSrk.SelfConsistency Require Import ArithmeticRawSingleAgreement ArithmeticEnvironmentInsertionLift ArithmeticHereditaryConstructors.
+Module ArithmeticRawSingleRoot.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticStructuralCallBounds.ArithmeticStructuralCallBounds ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticWitnessAssignments.ArithmeticWitnessAssignments.
+Import ArithmeticRawSingleSetup.ArithmeticRawSingleSetup.
+Import ArithmeticRawSingleOperations.ArithmeticRawSingleOperations.
+Definition zero_agreement G P n I u t v x (HM:derives G (conditions P))
+ (HI:derives G (ArithmeticHereditaryFacts.fact (source_env P) (Succ (raw_bound P)) ArithmeticHereditaryProgram.Identity [n;I]))
+ (HS:derives G (input P Scope [Succ n;t])) (HD:derives G (input P Substitute [Zero;u;t;v]))
+ (HR:derives G (raw P ArithmeticRawReplacementProgram.Replace [n;binary GExtend I u;t;x])) : derives G (Eq x v).
+Proof.
+ pose proof (source_lift G P ArithmeticHereditaryProgram.Identity [n;I] HM HI) as NI.
+ assert (NC:derives G (scoped P n I)).
+ { eapply ArithmeticElementaryIdentityExport.identity_scope;
+   [exact (syntax_model G P HM)|exact (environment_model G P HM)|exact (identity_syntax_capacity G P HM)|exact (identity_environment_capacity G P HM)|apply forget_successor;exact (input_field G P Scope [Succ n;t] 0 HS)|exact NI]. }
+ assert (BE:derives G (Le (binary GExtend I u) (env_bound P))) by
+ (eapply transitive;[exact (raw_field G P _ _ 1 HR)|exact (raw_inclusion G P HM)]).
+ eapply ArithmeticRawSingleAgreement.agreement;
+ [exact HM|apply ArithmeticOrderDeductions.zero|exact NI|exact NC| | |exact HS|exact HD|exact HR].
+ - exact (ArithmeticEnvironmentInsertionLift.at_zero G (env_bound P) (insertion_bound P) (insertion_table P) I u (insertion_model G P HM) (insertion_capacity G P HM) BE).
+ - eapply ArithmeticHereditaryConstructors.get_zero;[exact (lookup_model G P HM)|].
+   eapply ArithmeticEnvironmentLookupShiftConstruction.head_bound;
+   [exact BE|apply ArithmeticOrderDeductions.zero|eapply transitive;[exact (input_field G P _ _ 1 HD)|exact (input_inclusion G P HM)]|exact (lookup_capacity G P HM)].
+Defined.
+End ArithmeticRawSingleRoot.
+Print Assumptions ArithmeticRawSingleRoot.zero_agreement.
