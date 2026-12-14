@@ -1,0 +1,118 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{collapsedOverlay}[2026/12/02 Linked side-by-side source listings]
+\RequirePackage{fontspec,xcolor,fvextra,etoolbox,hyperref}
+\definecolor{overlayink}{HTML}{24556A}
+\definecolor{overlayrule}{HTML}{9DB9C2}
+\newbox\overlay@source \newbox\overlay@target
+\newbox\overlay@buttonbox
+\newfontface\overlay@symbols{NotoEmoji-Regular.ttf}
+\newcount\overlay@id
+\newdimen\overlay@width \newdimen\overlay@column
+\newdimen\overlay@gap \overlay@gap=4mm
+\AtBeginDocument{%
+  % Leave 7 mm at the page edges and 2 mm of padding inside each frame.
+  \overlay@width=\dimexpr\paperwidth-18mm-1pt\relax
+  \overlay@column=\dimexpr(\overlay@width-\overlay@gap)/2\relax}
+\def\overlay@title{Running the checker}
+% A single character width per listing preserves indentation. Exceptionally
+% long lines wrap once the font reaches 78 percent of its natural width.
+\newsavebox\overlay@measure
+\def\overlay@listing{%
+  \sbox\overlay@measure{\BUseVerbatim[breaklines=false]{overlayCode}}%
+  \ifdim\wd\overlay@measure>\linewidth
+    \edef\overlay@stretch{\fpeval{max(.78, (\linewidth - 1pt) / \wd\overlay@measure)}}%
+    \fvset{formatcom={\addfontfeatures{FakeStretch=\overlay@stretch}}}%
+  \fi
+  \UseVerbatim{overlayCode}}
+\def\overlay@type#1{%
+  \hsize=#1\relax \linewidth=\hsize \columnwidth=\hsize \textwidth=\hsize
+  \parindent=0pt \parskip=3pt \raggedright \normalfont\fontsize{9}{11}\selectfont
+  \VerbatimPygments{\PYG}{\PYG}%
+  \fvset{fontsize=\fontsize{7}{8.75}\selectfont,breaklines=true,breakanywhere=true,
+    breakautoindent=true,breakindent=0pt,breaksymbolleft={},numbers=none,
+    listparameters={\setlength{\topsep}{2pt}}}%
+  \renewenvironment{Verbatim}[1][]{\VerbatimEnvironment\begin{SaveVerbatim}[##1]{overlayCode}}%
+    {\end{SaveVerbatim}\overlay@listing}}
+\def\overlay@anchor#1{\raisebox{1.3\baselineskip}[0pt][0pt]{\hypertarget{#1}{}}}
+\def\overlay@button#1{%
+  \hyperlink{compiled-\the\overlay@id-1}{\color{overlayink}\normalfont\sffamily\bfseries\scriptsize
+    \ifstrequal{#1}{wat}{Wasm}{\MakeUppercase{#1}}\nobreak\hspace{.35em}%
+    {\mdseries\overlay@symbols\char"1F50D}}\kern2pt}
+% Only the first logical line gives up space for the link. A wrapped declaration
+% and the link share their first baseline; subsequent lines use the full width.
+\newenvironment{overlayListing}[1]{%
+  \setbox\overlay@buttonbox=\hbox{\overlay@button{#1}}%
+  \VerbatimPygments{\PYG}{\PYG}%
+  \let\overlay@firstline\FV@ListProcessLine@i
+  \def\FV@ListProcessLine@i##1{%
+    \advance\linewidth-\dimexpr\wd\overlay@buttonbox+6pt\relax
+    \let\overlay@savedright\FV@RightListNumber
+    \def\FV@RightListNumber{\rlap{\kern6pt\copy\overlay@buttonbox}}%
+    \let\overlay@savedleft\FV@LeftListNumber
+    \def\FV@LeftListNumber{\overlay@savedleft\overlay@anchor{listing-\the\overlay@id}}%
+    \overlay@firstline{##1}%
+    \let\FV@LeftListNumber\overlay@savedleft
+    \let\FV@RightListNumber\overlay@savedright
+    \advance\linewidth\dimexpr\wd\overlay@buttonbox+6pt\relax}%
+}{}
+% Save the Kotlin listing for the optional left column.
+\newenvironment{overlaySource}[1]{%
+  \gdef\overlay@title{#1}%
+  \global\setbox\overlay@source=\vbox\bgroup\overlay@type{\overlay@column}%
+}{\par\egroup}
+\newenvironment{collapsedOverlay}[1]{%
+  \global\advance\overlay@id by 1 \def\overlay@lang{#1}%
+  \ifvoid\overlay@source \def\overlay@columns{1}\else\def\overlay@columns{2}\fi
+  \global\setbox\overlay@target=\vbox\bgroup
+  \ifnum\overlay@columns=1 \overlay@type{\overlay@width}%
+  \else\overlay@type{\overlay@column}\fi
+}{%
+  \par\egroup
+  \overlay@save\overlay@source{L\the\overlay@id}%
+  \overlay@save\overlay@target{R\the\overlay@id}%
+  \edef\next{\noexpand\csgappto{overlay@pages}{%
+    \noexpand\overlay@draw{\the\overlay@id}{\overlay@lang}{\overlay@title}{\overlay@columns}}}\next
+  \ifnum\overlay@columns=1
+    \par\nobreak\noindent\overlay@anchor{listing-\the\overlay@id}\hfill\expandafter\overlay@button\expandafter{\overlay@lang}\par
+  \fi
+  \global\setbox\overlay@source=\box\voidb@x
+  \gdef\overlay@title{Running the checker}}
+% Keep each comparison intact until its position on the scrolling page is known.
+\def\overlay@save#1#2{%
+  \expandafter\newbox\csname overlay@#2\endcsname
+  \global\setbox\csname overlay@#2\endcsname=\box#1}
+\def\overlay@pages{}
+\def\overlay@draw#1#2#3#4{%
+  \par\addvspace{2.5mm}\nointerlineskip
+  \noindent\makebox[\linewidth][c]{%
+    \setlength{\fboxsep}{2mm}\setlength{\fboxrule}{.5pt}%
+    \fcolorbox{overlayrule}{white}{\vbox{%
+      \hsize=\overlay@width \linewidth=\hsize \parindent=0pt \normalfont
+      \hbox to\hsize{\overlay@anchor{compiled-#1-1}\sffamily\bfseries\color{overlayink}%
+        \ifnum#4=2
+          \hbox to\overlay@column{#3\quad{\mdseries\small Kotlin}\hfil}\hskip\overlay@gap
+        \else #3\quad\fi
+        {\mdseries\small\MakeUppercase{#2}}\hfil\mdseries\small
+        \hyperlink{listing-#1}{\setlength{\fboxsep}{1pt}%
+          \colorbox{overlayink}{\color{white}\bfseries\strut\kern2pt Back to listing\kern2pt}}}%
+      \vskip1.5mm\nointerlineskip
+      \hbox to\hsize{%
+        \ifnum#4=2
+          \vtop{\hsize=\overlay@column \kern0pt\unvcopy\csname overlay@L#1\endcsname}%
+          \hskip\overlay@gap
+        \fi
+        \vtop{\ifnum#4=2\hsize=\overlay@column
+              \else\hsize=\overlay@width\fi
+          \kern0pt\unvcopy\csname overlay@R#1\endcsname}\hss}}}%
+  }\par}
+\newbox\overlay@strip
+\newcommand{\printcompiledappendix}[1]{%
+  \newgeometry{hmargin=7mm,top=9mm,bottom=13mm,footskip=7mm}%
+  \raggedbottom\setlength{\parskip}{0pt}%
+  \setbox\overlay@strip=\vbox{%
+    \section*{#1}\addcontentsline{toc}{section}{#1}\overlay@pages}%
+  % Keep the article width. Size the final page to the assembled comparisons.
+  \textheight=\dimexpr\ht\overlay@strip+\dp\overlay@strip+2pt\relax
+  \paperheight=\dimexpr\textheight+22mm\relax \pageheight=\paperheight
+  \@colht=\textheight \@colroom=\textheight \vsize=\textheight
+  \nointerlineskip\unvbox\overlay@strip}

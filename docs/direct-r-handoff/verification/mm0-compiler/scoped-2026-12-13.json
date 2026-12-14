@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-13",
+  "branch": "main",
+  "head": "2990dd552",
+  "worktree": "local and uncommitted",
+  "pristine_pts_rk": "723cf2ec61c737ae82ba33d2e7db44f650122b0e",
+  "mm0_revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+  "tools": {
+    "dune": "3.23.1",
+    "ocaml-base-compiler": "4.14.2",
+    "rocq-core": "9.2.0",
+    "rocq-equations": "1.3.2+9.2",
+    "rocq-stdlib": "9.1.0",
+    "mm0-rs": "0.1.0",
+    "node": "20.2.0",
+    "JVM": "JBR 25.0.3+9-b508.16"
+  },
+  "fresh_audit": {
+    "raw_directory": "/private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0",
+    "closed_declarations": 97,
+    "kernel_libraries": 257,
+    "kernel_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "pristine_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "scoped_files_matched": 6,
+    "scope_cases_compared": 4610,
+    "stages": [
+      {
+        "stage": "versions",
+        "command": "opam list --installed --short --columns=name\\,version rocq-core ocaml-base-compiler dune rocq-equations rocq-stdlib",
+        "start_utc": "2026-12-13T21:24:25Z",
+        "end_utc": "2026-12-13T21:24:26Z",
+        "exit": 0,
+        "log_sha256": "3abd04975ee47c28750d2ac6533e5afb2be545321bdc5b95d6bad205a7b939ce"
+      },
+      {
+        "stage": "archive",
+        "command": "git archive --format=tar -o /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/upstream.tar 723cf2ec61c737ae82ba33d2e7db44f650122b0e dune-project theories",
+        "start_utc": "2026-12-13T21:24:26Z",
+        "end_utc": "2026-12-13T21:24:26Z",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "unpack",
+        "command": "tar -xf /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/upstream.tar -C /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/upstream",
+        "start_utc": "2026-12-13T21:24:26Z",
+        "end_utc": "2026-12-13T21:24:26Z",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "upstream-build",
+        "command": "opam exec -- dune build -j 2 --cache=disabled --display=short --no-buffer --root /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/upstream --build-dir /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/baseline theories/Ranks.vo",
+        "start_utc": "2026-12-13T21:24:27Z",
+        "end_utc": "2026-12-13T21:24:32Z",
+        "exit": 0,
+        "log_sha256": "1cd5fb86b2d28ddf544199a40c0685380f21b50b2184f0534839b05b2ed26ace"
+      },
+      {
+        "stage": "upstream-kernel",
+        "command": "opam exec -- rocq check -bytecode-compiler yes -o -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/baseline/default/theories PTSrk PTSrk.Ranks",
+        "start_utc": "2026-12-13T21:24:32Z",
+        "end_utc": "2026-12-13T21:24:41Z",
+        "exit": 0,
+        "log_sha256": "b0790bd10ed88ad8f412088135965677084c487e2331c601b9dccbc3f7b3fffd"
+      },
+      {
+        "stage": "build",
+        "command": "opam exec -- dune build -j 2 --cache=disabled --display=short --no-buffer --root /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/project --build-dir /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build theories/mm0_compiler/explicit/Origin.vo theories/mm0_compiler/explicit/GroundSize.vo theories/mm0_compiler/explicit/ChainInterface.vo theories/mm0_compiler/explicit/Tagged.vo theories/mm0_compiler/explicit/ChainCutGap.vo theories/mm0_compiler/explicit/ChainCutTelescope.vo theories/mm0_compiler/explicit/GroundCalls.vo theories/mm0_compiler/explicit/GroundCallWire.vo theories/mm0_compiler/explicit/Symbolic.vo theories/mm0_compiler/explicit/SymbolicWire.vo theories/mm0_compiler/explicit/ScopeMasks.vo theories/mm0_compiler/explicit/Scoped.vo theories/mm0_compiler/explicit/ScopedWire.vo",
+        "start_utc": "2026-12-13T21:24:41Z",
+        "end_utc": "2026-12-13T21:25:11Z",
+        "exit": 0,
+        "log_sha256": "bafcbfc04266a389a53c07c6c586ade3fea4633e6d0cb762952eb12df55d541c"
+      },
+      {
+        "stage": "kernel",
+        "command": "opam exec -- rocq check -bytecode-compiler yes -o -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler PTSrk.MM0Compiler -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/inhabitation PTSrk.MM0Compiler.Inhabitation -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/Interpretation_of_R Interpretation_of_R -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory PTSrk.MM0Compiler.Explicit.Origin PTSrk.MM0Compiler.Explicit.GroundSize PTSrk.MM0Compiler.Explicit.ChainInterface PTSrk.MM0Compiler.Explicit.Tagged PTSrk.MM0Compiler.Explicit.ChainCutGap PTSrk.MM0Compiler.Explicit.ChainCutTelescope PTSrk.MM0Compiler.Explicit.GroundCalls PTSrk.MM0Compiler.Explicit.GroundCallWire PTSrk.MM0Compiler.Explicit.Symbolic PTSrk.MM0Compiler.Explicit.SymbolicWire PTSrk.MM0Compiler.Explicit.ScopeMasks PTSrk.MM0Compiler.Explicit.Scoped PTSrk.MM0Compiler.Explicit.ScopedWire",
+        "start_utc": "2026-12-13T21:25:11Z",
+        "end_utc": "2026-12-13T21:25:30Z",
+        "exit": 0,
+        "log_sha256": "793973cb28f49412895f46ebef6c69f22482b452a4bf916ac6cbeb876483fc3f"
+      },
+      {
+        "stage": "assumptions",
+        "command": "diff -u /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/upstream-kernel.context /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/kernel.context",
+        "start_utc": "2026-12-13T21:25:30Z",
+        "end_utc": "2026-12-13T21:25:30Z",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "report",
+        "command": "opam exec -- rocq compile -q -w -overriding-logical-loadpath -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler PTSrk.MM0Compiler -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/inhabitation PTSrk.MM0Compiler.Inhabitation -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/Interpretation_of_R Interpretation_of_R -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/Report.v",
+        "start_utc": "2026-12-13T21:25:30Z",
+        "end_utc": "2026-12-13T21:25:37Z",
+        "exit": 0,
+        "log_sha256": "3424eba5be28da47f27521a1e762faccd8224f96dd239d730cfa153dfda739fd"
+      },
+      {
+        "stage": "coverage",
+        "command": "python3 - /Users/akuklev/air/pts-rk /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0",
+        "start_utc": "2026-12-13T21:25:37Z",
+        "end_utc": "2026-12-13T21:25:37Z",
+        "exit": 0,
+        "log_sha256": "1774f1f95980d65ff44c4d6f64607a7fb46b8d2854f084004b4e917f9dae6405"
+      },
+      {
+        "stage": "extract",
+        "command": "opam exec -- rocq compile -q -w -overriding-logical-loadpath -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler PTSrk.MM0Compiler -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/inhabitation PTSrk.MM0Compiler.Inhabitation -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/Interpretation_of_R Interpretation_of_R -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory Extract.v",
+        "start_utc": "2026-12-13T21:25:38Z",
+        "end_utc": "2026-12-13T21:25:38Z",
+        "exit": 0,
+        "log_sha256": "44bf098f2f8010a42d8a17e9c69d1b6293e721cd4554d3d1c069b24f84412d3d"
+      },
+      {
+        "stage": "link",
+        "command": "opam exec -- ocamlopt -w -3 -o oracle oracle.mli oracle.ml main.ml",
+        "start_utc": "2026-12-13T21:25:38Z",
+        "end_utc": "2026-12-13T21:25:39Z",
+        "exit": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "stage": "compare",
+        "command": "node --input-type=module - /Users/akuklev/air/pts-rk /private/tmp/ptsrk-mm0-direct.pfMW4mvw/build/explicit-cy1nkQ /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.vnx3D7G0 /private/tmp/ptsrk-mm0-cuts.jaP24vMN/series /private/tmp/ptsrk-mm0-ground-calls.KBPJdchl/tests /private/tmp/ptsrk-mm0-symbolic.dHOJ5Pt7/tests /private/tmp/ptsrk-mm0-scope.FB4FpNbe/tests",
+        "start_utc": "2026-12-13T21:25:39Z",
+        "end_utc": "2026-12-13T21:25:50Z",
+        "exit": 0,
+        "log_sha256": "4fb7cffd60825b92a9dcdbdae4fa9a6e6c8a1d334ea0396a0bad52dee442e36d"
+      }
+    ]
+  },
+  "suite": {
+    "entry": "bash mm0-compiler/tests/check.sh",
+    "build_directory": "/private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-compiler.iTINNv",
+    "fixture_directory": "/private/tmp/ptsrk-mm0-scope.FB4FpNbe/tests",
+    "MM0_SOURCE": "_build/hw-nov30/work/roots/vendor-mm0",
+    "EXPLICIT_CHECKER_JAR": "explicit/_build/kernels/kernels.jar",
+    "outer_logs": "/private/tmp/ptsrk-mm0-scope.FB4FpNbe",
+    "runs": [
+      {
+        "stage": "baseline",
+        "command": "node mm0-compiler/tests/binding-calls.mjs /private/tmp/ptsrk-mm0-direct.pfMW4mvw/build mm0-compiler",
+        "start_utc": "2026-12-13T20:57:20Z",
+        "end_utc": "2026-12-13T20:57:24Z",
+        "exit": 0,
+        "log_sha256": "4ea99e32788ca4462b8e1ea95b8180332cc5a889e46f0aa9b83b272b1807daec"
+      },
+      {
+        "stage": "scope-controls",
+        "command": "node mm0-compiler/tests/scoped.mjs /private/tmp/ptsrk-mm0-direct.pfMW4mvw/build /private/tmp/ptsrk-mm0-scope.FB4FpNbe/tests",
+        "start_utc": "2026-12-13T21:16:52Z",
+        "end_utc": "2026-12-13T21:16:57Z",
+        "exit": 0,
+        "log_sha256": "20f280a70d305837d35518044f5845047938f9e3a454a9871ddf8b22561fc71c"
+      },
+      {
+        "stage": "final-regression",
+        "command": "bash /private/tmp/ptsrk-mm0-chain.JlMpzKHG/full.sh",
+        "start_utc": "2026-12-13T21:18:37Z",
+        "end_utc": "2026-12-13T21:20:46Z",
+        "exit": 0,
+        "log_sha256": "ba6ca960ab205e007527907b52f6bb69b2a87ba6ea156a2fff6f83581cf485b7"
+      },
+      {
+        "stage": "acceptance",
+        "command": "bash /private/tmp/ptsrk-mm0-scope.FB4FpNbe/audit.sh",
+        "start_utc": "2026-12-13T21:24:25Z",
+        "end_utc": "2026-12-13T21:25:50Z",
+        "exit": 0,
+        "log_sha256": "a29b4cd3c02a14a76e06cd9905e98d1a19a1db5eabcde4bcf29d2acfc2bbbfa7"
+      }
+    ],
+    "previous_attempts": [
+      {
+        "stage": "initial live audit",
+        "raw": "/private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.VP5t2plt",
+        "exit": 1,
+        "reason": "The source gained actual_natural after the snapshot. Print Assumptions requested the newer declaration from the older snapshot."
+      },
+      {
+        "stage": "final source, first oracle link",
+        "raw": "/private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.Mji4NkrY",
+        "exit": 2,
+        "reason": "After the successful kernel and coverage checks, OCaml resolved None to ChainCuts.arity. The extraction directive now qualifies the native option constructors."
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "doublings": 0,
+      "mmb-bytes": 649,
+      "declaration-words": 82,
+      "proof-words": 55,
+      "proof-bytes": 495,
+      "xpr-bytes": 1576,
+      "max-statement-bytes": 7
+    },
+    {
+      "doublings": 1,
+      "mmb-bytes": 657,
+      "declaration-words": 84,
+      "proof-words": 57,
+      "proof-bytes": 495,
+      "xpr-bytes": 1599,
+      "max-statement-bytes": 7
+    },
+    {
+      "doublings": 2,
+      "mmb-bytes": 665,
+      "declaration-words": 86,
+      "proof-words": 59,
+      "proof-bytes": 495,
+      "xpr-bytes": 1622,
+      "max-statement-bytes": 7
+    },
+    {
+      "doublings": 4,
+      "mmb-bytes": 681,
+      "declaration-words": 90,
+      "proof-words": 63,
+      "proof-bytes": 495,
+      "xpr-bytes": 1668,
+      "max-statement-bytes": 7
+    },
+    {
+      "doublings": 8,
+      "mmb-bytes": 713,
+      "declaration-words": 98,
+      "proof-words": 71,
+      "proof-bytes": 495,
+      "xpr-bytes": 1760,
+      "max-statement-bytes": 7
+    }
+  ],
+  "controls": {
+    "capturing_mmb": "matching widened public declaration; rejected by pinned mm0-c and compiler",
+    "capturing_xpr": "single descriptor changed; accepted by stock Wasm and JVM, rejected by public scope check",
+    "widened_statement": "accepted using a fresh local atom in both calls",
+    "nested_closures": "one expression and premise shared; two distinguishable bindings agree with erased ordinary PTS proof",
+    "constructor_alias": "two formal binder positions can name one atom; innermost retained",
+    "dummy": "exact original extended classifier, supplied witness observed at both uses",
+    "high_bit": "55 atom formals; dependency bit 54 survives full MMB/XPR7 round trip"
+  },
+  "fixture_sha256": {
+    "nested-0.xpr": "6867798b8ae9760566798454a492483ae4e7fa3e274fe04fdb1d3c7674fcc689",
+    "nested-1.xpr": "df32a58386eb265814dca2dba20c6e0676866b3e6b8e4eafa9a1fb2973986c87",
+    "nested-2.xpr": "3eadf245ab033c54743b58fcac6e632c54bf135cb1d320c42e5cc7c79f184cca",
+    "nested-4.xpr": "bbe3b04bac5194ec0826d780e193c3afd0bee325497105c82c2861eee3ab7e90",
+    "nested-8.xpr": "fe8472bbc3d35de73588af8fa8037c73db583f48d1186ba4519a459dce248074",
+    "capture.xpr": "cd6c8d00381fd2a912d245042c298eb2cfa3a181d9a35875de7527f5d07866be",
+    "wide-valid.xpr": "63ce1dad8bf136ff56ad1c22c45b73956012f3077e1cc36c2864426b0d0c20a5",
+    "high.xpr": "3fc8ae2f468b05831ed5f8c1bb5ed656eb19a538acb3bf8a9adc9edcf2d8ff2c",
+    "dummy.xpr": "362e327dfee8d98b325fecbfde44543d0ee737fd0baa54689685056c243cb6f6",
+    "indexed.xpr": "6867798b8ae9760566798454a492483ae4e7fa3e274fe04fdb1d3c7674fcc689",
+    "jvm.xpr": "6867798b8ae9760566798454a492483ae4e7fa3e274fe04fdb1d3c7674fcc689",
+    "masks.txt": "95f337d5ef1cec72dc9cff3a368cccc5926b3f7674823b2486d3450bf64cc28f"
+  },
+  "input_sha256": {
+    "mm0-compiler/compile.mjs": "a8a49565af79ff6f4666842678520e70dc6c6e5b02158377285eb7b0ada390ab",
+    "mm0-compiler/check-certificate.mjs": "1a21879e2e8260fa8d50b1a8dc27bcfc9b1794e9109f2f9e8bd78a0a6f61a1e6",
+    "mm0-compiler/explicit/nonbinding.mjs": "cc305bf8b3c3c927143fb5cc2ea7087f032a3be141ccaf8d013b2f30f3852c12",
+    "mm0-compiler/explicit/symbolic-public.mjs": "00cb4454dff5cd4d82865f397c1c4da8cd6e3ad652003c23cd06c73af970d5ff",
+    "mm0-compiler/explicit/symbolic.mjs": "62a7fbd861a2ce99baee2bf68e161341e5bb88ff9183b8ba71d1b0d1a94ca379",
+    "mm0-compiler/explicit/scope.mjs": "e9b79a85bec64031e948d313dffd11433c42c728ed83c1ba964f71ae47c80d40",
+    "mm0-compiler/explicit/scoped-model.mjs": "01bb75c33f7c6de6d99e70e472f563c7c8f6b70673eef30dfc023c9f220a460a",
+    "mm0-compiler/tests/scoped.mjs": "ce6d94d57b151bab6293d2ac197d3ae5ecadc83533811d9245d91a33baa847fd",
+    "mm0-compiler/tests/check.sh": "8c364d1463b29818b4e5f736cedd18e985c30ee610b25089ce767e7b86b4a167",
+    "mm0-compiler/tests/check-explicit-rocq.sh": "20047c4f6e42903c8a35abd79b2067d8b7508dfd0f23cb8518e9e87c2e182223",
+    "theories/mm0_compiler/explicit/dune": "595ac2a90704150af2570a02d5afb03ff19d080f9ff82bd030a22a42ba00fc31",
+    "theories/mm0_compiler/explicit/ScopeMasks.v": "942d91ce18005ad0ac637910abfded5ba322f87ac4f7e2c2c6f439b82aa654af",
+    "theories/mm0_compiler/explicit/Scoped.v": "58ff49f556caaa108e0c39d8b141f90b4d02abc0280b66f9435ba28137e5f219",
+    "theories/mm0_compiler/explicit/ScopedWire.v": "64eb38920f707c77702113da8b7a166fc1a11b110603524851e03f6476d0d0c6",
+    "theories/mm0_compiler/DependencyScope.v": "7bf3b4ecff961d071027ea79e9bf5d73c80f0cdc8de32a6f108be0ad7fc9af3b",
+    "theories/mm0_compiler/inhabitation/Dummy.v": "be0abe6cca1cb4182aa3cd933f98ef650996c1eb3c012179f0107cef1411de3f",
+    "explicit/checker.lkt": "6347e36328189f7efed5f041d88884c6b9b3bc2898e2a00202ff2977b85fd01b",
+    "explicit/bin/checker.wasm": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7",
+    "explicit/_build/kernels/kernels.jar": "a718f19ba0b65808dda4ecd1198c2c103b64cf7e508a9ca92e52e4a021b940ee"
+  }
+}

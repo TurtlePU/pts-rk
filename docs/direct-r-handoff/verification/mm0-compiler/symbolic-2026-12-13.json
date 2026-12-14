@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-13",
+  "head": "2990dd552",
+  "branch": "main",
+  "worktree": "uncommitted",
+  "pristine_pts_rk": "723cf2ec61c737ae82ba33d2e7db44f650122b0e",
+  "mm0_revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+  "tools": {
+    "dune": "3.23.1",
+    "ocaml-base-compiler": "4.14.2",
+    "rocq-core": "9.2.0",
+    "rocq-equations": "1.3.2+9.2",
+    "rocq-stdlib": "9.1.0"
+  },
+  "suite": {
+    "mm0-rs": "0.1.0",
+    "node": "20.2.0",
+    "JVM": "JBR 25.0.3+9-b508.16",
+    "entry": "bash mm0-compiler/tests/check.sh",
+    "EXPLICIT_CHECKER_JAR": "explicit/_build/kernels/kernels.jar",
+    "MM0_SOURCE": "_build/hw-nov30/work/roots/vendor-mm0"
+  },
+  "scoped_audit": {
+    "entry": "bash mm0-compiler/tests/check-explicit-rocq.sh /private/tmp/ptsrk-mm0-direct.pfMW4mvw/build/explicit-cy1nkQ /private/tmp/ptsrk-mm0-cuts.jaP24vMN/series /private/tmp/ptsrk-mm0-ground-calls.KBPJdchl/tests /private/tmp/ptsrk-mm0-symbolic.dHOJ5Pt7/tests",
+    "raw_directory": "/private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe",
+    "closed_declarations": 79,
+    "kernel_libraries": 243,
+    "kernel_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "pristine_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "stages": [
+      {
+        "name": "versions",
+        "command": "opam list --installed --short --columns=name\\,version rocq-core ocaml-base-compiler dune rocq-equations rocq-stdlib",
+        "start_utc": "2026-12-13T20:48:57Z",
+        "end_utc": "2026-12-13T20:48:58Z",
+        "exit": 0
+      },
+      {
+        "name": "archive",
+        "command": "git archive --format=tar -o /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/upstream.tar 723cf2ec61c737ae82ba33d2e7db44f650122b0e dune-project theories",
+        "start_utc": "2026-12-13T20:48:58Z",
+        "end_utc": "2026-12-13T20:48:58Z",
+        "exit": 0
+      },
+      {
+        "name": "unpack",
+        "command": "tar -xf /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/upstream.tar -C /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/upstream",
+        "start_utc": "2026-12-13T20:48:58Z",
+        "end_utc": "2026-12-13T20:48:58Z",
+        "exit": 0
+      },
+      {
+        "name": "upstream-build",
+        "command": "opam exec -- dune build -j 2 --cache=disabled --display=short --no-buffer --root /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/upstream --build-dir /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/baseline theories/Ranks.vo",
+        "start_utc": "2026-12-13T20:48:59Z",
+        "end_utc": "2026-12-13T20:49:08Z",
+        "exit": 0
+      },
+      {
+        "name": "upstream-kernel",
+        "command": "opam exec -- rocq check -bytecode-compiler yes -o -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/baseline/default/theories PTSrk PTSrk.Ranks",
+        "start_utc": "2026-12-13T20:49:08Z",
+        "end_utc": "2026-12-13T20:49:24Z",
+        "exit": 0
+      },
+      {
+        "name": "build",
+        "command": "opam exec -- dune build -j 2 --cache=disabled --display=short --no-buffer --root /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/project --build-dir /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build theories/mm0_compiler/explicit/Origin.vo theories/mm0_compiler/explicit/GroundSize.vo theories/mm0_compiler/explicit/ChainInterface.vo theories/mm0_compiler/explicit/Tagged.vo theories/mm0_compiler/explicit/ChainCutGap.vo theories/mm0_compiler/explicit/ChainCutTelescope.vo theories/mm0_compiler/explicit/GroundCalls.vo theories/mm0_compiler/explicit/GroundCallWire.vo theories/mm0_compiler/explicit/Symbolic.vo theories/mm0_compiler/explicit/SymbolicWire.vo",
+        "start_utc": "2026-12-13T20:49:24Z",
+        "end_utc": "2026-12-13T20:49:48Z",
+        "exit": 0
+      },
+      {
+        "name": "kernel",
+        "command": "opam exec -- rocq check -bytecode-compiler yes -o -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory PTSrk.MM0Compiler.Explicit.Origin PTSrk.MM0Compiler.Explicit.GroundSize PTSrk.MM0Compiler.Explicit.ChainInterface PTSrk.MM0Compiler.Explicit.Tagged PTSrk.MM0Compiler.Explicit.ChainCutGap PTSrk.MM0Compiler.Explicit.ChainCutTelescope PTSrk.MM0Compiler.Explicit.GroundCalls PTSrk.MM0Compiler.Explicit.GroundCallWire PTSrk.MM0Compiler.Explicit.Symbolic PTSrk.MM0Compiler.Explicit.SymbolicWire",
+        "start_utc": "2026-12-13T20:49:48Z",
+        "end_utc": "2026-12-13T20:50:04Z",
+        "exit": 0
+      },
+      {
+        "name": "assumptions",
+        "command": "diff -u /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/upstream-kernel.context /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/kernel.context",
+        "start_utc": "2026-12-13T20:50:04Z",
+        "end_utc": "2026-12-13T20:50:04Z",
+        "exit": 0
+      },
+      {
+        "name": "report",
+        "command": "opam exec -- rocq compile -q -w -overriding-logical-loadpath -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/Report.v",
+        "start_utc": "2026-12-13T20:50:04Z",
+        "end_utc": "2026-12-13T20:50:09Z",
+        "exit": 0
+      },
+      {
+        "name": "coverage",
+        "command": "python3 - /Users/akuklev/air/pts-rk /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe",
+        "start_utc": "2026-12-13T20:50:09Z",
+        "end_utc": "2026-12-13T20:50:10Z",
+        "exit": 0
+      },
+      {
+        "name": "extract",
+        "command": "opam exec -- rocq compile -q -w -overriding-logical-loadpath -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories PTSrk -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/mm0_compiler/explicit PTSrk.MM0Compiler.Explicit -Q /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe/build/default/theories/CombinatoryLogic-rk PTSrk.Combinatory Extract.v",
+        "start_utc": "2026-12-13T20:50:10Z",
+        "end_utc": "2026-12-13T20:50:10Z",
+        "exit": 0
+      },
+      {
+        "name": "link",
+        "command": "opam exec -- ocamlopt -w -3 -o oracle oracle.mli oracle.ml main.ml",
+        "start_utc": "2026-12-13T20:50:10Z",
+        "end_utc": "2026-12-13T20:50:11Z",
+        "exit": 0
+      },
+      {
+        "name": "compare",
+        "command": "node --input-type=module - /Users/akuklev/air/pts-rk /private/tmp/ptsrk-mm0-direct.pfMW4mvw/build/explicit-cy1nkQ /private/var/folders/9k/7fld8zj96njgmc7n_4cm_fk00000gq/T/ptsrk-mm0-direct-rocq.qXZpmHxe /private/tmp/ptsrk-mm0-cuts.jaP24vMN/series /private/tmp/ptsrk-mm0-ground-calls.KBPJdchl/tests /private/tmp/ptsrk-mm0-symbolic.dHOJ5Pt7/tests",
+        "start_utc": "2026-12-13T20:50:11Z",
+        "end_utc": "2026-12-13T20:50:17Z",
+        "exit": 0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "name": "regression",
+      "command": "bash /private/tmp/ptsrk-mm0-chain.JlMpzKHG/full.sh",
+      "start_utc": "2026-12-13T20:48:57Z",
+      "end_utc": "2026-12-13T20:50:32Z",
+      "exit": 0
+    },
+    {
+      "name": "audit",
+      "command": "bash /private/tmp/ptsrk-mm0-symbolic.dHOJ5Pt7/audit.sh",
+      "start_utc": "2026-12-13T20:48:57Z",
+      "end_utc": "2026-12-13T20:50:17Z",
+      "exit": 0
+    }
+  ],
+  "suite_log": "/private/tmp/ptsrk-mm0-symbolic.dHOJ5Pt7/regression.log",
+  "fixtures": [
+    {
+      "fixture": "doubling-0",
+      "mmb-bytes": 426,
+      "proof-bytes": 52,
+      "declaration-bytes": 374,
+      "xpr-bytes": 1002,
+      "entries": 161,
+      "max-statement-bytes": 7,
+      "sha256": "27c9e05b87ee9dbd3ced7ebf06ae5f8ad770300dc8769d57f9c09d51123e9a7c"
+    },
+    {
+      "fixture": "doubling-1",
+      "mmb-bytes": 440,
+      "proof-bytes": 60,
+      "declaration-bytes": 380,
+      "xpr-bytes": 1064,
+      "entries": 169,
+      "max-statement-bytes": 7,
+      "sha256": "dd89191cd08e62cadcb327da8a3994aa5c5416945270df08ad9006196fe4e36b"
+    },
+    {
+      "fixture": "doubling-2",
+      "mmb-bytes": 452,
+      "proof-bytes": 66,
+      "declaration-bytes": 386,
+      "xpr-bytes": 1114,
+      "entries": 177,
+      "max-statement-bytes": 7,
+      "sha256": "a56723aee8ad2bc729c95fef8c8cf9dcdece4534e4b3f38a5b8eabb1af2cc75e"
+    },
+    {
+      "fixture": "doubling-4",
+      "mmb-bytes": 476,
+      "proof-bytes": 78,
+      "declaration-bytes": 398,
+      "xpr-bytes": 1210,
+      "entries": 193,
+      "max-statement-bytes": 7,
+      "sha256": "8b7819e86485eef5cf46018e7b66aad8fb9d7f8090e5bd47e6e3c4230b15d936"
+    },
+    {
+      "fixture": "doubling-8",
+      "mmb-bytes": 524,
+      "proof-bytes": 102,
+      "declaration-bytes": 422,
+      "xpr-bytes": 1394,
+      "entries": 225,
+      "max-statement-bytes": 7,
+      "sha256": "0003a7095ce8c6464dd10a12386d197b40111e08a4cd32f4fc6ffc6a855bf802"
+    },
+    {
+      "fixture": "doubling-12",
+      "mmb-bytes": 572,
+      "proof-bytes": 126,
+      "declaration-bytes": 446,
+      "xpr-bytes": 1578,
+      "entries": 257,
+      "max-statement-bytes": 7,
+      "sha256": "3593260bfc8c5a2b1f727fcca83c48b8d6b0fee29d2d1bba1b90edeedc755958"
+    },
+    {
+      "fixture": "private-8",
+      "mmb-bytes": 404,
+      "proof-bytes": 74,
+      "declaration-bytes": 330,
+      "xpr-bytes": 1036,
+      "entries": 170,
+      "max-statement-bytes": 7
+    }
+  ],
+  "forged_same_sort_instance": {
+    "public_classifiers": "matched",
+    "stock_wasm": "rejected",
+    "stock_jvm": "rejected",
+    "sha256": "5466de82964082839d698a77b1278d35454c38a53d1bdb374085825a8d1f2eb0"
+  },
+  "input_sha256": {
+    "mm0-compiler/compile.mjs": "9071c8637e8b42f4e77fafe371a72f55573bc02d2298d6a2014ba2a8a97fcd29",
+    "mm0-compiler/check-certificate.mjs": "20976e59ee6e9b11fc01d5988a28d18db51584edc209afadd47d544fc7be1489",
+    "mm0-compiler/explicit/nonbinding.mjs": "83a2c622d568c3bf48bc20b0094b767b82c65a0d802ec111896abaef20eab407",
+    "mm0-compiler/explicit/symbolic-public.mjs": "edb2b1149772be689df03551e8f841c05f9ff73a36bf28e301564d6041d7d82f",
+    "mm0-compiler/explicit/symbolic.mjs": "1423da71e410a6c7f779d292ac721d1dbc635ace3cc34f5693d0e57dae562174",
+    "mm0-compiler/explicit/symbolic-model.mjs": "3c64cb55cdf68042df30d254c8c4b0ec6ec56b2383c7b621407fd34dd7280c0c",
+    "mm0-compiler/tests/symbolic.mjs": "8362377a98378873364023809199969862fe98fd2e557462d1b942cc5771f4d7",
+    "mm0-compiler/tests/check.sh": "66cafdd725cc6372c54e22d2aa60706d90e7387ac4e4c314fbe257f4051249de",
+    "mm0-compiler/tests/check-explicit-rocq.sh": "98e4b74dd4cdee0552081a5394349f22bc05e65c9ba36316afa8a7226d69455d",
+    "theories/mm0_compiler/explicit/Symbolic.v": "050c4d022e7f699ac6c4d145f108b5974c2064bf4e9f10a328a5279ec24d75d0",
+    "theories/mm0_compiler/explicit/SymbolicWire.v": "cdf8d657ffb9399c675502d2c9912447a7330166164a6738334bd47fe35beceb",
+    "explicit/checker.lkt": "6347e36328189f7efed5f041d88884c6b9b3bc2898e2a00202ff2977b85fd01b",
+    "explicit/bin/checker.wasm": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7",
+    "explicit/_build/kernels/kernels.jar": "a718f19ba0b65808dda4ecd1198c2c103b64cf7e508a9ca92e52e4a021b940ee"
+  }
+}

@@ -1,0 +1,8 @@
+sort obj;
+strict provable sort wff;
+term all {x: obj} (P: wff x): wff;
+term atom (t: obj): wff;
+term conj (P Q: wff): wff;
+def wrap {_x .d: obj} (P: wff _x) (Q: wff): wff _x = $ all d ( conj P ( conj Q ( atom d ) ) ) $;
+theorem folded {x d: obj} (P: wff x) (Q: wff):
+  $ all x ( all d ( conj P ( conj Q ( atom d ) ) ) ) $ > $ all x ( wrap x P Q ) $;

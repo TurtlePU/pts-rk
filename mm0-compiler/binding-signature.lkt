@@ -1,0 +1,125 @@
+@package pts-rk.mmzero.compiler
+title: Selecting a public theorem for the binding profile
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Public declarations and definition bodies
+
+A selector counts public axioms and theorems in specification order. Sorts,
+terms and definitions consume no ordinal. Only a theorem can be selected.
+The full MM0 verifier checks each declaration against the binary snapshot
+before publication. The explicit-equation modes require `= $ body $ ;`.
+The concrete mode also accepts an omitted equation and uses the actual
+verified body as the interpretation of that operator.
+
+@def bindingMath(scan : SignatureScanner, needsContent : Boolean = true) : Boolean
+  scan.position += 1
+  scan.skip(false)
+  val start = scan.position
+  while (scan.peek() > 0 && scan.peek() != 36)
+    scan.position += 1
+  if ((needsContent && scan.position == start) || scan.peek() != 36) return false
+  scan.position += 1
+  return true
+
+@def bindingNotation(scan : SignatureScanner) : Boolean
+  while (true)
+    scan.skip(true)
+    val c = scan.peek()
+    if (c <= 0) return false
+    if (c == 36)
+      if (!bindingMath(scan, false)) return false
+    else
+      scan.position += 1
+      if (c == 59) return true
+
+@def bindingBody(scan : SignatureScanner, kind : String, concrete : Boolean) : Boolean
+  var closing = 0
+  var result = false
+  var math = false
+  while (true)
+    scan.skip(true)
+    val c = scan.peek()
+    if (c <= 0) return false
+    if (kind == "def" && c == 61)
+      if (closing != 0 || !result) return false
+      scan.position += 1
+      scan.skip(true)
+      return scan.peek() == 36 && bindingMath(scan) && scan.take(59)
+    if (c == 36)
+      if (kind == "def") return false
+      if (!bindingMath(scan)) return false
+      if (result)
+        set math = true
+    else
+      scan.position += 1
+      if (c == 59)
+        return closing == 0 && result && (kind == "term" || (if (kind == "def") concrete else math))
+      if (c == 40 || c == 123)
+        if (closing != 0 || result) return false
+        set closing = if (c == 40) 41 else 125
+      else if (c == 41 || c == 125)
+        if (closing != c) return false
+        set closing = 0
+      else if (c == 58 && closing == 0)
+        if (result) return false
+        set result = true
+      else if (!signatureInitial(c) && c !in 48..57 && c != 46 && c != 58 && c != 61 && c != 62)
+        return false
+
+%compiled[Wasm]
+  The cursor recognizes the same identifiers, whitespace and line comments
+  as the projection profile. A dollar-delimited expression occupies one span
+  even if it contains parentheses or semicolons.
+  %source[wat]{binding-signature.wat:1-124}
+
+# Selecting the public theorem
+
+@def readBindingName(input : ByteArray, name : ByteArray, concrete : Boolean = false) : Int32
+  if (name.isEmpty() || input.size > 1048576 - name.size) return -1
+  val scan = SignatureScanner(input)
+  val requested = name.decodeToString()
+  var ordinal = 0
+  var found = -1
+  while (true)
+    scan.skip(true)
+    if (scan.peek() == -1) return found
+    var kind = scan.identifier() ?: return -1
+    var modified = false
+    while (kind == "pure" || kind == "strict" || kind == "provable" || kind == "free")
+      set modified = true
+      set kind = scan.identifier() ?: return -1
+    if (modified && kind != "sort") return -1
+    if (kind in listOf("delimiter", "prefix", "infixl", "infixr", "coercion", "notation"))
+      if (!bindingNotation(scan)) return -1
+      continue
+    val id = scan.identifier() ?: return -1
+    if (kind == "sort")
+      if (!scan.take(59)) return -1
+    else
+      val judgment = kind == "theorem" || kind == "axiom"
+      if (!judgment && kind != "term" && kind != "def") return -1
+      if (!bindingBody(scan, kind, concrete)) return -1
+      if (judgment)
+        if (id == requested)
+          if (kind != "theorem" || found >= 0) return -1
+          set found = ordinal
+        ordinal += 1
+
+%compiled[Wasm]
+  The independent Wasm entry reads the specification followed by the name
+  at address zero. Success returns a zero-based public judgment ordinal.
+  %source[wat]{binding-signature.wat:125-181}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

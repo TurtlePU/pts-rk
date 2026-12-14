@@ -1,0 +1,676 @@
+{
+  "milestone": "8c. Compare direct and translated checking costs",
+  "date": "2026-12-14",
+  "feature_branch": "mm0-compiler",
+  "feature_baseline": "a0b5de2f6c31c83c34023ab3512ca0caa291e3a6",
+  "research_baseline": "2990dd5527a4f6fad99f72a3fceb97a96f1209bd",
+  "source_sha256": {
+    "mm0-compiler/bench/checking_cost.py": "d1582b37851af6250ec78868e13b7014b634fce87faa8745dc6c8b8ab36f9b15",
+    "mm0-compiler/bench/counters.py": "d34acdeea13940533b3b2f3b34b37d5fbee8817d39b1e3e5707714c7b70855b8",
+    "mm0-compiler/bench/stages.mjs": "855002fd2cf5abbec8bb3432e33fadd472c652cf5e2229af61374a0c0c49d57b",
+    "mm0-compiler/tests/fixtures/cost-families.mjs": "30bdd1fd6b7d2e074e101b5b91c41e70f851d28e4fb46dfece09ce8261e599fb",
+    "mm0-compiler/tests/release-cost.mjs": "60a6fdbc62a2fcf141c8af7d4a9d66688953bcc55e904c64e08aff30c5a8b56a",
+    "mm0-compiler/explicit/conversion.mjs": "607c0218bed314539d01e6d5188748e4ca76287bc5c1f6cbf082f911b90c4ef1"
+  },
+  "reviewed_per_theorem_reference": {
+    "file": "linear-release-8-preflight-2026-12-14.json",
+    "bytes": 31633,
+    "sha256": "59bcd4f4696c8a554a2c8b144cd4e7b028c9fd722d29b64a55b84aee2a68fc7e"
+  },
+  "reproduce": {
+    "working_directory": "Repository root. Use the pinned specification-aware MM0 tools, stock JVM kernel, Node, Python 3.10+ and WABT. See mm0-compiler/explicit/checking-cost.md.",
+    "benchmark": "python3 mm0-compiler/bench/checking_cost.py /tmp/mm0-costs --mm0 \"$MM0_SOURCE\"",
+    "quick": "python3 mm0-compiler/bench/checking_cost.py /tmp/mm0-costs --mm0 \"$MM0_SOURCE\" --quick --trials 1",
+    "compiler": "bash mm0-compiler/tests/check.sh",
+    "kernel": "bash mm0-compiler/tests/check-explicit-rocq.sh \"$explicit_fixtures\" \"$chain_fixtures\" \"$ground_fixtures\" \"$symbolic_fixtures\" \"$scoped_fixtures\" \"$conversion_fixtures\" \"$release_cost_fixtures\""
+  },
+  "component_commands": {
+    "direct": "\"$MM0C\" PROOF.mmb < PUBLIC.mm0",
+    "interpretation": "node mm0-compiler/bench/stages.mjs pin PUBLIC.mm0 PROOF.mmb NAME PIN",
+    "producer": "node mm0-compiler/bench/stages.mjs producer PUBLIC.mm0 PROOF.mmb NAME PIN CERT.xpr",
+    "public_reconstruction": "node mm0-compiler/bench/stages.mjs recipient PUBLIC.mm0 NAME PIN CERT.xpr",
+    "wasm": "node --wasm-max-mem-pages=1024 explicit/tools/run.mjs check < CERT.xpr",
+    "jvm": "\"$JAVA_HOME/bin/java\" -Xmx64m -jar \"$EXPLICIT_CHECKER_JAR\" check < CERT.xpr",
+    "cli_compile": "node mm0-compiler/compile.mjs BUILD PUBLIC.mm0 PROOF.mmb NAME CERT.xpr BACKEND conversion explicit PIN",
+    "cli_check": "MM0_EXPLICIT_BACKEND=BACKEND node mm0-compiler/check-certificate.mjs BUILD CERT.xpr --public PUBLIC.mm0 NAME conversion PIN"
+  },
+  "run": {
+    "suite": "full",
+    "trials": 3,
+    "revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.0",
+    "node": "v20.2.0",
+    "cc": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+    "java": "openjdk version \"25.0.3\" 2026-04-21",
+    "sha256": {
+      "mm0-c": "b8c8c8a1a11b0585271a45f35761731b93e017e3ab8b9b2c358f3057ab189093",
+      "mm0-rs": "9578b1043aa2aa558ec4ffadb9fa0173c87141cd50c2bd4d474c9b7c57fba98e",
+      "mm0-count": "3fe512c9b12bc1da409a88cb67f1b03a670abfbfd9a5da29e3f7f8f046ae4d3e",
+      "stock-wasm": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7",
+      "stock-jvm": "2799b73a9b6d340ae1fca117423c95545c278215375a79dc171d2b4d334d2440",
+      "count-wasm": "84e0509b6e6a6077da8689a575ffa15d3d2c5ce2d0421f7475f466c460a1841b"
+    },
+    "files": {
+      "tutorial": {
+        "spec_sha256": "31229493d45fc69773d8be951bee538c4a1b50b792e8c370ce8f8d35e997040d",
+        "mmb_sha256": "23ab1d97a6f1b0a10f21a69e073bae4dc11f15d2c924d63574c3f88bf1fce25c",
+        "mm0_bytes": 934,
+        "mmb_bytes": 1351,
+        "whole": {
+          "prefixEnd": 1346,
+          "packets": 20,
+          "allProofOps": 304,
+          "theoremProofOps": 261,
+          "theoremProofBytes": 398,
+          "defHeaders": 2,
+          "defHeaderU": 9,
+          "calls": 25,
+          "callU": 209,
+          "endChecks": 15,
+          "endU": 125,
+          "unfolds": 2,
+          "unfoldU": 8
+        }
+      },
+      "hol": {
+        "spec_sha256": "4f20167798f060a0d481adef8c1a2fad06147551b7e43104052d93d0a5e0fb35",
+        "mmb_sha256": "b121aac4e8cae57670e54bbacc3cf826f740abf2643565c0dc9b876618af4602",
+        "mm0_bytes": 10327,
+        "mmb_bytes": 38518,
+        "whole": {
+          "prefixEnd": 38513,
+          "packets": 164,
+          "allProofOps": 15506,
+          "theoremProofOps": 14721,
+          "theoremProofBytes": 25700,
+          "defHeaders": 20,
+          "defHeaderU": 251,
+          "calls": 933,
+          "callU": 15905,
+          "endChecks": 127,
+          "endU": 2424,
+          "unfolds": 192,
+          "unfoldU": 1168
+        }
+      },
+      "peano": {
+        "spec_sha256": "463a7d6e4f4791313dedcfd737053dcf2cc07b466371e263c38a994c6fb72052",
+        "mmb_sha256": "737f6f8fb28441da73f4df03733cc244cbb23de7e059e82ed3c9f92875541813",
+        "mm0_bytes": 27158,
+        "mmb_bytes": 637131,
+        "whole": {
+          "prefixEnd": 637126,
+          "packets": 2899,
+          "allProofOps": 245243,
+          "theoremProofOps": 243523,
+          "theoremProofBytes": 454185,
+          "defHeaders": 158,
+          "defHeaderU": 1478,
+          "calls": 23881,
+          "callU": 257045,
+          "endChecks": 2726,
+          "endU": 34759,
+          "unfolds": 1442,
+          "unfoldU": 11235
+        }
+      },
+      "short-1x1": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "e8dbbdfa25e993fc1eeaf015604fff895eafe877fb4409d6fa81f63db047e282",
+        "mm0_bytes": 98,
+        "mmb_bytes": 116,
+        "whole": {
+          "prefixEnd": 111,
+          "packets": 4,
+          "allProofOps": 8,
+          "theoremProofOps": 5,
+          "theoremProofBytes": 6,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 1,
+          "callU": 3,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "short-1x8": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "bdb8b92b10a3f384da78880381655194a1689f1f97d7d33ee9bbb865ed0ef1f0",
+        "mm0_bytes": 98,
+        "mmb_bytes": 130,
+        "whole": {
+          "prefixEnd": 125,
+          "packets": 4,
+          "allProofOps": 22,
+          "theoremProofOps": 19,
+          "theoremProofBytes": 20,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 8,
+          "callU": 24,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "short-1x32": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "f6d816147bd0e2e3c5ab9fc2f6d43f5d82c082f059b7b34c88400e4877dba912",
+        "mm0_bytes": 98,
+        "mmb_bytes": 178,
+        "whole": {
+          "prefixEnd": 173,
+          "packets": 4,
+          "allProofOps": 70,
+          "theoremProofOps": 67,
+          "theoremProofBytes": 68,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 32,
+          "callU": 96,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "short-1x128": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "1d9806fcfc65c23ed66b32a31089ff721ef5266f8f7ae02ca3c204c6774025c0",
+        "mm0_bytes": 98,
+        "mmb_bytes": 371,
+        "whole": {
+          "prefixEnd": 366,
+          "packets": 4,
+          "allProofOps": 262,
+          "theoremProofOps": 259,
+          "theoremProofBytes": 260,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 128,
+          "callU": 384,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "short-1x512": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "ffce9654bb37cc8bedd1867dcfcd5c72a88008f1d0bc20396aacd028ee0ae9a3",
+        "mm0_bytes": 98,
+        "mmb_bytes": 1139,
+        "whole": {
+          "prefixEnd": 1134,
+          "packets": 4,
+          "allProofOps": 1030,
+          "theoremProofOps": 1027,
+          "theoremProofBytes": 1028,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 512,
+          "callU": 1536,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "short-1x2048": {
+        "spec_sha256": "451a0b289a7eba292236d4f191f381503650cdf1cd332288b788c89abbb12e12",
+        "mmb_sha256": "8625e40e83889dc1566a9355a8c88f2fcda281983e9cf0f833a6d65bc82a2d76",
+        "mm0_bytes": 98,
+        "mmb_bytes": 4211,
+        "whole": {
+          "prefixEnd": 4206,
+          "packets": 4,
+          "allProofOps": 4102,
+          "theoremProofOps": 4099,
+          "theoremProofBytes": 4100,
+          "defHeaders": 0,
+          "defHeaderU": 0,
+          "calls": 2048,
+          "callU": 6144,
+          "endChecks": 2,
+          "endU": 6,
+          "unfolds": 0,
+          "unfoldU": 0
+        }
+      },
+      "shift-8x8": {
+        "spec_sha256": "28273126f7a9d48cba98303d6859009910823d9a06594b00515d8fc6c12a2583",
+        "mmb_sha256": "9aa0f5cc538edf36865722a4701006e892fab9859150447b4bc4eb328f95c3dc",
+        "mm0_bytes": 302,
+        "mmb_bytes": 485,
+        "whole": {
+          "prefixEnd": 480,
+          "packets": 8,
+          "allProofOps": 155,
+          "theoremProofOps": 135,
+          "theoremProofBytes": 219,
+          "defHeaders": 1,
+          "defHeaderU": 9,
+          "calls": 23,
+          "callU": 83,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 8,
+          "unfoldU": 72
+        }
+      },
+      "shift-16x16": {
+        "spec_sha256": "bfbd4903046c38622515066334f6e9ce9ea4df5cd446cd4e466f1581403f3de8",
+        "mmb_sha256": "6049f582f1ab385e56cad2d5ec2abfa506c29441efb8eac24fef3c35174ec912",
+        "mm0_bytes": 374,
+        "mmb_bytes": 742,
+        "whole": {
+          "prefixEnd": 737,
+          "packets": 8,
+          "allProofOps": 299,
+          "theoremProofOps": 271,
+          "theoremProofBytes": 443,
+          "defHeaders": 1,
+          "defHeaderU": 17,
+          "calls": 47,
+          "callU": 171,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 16,
+          "unfoldU": 272
+        }
+      },
+      "shift-32x32": {
+        "spec_sha256": "c4d8c81d12dcbb7e160e7a3b649a293367af9a28b1f45c84249002515fb7868e",
+        "mmb_sha256": "f86b33c6b5eebcaea184d6433fb9b711e84ffef8d990be203522ef14f5f9bf85",
+        "mm0_bytes": 518,
+        "mmb_bytes": 1254,
+        "whole": {
+          "prefixEnd": 1249,
+          "packets": 8,
+          "allProofOps": 587,
+          "theoremProofOps": 543,
+          "theoremProofBytes": 891,
+          "defHeaders": 1,
+          "defHeaderU": 33,
+          "calls": 95,
+          "callU": 347,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 32,
+          "unfoldU": 1056
+        }
+      },
+      "shift-64x64": {
+        "spec_sha256": "fef0ae07cba57ba693b4fb0c88ff60a8070ea555488ab72b07a1fbbc6a23bb2b",
+        "mmb_sha256": "4af2455d8fece714fb061cf50573f43e175dc270ecd165fe5d509fafbcd8e184",
+        "mm0_bytes": 806,
+        "mmb_bytes": 2278,
+        "whole": {
+          "prefixEnd": 2273,
+          "packets": 8,
+          "allProofOps": 1163,
+          "theoremProofOps": 1087,
+          "theoremProofBytes": 1787,
+          "defHeaders": 1,
+          "defHeaderU": 65,
+          "calls": 191,
+          "callU": 699,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 64,
+          "unfoldU": 4160
+        }
+      },
+      "shift-128x128": {
+        "spec_sha256": "83c9668735998e072b5b7445e0ae46b7ad3b6f60947009d94565b7c51dfca602",
+        "mmb_sha256": "f5500ab3d33f758513dc4420a4373686082c172ab0b8804980bc8d9659443385",
+        "mm0_bytes": 1382,
+        "mmb_bytes": 4585,
+        "whole": {
+          "prefixEnd": 4580,
+          "packets": 8,
+          "allProofOps": 2315,
+          "theoremProofOps": 2175,
+          "theoremProofBytes": 3837,
+          "defHeaders": 1,
+          "defHeaderU": 129,
+          "calls": 383,
+          "callU": 1403,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 128,
+          "unfoldU": 16512
+        }
+      },
+      "wide-4x16": {
+        "spec_sha256": "60fcddb01c41dae252db23b1ba830aa0dce97dedd27df8ac491289f24148a8d3",
+        "mmb_sha256": "a8613c86afcb4766764493b8140f37bca915c3b3dfea6a7c6f5962d31952bfa1",
+        "mm0_bytes": 257,
+        "mmb_bytes": 620,
+        "whole": {
+          "prefixEnd": 615,
+          "packets": 8,
+          "allProofOps": 245,
+          "theoremProofOps": 229,
+          "theoremProofBytes": 356,
+          "defHeaders": 1,
+          "defHeaderU": 5,
+          "calls": 47,
+          "callU": 171,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 16,
+          "unfoldU": 80
+        }
+      },
+      "wide-16x16": {
+        "spec_sha256": "96ec44048b9de5cd6f62524eed730d231cf0900c8d8900010a149aba4324550b",
+        "mmb_sha256": "c1be962b3364cd927a91e3123c960a53684ec11250bfebf115a8311d988c9c9a",
+        "mm0_bytes": 353,
+        "mmb_bytes": 756,
+        "whole": {
+          "prefixEnd": 751,
+          "packets": 8,
+          "allProofOps": 269,
+          "theoremProofOps": 241,
+          "theoremProofBytes": 368,
+          "defHeaders": 1,
+          "defHeaderU": 17,
+          "calls": 47,
+          "callU": 171,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 16,
+          "unfoldU": 272
+        }
+      },
+      "wide-64x16": {
+        "spec_sha256": "d10a5352f3bdd60ec240332af2cc83296dc938900954f42c9a9eadd70ca7e410",
+        "mmb_sha256": "dab88c56655f4a95dd0dcc299f442b7ee80c2e1236ade67a3ef6675327f9ab39",
+        "mm0_bytes": 737,
+        "mmb_bytes": 1284,
+        "whole": {
+          "prefixEnd": 1279,
+          "packets": 8,
+          "allProofOps": 365,
+          "theoremProofOps": 289,
+          "theoremProofBytes": 416,
+          "defHeaders": 1,
+          "defHeaderU": 65,
+          "calls": 47,
+          "callU": 171,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 16,
+          "unfoldU": 1040
+        }
+      },
+      "wide-128x16": {
+        "spec_sha256": "44242a8ac68236055e32b2370ba1ff82cc1d4b2c0c5f4f20848348c878c91282",
+        "mmb_sha256": "bcf8d42ea727b7b0867942a30dc3e2dd5a7c035c0fc1db718087ecefa6f2a61b",
+        "mm0_bytes": 1249,
+        "mmb_bytes": 1988,
+        "whole": {
+          "prefixEnd": 1983,
+          "packets": 8,
+          "allProofOps": 493,
+          "theoremProofOps": 353,
+          "theoremProofBytes": 480,
+          "defHeaders": 1,
+          "defHeaderU": 129,
+          "calls": 47,
+          "callU": 171,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 16,
+          "unfoldU": 2064
+        }
+      },
+      "wide-64x1": {
+        "spec_sha256": "d10a5352f3bdd60ec240332af2cc83296dc938900954f42c9a9eadd70ca7e410",
+        "mmb_sha256": "206de2ed330c87fff7c457f82bc91800f017657d0dd1814c3f06614474af3a9e",
+        "mm0_bytes": 737,
+        "mmb_bytes": 953,
+        "whole": {
+          "prefixEnd": 948,
+          "packets": 8,
+          "allProofOps": 155,
+          "theoremProofOps": 79,
+          "theoremProofBytes": 86,
+          "defHeaders": 1,
+          "defHeaderU": 65,
+          "calls": 2,
+          "callU": 6,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 1,
+          "unfoldU": 65
+        }
+      },
+      "wide-64x64": {
+        "spec_sha256": "d10a5352f3bdd60ec240332af2cc83296dc938900954f42c9a9eadd70ca7e410",
+        "mmb_sha256": "c890d4b2eccf656c39337b7446dadd2b9672a5802ce2d9e65f5f9080371b87ca",
+        "mm0_bytes": 737,
+        "mmb_bytes": 2340,
+        "whole": {
+          "prefixEnd": 2335,
+          "packets": 8,
+          "allProofOps": 1037,
+          "theoremProofOps": 961,
+          "theoremProofBytes": 1472,
+          "defHeaders": 1,
+          "defHeaderU": 65,
+          "calls": 191,
+          "callU": 699,
+          "endChecks": 4,
+          "endU": 14,
+          "unfolds": 64,
+          "unfoldU": 4160
+        }
+      }
+    }
+  },
+  "host": {
+    "cpu": "Apple M1 Pro",
+    "logical_cpus": 8,
+    "ram_bytes": 17179869184,
+    "query": "sysctl -n machdep.cpu.brand_string hw.memsize hw.logicalcpu"
+  },
+  "fixture_validation": {
+    "argv": [
+      "/Users/akuklev/air/pts-rk/_build/pi1-relative-hlaws.WoZBbp3T/mm0-c",
+      "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/wide-pilot/proof.mmb"
+    ],
+    "stdin": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/wide-pilot/public.mm0",
+    "exit": 255,
+    "log": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/pilot-negative.log",
+    "log_sha256": "8675b152215f9fb20970370d82a120feedc9ce479002071226f2b3231b373c77",
+    "diagnostic": "unify failure at ref",
+    "resolution": "The early wide-body generator reconstructed a term used by URef. The measured generator saves the folded and expanded term and retrieves their original heap slots. Direct MM0 accepts all six final width/repetition cases."
+  },
+  "population": {
+    "public_theorems": 111,
+    "short_call_cases": 6,
+    "shifted_unfolding_cases": 5,
+    "wide_definition_cases": 6,
+    "physical_inputs": 20,
+    "named_cases": 128,
+    "process_samples": 1736,
+    "by_stage": {
+      "direct": 60,
+      "pin": 128,
+      "producer": 384,
+      "recipient": 384,
+      "wasm": 384,
+      "jvm": 384,
+      "cli_compile_wasm": 3,
+      "cli_check_wasm": 3,
+      "cli_compile_jvm": 3,
+      "cli_check_jvm": 3
+    }
+  },
+  "measurements": {
+    "theorems": {
+      "path": "mm0-compiler/explicit/checking-costs.tsv",
+      "bytes": 53141,
+      "sha256": "e3de4e7310e88fddad9db02925760bd7d85094c8e84c0bc9f584ff6548070321"
+    },
+    "raw_trials": {
+      "path": "docs/direct-r-handoff/verification/mm0-compiler/linear-release-8c-samples-2026-12-14.tsv.gz",
+      "bytes": 47173,
+      "sha256": "15eecf86ad025fa50b1aba488a730a4c9b004e1f2ba8d6e27d359a75d16bc867",
+      "uncompressed_sha256": "c5696b50ab6c26cea6017ee8f7d85f4c4efff7acecd3206d36f5a07f78b2af70"
+    },
+    "aggregation": "3 fresh serial leaf processes per measured component. The full timing run finished before the concurrent regression, audit and smoke replay. Median wall milliseconds, maximum peak resident bytes (wait4). Normal stock kernels use a 64 MiB Wasm memory/JVM heap limit. Every sample carries wall_ns, user_us, system_us, rss_bytes and disjoint internal intervals phase_ns when applicable. Deployment CLI trials and optional interpretation construction are individual observations.",
+    "accounting": "One full mm0-c authentication per physical input per trial, keyed by theorem *. Per-theorem operation counters cover the prefix. Producer resolves public text once and reuses the model for its self-check. Independent public reconstruction parses once and has no proof file. CLI timings include their own authenticated input and stock check.",
+    "counter_checks": "Direct prefix packet, theorem-op, call and unfold counts agree with the host. Producer and independent recipient scans agree. Instrumented stock Wasm statement-slot histogram agrees with an independent wire census. Every real interpretation and certificate matches the reviewed digests. Both source verifier builds reject the wrong-spec control."
+  },
+  "independent_quick_replay": {
+    "checkout": "research",
+    "inputs": 4,
+    "samples": 28,
+    "same_fields": [
+      "source",
+      "theorem",
+      "mm0_bytes",
+      "mmb_bytes",
+      "pin_bytes",
+      "xpr_bytes",
+      "prefixEnd",
+      "packets",
+      "allProofOps",
+      "theoremProofOps",
+      "theoremProofBytes",
+      "defHeaders",
+      "defHeaderU",
+      "calls",
+      "callU",
+      "endChecks",
+      "endU",
+      "unfolds",
+      "unfoldU",
+      "P",
+      "schemaWords",
+      "M",
+      "Mr",
+      "callNodes",
+      "unfoldNodes",
+      "unfoldEdges",
+      "D",
+      "wireDirectory",
+      "proofBytes",
+      "declBytes",
+      "entries",
+      "finalBytes",
+      "largest",
+      "inline",
+      "paths",
+      "lookups",
+      "distinctSlots",
+      "lookupBytes",
+      "repeatedBytes",
+      "weakeningVisits",
+      "substitutionVisits",
+      "pin_sha256",
+      "xpr_sha256"
+    ],
+    "full_cases_compared": [
+      "tutorial:id",
+      "short-1x1:result",
+      "shift-8x8:result",
+      "wide-4x16:result"
+    ]
+  },
+  "executions": {
+    "full": {
+      "start_utc": "2026-12-14T13:29:12.190264+00:00",
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "argv": [
+        "python3",
+        "mm0-compiler/bench/checking_cost.py",
+        "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS"
+      ],
+      "end_utc": "2026-12-14T13:34:18.180290+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/full.log",
+      "log_sha256": "3a7603e69831b036868599c68f44b39887891991415433f7bc74610b19dea204"
+    },
+    "quick": {
+      "command": "python3 mm0-compiler/bench/checking_cost.py /private/tmp/ptsrk-mm0-cost-8c.Im01BtyS --quick --trials 1",
+      "cwd": "/Users/akuklev/air/pts-rk",
+      "setup": [
+        "cd /Users/akuklev/air/pts-rk",
+        ". /private/tmp/ptsrk-nat7.DM1Ujeml/env",
+        "export MM0_SOURCE=\"$PWD/_build/hw-nov30/work/roots/vendor-mm0\"",
+        "export EXPLICIT_CHECKER_JAR=/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release/explicit/_build/kernels/kernels.jar",
+        "export TMPDIR=/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/tmp-quick",
+        "cd /Users/akuklev/air/pts-rk"
+      ],
+      "start_utc": "2026-12-14T13:34:44.046381+00:00",
+      "end_utc": "2026-12-14T13:34:47.335312+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/quick.log",
+      "log_sha256": "bf68f16592932488d1aca8627b1819561f1e7f2223adde809066b37e48bf5c9c"
+    },
+    "compiler": {
+      "command": "bash mm0-compiler/tests/check.sh",
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "setup": [
+        "cd /Users/akuklev/air/pts-rk",
+        ". /private/tmp/ptsrk-nat7.DM1Ujeml/env",
+        "export MM0_SOURCE=\"$PWD/_build/hw-nov30/work/roots/vendor-mm0\"",
+        "export EXPLICIT_CHECKER_JAR=/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release/explicit/_build/kernels/kernels.jar",
+        "export TMPDIR=/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/tmp-compiler",
+        "cd /private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release"
+      ],
+      "start_utc": "2026-12-14T13:34:44.046390+00:00",
+      "end_utc": "2026-12-14T13:41:55.936017+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/compiler.log",
+      "log_sha256": "5947d77087f8ca615474ad3b391c0f4824c68791ce35250e79d48a450c58c4b9"
+    },
+    "kernel": {
+      "command": "bash /private/tmp/ptsrk-mm0-release-publish.FrCKwphk/check-stage.sh kernel",
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "setup": [
+        "cd /Users/akuklev/air/pts-rk",
+        ". /private/tmp/ptsrk-nat7.DM1Ujeml/env",
+        "export MM0_SOURCE=\"$PWD/_build/hw-nov30/work/roots/vendor-mm0\"",
+        "export EXPLICIT_CHECKER_JAR=/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release/explicit/_build/kernels/kernels.jar",
+        "export TMPDIR=/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/tmp-kernel",
+        "cd /private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release"
+      ],
+      "start_utc": "2026-12-14T13:34:44.046381+00:00",
+      "end_utc": "2026-12-14T13:36:35.919288+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/kernel.log",
+      "log_sha256": "8874209a4d315aee1910ed8557d74d8166f6dbd4d7d5ad4befb441aa7a014e6e"
+    }
+  },
+  "compiler_regression": {
+    "qualification_sha256": "170fca978b91e8e13a3cca74d0d7ee1f4a3ad2465499ca4bdaa5ac2e1f760ba5",
+    "report_path": "/private/tmp/ptsrk-mm0-cost-8c.Im01BtyS/tmp-compiler/ptsrk-mm0-compiler.5Nw1IL/explicit-corpus-lSnmfb/qualification.json",
+    "checked_export_and_public_recipient_pairs": 444,
+    "comparison": "All three input pairs, all theorem rows, both backends and control counts reproduced the previous pinned-corpus report."
+  },
+  "kernel_audit": {
+    "pristine": "723cf2ec61c737ae82ba33d2e7db44f650122b0e",
+    "rocq_packages": [
+      "dune                3.23.1",
+      "ocaml-base-compiler 4.14.2",
+      "rocq-core           9.2.0",
+      "rocq-equations      1.3.2+9.2",
+      "rocq-stdlib         9.1.0"
+    ],
+    "stages_passed": 16,
+    "stage_records": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/builds/ptsrk-mm0-direct-rocq.xTARcJZg",
+    "closed_declarations": 229,
+    "recursively_checked_libraries": 318,
+    "exact_pristine_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4"
+  }
+}

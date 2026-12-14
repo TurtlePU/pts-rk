@@ -1,0 +1,350 @@
+{
+  "date": "2026-12-14",
+  "milestone": "8a. Accept valid public syntax",
+  "feature_branch": "mm0-compiler",
+  "local_feature_base": "a0b5de2f6c31c83c34023ab3512ca0caa291e3a6",
+  "mm0_revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+  "qualification": "Differential grammar tests exercise the production reader through both public commands. The kernel audit applies to the binary reference development. Equivalence of the two text parsers for arbitrary inputs remains unproved.",
+  "tools": {
+    "node": "20.2.0",
+    "java": "JBR 25.0.3+9-b508.16",
+    "mm0_rs": "0.1.0",
+    "specification_aware_mm0_c_sha256": "b8c8c8a1a11b0585271a45f35761731b93e017e3ab8b9b2c358f3057ab189093",
+    "architecture": "arm64",
+    "mm0_rs_sha256": "9578b1043aa2aa558ec4ffadb9fa0173c87141cd50c2bd4d474c9b7c57fba98e",
+    "wasm_kernel": {
+      "bytes": 3299,
+      "sha256": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7"
+    },
+    "jvm_kernel": {
+      "bytes": 5712471,
+      "sha256": "2799b73a9b6d340ae1fca117423c95545c278215375a79dc171d2b4d334d2440"
+    },
+    "rocq_environment": [
+      [
+        "dune",
+        "3.23.1"
+      ],
+      [
+        "ocaml-base-compiler",
+        "4.14.2"
+      ],
+      [
+        "rocq-core",
+        "9.2.0"
+      ],
+      [
+        "rocq-equations",
+        "1.3.2+9.2"
+      ],
+      [
+        "rocq-stdlib",
+        "9.1.0"
+      ]
+    ]
+  },
+  "source_snapshot": {
+    "production_manifest": "linear-release-7-2026-12-14.json",
+    "matching_production_files": 33,
+    "changed_production_file": "mm0-compiler/explicit/symbolic-public.mjs",
+    "sha256": {
+      "mm0-compiler/explicit/symbolic-public.mjs": "dce3ad5ead2abc3bb0bc468f10e9c01bd9d8b2ead7adf8fc10326b76df98be4b",
+      "mm0-compiler/tests/public-grammar.mjs": "f17f208f0c5456c7a36c80fe4592f9b59e96f9719bae258b4aed2c0682d04dd6",
+      "mm0-compiler/tests/check.sh": "455e5381ee403ebe8247976dcf69c12068c732bb71fdc9c1c427ccbd4027f993"
+    }
+  },
+  "grammar": {
+    "equivalent_public_texts": 26,
+    "rejected_public_text_and_mmb_pairs": 28,
+    "backends": [
+      "wasm",
+      "jvm"
+    ],
+    "checks_per_pair": "Run the pinned specification-aware mm0-c on the fixed MMB. With each backend, invoke the general compiler with a pre-existing output, then run a separate public recipient on the canonical certificate and the proposed text. Only normal process exits count.",
+    "equivalent_result": {
+      "mm0_c": 0,
+      "compiler": 0,
+      "output": "byte-identical to canonical XPR7",
+      "recipient": 0
+    },
+    "invalid_or_different_statement_result": {
+      "mm0_c": 255,
+      "compiler": 1,
+      "output": "original destination preserved",
+      "recipient": 1
+    },
+    "prior_reader_regressions": {
+      "reference": "linear-release-8-preflight-2026-12-14.json#public_reader_controls",
+      "empty_binder_mm0": {
+        "bytes": 133,
+        "sha256": "d1b71803faf2adf256fa0b90c2208c047becbbe854a3e3ae3195c3366ca1cf2f"
+      },
+      "empty_delimiter_mm0": {
+        "bytes": 140,
+        "sha256": "db0f5911ea89545923297071eb02fd8e9aa40efdb836372a622bd3269ad84815"
+      },
+      "theorem": "first",
+      "xpr7": {
+        "bytes": 193,
+        "sha256": "d5ac9b18145f94f21cab86126d6d7dc80ce1e5d0318659aff8299d02bc17e81c"
+      }
+    },
+    "canonical_families": {
+      "projections": {
+        "theorem": "first",
+        "canonical_mm0": {
+          "bytes": 125,
+          "sha256": "07a5e40e7f12fa2222f94fb6ee5be9680451b582a43fc1fdc9b72d54003e72f8"
+        },
+        "mmb": {
+          "bytes": 139,
+          "sha256": "a996760d5829e71ff803507d873a58423a944383399abeb9ec44fbef4be33da5"
+        },
+        "xpr7": {
+          "bytes": 193,
+          "sha256": "d5ac9b18145f94f21cab86126d6d7dc80ce1e5d0318659aff8299d02bc17e81c"
+        }
+      },
+      "binding": {
+        "theorem": "folded",
+        "canonical_mm0": {
+          "bytes": 350,
+          "sha256": "c4cb68aed008462b06cfb4fc128af00c4bb61c9f9620b0a13caa96d7b6730553"
+        },
+        "mmb": {
+          "bytes": 331,
+          "sha256": "3064df4f3f118ca4c1da4768a5294b8477de5206f261b4be6a34228766102ddf"
+        },
+        "xpr7": {
+          "bytes": 560,
+          "sha256": "ba077ff4e651e8d96824692f79707ea4ea9cf6baa6ee08b77504bbf033ca14ef"
+        }
+      },
+      "notation": {
+        "theorem": "read",
+        "canonical_mm0": {
+          "bytes": 383,
+          "sha256": "1aee4a34c9db113335f763213630a07a9f40f61bfec7b140bb9fec3fe602c7d2"
+        },
+        "mmb": {
+          "bytes": 269,
+          "sha256": "e8a874d44b48e55635b5248911386896087d1b961a9841bbe3fb854a71fea29f"
+        },
+        "xpr7": {
+          "bytes": 461,
+          "sha256": "0b8388d2e3014c304d813fff6cc8e43319487c8943e2d9f79b09b5b3af8126de"
+        }
+      },
+      "right-proof": {
+        "theorem": "read",
+        "canonical_mm0": {
+          "bytes": 383,
+          "sha256": "924ed284c65640650c39369722cc64dd2db43bb588c75b29f27b30f72bee2b9d"
+        },
+        "mmb": {
+          "bytes": 269,
+          "sha256": "f2a0fd0d7a55ada2bd9803689ab22341745977e1206db64f29d6c7b489743ca7"
+        },
+        "xpr7": {
+          "bytes": 461,
+          "sha256": "0d335b67948c62d2c25bbbdafc2ea3c7eb490863924a5b9e141439b159e3924f"
+        }
+      }
+    },
+    "binding_opaque_definition_pin": {
+      "bytes": 84,
+      "sha256": "01907cb298beb60d9563cd99b47f10da7e675762204a08197971ea0f55f6ab53"
+    },
+    "infix_controls": {
+      "left_mm0": {
+        "bytes": 402,
+        "sha256": "7614c46e91f634248de8afaafd69f8e2a3a1ce73d7b7d1a030bda522ad2a920c"
+      },
+      "right_mm0": {
+        "bytes": 402,
+        "sha256": "f3c7dfd764dbd0f9a76530d71de429a3d67c0e07f62c7fab139a954cf84e3895"
+      },
+      "left_certificate_family": "notation",
+      "right_certificate_family": "right-proof",
+      "result": "The only textual difference is infixl versus infixr. Each certificate passes under its own specification and fails under the opposite specification."
+    },
+    "source": "mm0-compiler/tests/public-grammar.mjs"
+  },
+  "full_corpus": {
+    "per_theorem_reference": "linear-release-8-preflight-2026-12-14.json",
+    "public_theorems": {
+      "tutorial": 1,
+      "hol": 55,
+      "peano": 55
+    },
+    "theorem_backend_pairs": 222,
+    "procedure": "Re-enumerate the theorem names in the three pinned public specifications. Rebuild and authenticate the complete stripped proofs. For each theorem compare the independently generated interpretation pin, certificate size and SHA-256, entry count and final classifier width with its prior row. Verify each certificate separately on the corresponding backend, then compare the JVM and Wasm certificates byte for byte."
+  },
+  "fresh_kernel": {
+    "pristine_upstream": "723cf2ec61c737ae82ba33d2e7db44f650122b0e",
+    "closed_declarations": 229,
+    "recursively_checked_libraries": 318,
+    "context_matches_pristine": true,
+    "context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "all_stage_exits": 0,
+    "stage_utc_start_end": {
+      "versions": [
+        "2026-12-14T12:54:20Z",
+        "2026-12-14T12:54:20Z"
+      ],
+      "archive": [
+        "2026-12-14T12:54:20Z",
+        "2026-12-14T12:54:20Z"
+      ],
+      "unpack": [
+        "2026-12-14T12:54:20Z",
+        "2026-12-14T12:54:20Z"
+      ],
+      "upstream-build": [
+        "2026-12-14T12:54:21Z",
+        "2026-12-14T12:54:24Z"
+      ],
+      "upstream-kernel": [
+        "2026-12-14T12:54:24Z",
+        "2026-12-14T12:54:33Z"
+      ],
+      "build": [
+        "2026-12-14T12:54:33Z",
+        "2026-12-14T12:55:27Z"
+      ],
+      "kernel": [
+        "2026-12-14T12:55:27Z",
+        "2026-12-14T12:55:44Z"
+      ],
+      "assumptions": [
+        "2026-12-14T12:55:44Z",
+        "2026-12-14T12:55:44Z"
+      ],
+      "report": [
+        "2026-12-14T12:55:44Z",
+        "2026-12-14T12:56:05Z"
+      ],
+      "coverage": [
+        "2026-12-14T12:56:05Z",
+        "2026-12-14T12:56:05Z"
+      ],
+      "extract": [
+        "2026-12-14T12:56:05Z",
+        "2026-12-14T12:56:06Z"
+      ],
+      "link": [
+        "2026-12-14T12:56:06Z",
+        "2026-12-14T12:56:06Z"
+      ],
+      "byte-extract": [
+        "2026-12-14T12:56:06Z",
+        "2026-12-14T12:56:07Z"
+      ],
+      "byte-link": [
+        "2026-12-14T12:56:07Z",
+        "2026-12-14T12:56:08Z"
+      ],
+      "byte-compare": [
+        "2026-12-14T12:56:08Z",
+        "2026-12-14T12:56:14Z"
+      ],
+      "compare": [
+        "2026-12-14T12:56:14Z",
+        "2026-12-14T12:56:20Z"
+      ]
+    },
+    "stage_commands_and_logs": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/builds/ptsrk-mm0-direct-rocq.OqQWel3Z"
+  },
+  "reproduce": {
+    "environment": "Set MM0_SOURCE, MM0C, MM0RS and JAVA_HOME to the pinned checkout and tools. Use an existing writable BUILD directory and point EXPLICIT_CHECKER_JAR at the built stock JVM kernel to require both backends. Run from the feature checkout.",
+    "grammar": "node mm0-compiler/tests/public-grammar.mjs \"$BUILD\"",
+    "full_compiler": "bash mm0-compiler/tests/check.sh",
+    "rocq": "bash mm0-compiler/tests/check-explicit-rocq.sh \"$explicit_fixtures\" \"$chain_fixtures\" \"$ground_fixtures\" \"$symbolic_fixtures\" \"$scoped_fixtures\" \"$conversion_fixtures\" \"$release_cost_fixtures\"",
+    "each_corpus_and_theorem": [
+      "\"$MM0RS\" compile --strip -W \"$MM1\" \"$MMB\"",
+      "\"$MM0C\" \"$MMB\" < \"$SPEC\"",
+      "node mm0-compiler/explicit/definition-interpretation.mjs \"$SPEC\" \"$MMB\" \"$NAME\" > \"$PIN\"",
+      "node mm0-compiler/compile.mjs \"$BUILD\" \"$SPEC\" \"$MMB\" \"$NAME\" \"$OUT\" \"$BACKEND\" conversion explicit \"$PIN\"",
+      "MM0_EXPLICIT_BACKEND=\"$BACKEND\" node mm0-compiler/check-certificate.mjs \"$BUILD\" \"$OUT\" --public \"$SPEC\" \"$NAME\" conversion \"$PIN\""
+    ]
+  },
+  "stages": {
+    "grammar": {
+      "cwd": "/Users/akuklev/air/pts-rk",
+      "argv": [
+        "node",
+        "mm0-compiler/tests/public-grammar.mjs",
+        "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc"
+      ],
+      "start_utc": "2026-12-14T12:53:31.324136+00:00",
+      "completed_utc": "2026-12-14T12:53:47.872308+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/grammar.log",
+      "log_sha256": "cb6a9ae329eb3bda7dab80c15237385d68c77131f45d2d00760919f6b4093cb7"
+    },
+    "compiler-final": {
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "argv": [
+        "bash",
+        "mm0-compiler/tests/check.sh"
+      ],
+      "start_utc": "2026-12-14T12:54:20.383664+00:00",
+      "completed_utc": "2026-12-14T12:56:08.768878+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/compiler-final.log",
+      "log_sha256": "c14dc2847ce77b35cd725fef1978795c8ee892e4d81be368f087527bd6cb0fb2"
+    },
+    "kernel-final": {
+      "cwd": "/Users/akuklev/air/pts-rk",
+      "argv": [
+        "bash",
+        "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/check-stage.sh",
+        "kernel"
+      ],
+      "start_utc": "2026-12-14T12:54:20.383664+00:00",
+      "completed_utc": "2026-12-14T12:56:20.223938+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/kernel-final.log",
+      "log_sha256": "3079e9eaedec8bc83ce5b81d88e0dc4ea23c60e0da38d0c47a5e690e683c9d5b"
+    },
+    "tutorial": {
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "argv": [
+        "python3",
+        "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/corpus.py",
+        "tutorial"
+      ],
+      "start_utc": "2026-12-14T12:54:20.383664+00:00",
+      "completed_utc": "2026-12-14T12:54:21.337424+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/tutorial.log",
+      "log_sha256": "914d0387a607f0d7dad04f96b4ebe0f447774602556ed7b6bb781c411e628087"
+    },
+    "hol": {
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "argv": [
+        "python3",
+        "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/corpus.py",
+        "hol"
+      ],
+      "start_utc": "2026-12-14T12:54:20.383651+00:00",
+      "completed_utc": "2026-12-14T12:55:17.457732+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/hol.log",
+      "log_sha256": "ec1175e2df913143fb18fb83d823aa7c468713ebab42ef3ae254f04963265362"
+    },
+    "peano": {
+      "cwd": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/release",
+      "argv": [
+        "python3",
+        "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/corpus.py",
+        "peano"
+      ],
+      "start_utc": "2026-12-14T12:54:20.383631+00:00",
+      "completed_utc": "2026-12-14T12:56:47.405193+00:00",
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-public-grammar.xhY1vFWc/peano.log",
+      "log_sha256": "b242a10c488c87cb932c3a00f8b8701c77122cc507c49cfe6a666b96b23a93b2"
+    }
+  }
+}

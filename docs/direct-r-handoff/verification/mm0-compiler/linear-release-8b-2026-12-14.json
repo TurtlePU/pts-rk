@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-14",
+  "milestone": "8b. Repeatable qualification of the explicit compiler",
+  "feature_branch": "mm0-compiler",
+  "feature_baseline": "a0b5de2f6c31c83c34023ab3512ca0caa291e3a6",
+  "mm0_revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+  "per_theorem_reference": {
+    "receipt": "linear-release-8-preflight-2026-12-14.json",
+    "sha256": "59bcd4f4696c8a554a2c8b144cd4e7b028c9fd722d29b64a55b84aee2a68fc7e"
+  },
+  "source_snapshot": {
+    "qualified_host_reference": {
+      "receipt": "linear-release-8a-2026-12-14.json",
+      "sha256": "ab6e3b87f3678695e9cc863e96755002cc0e275a640a421f177858994d363e89"
+    },
+    "matching_production_files": 34,
+    "test_sha256": {
+      "mm0-compiler/tests/explicit-corpus.mjs": "dee9b1852c9868d5e0508c1e38207427a731c8612f81cefd53769b819c731fab",
+      "mm0-compiler/tests/check.sh": "3e51df942127072b0cc698d6b693687ca8dea87857a7177e4c8898855f4d3385"
+    }
+  },
+  "reproduce": {
+    "working_directory": "Repository root. Use the pinned mm0-rs and the specification-aware mm0-c. Set MM0_SOURCE, MM0RS, MM0C and JAVA_HOME as shown in mm0-compiler/README.md. The integrated run builds a missing JVM kernel.",
+    "full_suite": "bash mm0-compiler/tests/check.sh",
+    "corpus_only": [
+      "bash explicit/tools/build-kernels.sh",
+      "build=$(mktemp -d)",
+      "node mm0-compiler/tests/explicit-corpus.mjs \"$build\" \"$MM0_SOURCE\""
+    ],
+    "rocq": "bash mm0-compiler/tests/check-explicit-rocq.sh \"$explicit_fixtures\" \"$chain_fixtures\" \"$ground_fixtures\" \"$symbolic_fixtures\" \"$scoped_fixtures\" \"$conversion_fixtures\" \"$release_cost_fixtures\""
+  },
+  "acceptance": {
+    "public_theorems": 111,
+    "theorem_backend_pairs": 222,
+    "layouts": [
+      "stripped",
+      "indexed"
+    ],
+    "successful_compilations_per_run": 444,
+    "separate_public_checks_per_run": 444,
+    "corpora": {
+      "tutorial": {
+        "public_theorems": 1,
+        "compilations_and_public_checks": 4,
+        "physical_declarations": 20,
+        "translated_prefix_length": 8,
+        "proof_opcodes": [
+          16,
+          17,
+          18,
+          20
+        ],
+        "unifier_opcodes": [
+          48,
+          50,
+          54
+        ],
+        "inputs": {
+          "stripped": {
+            "bytes": 1351,
+            "sha256": "23ab1d97a6f1b0a10f21a69e073bae4dc11f15d2c924d63574c3f88bf1fce25c"
+          },
+          "indexed": {
+            "bytes": 3136,
+            "sha256": "b9ff9d910c0cbdad1ecfb4274e28a4ec55238473560dec17bb3ca95bb128fdef"
+          }
+        }
+      },
+      "hol": {
+        "public_theorems": 55,
+        "compilations_and_public_checks": 220,
+        "physical_declarations": 164,
+        "translated_prefix_length": 162,
+        "proof_opcodes": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31
+        ],
+        "unifier_opcodes": [
+          48,
+          49,
+          50,
+          51,
+          54
+        ],
+        "inputs": {
+          "stripped": {
+            "bytes": 38518,
+            "sha256": "b121aac4e8cae57670e54bbacc3cf826f740abf2643565c0dc9b876618af4602"
+          },
+          "indexed": {
+            "bytes": 53968,
+            "sha256": "279a8ff25b486c17b9ce6be1f3572a720f04d867b95d800cd08baac88934c2a1"
+          }
+        }
+      },
+      "peano": {
+        "public_theorems": 55,
+        "compilations_and_public_checks": 220,
+        "physical_declarations": 2899,
+        "translated_prefix_length": 2749,
+        "proof_opcodes": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          31
+        ],
+        "unifier_opcodes": [
+          48,
+          49,
+          50,
+          51,
+          54
+        ],
+        "inputs": {
+          "stripped": {
+            "bytes": 637131,
+            "sha256": "737f6f8fb28441da73f4df03733cc244cbb23de7e059e82ed3c9f92875541813"
+          },
+          "indexed": {
+            "bytes": 963640,
+            "sha256": "c97f4036dee7b05689958ffe28e56b0283f6f0724c44e4cfcf0d1e8e2f0af545"
+          }
+        }
+      }
+    },
+    "matching_reports_sha256": "170fca978b91e8e13a3cca74d0d7ee1f4a3ad2465499ca4bdaa5ac2e1f760ba5",
+    "procedure": "Each theorem used the hash-pinned interpretation from the stripped MMB. The independent indexed derivation reproduced it. All four emitted files were compared byte for byte and matched the reference size and SHA-256. Each recipient checked the original public text and pin and reproduced the reference entry count and final classifier width.",
+    "clean_source_build": "Export of the feature worktree without Git metadata or build products. Used the original pinned MM0 checkout and freshly built JVM kernel. The expanded compiler suite also passed its native and public-grammar regressions.",
+    "independent_replay": "Direct entry point in the feature worktree, separately archived pinned MM0 examples and the previously built JVM kernel. The driver restored release defaults in the presence of inherited one-byte input and output limits. All six rebuilt MMB files and both qualification reports were byte-identical across the two runs."
+  },
+  "native_peano": {
+    "version": "0.2.0",
+    "archive_sha256": "df8542c5fcb9449bdbde7a31d867cd1a29ec7e0ca7b48b2c014255e0378450f1",
+    "backend_replayed": "wasm",
+    "command": "node \"$frozen/mm0-compiler/compile.mjs\" \"$frozen/build\" \"$MM0_SOURCE/examples/peano.mm0\" \"$stripped\" \"$name\" \"$out\" wasm binding-concrete",
+    "accepted": 17,
+    "one_MiB_output_refusals": [
+      "rec0",
+      "recS",
+      "obind0",
+      "obindS",
+      "pow0",
+      "powS",
+      "axext",
+      "ellt",
+      "nel0",
+      "eqlower",
+      "elsn",
+      "elins",
+      "elupto",
+      "elsep",
+      "srecval",
+      "srecpval",
+      "card0",
+      "cardS",
+      "lrec0",
+      "lrecS",
+      "lmems0",
+      "lmemsS",
+      "len0",
+      "lenS",
+      "append0",
+      "appendS",
+      "snoc0",
+      "snocS",
+      "snoclt",
+      "nth0",
+      "nthZ",
+      "nthS",
+      "repeat0",
+      "repeatS",
+      "map0",
+      "mapS",
+      "ljoin0",
+      "ljoinS"
+    ],
+    "result": "For these 38 names the frozen Wasm exporter returned exit 2 with the certificate output limit diagnostic. All 55 Peano names passed both release backends in both layouts."
+  },
+  "negative_controls": {
+    "source": "mm0-c returned 3 for Sorry and 255 for an undischarged ConvCut at ConvSave. The compiler refused the affected and earlier theorems with exit 1 on each backend and preserved its previous output.",
+    "public_certificate": "Both stock checkers accepted the forged files on their own. Both public recipients returned exit 1 for changed sort flags, a pending conversion and a Sorry instruction. Each also rejected the valid first projection under the name second.",
+    "interpretation": "Both public commands rejected the well-formed pin of lamTR for T_DEF in HOL and of ifppos for ifpos in Peano. Rejected compilation preserved the output.",
+    "budgets": "The 139-byte MMB and its 193-byte first-projection certificate passed with those exact budgets. Compilation returned exit 2 separately for each one-byte-short limit and preserved the previous file. A public recipient with a 192-byte certificate limit returned exit 2."
+  },
+  "qualification_driver_controls": {
+    "procedure": "In a separate copy of the golden receipt, delete the tutorial theorem row, replace its pin digest by 64 zeros, replace its certificate digest by 64 zeros, or delete opcode 16 from its expected proof inventory. Run the unmodified corpus driver for each edit. Each run failed at the corresponding comparison without writing a qualification report.",
+    "runs": {
+      "theorem": {
+        "exit": 1,
+        "start": "2026-12-14T13:12:16.722707+00:00",
+        "end": "2026-12-14T13:12:20.425479+00:00",
+        "assertion": "tutorial public theorem order",
+        "success_report_exists": false,
+        "log_sha256": "ba1a002b66d3bbd75f9d598730cacd24e32bb95873495cd8889cc9cd4dc08350"
+      },
+      "pin": {
+        "exit": 1,
+        "start": "2026-12-14T13:12:20.428609+00:00",
+        "end": "2026-12-14T13:12:24.210766+00:00",
+        "assertion": "id interpretation",
+        "success_report_exists": false,
+        "log_sha256": "353fc21b7a5fc046e0547a9eebdea1fe1dd4a0f160771a11827599588109f82b"
+      },
+      "certificate": {
+        "exit": 1,
+        "start": "2026-12-14T13:12:24.211966+00:00",
+        "end": "2026-12-14T13:12:28.194813+00:00",
+        "assertion": "id certificate",
+        "success_report_exists": false,
+        "log_sha256": "9e0c181eeae7defeca5d59a84248ddc0a13009254b5a359d7ee36f08850a829a"
+      },
+      "opcodes": {
+        "exit": 1,
+        "start": "2026-12-14T13:12:28.195989+00:00",
+        "end": "2026-12-14T13:12:31.930191+00:00",
+        "assertion": "deep-equal",
+        "success_report_exists": false,
+        "log_sha256": "6f977cfaf5ea8e47cb6d916b116e5bdb5eca1c25d43d69190ed43a5f1377ede6"
+      }
+    }
+  },
+  "tools": {
+    "node": "20.2.0",
+    "java": "JBR 25.0.3+9-b508.16",
+    "mm0_rs": "0.1.0",
+    "specification_aware_mm0_c_sha256": "b8c8c8a1a11b0585271a45f35761731b93e017e3ab8b9b2c358f3057ab189093",
+    "architecture": "arm64",
+    "mm0_rs_sha256": "9578b1043aa2aa558ec4ffadb9fa0173c87141cd50c2bd4d474c9b7c57fba98e",
+    "stock_wasm": {
+      "bytes": 3299,
+      "sha256": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7"
+    },
+    "clean_jvm": {
+      "bytes": 5712471,
+      "sha256": "64f5f4301eae2e4f17075a7b3696b6eae0a2407d0d567da344a201afcab30e42"
+    },
+    "replay_jvm": {
+      "bytes": 5712471,
+      "sha256": "2799b73a9b6d340ae1fca117423c95545c278215375a79dc171d2b4d334d2440"
+    },
+    "jvm_comparison": {
+      "identical_uncompressed_members": 3447,
+      "members_with_different_zip_timestamps": [
+        "META-INF/MANIFEST.MF"
+      ]
+    },
+    "rocq_environment": [
+      "dune                3.23.1",
+      "ocaml-base-compiler 4.14.2",
+      "rocq-core           9.2.0",
+      "rocq-equations      1.3.2+9.2",
+      "rocq-stdlib         9.1.0"
+    ]
+  },
+  "kernel_audit": {
+    "pristine": "723cf2ec61c737ae82ba33d2e7db44f650122b0e",
+    "stages_passed": 16,
+    "closed_declarations": 229,
+    "recursively_checked_libraries": 318,
+    "exact_pristine_context_sha256": "59fe9e287a60ff4a7ba46d7baeea10ed964344aa7a3739de7fb85ff8cabaf1f4",
+    "stage_commands_times_exits_and_logs": "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/builds/ptsrk-mm0-direct-rocq.JqW8bcaG"
+  },
+  "executions": {
+    "clean": {
+      "start": "2026-12-14T13:07:47.082084+00:00",
+      "end": "2026-12-14T13:15:54.338440+00:00",
+      "command": [
+        "bash",
+        "mm0-compiler/tests/check.sh"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-corpus-8b.ShQMZNVq/clean.log",
+      "log_sha256": "c64b24913ae0091a40adc90af50bae63750d7a1d50755c3b4e869fa26868108b"
+    },
+    "replay": {
+      "start": "2026-12-14T13:09:54.409720+00:00",
+      "end": "2026-12-14T13:16:19.793520+00:00",
+      "command": [
+        "node",
+        "mm0-compiler/tests/explicit-corpus.mjs",
+        "/private/tmp/ptsrk-mm0-corpus-8b.ShQMZNVq",
+        "/private/tmp/ptsrk-mm0-corpus-8b.ShQMZNVq/mm0-source"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-corpus-8b.ShQMZNVq/replay.log",
+      "log_sha256": "a7633e2b9ab6ed8544559cd5bc817000859d1159a0027929a1ccb640b005f1b3"
+    },
+    "kernel": {
+      "start": "2026-12-14T13:08:35.486579+00:00",
+      "end": "2026-12-14T13:10:36.876107+00:00",
+      "command": [
+        "bash",
+        "/private/tmp/ptsrk-mm0-release-publish.FrCKwphk/check-stage.sh",
+        "kernel"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/ptsrk-mm0-corpus-8b.ShQMZNVq/kernel.log",
+      "log_sha256": "ab979d36508a224ce88c51981b1b7042ef28bffe8444591428b1d0bdb87f15c9"
+    }
+  }
+}
