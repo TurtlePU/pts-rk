@@ -1,0 +1,32 @@
+from pathlib import Path
+import hashlib,json,subprocess,shutil,re,tempfile,os,time,datetime
+repo=Path('/Users/akuklev/air/pts-rk');live=repo/'theories/CombinatoryLogic-rk/agda';out=repo/'docs/direct-r-handoff/verification/combinatory-deduction-2026-10-29/literal-fresh';out.mkdir(exist_ok=True)
+work=Path(tempfile.mkdtemp(prefix='pts-rk-literal-fresh-'));source=work/'source';source.mkdir();(work/'config').mkdir();(work/'data').mkdir()
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+entries=sorted(p.stem for p in live.glob('NativeLiteral*.agda') if p.stem!='NativeLiteralAtomicReplacement')+['NativeCompactCatalogue','NativeCompactEquivalence']
+seen={}
+def visit(name):
+ if name in seen:return
+ p=live/(name+'.agda')
+ if not p.exists():return
+ seen[name]={'sha256':sha(p)};shutil.copy2(p,source/p.name)
+ for dep in re.findall(r'\bimport\s+([\w.]+)',p.read_text()):visit(dep)
+for name in entries:visit(name)
+agg='{-# OPTIONS --cubical --safe --guardedness #-}\nmodule LiteralAcceptance where\n'+''.join('import '+n+'\n' for n in entries)
+(source/'LiteralAcceptance.agda').write_text(agg);(out/'LiteralAcceptance.agda.snapshot').write_text(agg)
+manifest={'work':str(work),'entries':entries,'project_closure':len(seen),'sources':seen};(out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+shutil.copy2(__file__,out/'check.py.snapshot')
+args=[str(repo/'_build/pinned-toolchains/agda-2.8.0'),'+RTS','-M3G','-RTS','--safe','--ignore-interfaces','--no-default-libraries','-i',str(repo/'_build/pinned-toolchains/cubical-v0.9'),'-i',str(source),str(source/'LiteralAcceptance.agda')]
+env=os.environ.copy();env['AGDA_DIR']=str(work/'config');env['XDG_DATA_HOME']=str(work/'data')
+r={'command':args,'environment_overrides':{'AGDA_DIR':str(work/'config'),'XDG_DATA_HOME':str(work/'data')},'launch':datetime.datetime.now(datetime.timezone.utc).isoformat(),'deadline_seconds':600,'scope':'fresh focused literal helpers/compact equivalence; conditional AtomicReplacement assembly excluded (its compiler closure already accepted fresh790)'}
+(out/'launch.json').write_text(json.dumps(r,indent=2)+'\n');print('launch',work,len(entries),'entries',len(seen),'project modules',flush=True);start=time.monotonic()
+with (out/'check.log').open('w') as log:
+ try:rc=subprocess.run(args,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=600).returncode
+ except subprocess.TimeoutExpired:rc=124
+r.update(exit=rc,seconds=time.monotonic()-start,completed=datetime.datetime.now(datetime.timezone.utc).isoformat());(out/'result.json').write_text(json.dumps(r,indent=2)+'\n');print(r,flush=True)
+log=(out/'check.log').read_text();print(log[-2200:],flush=True)
+assert all(sha(source/(n+'.agda'))==d['sha256'] and sha(live/(n+'.agda'))==d['sha256'] for n,d in seen.items())
+warn=bool(re.search(r'warning|UnsolvedMeta|UnsolvedConstraint',log,re.I))
+entered={Path(x).stem for x in re.findall(r'Checking [^\n]*?\(([^\n]+\.agda)\)',log)}
+(out/'audit.json').write_text(json.dumps({'exit':rc,'warnings':warn,'entered_project':len(set(seen)&entered),'expected_project':len(seen),'all_entered':set(seen)<=entered,'frozen_live_hashes_match':True},indent=2)+'\n')
+assert rc==0 and not warn and set(seen)<=entered

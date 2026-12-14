@@ -1,0 +1,95 @@
+-- Exact substitution after weakening beneath the variable being restored.
+-- This is the annotated beta law for applying a shifted lambda to v0.
+import "MM0ContextualConstantAbstraction.mm1";
+@_ def ptsRestoreAt (k M L: nat): wff =
+ $ ptsLifted (suc k) M L -> ptsSubstituted k (ptsV k) L M $;
+@_ def ptsRestore (M .k .L: nat): wff = $ A. k A. L ptsRestoreAt k M L $;
+theorem restoreUse (M k L: nat) {.r .s: nat}:
+ $ ptsRestore M -> ptsRestoreAt k M L $ =
+ '(syl (!! eale s @ ptsRestoreAteqd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsRestoreAteqd id eqidd eqidd);
+theorem restoreAt (M k L: nat) (P: wff)
+ (ih: $ P -> ptsRestore M $) (lift: $ P -> ptsLifted (suc k) M L $):
+ $ P -> ptsSubstituted k (ptsV k) L M $ = '(mpd lift @ syl restoreUse ih);
+theorem restoreUniverse (i: nat) {.k .L: nat}: $ ptsRestore (ptsU i) $ =
+ '(!! ax_gen k @ !! ax_gen L @
+   mpbird (ptsSubstitutedeqd eqidd eqidd (bi1i ptsLiftUniverseExact) eqidd) (a1i ptsSubUniverse));
+theorem restoreVariableEqual (k i: nat):
+ $ i = k -> ptsSubstituted k (ptsV k) (ptsV i) (ptsV i) $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd (ptsVeqd id) (ptsVeqd id)) (a1i ptsSubZero));
+theorem restoreVariableSmall (k i: nat):
+ $ i < suc k -> ptsSubstituted k (ptsV k) (ptsV i) (ptsV i) $ =
+ '(syl (eori ptsSubLow restoreVariableEqual) @ syl (bi1i leloe) (bi2i leltsuc));
+theorem restoreVariableLow (k i L: nat):
+ $ (i < suc k /\ L = ptsV i) -> ptsSubstituted k (ptsV k) L (ptsV i) $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd anr eqidd) (syl restoreVariableSmall anl));
+theorem restoreVariableHigh (k i L: nat):
+ $ (suc k <= i /\ L = ptsV (suc i)) -> ptsSubstituted k (ptsV k) L (ptsV i) $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd anr eqidd) @
+   syl ptsSubHigh (letrd (a1i lesucid) anl));
+theorem restoreVariable (i: nat) {.k .L: nat}: $ ptsRestore (ptsV i) $ =
+ '(!! ax_gen k @ !! ax_gen L @ syl (eori restoreVariableLow restoreVariableHigh) (bi1i ptsLiftVariableExact));
+theorem restorePiView (A B k L: nat):
+ $ (ptsRestore A /\ ptsRestore B) -> ptsLiftPiView (suc k) A B L -> ptsSubstituted k (ptsV k) L (ptsPi A B) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd anrl eqidd) @
+   mpd (restoreAt anlr (syl anr anrr)) @ mpd (a1i @ ptsLiftHigh le01) @
+   syl ptsSubPiCertified (restoreAt anll (syl anl anrr)));
+theorem restorePi (A B: nat) {.k .L: nat}:
+ $ ptsRestore A -> ptsRestore B -> ptsRestore (ptsPi A B) $ =
+ '(exp @ !! iald k @ !! iald L @ syl5bi ptsLiftPiExact restorePiView);
+theorem restoreLamView (A B k L: nat):
+ $ (ptsRestore A /\ ptsRestore B) -> ptsLiftLamView (suc k) A B L -> ptsSubstituted k (ptsV k) L (ptsLam A B) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd anrl eqidd) @
+   mpd (restoreAt anlr (syl anr anrr)) @ mpd (a1i @ ptsLiftHigh le01) @
+   syl ptsSubLamCertified (restoreAt anll (syl anl anrr)));
+theorem restoreLam (A B: nat) {.k .L: nat}:
+ $ ptsRestore A -> ptsRestore B -> ptsRestore (ptsLam A B) $ =
+ '(exp @ !! iald k @ !! iald L @ syl5bi ptsLiftLamExact restoreLamView);
+theorem restoreAppView (A B k L: nat):
+ $ (ptsRestore A /\ ptsRestore B) -> ptsLiftAppView (suc k) A B L -> ptsSubstituted k (ptsV k) L (ptsApp A B) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd anrl eqidd) @
+   sylc ptsSubAppCertified (restoreAt anll (syl anl anrr)) (restoreAt anlr (syl anr anrr)));
+theorem restoreApp (A B: nat) {.k .L: nat}:
+ $ ptsRestore A -> ptsRestore B -> ptsRestore (ptsApp A B) $ =
+ '(exp @ !! iald k @ !! iald L @ syl5bi ptsLiftAppExact restoreAppView);
+@_ def ptsRestoreCodes (.j: nat): set = $ {j | ptsRestore (snd j)} $;
+theorem restoreMember (j: nat) {.r: nat}:
+ $ j e. ptsRestoreCodes <-> ptsRestore (snd j) $ = '(!! elabe r @ ptsRestoreeqd sndeq);
+theorem restorePair (n M: nat):
+ $ (n, M) e. ptsRestoreCodes <-> ptsRestore M $ = '(bitr restoreMember (ptsRestoreeq sndpr));
+theorem restorePrefix (n M l: nat):
+ $ all ptsRestoreCodes l -> (n, M) IN l -> ptsRestore M $ = '(syl6ib restorePair elall);
+theorem scopeRestoreUniverse (M: nat): $ ptsScopeU M -> ptsRestore M $ =
+ '(mpbird (ptsRestoreeqd id) (a1i restoreUniverse));
+theorem scopeRestoreVariable (n M: nat): $ ptsScopeV n M -> ptsRestore M $ =
+ '(mpbird (ptsRestoreeqd anl) (a1i restoreVariable));
+theorem scopeRestorePi (n M l: nat):
+ $ all ptsRestoreCodes l -> ptsScopePi n M l -> ptsRestore M $ =
+ '(exp @ mpbird (ptsRestoreeqd anrl) @ sylc restorePi
+   (sylc restorePrefix anl (syl anl anrr)) (sylc restorePrefix anl (syl anr anrr)));
+theorem scopeRestoreLam (n M l: nat):
+ $ all ptsRestoreCodes l -> ptsScopeLam n M l -> ptsRestore M $ =
+ '(exp @ mpbird (ptsRestoreeqd anrl) @ sylc restoreLam
+   (sylc restorePrefix anl (syl anl anrr)) (sylc restorePrefix anl (syl anr anrr)));
+theorem scopeRestoreApp (n M l: nat):
+ $ all ptsRestoreCodes l -> ptsScopeApp n M l -> ptsRestore M $ =
+ '(exp @ mpbird (ptsRestoreeqd anrl) @ sylc restoreApp
+   (sylc restorePrefix anl (syl anl anrr)) (sylc restorePrefix anl (syl anr anrr)));
+theorem scopeRestoreRule (n M l: nat):
+ $ all ptsRestoreCodes l -> ptsScopeRule n M l -> ptsRestore M $ =
+ '(eord (a1i scopeRestoreUniverse) @ eord (a1i scopeRestoreVariable) @
+   eord scopeRestorePi @ eord scopeRestoreLam scopeRestoreApp);
+theorem scopeRestoreStep (j l: nat):
+ $ all ptsRestoreCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsRestoreCodes $ =
+ '(syl6ibr restoreMember @ syl5bi scopeRawStep scopeRestoreRule);
+pub theorem ptsScopedRestore (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsRestore M $ =
+ '(sylib restorePair @ !! proofDerivableInvariant j l scopeRestoreStep);
+pub theorem ptsLiftVariableRestore (n k M L: nat):
+ $ ptsScoped n M -> ptsLifted (suc k) M L -> ptsSubstituted k (ptsV k) L M $ =
+ '(syl restoreUse ptsScopedRestore);
+pub theorem ptsShiftedLambdaBeta (n A B F: nat):
+ $ ptsScoped (suc n) B -> ptsLifted 0 (ptsLam A B) F -> mm0Red (ptsApp F (ptsV 0)) B $ =
+ '(exp @ mpbird (mm0Redeqd (ptsAppeqd (syl anl @ syl (bi1i ptsLiftLamExact) anr) eqidd) eqidd) @
+   syl mm0RedBeta @ sylc ptsLiftVariableRestore anl
+    (syl anrr @ syl (bi1i ptsLiftLamExact) anr));

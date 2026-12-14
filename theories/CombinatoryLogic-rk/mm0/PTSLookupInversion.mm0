@@ -1,0 +1,15 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubFunction.mm0";
+
+def ptsLookupSuccView (G i A .B: nat): wff =
+ $ E. B (ptsLookup G i B /\ ptsLifted 0 B A) $;
+
+theorem ptsLookupEmptyImpossible (i A: nat):
+ $ ~ptsLookup 0 i A $;
+
+theorem ptsLookupZeroExact (G D A: nat):
+ $ ptsLookup (D : G) 0 A <-> ptsLifted 0 D A $;
+
+theorem ptsLookupSuccExact (G D i A: nat):
+ $ ptsLookup (D : G) (suc i) A <-> ptsLookupSuccView G i A $;

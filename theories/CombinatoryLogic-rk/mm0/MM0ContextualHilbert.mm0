@@ -1,0 +1,112 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalUniqueness.mm0";
+
+def mm0ContextUniverse (G M A: nat): wff = $ G = 0 /\ mm0HUniverse M A $;
+
+def mm0ContextScheme (c G M A: nat): wff = $ G = 0 /\ mm0Catalogue c M A $;
+
+def mm0ContextStartBody (G A l a: nat): wff =
+ $ ptsJudgment (ptsTail G) (ptsHead G) (ptsU a) IN l /\ ptsLifted 0 (ptsHead G) A $;
+
+def mm0ContextStartPremises (G A l .a: nat): wff = $ E. a mm0ContextStartBody G A l a $;
+
+def mm0ContextStart (G M A l: nat): wff =
+ $ G = ptsHead G : ptsTail G /\ (M = ptsV 0 /\ mm0ContextStartPremises G A l) $;
+
+def mm0ContextWeakBody (G M A l N B b: nat): wff =
+ $ ptsJudgment (ptsTail G) N B IN l /\
+   (ptsJudgment (ptsTail G) (ptsHead G) (ptsU b) IN l /\
+    (ptsLifted 0 N M /\ ptsLifted 0 B A)) $;
+
+def mm0ContextWeakTail (G M A l N B .b: nat): wff = $ E. b mm0ContextWeakBody G M A l N B b $;
+
+def mm0ContextWeakMore (G M A l N .B: nat): wff = $ E. B mm0ContextWeakTail G M A l N B $;
+
+def mm0ContextWeakPremises (G M A l .N: nat): wff = $ E. N mm0ContextWeakMore G M A l N $;
+
+def mm0ContextWeak (G M A l: nat): wff =
+ $ G = ptsHead G : ptsTail G /\ mm0ContextWeakPremises G M A l $;
+
+def mm0ContextApplyBody (G f x A l D B: nat): wff =
+ $ ptsJudgment G f (ptsPi D B) IN l /\
+   (ptsJudgment G x D IN l /\ ptsSubstituted 0 x B A) $;
+
+def mm0ContextApplyTail (G f x A l D .B: nat): wff = $ E. B mm0ContextApplyBody G f x A l D B $;
+
+def mm0ContextApplyPremises (G f x A l .D: nat): wff = $ E. D mm0ContextApplyTail G f x A l D $;
+
+def mm0ContextApply (G M A l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\ mm0ContextApplyPremises G (ptsFirst M) (ptsSecond M) A l $;
+
+def mm0ContextConvertBody (G M A l T C r: nat): wff =
+ $ ptsJudgment G M T IN l /\
+   (ptsJudgment G A (ptsU r) IN l /\ (mm0Red T C /\ mm0Red A C)) $;
+
+def mm0ContextConvertTail (G M A l T C .r: nat): wff = $ E. r mm0ContextConvertBody G M A l T C r $;
+
+def mm0ContextConvertMore (G M A l T .C: nat): wff = $ E. C mm0ContextConvertTail G M A l T C $;
+
+def mm0ContextConvert (G M A l .T: nat): wff = $ E. T mm0ContextConvertMore G M A l T $;
+
+def mm0ContextSubjectBody (G M A l N: nat): wff =
+ $ ptsJudgment G N A IN l /\ mm0Red N M $;
+
+def mm0ContextSubject (G M A l .N: nat): wff = $ E. N mm0ContextSubjectBody G M A l N $;
+
+def mm0ContextTypeBody (G M A l B: nat): wff =
+ $ ptsJudgment G M B IN l /\ mm0Red B A $;
+
+def mm0ContextType (G M A l .B: nat): wff = $ E. B mm0ContextTypeBody G M A l B $;
+
+def mm0ContextRule (c G M A l: nat): wff =
+ $ mm0ContextUniverse G M A \/ (mm0ContextScheme c G M A \/
+   (mm0ContextStart G M A l \/ (mm0ContextWeak G M A l \/
+    (mm0ContextApply G M A l \/ (mm0ContextConvert G M A l \/
+     (mm0ContextSubject G M A l \/ mm0ContextType G M A l)))))) $;
+
+def mm0ContextSteps (c .e: nat): set =
+ $ {e | mm0ContextRule c (ptsContextOf (fst e)) (ptsSubjectOf (fst e)) (ptsTypeOf (fst e)) (snd e)} $;
+
+def mm0Contextual (c G M A: nat): wff = $ proofDerivable (mm0ContextSteps c) (ptsJudgment G M A) $;
+
+theorem mm0ContextUniverseRule (c i l: nat):
+ $ mm0ContextRule c 0 (ptsU i) (ptsU 0) l $;
+
+theorem mm0ContextSchemeRule (c M A l: nat):
+ $ mm0Catalogue c M A -> mm0ContextRule c 0 M A l $;
+
+theorem mm0ContextStartRule (c G D A a l: nat):
+ $ ptsJudgment G D (ptsU a) IN l -> ptsLifted 0 D A ->
+   mm0ContextRule c (D : G) (ptsV 0) A l $;
+
+theorem mm0ContextWeakRule (c G D N B b M A l: nat):
+ $ (ptsJudgment G N B IN l /\ ptsJudgment G D (ptsU b) IN l) ->
+   (ptsLifted 0 N M /\ ptsLifted 0 B A) -> mm0ContextRule c (D : G) M A l $;
+
+theorem mm0ContextApplyRule (c G f x D B A l: nat):
+ $ ptsJudgment G f (ptsPi D B) IN l -> ptsJudgment G x D IN l ->
+   ptsSubstituted 0 x B A -> mm0ContextRule c G (ptsApp f x) A l $;
+
+theorem mm0ContextConvertRule (c G M A T C r l: nat):
+ $ ptsJudgment G M T IN l -> ptsJudgment G A (ptsU r) IN l ->
+   mm0Red T C -> mm0Red A C -> mm0ContextRule c G M A l $;
+
+theorem mm0ContextSubjectRule (c G M N A l: nat):
+ $ ptsJudgment G M A IN l -> mm0Red M N -> mm0ContextRule c G N A l $;
+
+theorem mm0ContextTypeRule (c G M A B l: nat):
+ $ ptsJudgment G M A IN l -> mm0Red A B -> mm0ContextRule c G M B l $;
+
+theorem mm0ContextStep (c G M A l: nat):
+ $ (ptsJudgment G M A, l) e. mm0ContextSteps c <-> mm0ContextRule c G M A l $;
+
+theorem mm0ContextExtend (c G M A l: nat):
+ $ mm0ContextRule c G M A l -> proofTrace (mm0ContextSteps c) l ->
+   proofTrace (mm0ContextSteps c) (ptsJudgment G M A : l) $;
+
+theorem mm0ContextAccept (c G M A l: nat):
+ $ proofTrace (mm0ContextSteps c) l -> ptsJudgment G M A IN l -> mm0Contextual c G M A $;
+
+theorem mm0ContextLastRule (c G M A: nat) {l: nat}:
+ $ mm0Contextual c G M A <-> E. l (proofTrace (mm0ContextSteps c) l /\ mm0ContextRule c G M A l) $;

@@ -1,0 +1,118 @@
+-- Actual literal P-prefix program. All four application children are codes.
+import "MM0ApplicativeProductGuards.mm1";
+@_ def mm0ACPInputs (G a b d e: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\
+   (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\
+    ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)))) $;
+theorem acPInputDomain (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> mm0ACFormed G d $ = 'anl;
+theorem acPInputFamily (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> mm0ACFormed G e $ = 'anrl;
+theorem acPInputDomainGuard (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ = '(syl anl anrr);
+theorem acPInputFamilyGuard (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ = '(syl anr anrr);
+pub theorem mm0ACPInputDomainScoped (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl anl @ syl (bi1i ptsScopedPiExact) @ syl anr @ syl ptsEquivalentAtScoped acPInputFamilyGuard);
+@_ def mm0ACPConstruction (G a b d e D1 D2: nat): wff =
+ $ mm0ACPInputs G a b d e /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ ptsLifted 0 D1 D2) $;
+theorem acPCInput (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACPInputs G a b d e $ = 'anl;
+theorem acPCLift (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> ptsLifted 0 (mm0ACSubject d) D1 $ = 'anrl;
+theorem acPCLift2 (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> ptsLifted 0 D1 D2 $ = 'anrr;
+theorem acPCGuards (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACPGuardFrame G b d e D1 D2 $ =
+ '(iand (syl mm0ACPInputDomainScoped acPCInput) @ iand acPCLift @
+   iand acPCLift2 (syl acPInputFamilyGuard acPCInput));
+theorem acPCArrow (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACFormed G (mm0ACArrow a b d) $ =
+ '(sylc mm0ACArrowFormed (syl acPInputDomain acPCInput) (syl acPInputDomainGuard acPCInput));
+theorem acPCConstant (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACFormed G (mm0ACProductConstantFirst a b (max (suc a) b) d) $ =
+ '(sylc mm0ACProductConstantFirstFormed (syl acPInputDomain acPCInput) (syl acPInputDomainGuard acPCInput));
+theorem acPCFirst (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACFormed G (mm0ACPFirst a b d) $ =
+ '(sylc mm0ACPFirstFormed (syl acPInputDomain acPCInput) (syl acPInputDomainGuard acPCInput));
+theorem acPCFormed (G a b d e D1 D2: nat):
+ $ mm0ACPConstruction G a b d e D1 D2 -> mm0ACFormed G (mm0ACProduct a b d e) $ =
+ '(mpd (syl mm0ACPFamilyLiftCertificate acPCLift) @
+   mpd (syl mm0ACProductGuards acPCGuards) @ mpd (syl acPInputFamily acPCInput) @
+   mpd acPCFirst @ sylc mm0ACApplicationConstructor acPCArrow acPCConstant);
+theorem acPFormedWithLifts (G a b d e D1 D2: nat):
+ $ mm0ACPInputs G a b d e -> ptsLifted 0 (mm0ACSubject d) D1 -> ptsLifted 0 D1 D2 ->
+   mm0ACFormed G (mm0ACProduct a b d e) $ =
+ '(exp @ exp @ syl acPCFormed @ iand anll (iand anlr anr));
+theorem acPFormedWithLift (G a b d e D1: nat) {.D2: nat}:
+ $ mm0ACPInputs G a b d e -> ptsLifted 0 (mm0ACSubject d) D1 -> mm0ACFormed G (mm0ACProduct a b d e) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ sylc ptsLiftPreservesScope (syl mm0ACPInputDomainScoped anl) anr)
+   (!! eexd D2 @ imp acPFormedWithLifts));
+pub theorem mm0ACProductFormed (G a b d e: nat) {.D1: nat}:
+ $ mm0ACPInputs G a b d e -> mm0ACFormed G (mm0ACProduct a b d e) $ =
+ '(mpd (syl ptsScopedLiftOutput mm0ACPInputDomainScoped) (!! eexd D1 acPFormedWithLift));
+pub theorem mm0ACProductSubject (a b d e: nat):
+ $ mm0ACSubject (mm0ACProduct a b d e) = ptsApp (ptsApp (mm0OriginalP a b) (mm0ACSubject d)) (mm0ACSubject e) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACPFirstSubject eqid));
+pub theorem mm0ACProductClassifier (a b d e: nat):
+ $ mm0ACClassifier (mm0ACProduct a b d e) =
+   ptsApp (mm0ACSubject (mm0ACProductConstantFirst a b (max (suc a) b) d)) (mm0ACSubject e) $ =
+ 'mm0ACApplicationClassifier;
+pub theorem mm0ACProductClassifierBetaLift (a b d e D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACProduct a b d e)) (ptsU (max (suc a) b)) $ =
+ '(sylibr (mm0Redeq mm0ACProductClassifier eqid) @
+   mpd (a1i @ mm0RedBeta ptsSubUniverse) @ syl mm0RedTrans @
+   mpd (a1i mm0RedRefl) @ syl mm0RedApp mm0ACProductConstantFirstBeta);
+pub theorem mm0ACProductClassifierBeta (G a b d e: nat) {.D1: nat}:
+ $ mm0ACPInputs G a b d e ->
+   mm0Red (mm0ACClassifier (mm0ACProduct a b d e)) (ptsU (max (suc a) b)) $ =
+ '(mpd (syl ptsScopedLiftOutput mm0ACPInputDomainScoped)
+   (!! eexd D1 @ a1i mm0ACProductClassifierBetaLift));
+@_ def mm0ACPReductionFrame (n d e D1 D2 E1: nat): wff =
+ $ ptsScoped n (mm0ACSubject d) /\ (ptsScoped n (mm0ACSubject e) /\
+   (ptsLifted 0 (mm0ACSubject d) D1 /\ (ptsLifted 0 D1 D2 /\ ptsLifted 0 (mm0ACSubject e) E1))) $;
+theorem acPRDomainScope (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsScoped n (mm0ACSubject d) $ = 'anl;
+theorem acPRFamilyScope (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsScoped n (mm0ACSubject e) $ = 'anrl;
+theorem acPRLift (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsLifted 0 (mm0ACSubject d) D1 $ = '(syl anl anrr);
+theorem acPRLift2 (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsLifted 0 D1 D2 $ = '(syl anrl anrr);
+theorem acPRFamilyLift (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsLifted 0 (mm0ACSubject e) E1 $ = '(syl anrr anrr);
+theorem acPRCancel (n d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 -> ptsSubstituted 0 (mm0ACSubject e) D1 (mm0ACSubject d) $ =
+ '(substituteLiftAt acPRDomainScope acPRFamilyScope (a1i le01) acPRLift);
+theorem acPRFirst (n a b d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 ->
+   mm0Red (ptsApp (mm0OriginalP a b) (mm0ACSubject d)) (mm0ProductAfterFirst (mm0ACSubject d) D1 b) $ =
+ '(syl mm0RedBeta @ sylc productFirstTermSub acPRLift acPRLift2);
+theorem acPRSecond (n b d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 ->
+   mm0Red (ptsApp (mm0ProductAfterFirst (mm0ACSubject d) D1 b) (mm0ACSubject e))
+     (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(syl mm0RedBeta @ sylc productSecondTermSub acPRCancel acPRFamilyLift);
+theorem acPRSubject (n a b d e D1 D2 E1: nat):
+ $ mm0ACPReductionFrame n d e D1 D2 E1 ->
+   mm0Red (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(sylibr (mm0Redeq mm0ACProductSubject eqid) @
+   sylc mm0RedTrans (sylc mm0RedApp acPRFirst (a1i mm0RedRefl)) acPRSecond);
+theorem acPSubjectWithLifts (n a b d e D1 D2 E1: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACSubject e) ->
+   ptsLifted 0 (mm0ACSubject e) E1 -> ptsLifted 0 (mm0ACSubject d) D1 -> ptsLifted 0 D1 D2 ->
+   mm0Red (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(exp @ exp @ exp @ exp @ syl acPRSubject @
+   iand (syl anll anll) @ iand (syl anlr anll) @ iand anlr @ iand anr (syl anr anll));
+theorem acPSubjectWithLift (n a b d e D1 E1: nat) {.D2: nat}:
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACSubject e) ->
+   ptsLifted 0 (mm0ACSubject e) E1 -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(exp @ exp @ exp @ mpd (syl ptsScopedLiftOutput @ sylc ptsLiftPreservesScope (syl anll anl) anr)
+   (!! eexd D2 @ imp @ imp @ imp acPSubjectWithLifts));
+pub theorem mm0ACProductSubjectBeta (n a b d e E1: nat) {.D1: nat}:
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACSubject e) -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   mm0Red (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $ =
+ '(exp @ exp @ mpd (syl ptsScopedLiftOutput anll) (!! eexd D1 @ imp @ imp acPSubjectWithLift));

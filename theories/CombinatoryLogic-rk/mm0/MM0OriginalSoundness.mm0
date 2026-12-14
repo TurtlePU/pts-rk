@@ -1,0 +1,29 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalPathPreservation.mm0";
+
+theorem mm0OriginalSubjectRule (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Red M N -> ptsOriginalTyped 0 N A $;
+
+theorem mm0OriginalTypeRule (M B A: nat):
+ $ ptsOriginalTyped 0 M B -> mm0Red B A -> ptsOriginalTyped 0 M A $;
+
+def mm0OriginalCodes (.j: nat): set = $ {j | ptsOriginalTyped 0 (fst j) (snd j)} $;
+
+theorem mm0HilbertOriginalSoundness (c M A: nat):
+ $ mm0Hilbert c M A -> ptsOriginalTyped 0 M A $;
+
+theorem mm0ReferenceOriginalSoundness (M A: nat):
+ $ mm0Hilbert 0 M A -> ptsOriginalTyped 0 M A $;
+
+theorem mm0CompactOriginalSoundness (M A: nat):
+ $ mm0Hilbert 1 M A -> ptsOriginalTyped 0 M A $;
+
+theorem mm0HilbertSubjectScoped (c M A: nat):
+ $ mm0Hilbert c M A -> ptsScoped 0 M $;
+
+theorem mm0HilbertClassifierScoped (c M A: nat):
+ $ mm0Hilbert c M A -> ptsScoped 0 A $;
+
+theorem mm0HilbertOriginallyRegular (c M A: nat):
+ $ mm0Hilbert c M A -> ptsOriginalSorted 0 A $;

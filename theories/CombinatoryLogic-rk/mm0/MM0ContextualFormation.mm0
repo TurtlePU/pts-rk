@@ -1,0 +1,33 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualSoundness.mm0";
+
+def mm0ContextSorted (c G A .a: nat): wff =
+ $ E. a mm0Contextual c G A (ptsU a) $;
+
+theorem mm0ContextSortedWitness (c G A a: nat):
+ $ mm0Contextual c G A (ptsU a) -> mm0ContextSorted c G A $;
+
+def mm0ContextDeclarations (c .e: nat): set =
+ $ {e | mm0ContextSorted c (snd e) (fst e)} $;
+
+def mm0ContextFormed (c G: nat): wff = $ proofTrace (mm0ContextDeclarations c) G $;
+
+theorem mm0ContextFormedEmpty (c: nat): $ mm0ContextFormed c 0 $;
+
+theorem mm0ContextFormedCons (c G D: nat):
+ $ mm0ContextFormed c (D : G) <-> mm0ContextSorted c G D /\ mm0ContextFormed c G $;
+
+theorem mm0ContextFormedExtend (c G D: nat):
+ $ mm0ContextFormed c G -> mm0ContextSorted c G D -> mm0ContextFormed c (D : G) $;
+
+theorem mm0ContextFormedExtendTyped (c G D a: nat):
+ $ mm0ContextFormed c G -> mm0Contextual c G D (ptsU a) -> mm0ContextFormed c (D : G) $;
+
+def mm0ContextFormedCodes (c .j: nat): set = $ {j | mm0ContextFormed c (ptsContextOf j)} $;
+
+def mm0FormationPrefix (c l: nat): wff =
+ $ proofTrace (mm0ContextSteps c) l /\ all (mm0ContextFormedCodes c) l $;
+
+theorem mm0ContextualFormation (c G M A: nat):
+ $ mm0Contextual c G M A -> mm0ContextFormed c G $;

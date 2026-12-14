@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSupport.mm0";
+
+import "MM0RepresentedOriginal.mm0";
+
+import "PTSOriginalWellFormed.mm0";
+
+def rtSorted (G r .a: nat): wff = $ E. a rtSupported G r (ptsU a) $;
+
+theorem rtSortedWitness (G r a: nat):
+ $ rtSupported G r (ptsU a) -> rtSorted G r $;
+
+theorem rtSortedFormed (G r: nat):
+ $ rtSorted G r -> rtFormed (len G) r $;
+
+theorem rtSortedScoped (G r: nat):
+ $ rtSorted G r -> ptsScoped (len G) (rtRaw r) $;
+
+theorem rtSupportedSortOriginal (G r a: nat):
+ $ rtSupported G r (ptsU a) -> ptsContext G -> ptsOriginalTyped G (rtRaw r) (ptsU a) $;
+
+theorem rtSortedOriginal (G r: nat):
+ $ rtSorted G r -> ptsContext G -> ptsOriginalSorted G (rtRaw r) $;
+
+theorem rtSortedLift (G H r s k: nat):
+ $ rtSorted G r -> ptsWeakContext k G H -> rtLifted k r s -> rtSorted H s $;

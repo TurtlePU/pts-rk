@@ -2,6 +2,8 @@ Require Import Stdlib.Relations.Relations.
 From Equations Require Import Equations.
 From PTSrk.PTS Require Export Syntax Congruence.
 
+Module Declarations.
+
 Reserved Notation "t →ᵝ t'"
   (at level 50, no associativity).
 Inductive step L n: relation (Term L n) :=
@@ -120,3 +122,6 @@ Proof.
   try destruct (IHRTC _ _ _ _ eq_refl);
   eauto with red.
 Qed.
+
+End Declarations.
+Include Declarations.

@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherentContexts.mm0";
+
+import "MM0RepresentedContextLookupComplete.mm0";
+
+def rtCCLookupValid (H r: nat): wff = $ rtCoherentContext H -> rtSorted (rtCtxRaw H) r $;
+
+def rtCCLookupCodes (.j: nat): set =
+ $ {j | rtCCLookupValid (ptsContextOf j) (ptsTypeOf j)} $;
+
+theorem rtCoherentContextLookup (H i r: nat):
+ $ rtCtxLookup H i r -> rtCoherentContext H -> rtSorted (rtCtxRaw H) r $;
+
+def rtCoherentLookupResult (H i A r: nat): wff =
+ $ rtSorted (rtCtxRaw H) r /\ (rtCtxLookup H i r /\ rtRaw r = A) $;
+
+def rtCoherentLookupOutput (H i A .r: nat): wff = $ E. r rtCoherentLookupResult H i A r $;
+
+theorem rtOriginalLookupCoherent (H i A: nat):
+ $ rtCoherentContext H -> ptsLookup (rtCtxRaw H) i A -> rtCoherentLookupOutput H i A $;

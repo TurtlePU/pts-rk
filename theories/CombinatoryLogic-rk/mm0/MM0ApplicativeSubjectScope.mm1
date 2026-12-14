@@ -1,0 +1,95 @@
+-- Subject scope is unconditional for actual AC formation. Classifier scope is
+-- deliberately not asserted for variables in unscoped declaration contexts.
+import "MM0ApplicativeCanonicalApplication.mm1";
+@_ def mm0LookupBoundCodes (.j: nat): set =
+ $ {j | ptsSubjectOf j < len (ptsContextOf j)} $;
+theorem acLookupBoundMember (j: nat) {.q: nat}:
+ $ j e. mm0LookupBoundCodes <-> ptsSubjectOf j < len (ptsContextOf j) $ =
+ '(!! elabe q @ lteqd ptsSubjectOfeq (leneqd ptsContextOfeq));
+theorem acLookupBoundPair (G i A: nat):
+ $ ptsJudgment G i A e. mm0LookupBoundCodes <-> i < len G $ =
+ '(bitr acLookupBoundMember @ lteq ptsSubjectProjection (leneq ptsContextProjection));
+theorem acLookupBoundPrefix (G i A l: nat):
+ $ all mm0LookupBoundCodes l -> ptsJudgment G i A IN l -> i < len G $ =
+ '(syl6ib acLookupBoundPair elall);
+theorem acLookupBoundZero (G i A: nat):
+ $ ptsLookupZeroCase G i A -> i < len G $ =
+ '(mpbird (lteqd anrl (leneqd anl)) (a1i @ mpbir (lteq2 lenS) lt01S));
+theorem acLookupBoundSuccAt (G i A B l: nat):
+ $ all mm0LookupBoundCodes l ->
+   (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) ->
+   suc (i - 1) < len (ptsHead G : ptsTail G) $ =
+ '(exp @ sylibr (lteq2 lenS) @ syl (bi1i ltsuc) @ sylc acLookupBoundPrefix anl anrl);
+theorem acLookupBoundSuccTail (G i A l: nat) {.B: nat}:
+ $ all mm0LookupBoundCodes l -> ptsLookupTail G i A l ->
+   suc (i - 1) < len (ptsHead G : ptsTail G) $ =
+ '(!! eexd B acLookupBoundSuccAt);
+theorem acLookupBoundSucc (G i A l: nat):
+ $ all mm0LookupBoundCodes l -> ptsLookupSuccCase G i A l -> i < len G $ =
+ '(exp @ mpbird (lteqd (syl anl anrr) (leneqd anrl))
+    (sylc acLookupBoundSuccTail anl (syl anr anrr)));
+theorem acLookupBoundRule (G i A l: nat):
+ $ all mm0LookupBoundCodes l -> ptsLookupRule G i A l -> i < len G $ =
+ '(eord (a1i acLookupBoundZero) acLookupBoundSucc);
+theorem acLookupBoundStep (j l: nat):
+ $ all mm0LookupBoundCodes l -> (j, l) e. ptsLookupSteps -> j e. mm0LookupBoundCodes $ =
+ '(syl6ibr acLookupBoundMember @ syl5bi lookupRawStep acLookupBoundRule);
+pub theorem mm0LookupIndexBound (G i A: nat) {.j .l: nat}:
+ $ ptsLookup G i A -> i < len G $ =
+ '(syl (bi1i acLookupBoundPair) @ !! proofDerivableInvariant j l acLookupBoundStep);
+theorem acClosedScopeStep (G D M: nat):
+ $ (ptsScoped 0 M -> ptsScoped (len G) M) ->
+   ptsScoped 0 M -> ptsScoped (len (D : G)) M $ =
+ '(exp @ sylibr (ptsScopedeq lenS eqid) @ syl ptsScopedGrow (mpd anr anl));
+pub theorem mm0ClosedSubjectScope (G M: nat) {.j .D .H: nat}:
+ $ ptsScoped 0 M -> ptsScoped (len G) M $ =
+ (induct '(!! listind j D H) 'G '(bi2i @ ptsScopedeq len0 eqid) 'acClosedScopeStep);
+@_ def mm0ACSubjectScoped (G r: nat): wff = $ ptsScoped (len G) (mm0ACSubject r) $;
+theorem acSubjectUniverse (G i: nat): $ mm0ACSubjectScoped G (mm0ACUniverse i) $ =
+ '(mpbir (ptsScopedeq eqid mm0ACUniverseSubject) ptsScopeUniverseWitness);
+theorem acSubjectAtom (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACSubjectScoped G (mm0ACAtom M A) $ =
+ '(sylibr (ptsScopedeq eqid mm0ACAtomSubject) @ syl mm0ClosedSubjectScope @
+   syl mm0HilbertSubjectScoped mm0CompilerAxTyping);
+theorem acSubjectVariable (G i A: nat):
+ $ ptsLookup G i A -> mm0ACSubjectScoped G (mm0ACVariable i A) $ =
+ '(sylibr (ptsScopedeq eqid mm0ACVariableSubject) @ syl ptsScopeVariableWitness mm0LookupIndexBound);
+@_ def mm0ACSubjectScopeCodes (.j: nat): set = $ {j | mm0ACSubjectScoped (fst j) (snd j)} $;
+theorem acSubjectMember (j: nat) {.q: nat}:
+ $ j e. mm0ACSubjectScopeCodes <-> mm0ACSubjectScoped (fst j) (snd j) $ =
+ '(!! elabe q @ mm0ACSubjectScopedeqd fsteq sndeq);
+theorem acSubjectPair (G r: nat):
+ $ (G, r) e. mm0ACSubjectScopeCodes <-> mm0ACSubjectScoped G r $ =
+ '(bitr acSubjectMember @ mm0ACSubjectScopedeq fstpr sndpr);
+theorem acSubjectPrefix (G r l: nat):
+ $ all mm0ACSubjectScopeCodes l -> (G, r) IN l -> mm0ACSubjectScoped G r $ =
+ '(syl6ib acSubjectPair elall);
+theorem acSubjectApplication (G r l a b d e f x E1: nat):
+ $ all mm0ACSubjectScopeCodes l -> mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACSubjectScoped G r $ =
+ '(exp @ mpbird (ptsScopedeqd eqidd (eqtrd (mm0ACSubjecteqd anrl) (a1i mm0ACApplicationSubject))) @
+   sylc ptsScopedApplication
+    (sylc acSubjectPrefix anl (syl (syl (syl (syl anl anr) anr) anr) anr))
+    (sylc acSubjectPrefix anl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr)));
+theorem acSubjectUniverseRule (G r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACSubjectScoped G r $ =
+ '(!! eex i @ mpbird (mm0ACSubjectScopedeqd eqidd id) (a1i acSubjectUniverse));
+theorem acSubjectAtomRule (G r: nat) {.M .A: nat}:
+ $ mm0ACAtomCase r -> mm0ACSubjectScoped G r $ =
+ '(!! eex M @ !! eex A @ mpbird (mm0ACSubjectScopedeqd eqidd anl) (syl acSubjectAtom anr));
+theorem acSubjectVariableRule (G r: nat) {.i .A: nat}:
+ $ mm0ACVariableCase G r -> mm0ACSubjectScoped G r $ =
+ '(!! eex i @ !! eex A @ mpbird (mm0ACSubjectScopedeqd eqidd anl) (syl acSubjectVariable anr));
+theorem acSubjectApplicationRule (G r l: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ all mm0ACSubjectScopeCodes l -> mm0ACApplicationCase G r l -> mm0ACSubjectScoped G r $ =
+ '(!! eexd a @ !! eexd b @ !! eexd d @ !! eexd e @ !! eexd f @ !! eexd x @ !! eexd E1 acSubjectApplication);
+theorem acSubjectRule (G r l: nat):
+ $ all mm0ACSubjectScopeCodes l -> mm0ACRule G r l -> mm0ACSubjectScoped G r $ =
+ '(eord (a1i acSubjectUniverseRule) @ eord (a1i acSubjectAtomRule) @
+   eord (a1i acSubjectVariableRule) acSubjectApplicationRule);
+theorem acSubjectStep (j l: nat):
+ $ all mm0ACSubjectScopeCodes l -> (j, l) e. mm0ACSteps -> j e. mm0ACSubjectScopeCodes $ =
+ '(syl6ibr acSubjectMember @ syl5bi acRawStep acSubjectRule);
+pub theorem mm0ACSubjectScope (G r: nat) {.j .l: nat}:
+ $ mm0ACFormed G r -> ptsScoped (len G) (mm0ACSubject r) $ =
+ '(syl (bi1i acSubjectPair) @ !! proofDerivableInvariant j l acSubjectStep);

@@ -1,0 +1,38 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeTypeRepresentation.mm0";
+
+def mm0ACContextDeclarations (.j: nat): set =
+ $ {j | mm0ACTypeRepresented (snd j) (fst j)} $;
+
+def mm0ACContext (G: nat): wff = $ proofTrace mm0ACContextDeclarations G $;
+
+theorem mm0ACContextEmpty: $ mm0ACContext 0 $;
+
+theorem mm0ACContextCons (G A: nat):
+ $ mm0ACContext (A : G) <-> (mm0ACTypeRepresented G A /\ mm0ACContext G) $;
+
+theorem mm0ACContextExtend (G A: nat):
+ $ mm0ACContext G -> mm0ACTypeRepresented G A -> mm0ACContext (A : G) $;
+
+theorem mm0ACContextExtendCode (G A a c: nat):
+ $ mm0ACContext G -> mm0ACTypeRepresentation G A a c -> mm0ACContext (A : G) $;
+
+def mm0ACContextFormation (G: nat): wff =
+ $ mm0ACContext G -> mm0ContextFormed 1 G $;
+
+theorem mm0ACContextHilbert (G: nat):
+ $ mm0ACContextFormation G $;
+
+theorem mm0ACContextParent (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ACContext G $;
+
+theorem mm0ACContextDeclarationCode (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ACTypeRepresented G A $;
+
+theorem mm0ACContextDeclarationSorted (G A: nat):
+ $ mm0ACContext (A : G) -> mm0ContextSorted 1 G A $;
+
+theorem mm0ACContextWeakensType (G Z A B: nat):
+ $ mm0ACContext (Z : G) -> mm0ACTypeRepresented G A ->
+   ptsLifted 0 A B -> mm0ACTypeRepresented (Z : G) B $;

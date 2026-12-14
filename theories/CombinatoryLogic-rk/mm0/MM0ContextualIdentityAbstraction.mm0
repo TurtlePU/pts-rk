@@ -1,0 +1,29 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualClosedLeaves.mm0";
+
+theorem mm0CompactIdentity (a: nat):
+ $ mm0Hilbert 1 (mm0OriginalI a) (mm0OriginalIType a) $;
+
+theorem mm0ContextualIdentityAtom (G A a: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G (mm0OriginalI a) (mm0OriginalIType a) $;
+
+theorem mm0IdentityTypeSubstitution (A L: nat):
+ $ ptsLifted 0 A L -> ptsSubstituted 0 A (ptsPi (ptsV 0) (ptsV 1)) (ptsPi A L) $;
+
+theorem mm0IdentityAbstractionReduction (a A L: nat):
+ $ ptsLifted 0 A L -> mm0Red (ptsApp (mm0OriginalI a) A) (ptsLam A (ptsV 0)) $;
+
+theorem mm0ContextualIdentityApplication (G A L a: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> ptsLifted 0 A L ->
+   mm0Contextual 1 G (ptsApp (mm0OriginalI a) A) (ptsPi A L) $;
+
+theorem mm0ContextualIdentityAbstraction (G A L a: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> ptsLifted 0 A L ->
+   mm0Contextual 1 G (ptsLam A (ptsV 0)) (ptsPi A L) $;
+
+def mm0IdentityAbstracted (G A .L: nat): wff =
+ $ E. L (ptsLifted 0 A L /\ mm0Contextual 1 G (ptsLam A (ptsV 0)) (ptsPi A L)) $;
+
+theorem mm0ContextualIdentityAbstracted (G A a: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0IdentityAbstracted G A $;

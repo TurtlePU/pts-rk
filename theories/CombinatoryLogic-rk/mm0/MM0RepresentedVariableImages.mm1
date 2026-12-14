@@ -1,0 +1,58 @@
+-- Concrete capture-avoiding variable images, not a semantic substitution oracle.
+import "MM0RepresentedSupport.mm1";
+@_ def rtSubImage (k z i: nat): nat =
+ $ if (i < k) (rtV i) (if (i = k) z (rtV (i - 1))) $;
+pub theorem rtSubImageLow (k z i: nat): $ i < k -> rtSubImage k z i = rtV i $ = 'ifpos;
+pub theorem rtSubImageEqual (k z: nat): $ rtSubImage k z k = z $ =
+ '(eqtr (ifneg ltirr) (ifpos eqid));
+pub theorem rtSubImageHigh (k z i: nat): $ k <= i -> rtSubImage k z (suc i) = rtV i $ =
+ '(eqtrd (syl ifneg @ syl (bi1i lenlt) @ syl (mpi lesucid letr) id) @
+   eqtrd (syl ifneg @ syl ltner @ bi1i leltsuc) (a1i @ rtVeq sucsub1));
+pub theorem rtSubImageNewest (k z: nat): $ rtSubImage (suc k) z 0 = rtV 0 $ =
+ '(rtSubImageLow lt01S);
+theorem rtImageCertifiedEqual (k z i: nat):
+ $ i = k -> rtSubstituted k z (rtV i) (rtSubImage k z i) $ =
+ '(mpbird (rtSubstitutedeqd eqidd eqidd (rtVeqd id) (eqtrd (rtSubImageeqd eqidd eqidd id) (a1i rtSubImageEqual))) (a1i rtSubZero));
+theorem rtImageCertifiedHighAt (k z i j: nat):
+ $ k < i -> i = suc j -> rtSubstituted k z (rtV i) (rtSubImage k z i) $ =
+ '(exp @ mpbird (rtSubstitutedeqd eqidd eqidd (rtVeqd anr)
+   (eqtrd (rtSubImageeqd eqidd eqidd anr) @ syl rtSubImageHigh @ syl (bi2i leltsuc) @ mpbid (lteq2d anr) anl)) @
+   syl rtSubHigh @ syl (bi2i leltsuc) @ mpbid (lteq2d anr) anl);
+theorem rtImageCertifiedAbove (k z i: nat) {.j: nat}:
+ $ k < i -> rtSubstituted k z (rtV i) (rtSubImage k z i) $ =
+ '(mpd (syl (bi1i (!! exsuc j)) @ syl (bi1i lt01) @ syl (lelttr le01) id) @
+   !! eexd j rtImageCertifiedHighAt);
+pub theorem rtSubImageCertified (k z i: nat):
+ $ rtSubstituted k z (rtV i) (rtSubImage k z i) $ =
+ '(eori (mpbird (rtSubstitutedeqd eqidd eqidd eqidd rtSubImageLow) rtSubLow)
+   (sylbi leloe @ eori rtImageCertifiedAbove (syl rtImageCertifiedEqual eqcom)) ltorle);
+pub theorem rtSubImageRaw (k z i: nat):
+ $ ptsSubstituted k (rtRaw z) (ptsV i) (rtRaw (rtSubImage k z i)) $ =
+ '(mpbi (ptsSubstitutedeq eqid eqid rtRawNode eqid) @ rtSubRawAgreement rtSubImageCertified);
+@_ def rtImageLiftResult (k z y i: nat): wff =
+ $ rtLifted 0 (rtSubImage k z i) (rtSubImage (suc k) y (suc i)) $;
+theorem rtImageLiftLow (k z y i: nat):
+ $ i < k -> rtImageLiftResult k z y i $ =
+ '(mpbird (rtLiftedeqd eqidd rtSubImageLow (syl rtSubImageLow (bi1i ltsuc)))
+   (a1i @ rtLiftHigh le01));
+theorem rtImageLiftEqual (k z y i: nat):
+ $ rtLifted 0 z y -> i = k -> rtImageLiftResult k z y i $ =
+ '(exp @ mpbird (rtLiftedeqd eqidd
+   (eqtrd (rtSubImageeqd eqidd eqidd anr) (a1i rtSubImageEqual))
+   (eqtrd (rtSubImageeqd eqidd eqidd (suceqd anr)) (a1i rtSubImageEqual))) anl);
+theorem rtImageLiftHigh (k z y i: nat):
+ $ k <= i -> rtImageLiftResult k z y (suc i) $ =
+ '(mpbird (rtLiftedeqd eqidd rtSubImageHigh (syl rtSubImageHigh (bi1i lesuc)))
+   (a1i @ rtLiftHigh le01));
+theorem rtImageLiftAboveAt (k z y i j: nat):
+ $ k < i -> i = suc j -> rtImageLiftResult k z y i $ =
+ '(exp @ mpbird (rtImageLiftResulteqd eqidd eqidd eqidd anr) @
+   syl rtImageLiftHigh @ syl (bi2i leltsuc) @ mpbid (lteq2d anr) anl);
+theorem rtImageLiftAbove (k z y i: nat) {.j: nat}:
+ $ k < i -> rtImageLiftResult k z y i $ =
+ '(mpd (syl (bi1i (!! exsuc j)) @ syl (bi1i lt01) @ syl (lelttr le01) id) @
+   !! eexd j rtImageLiftAboveAt);
+pub theorem rtSubImageLift (k z y i: nat):
+ $ rtLifted 0 z y -> rtLifted 0 (rtSubImage k z i) (rtSubImage (suc k) y (suc i)) $ =
+ '(mpd (a1i ltorle) @ eord (a1i rtImageLiftLow)
+   (syl5 (bi1i leloe) @ eord (a1i rtImageLiftAbove) (syl5 eqcom rtImageLiftEqual)));

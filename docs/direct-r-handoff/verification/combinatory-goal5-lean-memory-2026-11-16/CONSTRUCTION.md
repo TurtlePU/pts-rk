@@ -1,0 +1,11 @@
+# Lean auxiliary memory and normal coverage
+
+`NormalizedLeanMemory.lean` omits repeated context-proof payloads at sort/variable leaves. Every other typing-premise and type field remains. It prunes the existing complete memory and erases to the same original annotated subject. For normal subjects, `complete_fields` and `complete_max` bound ALL original auxiliary fields using lean fields and the ambient context maximum. The raw `clear_contexts` operation relates it to the original memory; existing syntactic uniqueness proves lean uniqueness without proof irrelevance. The memory is quiet: all computational fields are normal, though administrative Keep propagation may remain.
+
+`NormalizedLeanRenaming` constructs renamings and transfers literal memory equality to every actual witness. In particular weakening adds no context-proof payload. The product case uses its already-normal annotation as the new declaration; no repeated metadata budget is multiplied on binder entry.
+
+`MemoryNormalCoverage` proves sharing coverage preserves normality. If covered memories reach normal results, comparison at the same sufficient pass count and confluence proves coverage of those results. Quiet memory becomes normal after one administrative pass and retains its field maximum. This is NOT an unrestricted simulation of differently reducing duplicate payloads.
+
+`NormalizedLeanSafety` first establishes some finite grade support for each auxiliary proof, then removes that allowance using syntactic quietness. Every normal lean memory is independently Safe at zero. Normal typed images safe at zero yield substituted memory Safe at substitution rank r. It normalizes after r+1 passes; every reduct has nodes at most tower(r+1,2*M*K+2), given lean input memory M and image memory K. Neither proof height nor the finite support budget becomes the tower height.
+
+Full hereditary OUTPUT coverage remains unproved. The next environment invariant must include the substituted type payload at each variable, especially the fresh binder variable; a bare variable alone does not cover its complete lean witness. [Detailed next design](support/NEXT.md). General raw/source field and scope-code bounds, full work composition and actual EA bounded soundness and literal C^(2S) remain open. Step 2 is not complete. Original source/checker/PTS/A/C/J and the note/PDF are unchanged.

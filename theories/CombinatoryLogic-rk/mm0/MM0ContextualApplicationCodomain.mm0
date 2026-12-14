@@ -1,0 +1,15 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualApplicationAbstraction.mm0";
+
+theorem mm0ContextualApplicationAbstractedCodomain (H a b c A B B1 C1 C2 D E f x R: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> ptsSubstituted 0 x E R -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $;
+
+def mm0AbstractApplicationResult (H A E f x R: nat): wff =
+ $ ptsSubstituted 0 x E R /\ mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $;
+
+def mm0AbstractApplicationOutput (H A E f x .R: nat): wff =
+ $ E. R mm0AbstractApplicationResult H A E f x R $;
+
+theorem mm0ContextualApplicationAbstractedOutput (H a b c A B B1 C1 C2 D E f x: nat):
+ $ mm0AbstractApplicationInputs H a b c A B B1 (ptsLam A (ptsLam D E)) C1 C2 f x -> mm0AbstractApplicationOutput H A E f x $;

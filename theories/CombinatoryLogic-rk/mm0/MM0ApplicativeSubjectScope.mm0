@@ -1,0 +1,19 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeCanonicalApplication.mm0";
+
+def mm0LookupBoundCodes (.j: nat): set =
+ $ {j | ptsSubjectOf j < len (ptsContextOf j)} $;
+
+theorem mm0LookupIndexBound (G i A: nat):
+ $ ptsLookup G i A -> i < len G $;
+
+theorem mm0ClosedSubjectScope (G M: nat):
+ $ ptsScoped 0 M -> ptsScoped (len G) M $;
+
+def mm0ACSubjectScoped (G r: nat): wff = $ ptsScoped (len G) (mm0ACSubject r) $;
+
+def mm0ACSubjectScopeCodes (.j: nat): set = $ {j | mm0ACSubjectScoped (fst j) (snd j)} $;
+
+theorem mm0ACSubjectScope (G r: nat):
+ $ mm0ACFormed G r -> ptsScoped (len G) (mm0ACSubject r) $;

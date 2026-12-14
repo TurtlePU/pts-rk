@@ -1,0 +1,36 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalNonSCatalogue.mm0";
+
+def mm0SEnd (a b c: nat): nat = $ ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) $;
+
+def mm0SCanonicalTel (a b c: nat): nat = $ mm0TS a b c (max (suc a) (suc b)) (max (max (suc a) (suc b)) c) (max (suc a) b) $;
+
+theorem mm0TypedSCanonical (a b c: nat):
+ $ mm0TypedTel 0 (mm0SCanonicalTel a b c) (mm0SEnd a b c) $;
+
+theorem mm0OriginalSBody (a b c: nat):
+ $ ptsOriginalTyped (mm0SEnd a b c) (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) $;
+
+theorem mm0OriginalSType (a b c: nat):
+ $ ptsOriginalTyped (mm0SEnd a b c) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) $;
+
+theorem mm0TypedStel (a b c L: nat):
+ $ mm0Stel a b c L -> mm0TypedTel 0 L (mm0SEnd a b c) $;
+
+theorem mm0CoreSOriginal (a b c L M T: nat):
+ $ mm0Stel a b c L ->
+   mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))
+     (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T ->
+   ptsOriginalTyped 0 M T $;
+
+theorem mm0TypeSOriginal (a b c e L M T: nat):
+ $ mm0Stel a b c L ->
+   mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))
+     (ptsU c) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CoreSRowOriginal (M T: nat):
+ $ mm0AxCoreS0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0TypeSRowOriginal (M T: nat):
+ $ mm0AxTypeS0 M T -> ptsOriginalTyped 0 M T $;

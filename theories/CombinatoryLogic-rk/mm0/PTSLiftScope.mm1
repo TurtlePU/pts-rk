@@ -1,0 +1,121 @@
+-- Joint output existence and exact scope for actual lifting certificates.
+-- No previously chosen output or supplied computation transcript is assumed.
+import "PTSOperationTotality.mm1";
+
+@_ def ptsLiftScopedResult (n k M N: nat): wff =
+ $ ptsScoped (suc n) N /\ ptsLifted k M N $;
+@_ def ptsLiftScopedOutput (n k M .N: nat): wff =
+ $ E. N ptsLiftScopedResult n k M N $;
+@_ def ptsLiftScopedTotal (n M .k: nat): wff =
+ $ A. k ptsLiftScopedOutput n k M $;
+@_ def ptsLiftScopedCodes (.j: nat): set =
+ $ {j | ptsLiftScopedTotal (fst j) (snd j)} $;
+pub theorem ptsLiftScopedWitness (n k M N: nat) {.r: nat}:
+ $ ptsLiftScopedResult n k M N -> ptsLiftScopedOutput n k M $ =
+ '(!! iexe r @ ptsLiftScopedResulteqd eqidd eqidd eqidd id);
+pub theorem ptsLiftScopedTotalAt (n k M: nat) {.r: nat}:
+ $ ptsLiftScopedTotal n M -> ptsLiftScopedOutput n k M $ =
+ '(!! eale r @ ptsLiftScopedOutputeqd eqidd id eqidd);
+pub theorem ptsLiftUniverseScoped (n a: nat) {.k: nat}:
+ $ ptsLiftScopedTotal n (ptsU a) $ =
+ '(!! ax_gen k @ ptsLiftScopedWitness @
+   iani ptsScopeUniverseWitness ptsLiftUniverse);
+theorem scopedLiftVariableLow (n k i: nat):
+ $ i < n -> i < k -> ptsLiftScopedOutput n k (ptsV i) $ =
+ '(exp @ syl ptsLiftScopedWitness @ iand
+   (syl ptsScopeVariableWitness @ syl (mpi lesucid ltletr) anl)
+   (syl ptsLiftLow anr));
+theorem scopedLiftVariableHigh (n k i: nat):
+ $ i < n -> k <= i -> ptsLiftScopedOutput n k (ptsV i) $ =
+ '(exp @ syl ptsLiftScopedWitness @ iand
+   (syl ptsScopeVariableWitness @ syl (bi1i ltsuc) anl)
+   (syl ptsLiftHigh anr));
+pub theorem ptsLiftVariableScoped (n i: nat) {.k: nat}:
+ $ i < n -> ptsLiftScopedTotal n (ptsV i) $ =
+ '(!! iald k @ mpd (a1i ltorle) @
+   eord scopedLiftVariableLow scopedLiftVariableHigh);
+theorem scopedLiftPiResults (n k A B C D: nat):
+ $ ptsLiftScopedResult n k A C /\ ptsLiftScopedResult (suc n) (suc k) B D ->
+   ptsLiftScopedOutput n k (ptsPi A B) $ =
+ '(syl ptsLiftScopedWitness @ iand
+   (sylc ptsScopedProduct anll anrl) (sylc ptsLiftPiCertified anlr anrr));
+theorem scopedLiftPiOutputs (n k A B: nat) {.C .D: nat}:
+ $ ptsLiftScopedOutput n k A -> ptsLiftScopedOutput (suc n) (suc k) B ->
+   ptsLiftScopedOutput n k (ptsPi A B) $ =
+ '(!! eex C @ !! eexd D @ exp scopedLiftPiResults);
+pub theorem ptsLiftPiScoped (n A B: nat) {.k: nat}:
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal (suc n) B ->
+   ptsLiftScopedTotal n (ptsPi A B) $ =
+ '(exp @ !! iald k @ sylc scopedLiftPiOutputs
+   (syl ptsLiftScopedTotalAt anl) (syl ptsLiftScopedTotalAt anr));
+theorem scopedLiftLamResults (n k A B C D: nat):
+ $ ptsLiftScopedResult n k A C /\ ptsLiftScopedResult (suc n) (suc k) B D ->
+   ptsLiftScopedOutput n k (ptsLam A B) $ =
+ '(syl ptsLiftScopedWitness @ iand
+   (sylc ptsScopedAbstraction anll anrl) (sylc ptsLiftLamCertified anlr anrr));
+theorem scopedLiftLamOutputs (n k A B: nat) {.C .D: nat}:
+ $ ptsLiftScopedOutput n k A -> ptsLiftScopedOutput (suc n) (suc k) B ->
+   ptsLiftScopedOutput n k (ptsLam A B) $ =
+ '(!! eex C @ !! eexd D @ exp scopedLiftLamResults);
+pub theorem ptsLiftLamScoped (n A B: nat) {.k: nat}:
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal (suc n) B ->
+   ptsLiftScopedTotal n (ptsLam A B) $ =
+ '(exp @ !! iald k @ sylc scopedLiftLamOutputs
+   (syl ptsLiftScopedTotalAt anl) (syl ptsLiftScopedTotalAt anr));
+theorem scopedLiftAppResults (n k A B C D: nat):
+ $ ptsLiftScopedResult n k A C /\ ptsLiftScopedResult n k B D ->
+   ptsLiftScopedOutput n k (ptsApp A B) $ =
+ '(syl ptsLiftScopedWitness @ iand
+   (sylc ptsScopedApplication anll anrl) (sylc ptsLiftAppCertified anlr anrr));
+theorem scopedLiftAppOutputs (n k A B: nat) {.C .D: nat}:
+ $ ptsLiftScopedOutput n k A -> ptsLiftScopedOutput n k B ->
+   ptsLiftScopedOutput n k (ptsApp A B) $ =
+ '(!! eex C @ !! eexd D @ exp scopedLiftAppResults);
+pub theorem ptsLiftAppScoped (n A B: nat) {.k: nat}:
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal n B ->
+   ptsLiftScopedTotal n (ptsApp A B) $ =
+ '(exp @ !! iald k @ sylc scopedLiftAppOutputs
+   (syl ptsLiftScopedTotalAt anl) (syl ptsLiftScopedTotalAt anr));
+theorem scopedLiftCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftScopedCodes <-> ptsLiftScopedTotal (fst j) (snd j) $ =
+ '(!! elabe r @ ptsLiftScopedTotaleqd fsteq sndeq);
+theorem scopedLiftPairMember (n M: nat):
+ $ (n, M) e. ptsLiftScopedCodes <-> ptsLiftScopedTotal n M $ =
+ '(bitr scopedLiftCodeMember (ptsLiftScopedTotaleq fstpr sndpr));
+theorem scopedLiftFromPrefix (n M l: nat):
+ $ all ptsLiftScopedCodes l -> (n, M) IN l -> ptsLiftScopedTotal n M $ =
+ '(syl6ib scopedLiftPairMember elall);
+theorem scopeScopedLiftUniverse (n t: nat):
+ $ ptsScopeU t -> ptsLiftScopedTotal n t $ =
+ '(mpbird (ptsLiftScopedTotaleqd eqidd id) (a1i ptsLiftUniverseScoped));
+theorem scopeScopedLiftVariable (n t: nat):
+ $ ptsScopeV n t -> ptsLiftScopedTotal n t $ =
+ '(mpbird (ptsLiftScopedTotaleqd eqidd anl) (syl ptsLiftVariableScoped anr));
+theorem scopeScopedLiftPi (n t l: nat):
+ $ all ptsLiftScopedCodes l -> ptsScopePi n t l -> ptsLiftScopedTotal n t $ =
+ '(exp @ mpbird (ptsLiftScopedTotaleqd eqidd anrl) @ sylc ptsLiftPiScoped
+   (sylc scopedLiftFromPrefix anl (syl anl anrr))
+   (sylc scopedLiftFromPrefix anl (syl anr anrr)));
+theorem scopeScopedLiftLam (n t l: nat):
+ $ all ptsLiftScopedCodes l -> ptsScopeLam n t l -> ptsLiftScopedTotal n t $ =
+ '(exp @ mpbird (ptsLiftScopedTotaleqd eqidd anrl) @ sylc ptsLiftLamScoped
+   (sylc scopedLiftFromPrefix anl (syl anl anrr))
+   (sylc scopedLiftFromPrefix anl (syl anr anrr)));
+theorem scopeScopedLiftApp (n t l: nat):
+ $ all ptsLiftScopedCodes l -> ptsScopeApp n t l -> ptsLiftScopedTotal n t $ =
+ '(exp @ mpbird (ptsLiftScopedTotaleqd eqidd anrl) @ sylc ptsLiftAppScoped
+   (sylc scopedLiftFromPrefix anl (syl anl anrr))
+   (sylc scopedLiftFromPrefix anl (syl anr anrr)));
+theorem scopeScopedLiftRule (n t l: nat):
+ $ all ptsLiftScopedCodes l -> ptsScopeRule n t l -> ptsLiftScopedTotal n t $ =
+ '(eord (a1i scopeScopedLiftUniverse) @ eord (a1i scopeScopedLiftVariable) @
+   eord scopeScopedLiftPi @ eord scopeScopedLiftLam scopeScopedLiftApp);
+theorem scopeScopedLiftStep (j l: nat):
+ $ all ptsLiftScopedCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftScopedCodes $ =
+ '(syl6ibr scopedLiftCodeMember @ syl5bi scopeRawStep scopeScopedLiftRule);
+pub theorem ptsScopedLiftScopedTotal (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLiftScopedTotal n M $ =
+ '(syl (bi1i scopedLiftPairMember) @ !! proofDerivableInvariant j l scopeScopedLiftStep);
+pub theorem ptsScopedLiftScopedOutput (n M k: nat):
+ $ ptsScoped n M -> ptsLiftScopedOutput n k M $ =
+ '(syl ptsLiftScopedTotalAt ptsScopedLiftScopedTotal);

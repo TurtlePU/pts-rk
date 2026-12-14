@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSDevelopTotality.mm0";
+
+def ptsParallelAppView (f x N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel f (ptsFirst N) /\ ptsParallel x (ptsSecond N)) $;
+
+def ptsParallelBetaResult (f x N g y: nat): wff =
+ $ (ptsParallel (ptsSecond f) g /\ ptsParallel x y) /\ ptsSubstituted 0 y g N $;
+
+def ptsParallelBetaOutputs (f x N .g .y: nat): wff =
+ $ E. g E. y ptsParallelBetaResult f x N g y $;
+
+def ptsParallelAppBeta (f x N: nat): wff =
+ $ f = ptsLam (ptsFirst f) (ptsSecond f) /\ ptsParallelBetaOutputs f x N $;
+
+def ptsParallelAppCases (f x N: nat): wff =
+ $ ptsParallelAppView f x N \/ ptsParallelAppBeta f x N $;
+
+theorem ptsParallelAppInversion (f x N: nat):
+ $ ptsParallel (ptsApp f x) N -> ptsParallelAppCases f x N $;
+
+theorem ptsParallelAppNonBeta (f x N: nat):
+ $ f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsParallel (ptsApp f x) N -> ptsParallelAppView f x N $;

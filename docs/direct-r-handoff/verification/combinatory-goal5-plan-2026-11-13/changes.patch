@@ -1,0 +1,384 @@
+--- a/README.md
++++ b/README.md
+@@ -27,14 +27,14 @@
+ | [NormalizationComplexity](theories/NormalizationComplexity/README.md) | `PTSrk.NormalizationComplexity` | Costed TOWER upper bound, fixed-rank ELEMENTARY bound, linear rank-bound traversal, STLC reduction preserving and reflecting conversion |
+ | [CombinatoryLogic-rk](theories/CombinatoryLogic-rk/README.md) | `PTSrk.Combinatory` | Closed original/Hilbert correspondence: Agda literal66/compact61, MM0 literal55/52, and a separately checked Rocq standard-N interpretation; internal consistency remains open |
+ | [self_interpreter](theories/self_interpreter/README.md) | `PTSrk.SelfInterpreter` | Full-PTS same-code literal recovery, annotated size, normal-form analysis and intrinsic fidelity; recursive simply typed Direct/CPS; full dependent CPS remains open |
+-| [self_consistency](theories/self_consistency/README.md) | `PTSrk.SelfConsistency` | External positive-certificate coverage, all-stage execution bounds and native stage-zero safety; internal consistency remains open |
++| [self_consistency](theories/self_consistency/README.md) | `PTSrk.SelfConsistency` | External positive-certificate coverage, all-stage resource bounds and joint native conditional safety; internal admission and consistency remain open |
+ 
+ Quantitative step 1 for the internal-consistency route is complete. The
+ [36-module acceptance](docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/acceptance/final.json)
+ checks 573 public declarations (1,050 total closed reports), 160 sources/161
+ objects, complete recursive VM checking and exact fresh-pristine assumptions.
+-All 2,384 prior proofs are preserved; 36 additions give 2,420 current proof
+-files. This is dependency-closure verification, not full repository CI.
++All 2,384 prior proofs were preserved; 36 additions gave 2,420 proof
++files at that gate. This is dependency-closure verification, not full repository CI.
+ [Commands](docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/COMMANDS.md)
+ and the separate [note audit](docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/note-final/audit.json)
+ retain the verification evidence.
+@@ -55,7 +55,11 @@
+ typing/admission, or the exact arithmetic proof-code/domain comparison.
+ [Construction and scope](docs/direct-r-handoff/verification/combinatory-goal5-positive-joint-resources-2026-11-08/CONSTRUCTION.md).
+ 
+-The accepted [stage-zero substitution interface](docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/CONSTRUCTION.md) remains the native safety component.
++The accepted [stage-zero substitution interface](docs/direct-r-handoff/verification/combinatory-goal5-positive-substitution-2026-11-08/CONSTRUCTION.md)
++has now been extended by [joint application/substitution consumers](docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CONSTRUCTION.md).
++The latter prove both checking endpoints and conditional preservation;
++successful-history admission remains open. The following paragraph records the
++earlier stage-zero result and its standard realization.
+ 
+ Complete raw histories retain stage-zero success and failure at every binder
+ cutoff. Successful substitution derives true source checking. Native joint
+@@ -82,15 +86,13 @@
+ The earlier [coarse-envelope growth test](docs/direct-r-handoff/verification/combinatory-goal5-positive-source-resources-2026-11-08/GROWTH.md)
+ diagnoses that majorant, not actual execution complexity. The accepted
+ quantitative construction now supplies the sharper whole-source bound.
+-The [remaining route](docs/direct-r-handoff/verification/combinatory-goal5-continuation-resource-2026-11-12/NEXT.md)
+-has three remaining checkpoints:
+-
+-1. Derive the actual native checker's transition laws and internal admission,
+-   retaining generation and the independent invariant in continuation arguments.
+-2. Complete literal `K(C)`, its required domain closure, context/classifier
+-   laws and terminal separation.
+-3. Compare the exact proof predicate, arithmetic codec and finite-ordinal
+-   domain; construct `J(NAT(C))` and verify its Hilbert/MM0 form.
++The [current internal-consistency plan](theories/self_consistency/README.md#current-plan)
++first fixes the exact source predicate, binary size comparison and intended
++interpretation. It then tests source-sensitive native application and typed
++grade descent before extending the bounded machine. Native admission,
++literal `K(C)` and the final `J(NAT(C))`/Hilbert-MM0 result remain open.
++The plan retains an explicit bounded-arithmetic/first-order H alternative if
++the direct low-invariant design is blocked.
+ 
+ The [continuation construction](docs/direct-r-handoff/verification/combinatory-goal5-continuation-resource-2026-11-12/CONSTRUCTION.md)
+ now retains generation and low-rank validity through the existing tower
+--- a/theories/self_consistency/README.md
++++ b/theories/self_consistency/README.md
+@@ -1,4 +1,171 @@
+ # Internal consistency of PTS-rk — research and formalization plan
++
++## Current plan
++
++Reassessed on 13 November 2026. Goal 5 and native admission remain open.
++The proposed route is to internalize the existing quantitative normalizer,
++then refute an alleged Bottom proof. Its decisive missing ingredient is a
++source-sensitive admission proof, not another conditional safety fold. Test
++that ingredient before expanding the native machinery. Establish the exact
++target and coding constraints at the start, rather than discovering them
++after a proof of a different consistency sentence.
++
++The requested endpoint is a closed original annotated term
++`c : J(NAT(C))`, where `C = forall p w. not A(p,w)` is the predicate-only
++consistency sentence for the full explicit-judgmental-equality presentation
++`T^e`. All checker-trace witnesses are quantified. `NAT` denotes finite-ordinal
++arithmetic, not Church numerals. Neither external normalization nor a family
++of proofs indexed by standard bounds is this endpoint.
++
++1. **Fix the target and the two comparisons.** Specify the independent full
++   `T^e` rules, including dependent congruences, its binary proof-tree codec,
++   malformed-input rejection, and the bounded predicate-only trace formula
++   `A`. The present `TypedEqualityCertificates` format has contextual typed
++   steps; it is not yet that exact presentation. Construct the needed
++   acceptance-preserving translation into the existing six-rule source
++   checker, with closed Bottom preserved. A reverse translation is not a
++   prerequisite for transferring consistency, but coverage of every intended
++   `T^e` rule is.
++
++   Make the chosen composite `J` and the literal intermediate `K(C)` explicit.
++   For the direct route, the required internal direction is
++   `K(C) -> J(NAT(C))`: an alleged counterexample in the target interpretation
++   must yield an admissible counterexample to the intermediate one. Agreement
++   on standard numerals is insufficient. Fix the domain/predicate comparison
++   statements now and test their arithmetic primitives before committing to
++   a representation; complete their proofs before the final assembly. The
++   existing interpretation of `R` alone is not yet this entire composite.
++
++   Measure the translated source size `N` against the ORIGINAL binary proof
++   length `L`. Aim for `N <= poly(L)`, so the known cubic height becomes a fixed
++   polynomial `q(L)`. Alternatively prove directly the height inequality needed
++   below. The current supplied-resource theorem assumes `N <= L`; it does not
++   establish that premise for the final codec. An unspecified elementary
++   translation bound is insufficient. Include context/typing packets and
++   sharing costs; do not silently expand a shared proof into an enormous tree.
++
++   **Exit:** exact source and target declarations, proved source coverage and
++   quantitative codec comparison, and explicit native comparison obligations
++   with checked ranks. This settles the contract, not internal consistency.
++
++2. **Resolve the source-sensitive application case.** Use actual original
++   context, typing-certificate and classifier/grade codes in the configuration.
++   Low Boolean observations must be connected to the checking of those exact
++   codes. Derive native counterparts of `selected_classifier_grade`,
++   `application_classifier_bound` and `lambda_inputs_bounded`, starting with
++   selected-variable lookup and the lambda/application case under arbitrary
++   binders. This tests literal lookup, annotated substitution, product
++   formation and strict grade descent together. Reuse the existing context,
++   carrier and raw-substitution operations; supply their missing typing bridge.
++
++   Type the actual clauses before building a general framework. The present
++   observation is in U4; the continuation rank calculation also permits U5/U6
++   candidates, but those instances need new original typing proofs because
++   there is no cumulativity. A high checking/history fibre cannot be inserted
++   as a low state field. In particular, a fold whose motive has rank four
++   cannot simply abstract over an environment also of rank four. Specify a
++   lower-rank context observation or a different elimination argument and
++   prove its variable and binder clauses.
++
++   **Exit:** an actual source-sensitive observation with proved initialization
++   and application/substitution clauses at the declared ranks. Any recursive
++   hypothesis must belong to the specified internal induction and its strict
++   descent; no successful-history or application-totality callback may stand
++   in for the missing theorem. If a concrete rank or source-transport obstruction
++   prevents this, stop extending that design and use the alternative below.
++   Failure of one encoding is not impossibility of the target.
++
++3. **Complete one bounded machine, with admission and costs together.** Extend
++   the successful clauses to the original six rules and all worker cases.
++   Derive context well-formedness, lookup, weakening, annotated substitution,
++   and just the regularity/type-stability/product-injectivity consequences used
++   by the grade argument. Handle equality using transport of each given normal
++   reduct, following `ConversionInvariantPilot`; requiring normalization of
++   every intermediate equality field is false for accepted source data.
++
++   Prove initialization from arbitrary admitted raw source codes, preservation,
++   and sufficient execution internally. Stage and resource quantification must
++   occur in the resulting PTS type, not only in an external theorem indexed by
++   a Rocq natural. Finish standard all-stage realization as a separate agreement
++   check. Reuse the joint checking/validity consumers and the fixed-answer
++   continuation. The negative goal permits passing the result to a refuting
++   continuation; a general internally quantified normal-form existence theorem
++   need not be an extra prerequisite.
++
++   Connect the actual machine's transition count and auxiliary work to the
++   source bound `tower(256*(N+1)^3+18,2)`, with any justified overhead. The
++   current theorem bounds recorded syntax resources; it is not automatically a
++   bound for any chosen machine implementation. Include source-proof transport,
++   conversion, rank compression, checking and witness assembly. Derive the
++   resulting bound internally. For large `L`, prove `q(L) <= floor(p/2)`;
++   handle the finitely many small lengths with one fixed allowance. Reuse the
++   supplied ambient tower and its downward restriction rather than extracting
++   prefixes or assuming total variable-height exponentiation.
++
++   **Exit:** closed native bounded-admission/refutation machinery, applied to
++   the actual source checker with all substantive method premises discharged.
++   Conditional preservation and standard realization alone do not pass this
++   gate. Stages 2–3 finish the previous roadmap's checkpoint 1.
++
++4. **Close the restricted consistency proof.** Compose source admission,
++   the bounded run and original Bottom-probe separation into the literal
++   `k : K(C)` fixed in stage 1. Derive the domain laws actually used by its
++   checker-trace formula. Keep every trace variable and its relativization
++   explicit; work witnesses may live in the ambient resource scope rather
++   than in the restricted arithmetic domain. Admission must remain independent
++   of rejection, normalization and the desired consistency assertion.
++
++   **Exit:** one closed original PTS inhabitant of `K(C)`, with no source
++   soundness, adequate-output or operational-table assumptions. This is the
++   previous checkpoint 2, not yet the specified final sentence.
++
++5. **Transfer, export and audit the exact result.** Finish the one-way domain
++   and predicate comparisons from stage 1 and apply them to `k`. Verify the
++   actual closed term at the literal type `J(NAT(C))`. Use the established
++   Hilbert correspondence and MM0 infrastructure to verify this construction;
++   do not reopen goal 4. Run the required fresh dependency, kernel and pristine
++   assumption checks, then streamline the note around the final proof and
++   reassess the Agda presentation. A general self-interpreter is not required.
++
++   **Exit:** the closed original term and its checked Hilbert/MM0 derivation,
++   with the intended source predicate and quantified domain identified. This
++   completes the previous checkpoint 3 and the internal-consistency target.
++
++### Alternative if the direct admission design is blocked
++
++Keep stage 1 and the quantitative positive normalizer. Instead of forcing the
++source invariant into the current Church motives, construct an explicit
++derivation in an independent elementary-arithmetic calculus of
++
++`Prf_Te_Bottom(p) and Tower(q(bitlength(p)),2,B) -> 0=1`.
++
++All finite computation, typing transformations and induction predicates need
++explicit bounds in the supplied tower resource. Recast the existing proofs as
++bounded source deductions; a Rocq proposition about standard naturals is not
++an EA derivation. The first arithmetic test should combine the typed
++application/substitution descent with its bounded induction and coding bounds,
++rather than merely formalizing easy numerical examples. Derive bounded
++soundness on `2S`, including the fixed small-input allowance and all trace
++variables. This is substantial proof work, not automatic extraction.
++
++For predicate-only Pi1 sentences, Pakhomov's
++[Corollary 5.3](https://arxiv.org/pdf/1907.00877v2) transfers
++`EA |- C^(2S)` to `H |- NAT(C)`. Use this first-order route; higher-order
++comprehension is not required by that theorem. To obtain a checked PTS term,
++construct and check the transferred H deduction (or formalize the needed
++proof transformation), and translate it through the explicit `J`. The citation
++alone supplies no checked proof certificate. This route bypasses the native
++low-invariant problem, not the exact-predicate or interpretation obligations.
++
++The known all-source normalization and quantitative bound make the target
++plausible. They do not yet settle internal admission or the exact interpretation
++bridge. The next implementation should therefore produce the stage-1 contract
++and the concrete stage-2 application experiment, not another generic iterator.
++The local-finite-satisfiability detour, TyExact, a full higher-order set
++interpretation and the separate BZC reduction are not prerequisites of this
++plan. No theorem was added or checkpoint closed by this reassessment.
++
++## Verified starting point
+ 
+ The [joint native construction](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CONSTRUCTION.md) covers conditional
+ application/substitution preservation, both checking endpoints and certificate
+@@ -45,19 +212,11 @@
+ prove bit-runtime bounds, native all-stage method typing or internal admission;
+ the final arithmetic proof codec and domain still require comparison.
+ 
+-The [remaining
+-route](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/NEXT.md)
+-has three remaining checkpoints:
+-
+-1. Construct the source-sensitive low invariant, derive the required original
+-   context/classifier and transition laws, and establish native admission and
+-   resource bounds, retaining generation in continuation arguments.
+-2. Complete literal `K(C)`, its required domain closure, remaining context/classifier
+-   laws and terminal separation.
+-3. Compare the exact proof predicate, arithmetic codec and finite-ordinal
+-   domain; construct `J(NAT(C))` and verify its Hilbert/MM0 form.
+-
+-Goal 4 remains complete; goal 5 remains open.
++The [current plan](#current-plan) expands and reorders the three
++[previous checkpoints](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/NEXT.md):
++target and codec constraints now precede native admission; the restricted
++sentence and final transfer remain distinct. Goal 4 remains complete;
++goal 5 remains open.
+ 
+ The existing positive-certificate modules supply the operational interface.
+ [PositiveNormalizationStratified](PositiveNormalizationStratified.v) computes
+--- a/theories/CombinatoryLogic-rk/README.md
++++ b/theories/CombinatoryLogic-rk/README.md
+@@ -84,13 +84,15 @@
+ shows why source typing/classifier information is needed for admission;
+ normalization checks alone do not suffice. [Verification](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/CHECKS.md).
+ 
+-The [current route](../../docs/direct-r-handoff/verification/combinatory-goal5-joint-native-safety-2026-11-12/NEXT.md) has three remaining checkpoints:
+-
+-1. Construct the source-sensitive low invariant and required context/classifier
+-   laws, then the actual transition, native admission and resource integration.
+-2. Complete literal `K(C)`, its required domain closure and terminal separation.
+-3. Compare the exact predicate, arithmetic codec and finite-ordinal domain;
+-   construct `J(NAT(C))` and verify its Hilbert/MM0 form.
++The [13 November plan](../self_consistency/README.md#current-plan) puts the
++exact proof predicate, binary size bound and interpretation contract before
++the native admission experiment. Its first decisive native test is the
++source-sensitive application/classifier case at a usable motive rank.
++Completion then requires bounded source admission, literal `K(C)`, and the
++proved transfer to `J(NAT(C))` with Hilbert/MM0 verification. If that native
++design is blocked, the plan specifies an explicit bounded-arithmetic proof
++and first-order H transfer as an alternative, with their proof-certificate
++obligations retained. No checkpoint is closed by this planning revision.
+ 
+ The resource interface already retains generation and U4 validity through
+ fixed-answer continuations, using the existing tower graph. Exact standard
+--- a/docs/direct-r-handoff/STATE.md
++++ b/docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,40 @@
+-# Live proof-development state — 2026-11-12
++# Live proof-development state — 2026-11-13
++
++## 13 November 2026 — internal-consistency plan; no new proof claim
++
++The [current plan](../../theories/self_consistency/README.md#current-plan)
++now fixes the exact full typed-equality source predicate, binary codec and
++literal target before further native machinery. The existing resource theorem
++is measured in six-rule source size N and assumes N <= L when comparing with
++a supplied tower; the final proof-code bit-length comparison remains unproved.
++The direct route also needs the internal direction K(C) -> J(NAT(C)); agreement
++on standard codes does not supply it. Establish its contract and rank feasibility
++early, rather than silently treating it as a final renaming.
++
++The first native experiment is source-sensitive application/substitution and
++typed grade descent, including original context/classifier transport. Test
++actual clauses at U4, or explicitly type a U5/U6 alternative. Combine admission
++and the actual machine's resource proof before closing literal K(C). The
++fallback is a concrete EA bounded-soundness derivation and first-order H
++transfer through the specified J, with the transferred deduction checked;
++neither a citation nor external Rocq normalization supplies that certificate.
++The plan gives exit criteria and maps its stages to the previous checkpoints.
++
++This is documentation-only planning. Goal 4 remains complete; checkpoint 1
++and goal 5 remain open. The latest proof acceptance is still the
++[12 November joint-history gate](verification/combinatory-goal5-joint-native-safety-2026-11-12/CHECKS.md),
++not a new audit. Proof sources, Dune, the note and PDF were not edited or
++rebuilt. [Planning checks and scoped diff](verification/combinatory-goal5-plan-2026-11-13/checks.json)
++record source/config/note fingerprints, local documentation links and preserved
++HEAD/index/staged bytes. The READMEs and handoff remain uncommitted; no
++staging, commit or push, and no checker is active.
++
++FIRST remaining: specify the full T^e checker/codec and one-way target contract;
++then implement the concrete source-sensitive application experiment. Reuse
++the existing typed-step format where justified, without identifying it with
++the still-missing dependent-congruence presentation.
++Next exact command:
++`sed -n '1,165p' theories/self_consistency/TypedEqualityCertificates.v`.
+ 
+ ## 12 November 2026 — joint native preservation; checkpoint 1 remains open
+ 
+--- a/docs/direct-r-handoff/DECISIONS.md
++++ b/docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,33 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-13 — test admission and the exact target before more machinery
++
++Use the [reassessed plan](../../theories/self_consistency/README.md#current-plan)
++as the current continuation order. Bring the full typed-equality predicate,
++binary-code size bound and the direction K(C) -> J(NAT(C)) to the start.
++Consistency transfer needs counterexample-preserving source/domain maps;
++full bidirectional equivalence is not a blanket prerequisite. Do not replace
++the fixed finite-ordinal target by a convenient Church-numeral sentence.
++
++The quantitative source theorem's N <= L premise needs a codec proof or a
++revised bound. Prefer a polynomial source-size bound in original bit length;
++an unspecified elementary translation can be too costly for the available
++tower height. Account for context packets, proof sharing and the concrete
++machine's work, not just returned syntax.
++
++Keep the direct route contingent on an actual source-sensitive application
++and binder experiment with native initialization and typed grade descent.
++Do not add generic folds while those clauses are absent. If a demonstrated
++rank or source-transport obstacle blocks the design, use the existing
++quantitative normalizer to construct an explicit bounded-arithmetic proof.
++The alternative uses first-order H transfer and a checked translated deduction,
++not a new higher-order comprehension development or a citation as an axiom.
++Both routes retain the exact source and interpretation obligations. No proof
++status changes merely because this alternative is planned.
++
++Update the current Markdown roadmaps only. Keep the accepted note/PDF and
++historical evidence unchanged; no proof compilation is warranted by this
++documentation-only reassessment.
+ 
+ ## 2026-11-12 — preserve jointly; retain the admission prerequisite
+ 
+--- a/docs/direct-r-handoff/BUILD.md
++++ b/docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,21 @@
+ # Build, logs, and recovery
++
++## 13 November 2026 — planning-only checks
++
++The [new plan](../../theories/self_consistency/README.md#current-plan) changes
++the three READMEs and the live handoff/decision/build entries. No proof source,
++Dune file, note or PDF was changed. No proof build or PDF build was run;
++the [12 November proof acceptance](verification/combinatory-goal5-joint-native-safety-2026-11-12/CHECKS.md)
++remains the latest verification evidence.
++
++Documentation check command:
++`python3 docs/direct-r-handoff/verification/combinatory-goal5-plan-2026-11-13/check-docs.py /private/tmp/pts-rk-consistency-plan-20261113`.
++The [result](verification/combinatory-goal5-plan-2026-11-13/checks.json)
++records exit status, exact scope, unchanged source/config/note fingerprints,
++new local links, whitespace checks and preserved Git state. The accompanying
++[patch](verification/combinatory-goal5-plan-2026-11-13/changes.patch) records only
++this turn's documentation edits, not the pre-existing working-tree diff.
++No new kernel or assumption audit is claimed; no checker is active.
+ 
+ ## 12 November 2026 — joint native history acceptance
+ 

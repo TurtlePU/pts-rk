@@ -2,6 +2,11 @@ From Equations Require Import Equations.
 Require Import Stdlib.Relations.Relations.
 From PTSrk.PTS Require Export Typing Inversions.
 
+Lemma eq_sym {L n} (t t': Term L n): t =ᵝ t' -> t' =ᵝ t.
+Proof. symmetry. auto. Qed.
+
+Module Declarations.
+
 Inductive wf {L} {sig: Sort_sig L}:
   forall {n}, Ctx L n -> Type :=
 | wf_empty: wf ε
@@ -23,6 +28,8 @@ Proof.
   apply substitution_lemma_strong with (T := 𝓤 ℓ); auto.
 Qed.
 
+Module ContextReduction.
+
 Reserved Notation "Γ →ˠ Δ" (at level 60).
 Inductive ctx_beta {L}:
   forall {n}, relation (Ctx L n) :=
@@ -35,6 +42,9 @@ Inductive ctx_beta {L}:
 (* -------------- *)
    Γ & T →ˠ Δ & T
 where "Γ →ˠ Δ" := (ctx_beta Γ Δ).
+
+End ContextReduction.
+Include ContextReduction.
 
 Lemma context_reduction_strong {L n Δ} Γ
   (sig: Sort_sig L) (t T: Term L n):
@@ -89,9 +99,6 @@ Proof. intros H1 X. depind H1.
   auto.
 - exists ℓ. auto.
 Qed.
-
-Lemma eq_sym {L n} (t t': Term L n): t =ᵝ t' -> t' =ᵝ t.
-Proof. symmetry. auto. Qed.
 
 (* TODO: improve situation with names in typ_inversion
 *)
@@ -151,3 +158,6 @@ apply uniqueness_of_typing with (Γ := Γ) (t := u).
 - apply subject_reduction' with (t := t); auto.
 - apply subject_reduction' with (t := t'); auto.
 Qed.
+
+End Declarations.
+Include Declarations.

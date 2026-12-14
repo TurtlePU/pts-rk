@@ -1,0 +1,55 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalLocalRules.mm0";
+
+def mm0TypedTelNil (G L H: nat): wff =
+ $ L = 0 /\ (G = H /\ ptsContext G) $;
+
+def mm0TypedTelConsCase (G L H l: nat): wff =
+ $ L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (ptsOriginalTyped G (mm0TelType L) (ptsU (mm0TelRank L)) /\
+    ptsJudgment (mm0TelType L : G) (ptsTail L) H IN l) $;
+
+def mm0TypedTelRule (G L H l: nat): wff =
+ $ mm0TypedTelNil G L H \/ mm0TypedTelConsCase G L H l $;
+
+def mm0TypedTelSteps (.p: nat): set =
+ $ {p | mm0TypedTelRule (ptsContextOf (fst p)) (ptsSubjectOf (fst p))
+   (ptsTypeOf (fst p)) (snd p)} $;
+
+def mm0TypedTel (G L H: nat): wff =
+ $ proofDerivable mm0TypedTelSteps (ptsJudgment G L H) $;
+
+theorem mm0TypedTelNilRule (G l: nat):
+ $ ptsContext G -> mm0TypedTelRule G 0 G l $;
+
+theorem mm0TypedTelConsRule (G A a L H l: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsJudgment (A : G) L H IN l ->
+   mm0TypedTelRule G (mm0TelCons A a L) H l $;
+
+theorem mm0TypedTelStep (G L H l: nat):
+ $ (ptsJudgment G L H, l) e. mm0TypedTelSteps <-> mm0TypedTelRule G L H l $;
+
+theorem mm0TypedTelExtend (G L H l: nat):
+ $ mm0TypedTelRule G L H l -> proofTrace mm0TypedTelSteps l ->
+   proofTrace mm0TypedTelSteps (ptsJudgment G L H : l) $;
+
+theorem mm0TypedTelAccept (G L H l: nat):
+ $ proofTrace mm0TypedTelSteps l -> ptsJudgment G L H IN l -> mm0TypedTel G L H $;
+
+theorem mm0TypedTelEmpty (G: nat):
+ $ ptsContext G -> mm0TypedTel G 0 G $;
+
+theorem mm0TypedTelConsConstructor (G A a L H: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> mm0TypedTel (A : G) L H ->
+   mm0TypedTel G (mm0TelCons A a L) H $;
+
+theorem mm0TypedTelLastRule (G L H: nat) {l: nat}:
+ $ mm0TypedTel G L H <-> E. l (proofTrace mm0TypedTelSteps l /\ mm0TypedTelRule G L H l) $;
+
+theorem mm0TypedTelEmptyInverse (G H: nat):
+ $ mm0TypedTel G 0 H -> G = H $;
+
+theorem mm0TypedTelConsInverse (G A a L H: nat):
+ $ mm0TypedTel G (mm0TelCons A a L) H ->
+   ptsOriginalTyped G A (ptsU a) /\ mm0TypedTel (A : G) L H $;

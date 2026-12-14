@@ -1,0 +1,673 @@
+\documentclass[preamble=tex/preamble.tex,authorsonlines]{markdown}
+title: Cumulative product ranks and the limits of Church iteration
+author: PTS-rk project
+msc2020: 03B38, 03D15, 03B70
+date: December 14, 2026
+
+:::Abstract
+In the ranked pure type system PTSrk, products have prescribed ranks and
+every sort inhabits only the zeroth sort. We first allow products to inhabit
+higher sorts, then allow every sort to inhabit every sort. Each extension
+proves new closed statements. The threshold is sharp. For statements of
+rank at most one in the weaker calculus, inhabitation is preserved and
+reflected. At rank two a closed statement can detect each new sort axiom
+individually. Both extensions remain strongly normalizing and consistent.
+We verify the same cost bound for the original normalizer. On ordinary
+Church numerals all three calculi represent exactly the same functions
+of any finite arity at equal ranks. For each choice of which inputs
+are zero, the function is a polynomial with natural coefficients in
+the remaining inputs. If no input rank exceeds the output rank, the
+lower-rank inputs can be discarded. Parity, halving and exponentiation
+each require exactly one rank of descent.
+:::
+
+# Introduction
+
+A product in PTSrk has rank $\max(a+1,b)$ when its domain has rank $a$
+and its codomain rank $b$ [@pts]. Consider giving the derivation a choice:
+any result rank $c≥\max(a+1,b)$ is admissible. A higher rank then permits
+a new use of the very same product as an argument. For instance, let
+$P=U_0→U_0$. Originally $P:U_1$. With the new rule we can also supply $P$
+to a function expecting an argument in $U_2$. The sort axioms remain
+$U_i:U_0$ for every $i$, including $i=0$.
+
+Call this system PTScrk. In a second extension, PTScrk$^+$, we also
+allow $U_i:U_j$ for every $i,j$. The difference between the two changes
+is visible in the simplest possible argument to a function. PTScrk lets
+the function accept a *product* at a higher rank. PTScrk$^+$ lets it
+accept a *sort literal* there too. In either system a variable keeps its
+declared classifier up to conversion.
+
+Does this extra choice change what can be proved? Each change gives a
+first proof to some statement already expressible in PTSrk. In Section
+<#strength> we identify the lowest rank at which this can happen.
+Does it make previously unavailable numerical algorithms possible?
+At equal Church ranks the answer is no, whatever the number of inputs.
+Even the last binary digit is inaccessible. We prove this by counting
+applications of a free successor variable in an open term. The count
+identifies an exact class of functions and explains why a change of rank
+matters even for functions with bounded output.
+
+We follow the original paper from metatheory and normalization through
+complexity, computation, models and proof strength. The Rocq development
+uses the original annotated terms and typing judgment. Badges lead to the
+formal statements in Section <#checked>. Section 4 distinguishes the
+verified cost of normalization from the complexity argument for type
+checking. The proof of the exact numerical class
+uses only qualitative normalization. Codex contributed the arguments,
+Rocq development and drafting of
+this research note.
+
+# Metatheory of the cumulative rule
+
+A term is a sort $U_i$, a variable, an application, a dependent product
+$Π(x:A).B$, or an abstraction $λ(x:A).t$ with its domain annotation.
+Write $A→B$ for a nondependent product. Conversion is β-conversion,
+including reduction in annotations. PTSrk and PTScrk differ only in
+the last premise of product formation:
+
+%mathpar
+  \inferrule
+    {Γ⊢A:U_a \\ Γ,x:A⊢B:U_b \\ \max(a+1,b)≤c}
+    {Γ⊢Π(x:A).B:U_c}.
+
+PTSrk requires equality in that premise. Every original derivation therefore
+embeds term for term. Confluence and injectivity of products for
+β-conversion concern the common syntax. Weakening, substitution, inversion
+up to conversion, regularity and subject reduction apply to the cumulative
+specifications as well. Passing to PTScrk$^+$ changes the sort axioms
+alone. In particular we do not introduce a general rule of subsumption.
+
+:::Proposition[Formation ranks \checked]
+For a type expression built from sort literals, variables with declarations
+convertible to a sort, and dependent products of these expressions, let $r$
+be its rank computed by the original formation rules. If the expression is
+a product, its cumulative sort indices are exactly the $k≥r$. For either
+other constructor its only sort index is $r$. In PTScrk$^+$ a sort literal
+has every index, a product has the same range as before and a variable
+retains its unique index.
+:::
+
+:::Proof
+The axiom relation gives the indices of a sort. Its minimum is always
+zero. Variable inversion gives a singleton set of indices. At a product,
+the least admissible ranks of the two premises are their original indices
+$a,b$ by induction. Every successful choice has result at least
+$\max(a+1,b)$. Conversely use the original premises and choose any result
+at or above this minimum.
+:::
+
+Uniqueness of typing already fails for $P$. There is a second failure
+which affects algorithms. Set $S=(λ(X:U_1).X)\,P$. The only sort of $S$
+is $U_1$, by inversion of application and the rigid classifier of its bound
+variable. Yet $S$ contracts to $P$, which also has sort $U_2$.
+Subject reduction preserves each typing that a term already had. Reduction
+can give the reduct additional typings. In PTScrk$^+$ the example is even
+simpler. The term $(λ(X:U_0).X)\,U_7$ has only sort $U_0$. Its reduct
+$U_7$ has every sort.
+
+# Strong normalization
+
+:::Theorem[Normalization and emptiness \checked]
+In either cumulative system, if $Γ$ is well-formed and $Γ⊢t:T$, every β-reduction sequence
+from $t$ terminates. For every $j$ the type $Π(X:U_j).X$ has no closed
+inhabitant.
+:::
+
+:::Proof
+The application and substitution induction for PTSrk uses a strict decrease
+when it moves from a function to its argument. Its use of type stability
+requires a replacement in the cumulative calculus. For a type $T$ at a
+stage indexed by $r$, carry the assertion
+%mathpar
+  ∃ V.\quad T≡_β V \quad∧\quad Γ⊢V:U_r.
+Suppose $T$ is convertible to a product. Confluence gives a common reduct
+of $V$ and that product. Reduction preserves the product constructor and
+the typing of $V$. Inversion at the resulting product exhibits a domain of
+rank $a<r$ and a codomain of rank $b≤r$. The original argument can be
+converted to this domain. Substitution gives the codomain representative
+in the required context.
+
+These two inequalities justify the mutual induction: application to a
+strongly normalizing argument invokes substitution at the smaller domain
+rank, and substitution into a neutral application can continue at the
+codomain rank. Reduction under annotations and weak-head expansion are the
+same cases as in the original proof. No step requires an upper bound on
+the sort of a sort. Induction on typing now yields strong normalization. For emptiness, apply a supposed closed inhabitant to a fresh
+$X:U_j$ and take a weak-head normal form of the result at type $X$. Its
+head must be neutral, since $X$ is convertible to neither a sort nor a
+product. The only possible head is $X$ itself, whose sort $U_j$ is
+neither convertible to $X$ nor a product admitting arguments.
+:::
+
+# Computational complexity and type checking
+
+## Synthesizing the possible classifiers
+
+:::Proposition[Classifier families \checked]
+In a well-formed context each typable subject has one of two forms of
+classifier family up to β. A
+*rigid* result specifies a single normal classifier up to β. A *flexible*
+result specifies all the normal products $Π(x_1:A_1)\ldots(x_k:A_k).U_i$
+for $i≥m$ with the displayed domains fixed. The case $k=0$ describes a range of
+sorts. A rigid product may also end in a sort.
+:::
+
+:::Proof
+Induct on the original subject. Variables give rigid results. A literal
+sort gives the rigid $U_0$ in PTScrk and the flexible range starting at
+zero in PTScrk$^+$. A product gives a flexible result with floor
+$\max(a+1,b)$ from its premises' least indices. A lambda prepends its
+domain to every classifier of its body. In an application the operator's
+classifiers have a common first domain. Check the argument there, then
+substitute in the codomain. Substitution through a telescope preserves
+its final literal sort. For a rigid operator, product injectivity makes
+all substituted results convertible. In each case the indicated choices
+can be realized by the typing constructors.
+:::
+
+For a claimed judgment $t:T$, also check that $T$ is a type and compare its
+normal form against the synthesized answer. For the example $S:U_2$ from
+Section 2, starting inference at the reduct would give the wrong verdict.
+
+## A bounded number of reduction passes
+
+Say that $t$ has degree at most $d$ in $Γ$ if
+%mathpar
+  ∃ T,r.\quad Γ⊢t:T \quad∧\quad Γ⊢T:U_r\quad∧\quad r≤d.
+For a redex take the degree of its lambda head. The witness $T$ may be
+chosen separately at each occurrence. Asking for a bound on every
+admissible rank would fail even on $(λ(x:U_0).x)\,U_0$, since the
+identity has type $U_0→U_0$, a product admitting arbitrarily high ranks.
+
+:::Proposition[Fixed-degree normalization \checked]
+If every redex head in a typed term has degree at most $d$, the bottom-up
+greedy pass reaches normal form in at most $d$ rounds. Its normalization
+cost is elementary in the size of the input at fixed $d$.
+:::
+
+:::Proof
+Suppose $f\,u$ is typed and $T,r$ witness the degree bound for $f$.
+The typing of the application may have used a different classifier
+$Π(x:A).B$. By the classifier proposition, $T$ reduces to some
+$Π(x:C).D$ with $C≡_β A$. Indeed, in a rigid family this follows by
+confluence, and the flexible case has a common first domain. Subject
+reduction preserves rank $r$ for the exposed product. Inversion gives
+$C$ a rank strictly below $r$ and $D$ a rank at most $r$. We may type
+$u:C$ and $f\,u:D[u/x]$. Thus $u$ has degree strictly below $r$, and
+$f\,u$ has degree at most $r$. The chosen degree witnesses survive
+reduction of the subject and typed substitution.
+
+A greedy pass processes both children before contracting an application
+whose operator is then a lambda. Induct on the input tree with head-degree
+bound $d$. Redexes surviving in either processed child already have degree
+less than $d$. If the operator became a lambda during the pass, follow its
+original left application spine: a neutral head would stay neutral, so an
+original redex on that spine consumed a literal lambda. Moving along the
+spine and reducing preserves the upper bound $d$ on the resulting operator.
+Upon contraction, substitution preserves the smaller bound on surviving
+redexes. A freshly created redex can only have a substituted argument,
+possibly weakened under binders, as its new lambda head. Its degree is
+strictly below that of the contracted operator. A lambda has positive
+degree, so bound zero means normal form. Iteration proves the round bound.
+Per-pass copying and size estimates use the common raw syntax. In the
+original tree-cost model a tower of height $2d+1$ on $N+5d+2$ bounds the
+cost for a tree of $N$ nodes [@pts].
+:::
+
+For a fixed closed program applied to normal Church numerals only the
+application spine can introduce initial redexes after the program itself
+has been normalized. Its degree is bounded by the fixed program type,
+independently of the numbers supplied. In particular the entire ordinary
+output numeral has an elementary size bound in the input numeral sizes.
+This is the quantitative fact used in Section <#numerals>.
+
+:::Theorem[Automatic bound \checked]
+For a closed typed term of $N$ nodes and maximum literal index $L$, the
+original scan $1+L+N$ suffices. For input size $s$ counting indices in
+unary, the scan costs at most $7s$. The cost of the automatic normalizer
+including the scan is bounded by a tower of height $4s+3$ on $18s+8$.
+:::
+
+:::Proof
+First, every typed subterm $t$ has some classifier whose largest literal
+index is at most $L+|t|$, where $|t|$ counts nodes. Use the context bound
+$L$ for a variable. At a product, reduce the selected classifiers of both
+children to sorts and use the minimum product rule on these indices.
+At a lambda prepend the domain. At application expose a product by
+reducing the selected operator classifier as above, then substitute the
+argument into its codomain. Neither reduction nor substitution introduces
+a new literal. This proves the estimate by induction.
+
+For the degree of a variable use the estimate on its declaration, of size
+at most $N$. A sort or product has degree zero. At a lambda take the
+maximum of the domain's formation rank plus one and the body's degree.
+At application the operator bounds the result. Hence the scan suffices
+for every subterm, including the redex heads. The cost follows from the
+original estimates for the scan and the specified number of passes.
+:::
+
+Closed typed conversion consequently has a TOWER upper bound. In checking
+types, synthesize normalized children and validate each argument before
+substitution. Substituting a normal argument into a normal tree creates initial
+redexes only at occurrences with that argument as head. The same source
+budget therefore bounds the number of greedy rounds per substitution.
+There are linearly many such operations and composing the size bounds adds
+their tower heights. The lower bound comes from the original embedding of
+simply typed conversion [@nguyen2024simply; @pts]. The original reduction
+from conversion to type checking uses a rigid predicate variable, so
+cumulative product formation preserves reflection in that reduction too.
+The resulting class is TOWER-complete in all three systems. An explicit
+certificate checker can read the chosen rank of each product and compare
+it with the premise ranks. In PTScrk$^+$ a sort instruction can also
+supply its chosen result index. This preserves the quadratic-time,
+linear-space verification bound when numeric fields are charged to the
+input. Searching for the derivation is a different problem.
+
+# Church numerals as a computational model {#numerals}
+
+For each $j≥0$ the ordinary Church numeral type and its literals are
+%mathpar
+  ℕ_j=Π(X:U_j).(X→X)→X→X,\qquad
+  \overline n_j=λX\,s\,z.\,s^n z.
+The numeral index $j$ specifies the carriers over which the numeral
+iterates. The type $ℕ_j$ itself belongs to $U_{j+2}$ in all three systems.
+A closed term $F:ℕ_{i_1}→\cdots→ℕ_{i_k}→ℕ_j$ *represents*
+$f:ℕ^k→ℕ$ if, for every tuple $\vec m=(m_1,\ldots,m_k)$,
+%mathpar
+  F\,\overline{m_1}_{i_1}\cdots\overline{m_k}_{i_k}≡_β\overline{f(\vec m)}_j.
+
+The term and all ranks are fixed before the inputs are supplied. We call
+the representation *rank-preserving* when every $i_r=j$.
+
+## Exponentiation with a rank drop {#exp}
+
+For $s:X→X$, squaring the endomap sends $s$ to $λy.s(s\,y)$. Iterating
+this operation $n$ times sends $s$ to its $2^n$-fold composite. Thus
+%multline*
+  E_j=λ(n:ℕ_{j+1})(X:U_j)(s:X→X)(z:X).\\
+        n\,(X→X)\,(λ(h:X→X)(y:X).h(h\,y))\,s\,z
+        \quad:\quad ℕ_{j+1}→ℕ_j .
+The carrier $X→X$ has rank $j+1$. This gives the upper bound of one rank
+for unary exponentiation. The construction in [@pts] more generally has
+type $ℕ_j→ℕ_{j+1}→ℕ_j$ for a variable base and exponent.
+Addition and multiplication use the carrier $X$ directly and preserve the
+numeral rank. In particular every polynomial with natural coefficients has
+a rank-preserving representation.
+
+## Exact characterization of Church functions
+
+Could another program compute the exponential of Section <#exp> without
+the extra rank? We answer this for any number of numerical arguments.
+
+:::Theorem[Church functions of finite arity \checked] {#exact}
+Let $k≥0$ and suppose $i_r≤j$ for every input. In each of PTSrk,
+PTScrk and PTScrk$^+$ a function $f:ℕ^k→ℕ$ is representable at
+$ℕ_{i_1}→\cdots→ℕ_{i_k}→ℕ_j$ if and only if it has the following
+two properties. It is independent of all arguments of rank less than
+$j$. For each choice of which rank-$j$ arguments are zero, it is a
+polynomial with natural coefficients in the remaining rank-$j$ arguments.
+:::
+
+At equal ranks the $2^k$ polynomials can be chosen independently.
+For instance, we can return $y$ when $x=0$ and $xy$ when $x>0$.
+With one argument we recover a single polynomial on the positive
+integers and an arbitrary value at zero. If all $i_r<j$, only constants
+remain.
+
+The equal-rank class consists of the extended polynomials familiar from simply typed
+Church numerals [@schwichtenberg1976definierbare; @statman1979typed].
+Here each input can iterate on a type chosen by the program. This type
+can be a dependent product and can itself depend on all the inputs.
+
+:::Proof
+Work in PTScrk$^+$. Given $F$ as above, study $F\,n_1\cdots n_k\,X\,s\,z:X$
+with $n_r:ℕ_{i_r}$, $X:U_j$, $s:X→X$ and $z:X$ free. Substitute
+$\overline{m_r}_{i_r}$ for each $n_r$ but keep $X,s,z$ free. Put
+$y_r=m_r$ if $i_r=j$ and $y_r=0$ otherwise. Fix the set of indices
+for which $y_r>0$. We shall obtain one polynomial $p$ such that
+$f(\vec m)=p(\vec y)$ for all tuples with this pattern.
+
+**Observations.** Say that $t:T$ carries count $d$ if every well-typed
+sequence of applications starting at this classifier and ending at $X$
+gives a term β-convertible to $s^d z$. Allow the empty sequence.
+At each step we may expose a convertible product, supply any typed
+argument and substitute it in the codomain. A type has rank at most $r$
+here if some convertible representative has a sort of index at most $r$.
+Along such a sequence the rank cannot increase, by product inversion
+and substitution. The variable $X$ has least rank $j$. Consequently,
+at a type of rank strictly below $j$ the condition holds for *every*
+count. It also holds at $A→A$ of rank at most $j$, since then $A$
+has rank strictly below $j$.
+
+**Induction invariant.** Allow additional local variables, each replaced
+by an arbitrary typed term carrying a count $d_\ell$. We predict a count
+by an expression of the form $p(\vec y)$ or $d_\ell+p(\vec y)$, with
+natural coefficients. The choice of expression depends only on the
+zero pattern, uniformly in the numbers and the local substitutions.
+For a value at a type of rank at most $j$ we give one such prediction.
+For a step of type $A→A$ with $A:U_a$ and $a≤j$, we give one for its
+result on an argument carrying an additional count $x$. In the second
+prediction $x$ may take the place of $d_\ell$. In particular no expression
+can add two local counts.
+
+We prove both assertions simultaneously by induction on the normalization
+derivation of Section 3. Weak-head expansion preserves the predictions
+by subject reduction and conversion. For a lambda used as a step, use
+the prediction for its body with the new variable assigned $x$. For a
+lambda used as a value, the product has rank at most $j$, so its domain
+has rank strictly below $j$. Give every argument count zero. The same
+prediction for the body then works for all first arguments and all
+remaining applications.
+
+For a neutral term follow the head and its successive arguments.
+A local variable carries its assigned count through any further arguments
+by the definition of observation. The seed carries zero, and $s$ adds one.
+A sort or product has a sort as classifier, as does $X$, so there is no
+observation ending at $X$ in these cases.
+
+Now follow any numerical head $n_r$. After two arguments we have
+$n_r\,A\,g:A→A$ with $A:U_{i_r}$. If $i_r<j$, the result on any seed
+has type $A$ strictly below rank $j$. Any prediction works, regardless
+of $m_r$. Suppose then that $i_r=j$. If $y_r=0$, iteration keeps the
+seed count $x$. If $y_r>0$, there are two cases. By induction $g$
+either sends $x$ to $x+p(\vec y)$ or has a prediction $b$ independent
+of $x$. Iterating the former gives $x+y_r p(\vec y)$, and iterating
+the latter gives $b$. Both have the required form. The fixed zero
+pattern tells us which iteration rule to use. Supplying the seed replaces
+$x$ by its prediction. Further arguments preserve the resulting count.
+
+This also deals with partial application. An unapplied numeral can be
+observed only by first supplying its carrier. If the numeral type has
+rank at most $j$, the resulting endomap type still has rank at most $j$
+and admits no observation. The numeral type itself cannot be an endomap,
+since its domain is a sort and its codomain a product. If $n_r\,A$ is used
+as a step on $A→A$ of rank at most $j$, its result again admits no
+observation. These cases exhaust the possible heads.
+
+Initially there are no additional local variables. The empty observation
+at $X$ predicts $s^{p(\vec y)}z$. If $F$ represents $f$, confluence and
+the distinct normal forms $s^d z$ give $f(\vec m)=p(\vec y)$, as claimed.
+
+Conversely, work in PTSrk. Use $n_r$ for the inputs at rank $j$ and
+the literal $\overline 0_j$ in place of each discarded input. Write
+$u_r:ℕ_j$ for these terms. To construct $s^{p(\vec y)}z$, use a fixed
+iterate for each constant and compose iterates for addition. To multiply
+a polynomial by $y_r$, replace $s$ in its construction by $u_r\,X\,s$.
+These three operations suffice for every polynomial with natural
+coefficients.
+
+Arrange the polynomials at the leaves of a finite tree testing the inputs
+for zero in turn. Given bodies $V,U:X$ for the positive and zero branches,
+respectively, use
+%mathpar
+  u_r\,X\,(λ(\_:X).V)\,U.
+
+Zero iterations give $U$ and any positive number gives $V$. Abstract
+$n_1,\ldots,n_k,X,s,z$ over the resulting body. On literal inputs this
+term is β-convertible to the entire output numeral. Embedding gives the
+same program in both extensions.
+:::
+
+In particular, no rank-preserving unary program computes a function that
+eventually dominates every power of its input. Since $2^m$ has this
+property and a higher output rank forces a constant, the single rank
+of descent in Section <#exp> is necessary and sufficient.
+
+## The cost of the last bit
+
+:::Proposition[Parity, halving and binary length \checked] {#digits}
+In all three systems any representation of $m\bmod 2$, $\lfloor m/2\rfloor$
+or $|m|=\lceil\log_2(m+1)\rceil$ at $ℕ_i→ℕ_j$ requires $i>j$.
+For parity and halving $i=j+1$ suffices for every $j$.
+:::
+
+:::Proof
+On positive inputs a polynomial with natural coefficients is constant
+or strictly increasing. At $1,2,3$ the three functions respectively give
+$(1,0,1)$, $(0,1,1)$ and $(1,2,2)$. Theorem <#exact> excludes each.
+
+Take $A=X→X→X$ of rank $j+1$, and $p=λ(a:X)(b:X).a$. Define
+%mathpar
+  R(h)(a,b)=h(b,a),\qquad Q(h)(a,b)=h(b,s\,a).
+Here $h:A$ and $a,b:X$. Iterating $R$ swaps the two arguments, so
+$(n\,A\,R\,p)\,z\,(s\,z)$ gives parity. Two iterations of $Q$ give
+$Q^2(h)(a,b)=h(s\,a,s\,b)$. Hence $(n\,A\,Q\,p)\,z\,z$ gives halving.
+Abstracting the four inputs as above gives the required original terms.
+:::
+
+The self-smash function $m↦2^{|m|^2}$ writes a one followed by $|m|^2$
+zeroes in binary. It eventually exceeds every fixed power of $m$.
+Thus among functions computable in polynomial time on binary inputs,
+Theorem <#exact> excludes some by their growth and others, such as
+parity, by their first three positive values.
+
+## The role of the numeral encoding
+
+Allowing an arbitrary fixed rank gap for each program gives exactly the
+elementary recursive functions on ordinary Church numerals. The
+constructions of [@pts, Section 5] give one direction. For the converse,
+Section 4 bounds the time to normalize a fixed program on numeral inputs
+by an elementary function of their sizes. Reading the ordinary output
+numeral takes linear time in its size. In particular no fixed choice
+of ranks suffices for tetration $n↦t_n$, where $t_0=1$ and
+$t_{n+1}=2^{t_n}$. Its growth exceeds every fixed-height tower with
+a polynomial argument [@campagnoloMoore].
+
+With arbitrary injective output encodings the last step needs an extra
+hypothesis. Use the ordinary numeral for $2n$ as input code for $n$.
+As output code for $t_n$ use the same numeral for $2n$, and for each $m$
+outside the range of $t$ use the numeral for $2m+1$. Parity and strict
+increase of $t$ give injectivity. Now the identity term represents the
+numerical function $n↦t_n$ under these encodings. The cost resides in
+decoding the output. Elementary encoding and elementary decoding on valid
+codes suffice to pass the normalization bound to numerical functions.
+
+# Set-theoretical model
+
+In the model of [@pts, Section 6], sort $U_i$ is interpreted by a set of
+codes containing all the sort codes and cardinal codes up to $\aleph_i$.
+Thus each sort code $s_i$ already belongs to every universe, exactly as
+required by PTScrk$^+$. The sets are nested. The denotation of a product is a single code
+computed from the domain and codomain family. The original size argument
+places it in the universe at the minimum rank, and inclusion places the
+very same code in every larger admissible universe. This gives the extra
+formation cases without changing the decoding of a product or any clause
+for abstraction and application. The original set-theoretic hypotheses,
+including the cardinal bounds used for dependent products, still apply.
+The proof of emptiness in Section 3 is independent of this model.
+
+# Closed provability {#strength}
+
+:::Theorem[Strict increase in closed provability \checked]
+Put $P=U_0→U_0$ and $W(X)=P→X$. The closed type
+%mathpar
+  D=Π(F:U_2→U_0).\,\bigl(Π(X:U_2).F(W(X))\bigr)→F(W(P))
+has type $U_2$ in PTSrk. It is inhabited in PTScrk and has no closed
+inhabitant in PTSrk.
+:::
+
+:::Proof
+In the original system $W(X)$ has rank two when $X:U_2$.
+So does $W(P)$: its domain $P$ already forces its rank up to two.
+This verifies original formation of $D$. In PTScrk the term
+$λF\,h.h\,P$, with annotations as in $D$, proves the claim since
+$P:U_2$ is now available.
+
+Given any proposed old proof, apply it to fresh variables $F,h$ of the
+displayed types and weak-head normalize. The result has neutral type
+$F(W(P))$. A neutral proof starts with $F$ or $h$. The first head produces
+a sort after one argument. The second can only produce $h\,X$ with
+$X:U_2$, since its result $F(W(X))$ cannot take a further argument.
+Consequently $F(W(X))≡_β F(W(P))$. Rigid-head injectivity gives equality
+of the arguments, and product injectivity gives $X≡_β P$. Type stability
+in the original system would identify $U_2$ and $U_1$. Distinct sorts are
+distinct normal forms.
+:::
+
+## The least separating rank
+
+The new sort axioms also increase provability. To locate the first
+difference we must distinguish changing a proof from proving a new
+statement. For example $U_1$ has a new proof $U_0$ in PTScrk$^+$.
+It already had the proof $U_0→U_0$ in PTSrk.
+
+:::Theorem[Low-rank conservativity \checked] {#low}
+Let $S$ be PTSrk or PTScrk. Suppose $∅⊢_S C:U_k$ with $k≤1$.
+Then $C$ has a closed inhabitant in PTScrk$^+$ if and only if it has
+one in $S$.
+:::
+
+:::Proof
+One direction is the embedding. For the other, inspect the statement
+by weak-head reduction, using subject reduction in $S$. At each product
+the domain must have rank zero and the codomain again has rank at most
+one. Apply the proposed proof to a fresh variable and continue in the
+extended context. All declarations introduced in this way have types
+of rank zero. None can be convertible to a product, since a common
+reduct would be a product at rank zero.
+
+Consequently no neutral application is typable in this context. A
+variable cannot serve as its operator, and sorts and products themselves
+have only sorts as classifiers up to conversion. A type in weak-head
+normal form can therefore only be a product, a sort or a variable.
+For a sort $U_r$ the original terms
+%mathpar
+  D_0=U_0,\qquad D_{r+1}=D_r→U_0
+satisfy $D_r:U_r$. For a variable goal, weak-head normalize the
+proposed proof. Only a variable with a convertible declared type can
+serve, and the same lookup and conversion work in $S$. Reassemble
+the abstractions and convert back to the original statement. Formally
+the induction uses the syntactic normalization proof of $C$, so $C$
+need not be in normal form.
+:::
+
+:::Theorem[Individual sort axioms at rank two \checked] {#detection}
+Keep the cumulative product rule and let $A$ be any relation of sort
+axioms containing every $(i,0)$. For $j=r+1$ put $W_r(X)=D_r→X$.
+The closed statement
+%mathpar
+  C_{i,r}=Π(F:U_j→U_0).\,\bigl(Π(X:U_j).F(W_r(X))\bigr)→F(W_r(U_i))
+has rank two in PTSrk. It has a proof in the system with axiom relation
+$A$ exactly when $(i,j)∈A$.
+:::
+
+:::Proof
+In PTSrk, $W_r(X)$ for $X:U_j$ and $W_r(U_i)$ both have rank $j$
+because $D_r$ has rank $r$. The types of $F$ and of the second
+assumption each have rank one. This proves the claimed formation
+judgment independently of $i$ and $r$.
+
+If $U_i:U_j$ is available, a proof is
+%mathpar
+  λ(F:U_j→U_0).λ(h:Π(X:U_j).F(W_r(X))).h\,U_i.
+Conversely apply a proof to fresh $F,h$. As in the previous separation
+argument the only possible weak-head form is $h\,X$ with $X:U_j$,
+and injectivity gives $X≡_β U_i$. We cannot appeal to type stability.
+Instead, $U_i$ is normal, so confluence gives a reduction from $X$ to
+$U_i$. Subject reduction and sort inversion now give $(i,j)∈A$.
+The normalization argument of Section 3 applies uniformly to every
+such $A$.
+:::
+
+Already $C_{0,0}$ separates PTScrk$^+$ from PTScrk. Together with
+Theorem <#low>, this proves that two is the least separating rank for
+each of the two extensions. More generally, for two relations as in
+Theorem <#detection>, inclusion of provable original rank-two statements
+is equivalent to inclusion of the entire sort-axiom relations. Test each
+pair with positive second index using $C_{i,r}$. The pairs with second
+index zero are common to both systems.
+
+## Other fragments
+
+For the simply typed implicational fragment over abstract type variables
+there is a converse. Normalize a cumulative proof of a simple type in a
+context of simple declarations. A normal lambda at an arrow has the
+specified domain, by product injectivity. At a neutral head each argument
+consumes one domain from its original simple declaration. Type parameters
+themselves inhabit a sort and cannot be proof heads at simple types.
+Induction on the normal proof and its neutral spines therefore gives
+original typing. The separating statement uses dependence on the argument
+of a predicate, outside this fragment.
+
+The interpretation of Robinson arithmetic in [@pts, Section 7] uses positive
+original derivations, which embed. The ground separation proofs and the
+exhibited failure of faithfulness transfer as well. A proof about acceptance
+by the *original* checker retains its original statement. Internal
+consistency for the cumulative checker would require a sentence about
+that different algorithm and its own internal proof.
+
+# Conclusion
+
+The two extensions first change closed provability at rank two. At that
+rank even a single new sort axiom is detectable. The strict inequality between the domain rank and
+the product rank survives and continues to control normalization. The same
+inequality controls which local variables can contribute to a Church
+numeral. At equal ranks the three systems agree on the numerical functions
+of every finite arity. One rank of descent already suffices for parity, halving and
+exponentiation. The least sufficient descent for binary length remains
+to be determined.
+
+## Formal statements and source attachment {#checked}
+
+The attached %texttt{Rocq-sources.zip} contains the 30 modules of
+%texttt{PTSrk.Cumulative}, their Dune stanza, the verification script and
+the experimental checker with tests.
+%texttt{Audit.v} independently spells out the sort specification and checks
+the statements of normalization, emptiness and strict closed separation
+against the original annotated typing judgment.
+
+For example, the conclusion of %texttt{Audit.separation} is the conjunction
+%mathpar
+  (∅⊢_{\rm rk}D:U_2)\quad∧\quad
+  (∃t.\;∅⊢_{\rm crk}t:D)\quad∧\quad
+  ¬(∃t.\;∅⊢_{\rm rk}t:D).
+Both existential quantifiers range over the same inductive type of closed
+annotated terms. The final negation excludes alternative original witnesses.
+
+%texttt{ChurchIteration.v} defines the rank-indexed numeral types and
+ordinary Church literals. The lemma %texttt{literal\_typed} checks the
+typing of every literal in PTSrk. Both extensions inherit this typing.
+
+For Theorem <#exact>, %texttt{Arity.v} builds the curried type and applies
+one closed term to a tuple of ordinary literals. The relation %texttt{sees}
+in %texttt{Observation.v} traces the applications leading to $X$.
+Each count in %texttt{Counts.v} records a multivariate polynomial and
+at most one local source. The application lemma %texttt{explains\_apply}
+in %texttt{Effects.v} handles each numerical head separately.
+The induction in %texttt{Polynomial.v} fixes the zero pattern before
+quantifying over the values. For the converse, %texttt{Branches.v}
+assembles the finite decision tree and %texttt{Many.v} constructs and
+types the original program.
+
+In %texttt{ArityAudit.v}, %texttt{classification} checks the three
+equivalences at once. The declarations %texttt{equal\_ranks} and
+%texttt{independent} give the equal-rank case and independence from
+lower-rank arguments. The example %texttt{binary} checks the two-variable
+program above at $ℕ_j→ℕ_j→ℕ_j$. In %texttt{Audit.v}, for
+Proposition <#digits>, %texttt{lower\_bounds} states the three strict
+inequalities. The declaration %texttt{upper\_bounds} checks the two
+original representations constructed in %texttt{TwoSlots.v}.
+
+The file %texttt{FullAudit.v} writes out the unrestricted sort axioms.
+Its %texttt{conservative} and %texttt{original} declarations check
+Theorem <#low>. The declaration %texttt{sharp} checks the separating
+statement for every pair of indices. For the general characterization,
+%texttt{RankTest.v} applies the normalization proof to an arbitrary
+sort-axiom relation containing the ground axioms. The declaration
+%texttt{numerical\_reflection} checks that at every $i≤j$, every function
+represented at $ℕ_i→ℕ_j$ in PTScrk$^+$ is represented at those same
+ranks in PTSrk.
+
+The classifier theorem in %texttt{Spectrum.v} covers all five constructors.
+The declarations %texttt{fixed}, %texttt{scan\_bound} and
+%texttt{auto\_bound} in %texttt{FullAudit.v} check the original costed
+normalizer, including its automatic budget. The argument for the cost of
+type checking and the external hardness theorem are separate from these
+kernel checks.
+
+The fresh recursive check loaded 258 libraries and had the same assumption
+inventory as the 150-library pristine check. All 82 individual cumulative
+reports were closed.
+
+%printbibliography{}

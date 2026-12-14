@@ -1,0 +1,169 @@
+-- Typed substitution maps for VARIABLES, constructed at root and binders.
+-- This does not postulate preservation of arbitrary source typing.
+import "PTSConversionSubstitution.mm1";
+@_ def ptsSubLiftInverseFrame (n j X M A C Y B: nat): wff =
+ $ ((ptsScoped (suc n) M /\ ptsScoped n X) /\ j <= n) /\
+   (ptsSubstituted j X M A /\
+    (ptsLifted 0 M C /\ (ptsLifted 0 X Y /\ ptsSubstituted (suc j) Y C B))) $;
+theorem subLiftInverseWitness (n j X M A C Y B W: nat):
+ $ ptsSubLiftInverseFrame n j X M A C Y B -> ptsLifted 0 A W -> ptsLifted 0 A B $ =
+ '(exp @ mpbid (ptsLiftedeqd eqidd eqidd
+   (belowAt (syl ptsScopedLiftSubBelow @ syl anll anll) (syl anlr anll) (a1i le01)
+     (syl anrl anl) anr (syl anrl anlr) (syl anrl @ syl anr anlr)
+     (syl anrr @ syl anr anlr))) anr);
+theorem subLiftInverseResult (n j X M A C Y B W: nat):
+ $ ptsSubLiftInverseFrame n j X M A C Y B -> ptsLiftScopedResult n 0 A W -> ptsLifted 0 A B $ =
+ '(syl5 anr subLiftInverseWitness);
+theorem subLiftInverseComplete (n j X M A C Y B: nat) {.W: nat}:
+ $ ptsSubLiftInverseFrame n j X M A C Y B -> ptsLifted 0 A B $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ mpd anrl @ mpd (syl anlr anl) @
+   mpd anlr @ syl ptsSubPreservesScope @ syl anll anl) @ !! eexd W subLiftInverseResult);
+pub theorem ptsSubstitutionLiftedBinderInverse (n j X M A C Y B: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> j <= n -> ptsSubstituted j X M A ->
+   ptsLifted 0 M C -> ptsLifted 0 X Y -> ptsSubstituted (suc j) Y C B -> ptsLifted 0 A B $ =
+ '(exp @ exp @ exp @ exp @ exp @ exp @ syl subLiftInverseComplete (iand (iand (iand (syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl) (syl (syl (syl (syl (syl anr anl) anl) anl) anl) anl)) (syl (syl (syl (syl anr anl) anl) anl) anl)) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))));
+
+@_ def ptsSubLookupAt (k X G H i A U V: nat): wff =
+ $ (ptsLookup G i A /\ (ptsSubstituted k X (ptsV i) U /\ ptsSubstituted k X A V)) ->
+   ptsOriginalTyped H U V $;
+@_ def ptsSubLookup (k X G H .i .A .U .V: nat): wff =
+ $ A. i A. A A. U A. V ptsSubLookupAt k X G H i A U V $;
+@_ def ptsSubContext (k X G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\
+   (len G = suc (len H) /\ (ptsScoped (len H) X /\ (k <= len H /\ ptsSubLookup k X G H))) $;
+theorem subLookupUse (k X G H i A U V: nat) {.r .s .t .v: nat}:
+ $ ptsSubLookup k X G H -> ptsSubLookupAt k X G H i A U V $ =
+ '(syl (!! eale v @ ptsSubLookupAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale t @ !! aleqd v @ ptsSubLookupAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale s @ !! aleqd t @ !! aleqd v @ ptsSubLookupAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ !! aleqd v @ ptsSubLookupAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd);
+pub theorem ptsSubContextVariable (k X G H i A U V: nat):
+ $ ptsSubContext k X G H -> ptsLookup G i A -> ptsSubstituted k X (ptsV i) U ->
+   ptsSubstituted k X A V -> ptsOriginalTyped H U V $ =
+ '(exp @ exp @ exp @ mpd (iand (syl anlr anl) (iand anlr anr)) @
+   syl subLookupUse @ syl anrr @ syl anr @ syl anr @ syl anll anl);
+theorem subLookupStart (H X D: nat) {.i .A .U .V: nat}:
+ $ ptsOriginalTyped H X D -> ptsSubLookup 0 X (D : H) H $ =
+ '(!! iald i @ !! iald A @ !! iald U @ !! iald V @ exp @
+   mpd (syl anr anrr) @ mpd (syl anl anrr) @ mpd anrl @
+   syl ptsOriginalVariableSubstitution anl);
+pub theorem ptsSubContextStart (H X D: nat):
+ $ ptsOriginalTyped H X D -> ptsSubContext 0 X (D : H) H $ =
+ '(iand (iand (sylc ptsContextExtend ptsOriginalClassifier ptsOriginalContext) ptsOriginalContext) @
+   iand (a1i lenS) @ iand ptsOriginalSubject @ iand (a1i le01) subLookupStart);
+-- Binder extension of the constructed variable map.
+pub theorem ptsSubContextInputScope (k X G H M: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) M -> ptsScoped (suc (len H)) M $ =
+ '(exp @ mpbid (ptsScopedeqd (syl anrl anl) eqidd) anr);
+pub theorem ptsSubContextOutputScope (k X G H M N: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) M -> ptsSubstituted k X M N -> ptsScoped (len H) N $ =
+ '(exp @ exp @ mpd anr @ mpd (syl anrl @ syl anr anll) @
+   mpd (syl anrl @ syl anrr anll) @
+   syl ptsSubPreservesScope @ sylc ptsSubContextInputScope anll anlr);
+@_ def ptsSubExtension (k X G H A B X0: nat): wff =
+ $ ptsSubContext k X G H /\ ((ptsScoped (len G) A /\ ptsSubstituted k X A B) /\ ptsLifted 0 X X0) $;
+theorem subExtensionSource (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsContext (A : G) $ =
+ '(sylc ptsContextExtend (syl anl anrl) (syl anll anl));
+theorem subExtensionDomainScope (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsScoped (len H) B $ =
+ '(mpd (syl anr anrl) @ sylc ptsSubContextOutputScope anl (syl anl anrl));
+theorem subExtensionTarget (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsContext (B : H) $ =
+ '(sylc ptsContextExtend subExtensionDomainScope (syl anlr anl));
+theorem subExtensionLength (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> len (A : G) = suc (len (B : H)) $ =
+ '(eqtrd (a1i lenS) @ eqtrd (suceqd @ syl anrl anl) (a1i @ eqcom @ suceq lenS));
+theorem subExtensionArgument (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsScoped (len (B : H)) X0 $ =
+ '(sylibr (ptsScopedeq lenS eqid) @ mpd anrr @
+   syl ptsLiftPreservesScope @ syl anrl @ syl anr anl);
+theorem subExtensionCut (k X G H A B X0: nat):
+ $ ptsSubExtension k X G H A B X0 -> suc k <= len (B : H) $ =
+ '(sylibr (leeq eqid lenS) @ syl (bi1i lesuc) @ syl anrl @ syl anrr anl);
+theorem subExtensionZero (k X G H A B X0 T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsLookup (A : G) 0 T ->
+   ptsSubstituted (suc k) X0 (ptsV 0) U -> ptsSubstituted (suc k) X0 T V ->
+   ptsOriginalTyped (B : H) U V $ =
+ '(exp @ exp @ exp @ mpbird (ptsOriginalTypedeqd eqidd
+   (mpd (syl anr anl) @ syl ptsSubVariableLowExact @ a1i @ mpbi leltsuc le01) eqidd) @
+   sylc ptsOriginalVariableConstructor (syl subExtensionTarget (syl (syl anl anl) anl)) @
+   syl ptsLookupZero @ mpd anr @ mpd (syl anrr (syl (syl anl anl) anl)) @ mpd (syl (bi1i ptsLookupZeroExact) (syl (syl anr anl) anl)) @ mpd (syl anr @ syl anrl (syl (syl anl anl) anl)) @
+   mpd (syl anrl @ syl anrr (syl anl (syl (syl anl anl) anl))) @ mpd (syl anrl @ syl anr (syl anl (syl (syl anl anl) anl))) @ syl ptsSubstitutionLiftedBinderInverse (sylc ptsSubContextInputScope (syl anl (syl (syl anl anl) anl)) (syl anl @ syl anrl (syl (syl anl anl) anl))));
+-- Older variables in the extended context.
+@_ def ptsSubOlderFrame (k X G H A B X0 i D T U V: nat): wff =
+ $ ptsSubExtension k X G H A B X0 /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\
+    (ptsSubstituted (suc k) X0 (ptsV (suc i)) U /\ ptsSubstituted (suc k) X0 T V)) $;
+theorem subOlderVariableScope (k X G H A B X0 i D T U V: nat):
+ $ ptsSubOlderFrame k X G H A B X0 i D T U V -> ptsScoped (suc (len H)) (ptsV i) $ =
+ '(sylc ptsSubContextInputScope anll @ syl ptsScopeVariableWitness @ syl anl @
+   sylc ptsLookupScope (syl anll anll) (syl anl anrl));
+theorem subOlderTypeScope (k X G H A B X0 i D T U V: nat):
+ $ ptsSubOlderFrame k X G H A B X0 i D T U V -> ptsScoped (suc (len H)) D $ =
+ '(sylc ptsSubContextInputScope anll @ syl anr @
+   sylc ptsLookupScope (syl anll anll) (syl anl anrl));
+theorem subOlderKnown (k X G H A B X0 i D T U V Q E: nat) (P: wff)
+ (frame: $ P -> ptsSubOlderFrame k X G H A B X0 i D T U V $)
+ (sq: $ P -> ptsSubstituted k X (ptsV i) Q $)
+ (se: $ P -> ptsSubstituted k X D E $): $ P -> ptsOriginalTyped (B : H) U V $ =
+ '(mpd (mpd (syl anr @ syl anrr frame) @ mpd (syl anrr (syl anl frame)) @ mpd (syl anr @ syl anrl frame) @ mpd se @ mpd (syl anrl @ syl anrr (syl anll frame)) @ mpd (syl anrl @ syl anr (syl anll frame)) @ syl ptsSubstitutionLiftedBinderInverse @ syl subOlderTypeScope frame) @ mpd (mpd (syl anl @ syl anrr frame) @ mpd (syl anrr (syl anl frame)) @ mpd (a1i @ ptsLiftHigh le01) @ mpd sq @ mpd (syl anrl @ syl anrr (syl anll frame)) @ mpd (syl anrl @ syl anr (syl anll frame)) @ syl ptsSubstitutionLiftedBinderInverse @ syl subOlderVariableScope frame) @ mpd (syl subExtensionDomainScope (syl anl frame)) @ syl ptsOriginalWeakening (mpd se @ mpd sq @ mpd (syl anl @ syl anrl frame) @ syl ptsSubContextVariable (syl anll frame)));
+theorem subOlderTwoResults (k X G H A B X0 i D T U V Q E: nat):
+ $ (ptsSubOlderFrame k X G H A B X0 i D T U V /\ ptsSubScopedResult (len H) k X (ptsV i) Q) ->
+   ptsSubScopedResult (len H) k X D E -> ptsOriginalTyped (B : H) U V $ =
+ '(exp @ subOlderKnown anll (syl anr anlr) anrr);
+theorem subOlderOneResult (k X G H A B X0 i D T U V Q: nat) {.E: nat}:
+ $ ptsSubOlderFrame k X G H A B X0 i D T U V -> ptsSubScopedResult (len H) k X (ptsV i) Q ->
+   ptsOriginalTyped (B : H) U V $ =
+ '(exp @ mpd
+   (mpd (syl anrl @ syl anr (syl anl anll)) @ mpd (syl anrl @ syl anrr (syl anl anll)) @
+    syl ptsScopedSubScopedOutput @ syl subOlderTypeScope anl) @
+   !! eexd E subOlderTwoResults);
+theorem subOlderCompleted (k X G H A B X0 i D T U V: nat) {.Q: nat}:
+ $ ptsSubOlderFrame k X G H A B X0 i D T U V -> ptsOriginalTyped (B : H) U V $ =
+ '(mpd
+   (mpd (syl anrl @ syl anr anll) @ mpd (syl anrl @ syl anrr anll) @
+    syl ptsScopedSubScopedOutput subOlderVariableScope) @
+   !! eexd Q subOlderOneResult);
+theorem subExtensionOlderConcrete (k X G H A B X0 i D T U V: nat):
+ $ (ptsSubExtension k X G H A B X0 /\
+    (ptsSubstituted (suc k) X0 (ptsV (suc i)) U /\ ptsSubstituted (suc k) X0 T V)) ->
+   (ptsLookup G i D /\ ptsLifted 0 D T) -> ptsOriginalTyped (B : H) U V $ =
+ '(exp @ syl subOlderCompleted (iand anll (iand anr anlr)));
+theorem subExtensionOlderView (k X G H A B X0 i T U V: nat) {.D: nat}:
+ $ (ptsSubExtension k X G H A B X0 /\
+    (ptsSubstituted (suc k) X0 (ptsV (suc i)) U /\ ptsSubstituted (suc k) X0 T V)) ->
+   ptsLookupSuccView G i T -> ptsOriginalTyped (B : H) U V $ =
+ '(!! eexd D subExtensionOlderConcrete);
+theorem subExtensionSuccessor (k X G H A B X0 i T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsLookup (A : G) (suc i) T ->
+   ptsSubstituted (suc k) X0 (ptsV (suc i)) U -> ptsSubstituted (suc k) X0 T V ->
+   ptsOriginalTyped (B : H) U V $ =
+ '(exp @ exp @ exp @ sylc subExtensionOlderView
+   (iand (syl anll anl) (iand anlr anr))
+   (syl (bi1i ptsLookupSuccExact) (syl anlr anl)));
+theorem subExtensionZeroLookup (k X G H A B X0 T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsSubLookupAt (suc k) X0 (A : G) (B : H) 0 T U V $ =
+ '(exp @ mpd (syl anr anrr) @ mpd (syl anl anrr) @ mpd anrl @ syl subExtensionZero anl);
+theorem subExtensionSuccessorLookup (k X G H A B X0 h T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> ptsSubLookupAt (suc k) X0 (A : G) (B : H) (suc h) T U V $ =
+ '(exp @ mpd (syl anr anrr) @ mpd (syl anl anrr) @ mpd anrl @ syl subExtensionSuccessor anl);
+theorem subExtensionZeroIndex (k X G H A B X0 i T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> i = 0 -> ptsSubLookupAt (suc k) X0 (A : G) (B : H) i T U V $ =
+ '(exp @ mpbird (ptsSubLookupAteqd eqidd eqidd eqidd eqidd anr eqidd eqidd eqidd)
+   (syl subExtensionZeroLookup anl));
+theorem subExtensionSuccessorIndex (k X G H A B X0 i h T U V: nat):
+ $ ptsSubExtension k X G H A B X0 -> i = suc h -> ptsSubLookupAt (suc k) X0 (A : G) (B : H) i T U V $ =
+ '(exp @ mpbird (ptsSubLookupAteqd eqidd eqidd eqidd eqidd anr eqidd eqidd eqidd)
+   (syl subExtensionSuccessorLookup anl));
+theorem subExtensionLookup (k X G H A B X0: nat) {.i .h .T .U .V: nat}:
+ $ ptsSubExtension k X G H A B X0 -> ptsSubLookup (suc k) X0 (A : G) (B : H) $ =
+ '(!! iald i @ !! iald T @ !! iald U @ !! iald V @
+   casesd subExtensionZeroIndex (syl5bi exsuc @ !! eexd h subExtensionSuccessorIndex));
+pub theorem ptsSubContextExtend (k X G H A B X0: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) A -> ptsSubstituted k X A B -> ptsLifted 0 X X0 ->
+   ptsSubContext (suc k) X0 (A : G) (B : H) $ =
+ '(exp @ exp @ exp @ syl
+   (iand (iand subExtensionSource subExtensionTarget) @
+    iand subExtensionLength @ iand subExtensionArgument @ iand subExtensionCut subExtensionLookup)
+   (iand (syl anll anl) (iand (iand (syl anlr anl) anlr) anr)));

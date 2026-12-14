@@ -1,0 +1,177 @@
+-- Complete development as an independently generated arithmetic graph.
+-- Its application branch tests the ORIGINAL head, not the developed head.
+import "PTSParallelSubstitution.mm1";
+@_ def ptsDevelopLeaf (M N: nat): wff =
+ $ (M = ptsU (ptsFirst M) \/ M = ptsV (ptsFirst M)) /\ M = N $;
+@_ def ptsDevelopAppCase (M N l: nat): wff =
+ $ mm0RedAppCase M N l /\ ptsFirst M != ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) $;
+do ((register-eqd 'mm0RedPiCase) 'mm0RedPiCaseeqd);
+do ((register-eqd 'mm0RedLamCase) 'mm0RedLamCaseeqd);
+do ((register-eqd 'ptsParallelBetaCase) 'ptsParallelBetaCaseeqd);
+@_ def ptsDevelopRule (M N l: nat): wff =
+ $ ptsDevelopLeaf M N \/ (mm0RedPiCase M N l \/ (mm0RedLamCase M N l \/
+   (ptsDevelopAppCase M N l \/ ptsParallelBetaCase M N l))) $;
+@_ def ptsDevelopSteps (.e: nat): set =
+ $ {e | ptsDevelopRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsDevelop (M N: nat): wff = $ proofDerivable ptsDevelopSteps (M, N) $;
+pub theorem ptsDevelopUniverseRule (a l: nat): $ ptsDevelopRule (ptsU a) (ptsU a) l $ =
+ '(orl @ iani (orl @ eqcom @ ptsUeq ptsFirstU) eqid);
+pub theorem ptsDevelopVariableRule (a l: nat): $ ptsDevelopRule (ptsV a) (ptsV a) l $ =
+ '(orl @ iani (orr @ eqcom @ ptsVeq ptsFirstV) eqid);
+pub theorem ptsDevelopPiRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsDevelopRule (ptsPi A B) (ptsPi C D) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstPi ptsFirstPi)
+     (lmemeq1 @ preq ptsSecondPi ptsSecondPi)));
+pub theorem ptsDevelopLamRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsDevelopRule (ptsLam A B) (ptsLam C D) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstLam ptsFirstLam)
+     (lmemeq1 @ preq ptsSecondLam ptsSecondLam)));
+pub theorem ptsDevelopAppRule (A B C D l: nat):
+ $ A != ptsLam (ptsFirst A) (ptsSecond A) -> ((A, C) IN l /\ (B, D) IN l) ->
+   ptsDevelopRule (ptsApp A B) (ptsApp C D) l $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (iand (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+    (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @
+    sylibr (aneq (lmemeq1 @ preq ptsFirstApp ptsFirstApp)
+      (lmemeq1 @ preq ptsSecondApp ptsSecondApp)) anr)
+   (mpbird (noteqd @ eqeqd (a1i ptsFirstApp)
+    (ptsLameqd (a1i @ ptsFirsteq ptsFirstApp) (a1i @ ptsSecondeq ptsFirstApp))) anl));
+pub theorem ptsDevelopBetaRule (A f x g y N l: nat):
+ $ ((f, g) IN l /\ (x, y) IN l) /\ ptsSubstituted 0 y g N ->
+   ptsDevelopRule (ptsApp (ptsLam A f) x) N l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom @ ptsLameq
+     (eqtr (ptsFirsteq ptsFirstApp) ptsFirstLam)
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam)) @
+   syl parallelBetaWitness @ sylibr (aneq
+     (aneq (lmemeq1 @ preq1 @ eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam)
+       (lmemeq1 @ preq1 ptsSecondApp)) biid) id);
+pub theorem ptsDevelopStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. ptsDevelopSteps <-> ptsDevelopRule M N l $ =
+ '(bitr (!! elabe e @ ptsDevelopRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsDevelopRuleeq (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem ptsDevelopExtend (M N l: nat):
+ $ ptsDevelopRule M N l -> proofTrace ptsDevelopSteps l -> proofTrace ptsDevelopSteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsDevelopStep) anr);
+pub theorem ptsDevelopAccept (M N l: nat) {.k: nat}:
+ $ proofTrace ptsDevelopSteps l -> (M, N) IN l -> ptsDevelop M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsDevelopUniverse (a: nat): $ ptsDevelop (ptsU a) (ptsU a) $ =
+ '(ptsDevelopAccept (ptsDevelopExtend ptsDevelopUniverseRule proofTrace0) lmemconsid);
+pub theorem ptsDevelopVariable (a: nat): $ ptsDevelop (ptsV a) (ptsV a) $ =
+ '(ptsDevelopAccept (ptsDevelopExtend ptsDevelopVariableRule proofTrace0) lmemconsid);
+pub theorem ptsDevelopMonotone (M N l r: nat) {.f .x: nat}:
+ $ lmems l C_ lmems r -> ptsDevelopRule M N l -> ptsDevelopRule M N r $ =
+ '(orim2d @ orimd (anim2d @ anim2d @ animd ssel ssel) @
+   orimd (anim2d @ anim2d @ animd ssel ssel) @
+   orimd (anim1d @ anim2d @ anim2d @ animd ssel ssel)
+   (anim2d @ anim2d @ !! eximd f @ !! eximd x @ anim1d @ animd ssel ssel));
+theorem developRawStep (j l: nat):
+ $ (j, l) e. ptsDevelopSteps <-> ptsDevelopRule (fst j) (snd j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) ptsDevelopStep);
+theorem developStepAppend (j l r: nat):
+ $ (j, l) e. ptsDevelopSteps -> (j, l ++ r) e. ptsDevelopSteps $ =
+ '(sylibr developRawStep @ syl (ptsDevelopMonotone pathAppendSubset) @ bi1i developRawStep);
+theorem developTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsDevelopSteps l -> proofTrace ptsDevelopSteps r -> proofTrace ptsDevelopSteps (l ++ r)) ->
+   proofTrace ptsDevelopSteps (a : l) -> proofTrace ptsDevelopSteps r ->
+   proofTrace ptsDevelopSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl developStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsDevelopTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsDevelopSteps l -> proofTrace ptsDevelopSteps r -> proofTrace ptsDevelopSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'developTraceAppendStep);
+theorem developPiTraces (A B C D l r: nat):
+ $ (proofTrace ptsDevelopSteps l /\ (A, C) IN l) /\
+   (proofTrace ptsDevelopSteps r /\ (B, D) IN r) -> ptsDevelop (ptsPi A B) (ptsPi C D) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsDevelopAccept @ sylc ptsDevelopExtend
+   (syl ptsDevelopPiRule @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc ptsDevelopTraceAppend anll anrl));
+pub theorem ptsDevelopPi (A B C D: nat) {.l .r: nat}:
+ $ ptsDevelop A C -> ptsDevelop B D -> ptsDevelop (ptsPi A B) (ptsPi C D) $ =
+ '(!! eex l @ !! eexd r @ exp developPiTraces);
+theorem developLamTraces (A B C D l r: nat):
+ $ (proofTrace ptsDevelopSteps l /\ (A, C) IN l) /\
+   (proofTrace ptsDevelopSteps r /\ (B, D) IN r) -> ptsDevelop (ptsLam A B) (ptsLam C D) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsDevelopAccept @ sylc ptsDevelopExtend
+   (syl ptsDevelopLamRule @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc ptsDevelopTraceAppend anll anrl));
+pub theorem ptsDevelopLam (A B C D: nat) {.l .r: nat}:
+ $ ptsDevelop A C -> ptsDevelop B D -> ptsDevelop (ptsLam A B) (ptsLam C D) $ =
+ '(!! eex l @ !! eexd r @ exp developLamTraces);
+theorem developAppTraces (A B C D l r: nat):
+ $ A != ptsLam (ptsFirst A) (ptsSecond A) ->
+   ((proofTrace ptsDevelopSteps l /\ (A, C) IN l) /\
+    (proofTrace ptsDevelopSteps r /\ (B, D) IN r)) -> ptsDevelop (ptsApp A B) (ptsApp C D) $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl ptsDevelopAccept @ sylc ptsDevelopExtend
+   (sylc ptsDevelopAppRule anl @ iand (syl pathMemberAppend @ syl anlr anr)
+     (syl pathMemberAppendRight @ syl anrr anr))
+   (sylc ptsDevelopTraceAppend (syl anll anr) (syl anrl anr)));
+pub theorem ptsDevelopApp (A B C D: nat) {.l .r: nat}:
+ $ ptsDevelop A C -> ptsDevelop B D -> A != ptsLam (ptsFirst A) (ptsSecond A) ->
+   ptsDevelop (ptsApp A B) (ptsApp C D) $ =
+ '(!! eex l @ !! eexd r @ exp @ com12 developAppTraces);
+
+theorem developBetaTraces (A f x g y N l r: nat):
+ $ ((proofTrace ptsDevelopSteps l /\ (f, g) IN l) /\
+    (proofTrace ptsDevelopSteps r /\ (x, y) IN r)) ->
+   ptsSubstituted 0 y g N -> ptsDevelop (ptsApp (ptsLam A f) x) N $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl ptsDevelopAccept @ sylc ptsDevelopExtend
+   (syl ptsDevelopBetaRule @ iand
+     (iand (syl pathMemberAppend @ syl anlr anl) (syl pathMemberAppendRight @ syl anrr anl)) anr)
+   (sylc ptsDevelopTraceAppend (syl anll anl) (syl anrl anl)));
+pub theorem ptsDevelopBeta (A f x g y N: nat) {.l .r: nat}:
+ $ ptsDevelop f g -> ptsDevelop x y -> ptsSubstituted 0 y g N ->
+   ptsDevelop (ptsApp (ptsLam A f) x) N $ =
+ '(!! eex l @ !! eexd r @ exp developBetaTraces);
+pub theorem ptsDevelopLastRule (M N: nat) {l: nat}:
+ $ ptsDevelop M N <-> E. l (proofTrace ptsDevelopSteps l /\ ptsDevelopRule M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsDevelopStep);
+theorem developRuleParallel (M N l: nat):
+ $ ptsDevelopRule M N l -> ptsParallelRule M N l $ =
+ '(eori (syl orl anr) @ eori (syl orr orl) @
+   eori (syl orr @ syl orr orl) @
+   eori (syl orr @ syl orr @ syl orr @ syl orl anl)
+   (syl orr @ syl orr @ syl orr orr));
+pub theorem ptsDevelopStepsParallel {.j: nat}:
+ $ ptsDevelopSteps C_ ptsParallelSteps $ =
+ '(!! ax_gen j @ sylibr
+    (bitr (eleq1 @ eqcom fstsnd) parallelRawStep) @
+   syl developRuleParallel @ sylbi (eleq1 @ eqcom fstsnd) @ bi1i developRawStep);
+pub theorem ptsDevelopTraceParallel (l: nat):
+ $ proofTrace ptsDevelopSteps l -> proofTrace ptsParallelSteps l $ =
+ '(proofTraceMonotone ptsDevelopStepsParallel);
+pub theorem ptsDevelopParallel (M N: nat) {.l: nat}:
+ $ ptsDevelop M N -> ptsParallel M N $ =
+ '(!! eex l @ imp @ syl ptsParallelAccept ptsDevelopTraceParallel);
+pub theorem ptsDevelopPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsDevelop M N -> ptsScoped n N $ =
+ '(syl5 ptsDevelopParallel ptsParallelPreservesScope);
+@_ def ptsDevelopLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsDevelop A (ptsFirst N) /\ ptsDevelop B (ptsSecond N)) $;
+theorem developLamLeaf (A B N: nat): $ ~ptsDevelopLeaf (ptsLam A B) N $ =
+ '(mt (syl (eori (absurd syntaxLamNotU) (absurd syntaxLamNotV)) anl) notfal);
+theorem developLamCongruenceView (A B N l: nat):
+ $ proofTrace ptsDevelopSteps l -> mm0RedLamCase (ptsLam A B) N l -> ptsDevelopLamView A B N $ =
+ '(exp @ iand (syl anrl anr) @ iand
+   (sylib (ptsDevelopeq ptsFirstLam eqid) @ sylc ptsDevelopAccept anl (syl anrl anrr))
+   (sylib (ptsDevelopeq ptsSecondLam eqid) @ sylc ptsDevelopAccept anl (syl anrr anrr)));
+theorem developLamRuleView (A B N l: nat):
+ $ proofTrace ptsDevelopSteps l -> ptsDevelopRule (ptsLam A B) N l -> ptsDevelopLamView A B N $ =
+ '(eord (a1i @ absurd developLamLeaf) @
+   eord (a1i @ syl (absurd syntaxLamNotPi) anl) @
+   eord developLamCongruenceView @
+   eord (a1i @ syl (absurd syntaxLamNotApp) anll)
+   (a1i @ syl (absurd syntaxLamNotApp) anl));
+pub theorem ptsDevelopLamInversion (A B N: nat) {.l: nat}:
+ $ ptsDevelop (ptsLam A B) N -> ptsDevelopLamView A B N $ =
+ '(sylbi (!! ptsDevelopLastRule l) @ !! eex l @ imp developLamRuleView);

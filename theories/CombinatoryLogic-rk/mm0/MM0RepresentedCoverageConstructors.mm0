@@ -1,0 +1,13 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoverageBase.mm0";
+
+import "MM0RepresentedSortedProducts.mm0";
+
+theorem rtCoverageProduct (G D E a b: nat):
+ $ rtTermRepresentation G D (ptsU a) -> rtTermRepresentation (D : G) E (ptsU b) ->
+   rtTypedRepresentation G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+theorem rtCoverageLambda (G D E M a: nat):
+ $ rtTermRepresentation G D (ptsU a) -> rtTypedRepresentation (D : G) M E ->
+   rtTypedRepresentation G (ptsLam D M) (ptsPi D E) $;

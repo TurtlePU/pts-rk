@@ -1,0 +1,44 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompactCorrespondence.mm0";
+
+theorem ptsOriginalSortedExtension (G A a: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsContext (A : G) $;
+
+def mm0OriginalI (a: nat): nat = $ ptsLam (ptsU a) (ptsLam (ptsV 0) (ptsV 0)) $;
+
+def mm0OriginalIType (a: nat): nat = $ ptsPi (ptsU a) (ptsPi (ptsV 0) (ptsV 1)) $;
+
+theorem mm0OriginalITyped (a: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalI a) (mm0OriginalIType a) $;
+
+theorem mm0CoreIOriginal (a M T: nat):
+ $ mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CoreIRowOriginal (M T: nat):
+ $ mm0AxCoreI0 M T -> ptsOriginalTyped 0 M T $;
+
+def mm0OriginalK (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1)))) $;
+
+def mm0OriginalKType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) $;
+
+theorem mm0OriginalKTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalK a b) (mm0OriginalKType a b) $;
+
+theorem mm0FormLamThree (e A a B b C c D E M T: nat):
+ $ mm0Form (suc (suc (suc e))) (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) D E M T ->
+   M = ptsLam A (ptsLam B (ptsLam C D)) /\ T = ptsPi A (ptsPi B (ptsPi C E)) $;
+
+theorem mm0FormLamFour (e A a B b C c D d V E M T: nat):
+ $ mm0Form (suc (suc (suc (suc e))))
+   (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) V E M T ->
+   M = ptsLam A (ptsLam B (ptsLam C (ptsLam D V))) /\
+   T = ptsPi A (ptsPi B (ptsPi C (ptsPi D E))) $;
+
+theorem mm0CoreKOriginal (a b M T: nat):
+ $ mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CoreKRowOriginal (M T: nat):
+ $ mm0AxCoreK0 M T -> ptsOriginalTyped 0 M T $;

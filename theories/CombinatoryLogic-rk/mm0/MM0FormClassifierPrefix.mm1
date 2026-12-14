@@ -1,0 +1,75 @@
+-- Structural classifier extraction from arbitrary accepted finite form traces.
+-- Pure syntax: no original typing, Hilbert regularity, or normalization premise.
+import "MM0ContextualAnnotatedApplication.mm1";
+do ((register-eqd 'mm0Prefix) 'mm0Prefixeqd);
+do ((register-eqd 'mm0Form) 'mm0Formeqd);
+@_ def mm0FormClassifierBody (e L T R q r: nat): wff =
+ $ mm0Prefix e L R /\ mm0Form 0 R (ptsU q) (ptsU 0) T (ptsU r) $;
+@_ def mm0FormClassifierRank (e L T R q .r: nat): wff =
+ $ E. r mm0FormClassifierBody e L T R q r $;
+@_ def mm0FormClassifierTail (e L T R .q: nat): wff =
+ $ E. q mm0FormClassifierRank e L T R q $;
+@_ def mm0FormClassifier (e L T .R: nat): wff =
+ $ E. R mm0FormClassifierTail e L T R $;
+theorem formClassifierWitness (e L T R q r: nat) {.x .y .z: nat}:
+ $ mm0FormClassifierBody e L T R q r -> mm0FormClassifier e L T $ =
+ '(syl (!! iexe x @ mm0FormClassifierTaileqd eqidd eqidd eqidd id) @
+   syl (!! iexe y @ mm0FormClassifierRankeqd eqidd eqidd eqidd eqidd id) @
+   !! iexe z @ mm0FormClassifierBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+theorem formClassifierUniverse (L i: nat): $ mm0FormClassifier 0 L (ptsU i) $ =
+ '(formClassifierWitness @ iani mm0PrefixZeroConstructor mm0FormEmptyConstructor);
+theorem formClassifierConsBody (e A a L T R q r: nat):
+ $ mm0FormClassifierBody e L T R q r ->
+   mm0FormClassifier (suc e) (mm0TelCons A a L) (ptsPi A T) $ =
+ '(syl formClassifierWitness @ iand (syl mm0PrefixSuccConstructor anl)
+   (mpd (a1i eqid) @ syl mm0FormPiConstructor anr));
+theorem formClassifierCons (e A a L T: nat) {.R .q .r: nat}:
+ $ mm0FormClassifier e L T -> mm0FormClassifier (suc e) (mm0TelCons A a L) (ptsPi A T) $ =
+ '(!! eex R @ !! eex q @ !! eex r formClassifierConsBody);
+@_ def mm0FormClassifierAt (e L E T: nat): wff =
+ $ ptsScopeU E -> mm0FormClassifier e L T $;
+theorem formClassifierEmpty (E: nat): $ mm0FormClassifierAt 0 0 E E $ =
+ '(mpbird (mm0FormClassifiereqd eqidd eqidd id) (a1i formClassifierUniverse));
+theorem formClassifierProduct (L E b: nat): $ mm0FormClassifierAt 0 L E (ptsU b) $ =
+ '(a1i formClassifierUniverse);
+theorem formClassifierLambda (e A a L E T: nat):
+ $ mm0FormClassifierAt e L E T ->
+   mm0FormClassifierAt (suc e) (mm0TelCons A a L) E (ptsPi A T) $ =
+ '(exp @ syl formClassifierCons (mpd anr anl));
+@_ def mm0FormClassifierCodes (.j: nat): set =
+ $ {j | mm0FormClassifierAt (ptsHead j) (ptsFirst j) (ptsField3 j) (mm0Field5 j)} $;
+theorem formClassifierMember (j: nat) {.p: nat}:
+ $ j e. mm0FormClassifierCodes <-> mm0FormClassifierAt (ptsHead j) (ptsFirst j) (ptsField3 j) (mm0Field5 j) $ =
+ '(!! elabe p @ mm0FormClassifierAteqd ptsHeadeq ptsFirsteq ptsField3eq mm0Field5eq);
+theorem formClassifierRecord (e L D E M T: nat):
+ $ mm0FormRecord e L D E M T e. mm0FormClassifierCodes <-> mm0FormClassifierAt e L E T $ =
+ '(bitr formClassifierMember @ mm0FormClassifierAteq
+   mm0FormField0 mm0FormField1 mm0FormField3 mm0FormField5);
+theorem formClassifierPrefix (e L D E M T l: nat):
+ $ all mm0FormClassifierCodes l -> mm0FormRecord e L D E M T IN l -> mm0FormClassifierAt e L E T $ =
+ '(syl6ib formClassifierRecord elall);
+theorem formClassifierEmptyRule (e L D E M T: nat):
+ $ mm0FormEmpty e L D E M T -> mm0FormClassifierAt e L E T $ =
+ '(mpbird (mm0FormClassifierAteqd anl anrl eqidd (syl anr anrr)) (a1i formClassifierEmpty));
+theorem formClassifierPiRule (e L D E M T l: nat):
+ $ mm0FormPiCase e L D E M T l -> mm0FormClassifierAt e L E T $ =
+ '(mpbird (mm0FormClassifierAteqd anl eqidd eqidd (syl anl @ syl anr @ syl anr anr))
+   (a1i formClassifierProduct));
+theorem formClassifierLamRule (e L D E M T l: nat):
+ $ all mm0FormClassifierCodes l -> mm0FormLamCase e L D E M T l -> mm0FormClassifierAt e L E T $ =
+ '(exp @ mpbird (mm0FormClassifierAteqd anrl (syl anrl anr) eqidd
+    (syl anl @ syl anr @ syl anr @ syl anr anr)) @
+   syl formClassifierLambda @ sylc formClassifierPrefix anl
+     (syl anr @ syl anr @ syl anr @ syl anr anr));
+theorem formClassifierRule (e L D E M T l: nat):
+ $ all mm0FormClassifierCodes l -> mm0FormRule e L D E M T l -> mm0FormClassifierAt e L E T $ =
+ '(eord (a1i formClassifierEmptyRule) @ eord (a1i formClassifierPiRule) formClassifierLamRule);
+theorem formClassifierStep (j l: nat):
+ $ all mm0FormClassifierCodes l -> (j, l) e. mm0FormSteps -> j e. mm0FormClassifierCodes $ =
+ '(syl6ibr formClassifierMember @ syl5bi formRawStep formClassifierRule);
+pub theorem mm0FormClassifierInvariant (e L D E M T: nat) {.j .l: nat}:
+ $ mm0Form e L D E M T -> mm0FormClassifierAt e L E T $ =
+ '(syl (bi1i formClassifierRecord) @ !! proofDerivableInvariant j l formClassifierStep);
+pub theorem mm0FormUniverseClassifier (e L D d M T: nat):
+ $ mm0Form e L D (ptsU d) M T -> mm0FormClassifier e L T $ =
+ '(mpd (a1i @ eqcom @ ptsUeq ptsFirstU) mm0FormClassifierInvariant);

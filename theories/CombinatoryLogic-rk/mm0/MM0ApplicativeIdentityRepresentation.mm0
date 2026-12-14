@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationContextProduct.mm0";
+
+def mm0ACCompilation (G M A c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) M /\
+    ptsEquivalentAt (len G) (mm0ACClassifier c) A) $;
+
+def mm0ACIdentityInput (G A a d A1: nat): wff =
+ $ (mm0ContextFormed 1 G /\ mm0ACTypeRepresentation G A a d) /\ ptsLifted 0 A A1 $;
+
+theorem mm0ACIdentityRepresents (G A a d A1: nat):
+ $ mm0ACIdentityInput G A a d A1 ->
+   mm0ACCompilation G (ptsLam A (ptsV 0)) (ptsPi A A1) (mm0ACIdentity a d) $;

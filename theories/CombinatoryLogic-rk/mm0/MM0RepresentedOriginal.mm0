@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherence.mm0";
+
+import "PTSLookupScope.mm0";
+
+import "PTSSubFunction.mm0";
+
+def rtNativeSound (G r T: nat): wff =
+ $ ptsContext G -> ptsOriginalTyped G (rtRaw r) T $;
+
+def rtNativeSoundCodes (.j: nat): set =
+ $ {j | rtNativeSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+def rtNSPiFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohPiBody G r l q) /\ ptsContext G $;
+
+def rtNSLamFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohLamBody G r l q) /\ ptsContext G $;
+
+def rtNSAppFrame (G r l q: nat): wff =
+ $ (all rtNativeSoundCodes l /\ rtCohAppBody G r l q) /\ ptsContext G $;
+
+theorem rtCoherentOriginal (G r T: nat):
+ $ rtCoherent G r T -> ptsContext G -> ptsOriginalTyped G (rtRaw r) T $;

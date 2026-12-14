@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSForwardFamilyOpening.mm0";
+
+def mm0ACBracketApplicationFrame (G A h q a b d e f x E1 B C F X B1 C1 C2: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A h q /\ (mm0ACApplicationData (A : G) a b d e f x E1 /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject d)) (ptsPi A (mm0ACClassifier d)) B /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject e)) (ptsPi A (mm0ACClassifier e)) C /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject f)) (ptsPi A (mm0ACClassifier f)) F /\ (mm0ACCompilation G (ptsLam A (mm0ACSubject x)) (ptsPi A (mm0ACClassifier x)) X /\ (ptsLifted 0 (mm0ACSubject B) B1 /\ (ptsLifted 0 (mm0ACSubject C) C1 /\ (ptsLifted 0 C1 C2))))))))) $;
+
+theorem mm0ACBracketDomainGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier q) (ptsU h) $;
+
+theorem mm0ACBracketFamilyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier B) (ptsPi (mm0ACSubject q) (ptsU a)) $;
+
+theorem mm0ACBracketDependentFamilyGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier C) (ptsPi (mm0ACSubject q) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU b))) $;
+
+theorem mm0ACBracketFunctionGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier F) (ptsPi (mm0ACSubject q) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+theorem mm0ACBracketArgumentGuard (G A h q a b d e f x E1 B C F X B1 C1 C2: nat):
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 -> ptsEquivalentAt (len G) (mm0ACClassifier X) (ptsPi (mm0ACSubject q) (ptsApp B1 (ptsV 0))) $;

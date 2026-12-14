@@ -1,0 +1,57 @@
+From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
+From PTSrk.ExplicitPTS Require Import Framing RecordCodec NetWords NetBits NetAdd RAMLayout RAMPlacement RAMFileLayout RAMFrameLanes RAMParents RAMAncestors RAMDeclarations Paths ClosedTarget CompactViews CompactMachine CompactScope CompactRecords MarkedCursor ParallelJudgments RecordRequests RecordDecision FileBindings PhysicalHeads RecordContents PRAMPortData RAMPortGraph RAMPortTrace RAMPortFusion RAMPortInjection RAMPortGraft.
+From PTSrk.ExplicitPTS.research Require RadixRAMCompactScalar RadixRAMTreeExecution RadixRAMTreeLoop RadixRAMTreeScalar RadixRAMTreeRuns RadixRAMTreeCosts RadixRAMTreeFacts RadixRAMTreeBorrow RadixRAMDispatch RadixRAMRankAnswer RadixRAMRequests RadixRAMRequestRows RadixRAMRequestFlow RadixRAMSourceBank RadixRAMSource RadixRAMTrie RadixBackendWire RadixOrdinaryJob.
+Import RadixRAMTrie RadixRAMTrie.I ListNotations.
+Set Implicit Arguments.
+Set Universe Polymorphism.
+Local Abbreviation banks:=RadixRAMTreeScalar.banks.
+Local Abbreviation src_ok:=RadixRAMCompactItems.source_ok.
+Lemma sort_answer {T:Set} w rs raw src hd ps f c p(o:term RadixRAMRankAnswer.label T):let xs:=map I.decoded rs in banks w rs raw src hd ps f->src_ok xs f(number p)c->RadixRAMRequestRows.sized w p->exists n,
+ W.path RadixRAMRankAnswer.pos RadixRAMRankAnswer.table(RadixRAMRankAnswer.run(RadixRAMRankAnswer.store raw)(RadixRAMRankAnswer.store src)(RadixRAMRankAnswer.store hd)(RadixRAMRankAnswer.word p)(RadixRAMRankAnswer.request None o))n n(RadixRAMRankAnswer.out(RadixRAMTreeFacts.truth xs f(sort_test(number p)))(RadixRAMRankAnswer.store raw)(RadixRAMRankAnswer.store src)(RadixRAMRankAnswer.store hd)o)/\n<=RadixRAMTreeCosts.rank_weight c*(143*w+278).
+Proof. intros xs B X P;exact(@RadixRAMCompactScalar.numeric T w rs raw src hd ps f c p None o B X P ltac:(discriminate)). Qed.
+Lemma inline_answer {T:Set} w rs raw src hd ps f c p q t g(o:term RadixRAMRankAnswer.label T):let xs:=map I.decoded rs in banks w rs raw src hd ps f->src_ok xs f(number p)c->placed xs(number q)(CompactRecords.raw_node t)->
+ RadixRAMRequestRows.sized w p->RadixRAMRequestRows.sized w q->RadixRAMSource.read_desc(number p)g=RecordRequests.source xs(RadixRAMTreeFacts.dtab xs f)(number p)->RadixRAMDispatch.simple(RadixRAMSource.shape g)=true->exists n,
+ W.path RadixRAMRankAnswer.pos RadixRAMRankAnswer.table(RadixRAMRankAnswer.run(RadixRAMRankAnswer.store raw)(RadixRAMRankAnswer.store src)(RadixRAMRankAnswer.store hd)(RadixRAMRankAnswer.word p)(RadixRAMRankAnswer.request(Some q)o))n n(RadixRAMRankAnswer.out(RadixRAMTreeFacts.truth xs f(type_test(number p)inline_field(single(raw_at(number q)))))(RadixRAMRankAnswer.store raw)(RadixRAMRankAnswer.store src)(RadixRAMRankAnswer.store hd)o)/\n<=RadixRAMTreeCosts.rank_weight c*(143*w+278).
+Proof. intros xs B X Y P Q Law Kind;destruct(@RadixRAMTreeScalar.address w rs q _ (RadixRAMTreeScalar.capacity B) Q Y)as[W0 Less];rewrite(@RadixRAMTreeFacts.inline_truth xs f(number p)(number q)t g Law Kind Y);destruct(@RadixRAMCompactScalar.numeric T w rs raw src hd ps f c p(Some q)o B X P ltac:(intros z Eq;injection Eq as <-;auto))as[n[R K]];exists n;split;[|assumption];unfold RadixRAMRankAnswer.result,RadixRAMRankAccess.raw_rank in R;now rewrite(@RadixRAMHeads.raw_semantics w rs(number q)t(RadixRAMTreeScalar.uniform B)Y),PhysicalHeads.as_rank in R. Qed.
+Lemma literal_word {S A B:Set}(j:RadixRAMTrie.label->S)(f:A->term S B) bs:
+ sub_term f(rename j(@RadixRAMTrie.word A bs))=rename j(@RadixRAMTrie.word B bs).
+Proof. induction bs;[reflexivity|];change(@node S B(j(RadixRAMTrie.hd(Digit a)))[sub_term f(rename j(RadixRAMTrie.word bs))]=node(j(RadixRAMTrie.hd(Digit a)))[rename j(RadixRAMTrie.word bs)]);now rewrite IHbs. Qed.
+Lemma literal_value {S A B:Set}(j:RadixRAMTrie.label->S)(f:A->term S B) v:
+ sub_term f(rename j(@RadixRAMTrie.payload A v))=rename j(@RadixRAMTrie.payload B v).
+Proof. destruct v as[[s a]v];cbn[RadixRAMTrie.payload sub_term rename map];now rewrite !literal_word. Qed.
+Lemma literal_store {S A B:Set}(j:RadixRAMTrie.label->S)(f:A->term S B) t:
+ sub_term f(rename j(@RadixRAMTrie.store A t))=rename j(@RadixRAMTrie.store B t).
+Proof. induction t;cbn [RadixRAMTrie.store sub_term rename map];rewrite ?IHt1,?IHt2,?literal_value;reflexivity. Qed.
+Lemma rank_word {A B:Set}(s:A->term RadixRAMDispatch.label B)k:sub_term s(rename RadixRAMDispatch.Old(@RadixRAMRankAnswer.word A k))=RadixRAMDispatch.word k.
+Proof. induction k;[reflexivity|]. set(d:=RadixRAMDispatch.Old(RadixRAMRankAnswer.Old(RadixRAMRequests.Old(RadixRAMSpine.zlib(RadixRAMBuild.hd(NetWords.Digit a)))))).
+ change(node d[sub_term s(rename RadixRAMDispatch.Old(@RadixRAMRankAnswer.word A k))]=node d[RadixRAMDispatch.word k]);now rewrite IHk. Qed.
+Lemma rank_store {A B:Set}(s:A->term RadixRAMDispatch.label B)t:sub_term s(rename RadixRAMDispatch.Old(@RadixRAMRankAnswer.store A t))=RadixRAMDispatch.store t.
+Proof. unfold RadixRAMDispatch.store,RadixRAMRankAnswer.store,RadixRAMRequests.store,RadixRAMSpine.store,RadixRAMLocal.store,RadixRAMChild.store,RadixRAMBuild.store;rewrite !rename_twice. apply literal_store. Qed.
+Theorem ranked_raw {A:Set} w rs raw src hd ps f c p q t g(o:term RadixRAMDispatch.label A):let xs:=map I.decoded rs in let m:=RadixRAMDispatch.store raw in let sc:=RadixRAMDispatch.store src in let h:=RadixRAMDispatch.store hd in
+ banks w rs raw src hd ps f->src_ok xs f(number p)c->placed xs(number q)(CompactRecords.raw_node t)->RadixRAMRequestRows.sized w p->RadixRAMRequestRows.sized w q->
+ RadixRAMSource.read_desc(number p)g=RecordRequests.source xs(RadixRAMTreeFacts.dtab xs f)(number p)->RadixRAMDispatch.simple(RadixRAMSource.shape g)=true->exists n,
+ W.path RadixRAMDispatch.pos RadixRAMDispatch.table(RadixRAMDispatch.act(RadixRAMDispatch.ranked m sc h(RadixRAMDispatch.word p)(RadixRAMDispatch.target(RadixRAMDispatch.single q))o))n n
+ (RadixRAMDispatch.act(RadixRAMDispatch.result(RadixRAMTreeFacts.truth xs f(type_test(number p)inline_field(single(raw_at(number q)))))m sc h o))/\n<=1+RadixRAMTreeCosts.rank_weight c*(143*w+278).
+Proof. intros xs m sc h B X Y P Q Law Kind;destruct(@inline_answer unit w rs raw src hd ps f c p q t g(var tt)B X Y P Q Law Kind)as[n[R K]].
+ pose proof(@W.transferred _ _ _ _ RadixRAMDispatch.Old(fun _:unit=>o)RadixRAMRankAnswer.pos RadixRAMDispatch.pos RadixRAMRankAnswer.table RadixRAMDispatch.table(fun _=>eq_refl)RadixRAMDispatch.inherited _ _ _ _ R)as G.
+ cbn[RadixRAMRankAnswer.run RadixRAMRankAnswer.out RadixRAMRankAnswer.request graft place rename sub_graph sub_term map]in G;rewrite !rank_store,!rank_word in G.
+ exists(1+n);split;[eapply W.link;[apply RadixRAMDispatch.raw_test|exact G]|lia]. Qed.
+Import RadixRAMTreeRuns.
+Lemma sort_loop {A:Set} w rs raw src hd ps f c p use(o:term RadixRAMTreeLoop.label A):let xs:=map I.decoded rs in RadixRAMTreeScalar.banks w rs raw src hd ps f->src_ok xs f(number p)c->RadixRAMRequestRows.sized w p->exists n,
+ RadixBackendWire.path RadixRAMTreeLoop.pos RadixRAMTreeLoop.table(RadixRAMTreeLoop.sort(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)(RadixRAMTreeLoop.word p)(ret use o))n n(RadixRAMTreeLoop.out(RadixRAMTreeFacts.truth xs f(sort_test(number p)))(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)use o)/\n<=RadixRAMTreeCosts.rank_weight c*(143*w+278)+1.
+Proof. intros xs B X P;destruct(@sort_answer unit w rs raw src hd ps f c p(var tt)B X P)as[n[R K]];pose proof(@RadixBackendWire.transferred _ _ _ _ RadixRAMTreeLoop.ans(fun _:unit=>ret use o)RadixRAMRankAnswer.pos RadixRAMTreeLoop.pos RadixRAMRankAnswer.table RadixRAMTreeLoop.table(fun _=>eq_refl)ans_rules _ _ _ _ R)as G;
+ cbn[RadixRAMRankAnswer.run RadixRAMRankAnswer.out RadixRAMRankAnswer.request graft place rename sub_graph sub_term map]in G;rewrite !es,ew in G;exists(n+1);split;[eapply RadixBackendWire.link;[exact G|apply result_one]|lia]. Qed.
+Lemma inline_loop {A:Set} w rs raw src hd ps f c p q t g use(o:term RadixRAMTreeLoop.label A):let xs:=map I.decoded rs in RadixRAMTreeScalar.banks w rs raw src hd ps f->src_ok xs f(number p)c->placed xs(number q)(CompactRecords.raw_node t)->
+ RadixRAMRequestRows.sized w p->RadixRAMRequestRows.sized w q->RadixRAMSource.read_desc(number p)g=RecordRequests.source xs(RadixRAMTreeFacts.dtab xs f)(number p)->RadixRAMDispatch.simple(RadixRAMSource.shape g)=true->exists n,
+ RadixBackendWire.path RadixRAMTreeLoop.pos RadixRAMTreeLoop.table(raw_rank(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)(RadixRAMTreeLoop.word p)(RadixRAMTreeLoop.word q)(ret use o))n n(RadixRAMTreeLoop.out(RadixRAMTreeFacts.truth xs f(type_test(number p)inline_field(single(raw_at(number q)))))(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)use o)/\n<=RadixRAMTreeCosts.rank_weight c*(143*w+278)+1.
+Proof. intros xs B X Y P Q Law Kind;destruct(@inline_answer unit w rs raw src hd ps f c p q t g(var tt)B X Y P Q Law Kind)as[n[R K]];pose proof(@RadixBackendWire.transferred _ _ _ _ RadixRAMTreeLoop.ans(fun _:unit=>ret use o)RadixRAMRankAnswer.pos RadixRAMTreeLoop.pos RadixRAMRankAnswer.table RadixRAMTreeLoop.table(fun _=>eq_refl)ans_rules _ _ _ _ R)as G;
+ cbn[RadixRAMRankAnswer.run RadixRAMRankAnswer.out RadixRAMRankAnswer.request graft place rename sub_graph sub_term map]in G;rewrite !es,!ew in G;exists(n+1);split;[eapply RadixBackendWire.link;[exact G|apply result_one]|lia]. Qed.
+Import RadixRAMTreeBorrow.
+Lemma location w rs k c f:src_ok(map I.decoded rs)f(number k)c->length rs<2^w->RadixRAMRequestRows.sized w k->length k=w /\number k<length rs.
+Proof. intros[g[G[env[L[_[_[X _]]]]]]] C P;exact(@RadixRAMTreeScalar.address w rs k _ C P X). Qed.
+Lemma resolve_loop {A:Set} w rs raw src hd ps f c p dest(o:term RadixRAMTreeLoop.label A):let xs:=map I.decoded rs in RadixRAMTreeScalar.banks w rs raw src hd ps f->src_ok xs f(number p)c->RadixRAMRequestRows.sized w p->exists g n,
+ RadixBackendWire.path RadixRAMTreeLoop.pos RadixRAMTreeLoop.table(RadixRAMTreeLoop.resolve(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)(RadixRAMTreeLoop.word p)dest o)n n(quote g(RadixRAMTreeLoop.store raw)(RadixRAMTreeLoop.store src)(RadixRAMTreeLoop.store hd)p dest o)/\RadixRAMSource.width w g/\RadixRAMSource.read_desc(number p)g=RecordRequests.source xs(RadixRAMTreeFacts.dtab xs f)(number p)/\n<=11*w+16.
+Proof. intros xs B X P;destruct(@RadixRAMDispatch.resolve_site nat w (RecordRequests.source xs(RadixRAMTreeFacts.dtab xs f))src(var 0)(var 1)p(var 2)(var 3)(RadixRAMTreeScalar.sources B)(proj1(@location w rs p c f X (RadixRAMTreeScalar.capacity B)P))(@RadixRAMCompactScalar.occupied w rs raw src hd ps f p c B X P))as[g[n[Run[Width[Law Cost]]]]];
+ pose proof(@RadixBackendWire.transferred _ _ _ _ RadixRAMTreeLoop.Old(arg[RadixRAMTreeLoop.store raw;RadixRAMTreeLoop.store hd;dest;o])RadixRAMDispatch.pos RadixRAMTreeLoop.pos RadixRAMDispatch.table RadixRAMTreeLoop.table(fun _=>eq_refl)RadixRAMTreeLoop.inherited _ _ _ _ Run)as G;exists g,n;split;[|tauto];unfold RadixRAMDispatch.request,quote in *;destruct(RadixRAMDispatch.simple(RadixRAMSource.shape g));cbn[RadixRAMDispatch.resolve RadixRAMDispatch.act RadixRAMDispatch.ranked RadixRAMDispatch.borrow fst snd graft place rename sub_graph sub_term map arg nth]in G;now rewrite !RadixRAMTreeRuns.ds,!RadixRAMTreeRuns.dw in G. Qed.
+Print Assumptions ranked_raw.
+Print Assumptions resolve_loop.

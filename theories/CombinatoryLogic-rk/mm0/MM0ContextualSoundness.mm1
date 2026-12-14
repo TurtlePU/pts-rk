@@ -1,0 +1,93 @@
+-- Actual arbitrary-certificate induction for contextual H+ validity.
+import "MM0ContextualValidityRules.mm1";
+@_ def mm0ContextSoundCodes (.j: nat): set =
+ $ {j | mm0ContextSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem contextSoundMember (j: nat) {.r: nat}:
+ $ j e. mm0ContextSoundCodes <-> mm0ContextSound (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ mm0ContextSoundeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem contextSoundPair (G M A: nat):
+ $ ptsJudgment G M A e. mm0ContextSoundCodes <-> mm0ContextSound G M A $ =
+ '(bitr contextSoundMember @ mm0ContextSoundeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem contextSoundPrefix (G M A l: nat):
+ $ all mm0ContextSoundCodes l -> ptsJudgment G M A IN l -> mm0ContextSound G M A $ =
+ '(syl6ib contextSoundPair elall);
+theorem contextSoundUniverse (G M A: nat):
+ $ mm0ContextUniverse G M A -> mm0ContextSound G M A $ =
+ '(mpbird (mm0ContextSoundeqd anl anrl anrr) (a1i mm0ContextSoundUniverse));
+theorem contextSoundScheme (c G M A: nat):
+ $ mm0ContextScheme c G M A -> mm0ContextSound G M A $ =
+ '(mpbird (mm0ContextSoundeqd anl eqidd eqidd) (syl mm0ContextSoundScheme anr));
+theorem contextSoundStartBody (G A l a: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextStartBody G A l a ->
+   mm0ContextSound (ptsHead G : ptsTail G) (ptsV 0) A $ =
+ '(exp @ sylc mm0ContextSoundStart (sylc contextSoundPrefix anl anrl) anrr);
+theorem contextSoundStartPremises (G A l: nat) {.a: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextStartPremises G A l ->
+   mm0ContextSound (ptsHead G : ptsTail G) (ptsV 0) A $ =
+ '(!! eexd a contextSoundStartBody);
+theorem contextSoundStart (G M A l: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextStart G M A l -> mm0ContextSound G M A $ =
+ '(exp @ mpbird (mm0ContextSoundeqd anrl (syl anl anrr) eqidd) @
+   sylc contextSoundStartPremises anl (syl anr anrr));
+theorem contextSoundWeakBody (G M A l N B b: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextWeakBody G M A l N B b ->
+   mm0ContextSound (ptsHead G : ptsTail G) M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   sylc mm0ContextSoundWeak (sylc contextSoundPrefix anl anrl)
+    (sylc contextSoundPrefix anl (syl anrl anr)));
+theorem contextSoundWeakPremises (G M A l: nat) {.N .B .b: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextWeakPremises G M A l ->
+   mm0ContextSound (ptsHead G : ptsTail G) M A $ =
+ '(!! eexd N @ !! eexd B @ !! eexd b contextSoundWeakBody);
+theorem contextSoundWeak (G M A l: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextWeak G M A l -> mm0ContextSound G M A $ =
+ '(exp @ mpbird (mm0ContextSoundeqd anrl eqidd eqidd) @
+   sylc contextSoundWeakPremises anl anrr);
+theorem contextSoundApplyBody (G f x A l D B: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextApplyBody G f x A l D B -> mm0ContextSound G (ptsApp f x) A $ =
+ '(exp @ mpd (syl anrr anr) @ sylc mm0ContextSoundApply
+   (sylc contextSoundPrefix anl anrl) (sylc contextSoundPrefix anl (syl anrl anr)));
+theorem contextSoundApplyPremises (G f x A l: nat) {.D .B: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextApplyPremises G f x A l -> mm0ContextSound G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B contextSoundApplyBody);
+theorem contextSoundApply (G M A l: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextApply G M A l -> mm0ContextSound G M A $ =
+ '(exp @ mpbird (mm0ContextSoundeqd eqidd anrl eqidd) @ sylc contextSoundApplyPremises anl anrr);
+theorem contextSoundConvertBody (G M A l T C r: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextConvertBody G M A l T C r -> mm0ContextSound G M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   sylc mm0ContextSoundConvert (sylc contextSoundPrefix anl anrl)
+    (sylc contextSoundPrefix anl (syl anrl anr)));
+theorem contextSoundConvert (G M A l: nat) {.T .C .r: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextConvert G M A l -> mm0ContextSound G M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r contextSoundConvertBody);
+theorem contextSoundSubject (G M A l: nat) {.N: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextSubject G M A l -> mm0ContextSound G M A $ =
+ '(!! eexd N @ exp @ sylc mm0ContextSoundSubject (sylc contextSoundPrefix anl anrl) anrr);
+theorem contextSoundType (G M A l: nat) {.B: nat}:
+ $ all mm0ContextSoundCodes l -> mm0ContextType G M A l -> mm0ContextSound G M A $ =
+ '(!! eexd B @ exp @ sylc mm0ContextSoundType (sylc contextSoundPrefix anl anrl) anrr);
+theorem contextSoundRule (c G M A l: nat):
+ $ all mm0ContextSoundCodes l -> mm0ContextRule c G M A l -> mm0ContextSound G M A $ =
+ '(eord (a1i contextSoundUniverse) @ eord (a1i contextSoundScheme) @
+   eord contextSoundStart @ eord contextSoundWeak @ eord contextSoundApply @
+   eord contextSoundConvert @ eord contextSoundSubject contextSoundType);
+theorem contextSoundStep (c j l: nat):
+ $ all mm0ContextSoundCodes l -> (j, l) e. mm0ContextSteps c -> j e. mm0ContextSoundCodes $ =
+ '(syl6ibr contextSoundMember @ syl5bi contextRawStep contextSoundRule);
+pub theorem mm0ContextualValidity (c G M A: nat) {.j .l: nat}:
+ $ mm0Contextual c G M A -> mm0ContextSound G M A $ =
+ '(syl (bi1i contextSoundPair) @ !! proofDerivableInvariant j l contextSoundStep);
+pub theorem mm0ContextualWellFormed (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsWellFormed G $ = '(syl anl mm0ContextualValidity);
+pub theorem mm0ContextualOriginalSoundness (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsOriginalTyped G M A $ = '(syl anr mm0ContextualValidity);
+pub theorem mm0ContextualContext (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsContext G $ = '(syl ptsOriginalContext mm0ContextualOriginalSoundness);
+pub theorem mm0ContextualSubjectScoped (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsScoped (len G) M $ = '(syl ptsOriginalSubject mm0ContextualOriginalSoundness);
+pub theorem mm0ContextualClassifierScoped (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsScoped (len G) A $ = '(syl ptsOriginalClassifier mm0ContextualOriginalSoundness);
+pub theorem mm0ContextualOriginallyRegular (c G M A: nat):
+ $ mm0Contextual c G M A -> ptsOriginalSorted G A $ =
+ '(sylc ptsOriginalRegularity mm0ContextualOriginalSoundness mm0ContextualWellFormed);

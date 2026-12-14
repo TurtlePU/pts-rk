@@ -1,0 +1,92 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedLiftClosure.mm0";
+
+def rtCtxRaw (H: nat): nat = $ ptsHead H $;
+
+def rtCtxDecl (H: nat): nat = $ fst (ptsTail H) $;
+
+def rtCtxTail (H: nat): nat = $ snd (ptsTail H) $;
+
+def rtCtxEmpty: nat = $ 0 : 0 $;
+
+def rtCtxExtend (d H: nat): nat = $ (rtRaw d : rtCtxRaw H) : (d, H) $;
+
+theorem rtCtxRawEmpty: $ rtCtxRaw rtCtxEmpty = 0 $;
+
+theorem rtCtxRawExtend (d H: nat): $ rtCtxRaw (rtCtxExtend d H) = (rtRaw d : rtCtxRaw H) $;
+
+theorem rtCtxDeclExtend (d H: nat): $ rtCtxDecl (rtCtxExtend d H) = d $;
+
+theorem rtCtxTailExtend (d H: nat): $ rtCtxTail (rtCtxExtend d H) = H $;
+
+def rtCtxBase (H: nat): wff = $ H = rtCtxEmpty $;
+
+def rtCtxCons (H l: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtFormed (len (rtCtxRaw (rtCtxTail H))) (rtCtxDecl H) /\ rtCtxTail H IN l) $;
+
+def rtCtxRule (H l: nat): wff = $ rtCtxBase H \/ rtCtxCons H l $;
+
+def rtCtxSteps (.j: nat): set = $ {j | rtCtxRule (fst j) (snd j)} $;
+
+def rtCtxFormed (H: nat): wff = $ proofDerivable rtCtxSteps H $;
+
+theorem rtCtxStep (H l: nat):
+ $ (H, l) e. rtCtxSteps <-> rtCtxRule H l $;
+
+theorem rtCtxEmptyRule (l: nat): $ rtCtxRule rtCtxEmpty l $;
+
+theorem rtCtxExtensionRule (d H l: nat):
+ $ rtFormed (len (rtCtxRaw H)) d /\ H IN l -> rtCtxRule (rtCtxExtend d H) l $;
+
+theorem rtCtxExtendTrace (H l: nat):
+ $ rtCtxRule H l -> proofTrace rtCtxSteps l -> proofTrace rtCtxSteps (H : l) $;
+
+theorem rtCtxAccept (H l: nat):
+ $ proofTrace rtCtxSteps l -> H IN l -> rtCtxFormed H $;
+
+theorem rtCtxEmptyFormed: $ rtCtxFormed rtCtxEmpty $;
+
+theorem rtCtxExtensionFormed (d H: nat):
+ $ rtCtxFormed H -> rtFormed (len (rtCtxRaw H)) d -> rtCtxFormed (rtCtxExtend d H) $;
+
+def rtCtxConsView (H: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtFormed (len (rtCtxRaw (rtCtxTail H))) (rtCtxDecl H) /\ rtCtxFormed (rtCtxTail H)) $;
+
+def rtCtxView (H: nat): wff = $ rtCtxBase H \/ rtCtxConsView H $;
+
+theorem rtCtxLastRule (H: nat) {l: nat}:
+ $ rtCtxFormed H <-> E. l (proofTrace rtCtxSteps l /\ rtCtxRule H l) $;
+
+theorem rtCtxFormedView (H: nat): $ rtCtxFormed H -> rtCtxView H $;
+
+theorem rtCtxViewFormed (H: nat): $ rtCtxView H -> rtCtxFormed H $;
+
+theorem rtCtxFormationExact (H: nat): $ rtCtxFormed H <-> rtCtxView H $;
+
+def rtCtxScopedCodes (.j: nat): set = $ {j | ptsContext (rtCtxRaw j)} $;
+
+theorem rtCtxBaseRaw (H: nat): $ rtCtxBase H -> rtCtxRaw H = 0 $;
+
+theorem rtCtxConsRaw (H: nat):
+ $ rtCtxConsView H -> rtCtxRaw H = (rtRaw (rtCtxDecl H) : rtCtxRaw (rtCtxTail H)) $;
+
+theorem rtCtxOriginalScope (H: nat):
+ $ rtCtxFormed H -> ptsContext (rtCtxRaw H) $;
+
+theorem rtCtxRawConsView (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtCtxConsView H $;
+
+theorem rtCtxRawConsChildren (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) ->
+   rtRaw (rtCtxDecl H) = A /\ rtCtxRaw (rtCtxTail H) = G $;
+
+theorem rtCtxRawConsParent (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtCtxFormed (rtCtxTail H) $;
+
+theorem rtCtxRawConsDeclaration (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtFormed (len G) (rtCtxDecl H) $;
+
+theorem rtCtxParentSmaller (d H: nat): $ H < rtCtxExtend d H $;

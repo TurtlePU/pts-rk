@@ -1,0 +1,3 @@
+# Positive-grade beta applications with a neutral terminal argument
+
+Runs 27–33 check the source-funded cursor, the final greedy-step split, original child typings, the positive-grade neutral-argument endpoint, and the application/congruence timed split. Other roots cover the general grade-two selected variable, counted hidden classifier transport, and captured binder traversal. The two unrestricted high-grade source endpoints remain open. The initial PDF build could not write the LuaTeX cache. The authorized retry built and validated the PDF. [Incremental checks](incremental.json) · [Source hashes](sources.json) · [Note](note.json)

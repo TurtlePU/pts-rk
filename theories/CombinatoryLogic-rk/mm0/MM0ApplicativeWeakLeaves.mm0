@@ -1,0 +1,42 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeWeakApplication.mm0";
+
+def mm0ACWeakOutput (G Z r .s: nat): wff = $ E. s mm0ACWeakResult G Z r s $;
+
+def mm0ACWeakAt (G r Z z: nat): wff =
+ $ mm0Contextual 1 G Z (ptsU z) -> mm0ACWeakOutput G Z r $;
+
+def mm0ACWeakTotal (G r .Z .z: nat): wff = $ A. Z A. z mm0ACWeakAt G r Z z $;
+
+def mm0ACWeakWhole (G r: nat): wff = $ mm0ACFormed G r /\ mm0ACWeakTotal G r $;
+
+theorem mm0ACWeakWitness (G Z r s: nat):
+ $ mm0ACWeakResult G Z r s -> mm0ACWeakOutput G Z r $;
+
+theorem mm0ACWeakFor (G r Z z: nat):
+ $ mm0ACWeakTotal G r -> mm0ACWeakAt G r Z z $;
+
+theorem mm0ACUniverseWeakTotal (G i: nat):
+ $ mm0ACWeakTotal G (mm0ACUniverse i) $;
+
+theorem mm0ACUniverseWhole (G i: nat):
+ $ mm0ACWeakWhole G (mm0ACUniverse i) $;
+
+theorem mm0ACCompilerAtomWeakTotal (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACWeakTotal G (mm0ACAtom M A) $;
+
+theorem mm0ACCompilerAtomWhole (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACWeakWhole G (mm0ACAtom M A) $;
+
+theorem mm0ACVariableWeakTotal (G i A: nat):
+ $ ptsLookup G i A -> mm0ACWeakTotal G (mm0ACVariable i A) $;
+
+theorem mm0ACVariableWhole (G i A: nat):
+ $ ptsLookup G i A -> mm0ACWeakWhole G (mm0ACVariable i A) $;
+
+theorem mm0ACAtomWeakTotal (G M A: nat):
+ $ mm0Ax M A -> mm0ACWeakTotal G (mm0ACAtom M A) $;
+
+theorem mm0ACAtomWhole (G M A: nat):
+ $ mm0Ax M A -> mm0ACWeakWhole G (mm0ACAtom M A) $;

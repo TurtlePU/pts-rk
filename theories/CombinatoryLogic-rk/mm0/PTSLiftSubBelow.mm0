@@ -1,0 +1,71 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalWeakening.mm0";
+
+def ptsLiftSubBelowSquare (j k X M A B C Y D: nat): wff =
+ $ (ptsSubstituted j X M A /\ ptsLifted k A B) /\
+   (ptsLifted k M C /\ (ptsLifted k X Y /\ ptsSubstituted (suc j) Y C D)) $;
+
+def ptsLiftSubBelowAt (j k X M A B C Y D: nat): wff =
+ $ k <= j -> ptsLiftSubBelowSquare j k X M A B C Y D -> B = D $;
+
+def ptsLiftSubBelowOutputs (j k X M .A .B .C .Y .D: nat): wff =
+ $ A. A A. B A. C A. Y A. D ptsLiftSubBelowAt j k X M A B C Y D $;
+
+def ptsLiftSubBelowCuts (X M .j .k: nat): wff =
+ $ A. j A. k ptsLiftSubBelowOutputs j k X M $;
+
+def ptsLiftSubBelowFor (n X M: nat): wff =
+ $ ptsScoped n X -> ptsLiftSubBelowCuts X M $;
+
+def ptsLiftSubBelow (M .n .X: nat): wff =
+ $ A. n A. X ptsLiftSubBelowFor n X M $;
+
+def ptsLiftSubBelowCodes (.j: nat): set =
+ $ {j | ptsLiftSubBelow (snd j)} $;
+
+theorem ptsLiftSubBelowUse (M n X j k A B C Y D: nat):
+ $ ptsLiftSubBelow M -> ptsScoped n X -> ptsLiftSubBelowAt j k X M A B C Y D $;
+
+theorem ptsLiftSubBelowUniverse (i: nat):
+ $ ptsLiftSubBelow (ptsU i) $;
+
+theorem ptsLiftSubBelowVariable (i: nat):
+ $ ptsLiftSubBelow (ptsV i) $;
+
+def ptsBelowBinderFrame (n j k X Y A B A0 B0 A1 B1 A2 B2: nat): wff =
+ $ ((ptsLiftSubBelow A /\ ptsLiftSubBelow B) /\ (ptsScoped n X /\ k <= j)) /\
+   ((ptsLifted k A0 A1 /\ ptsLifted (suc k) B0 B1) /\
+    ((ptsLifted k A A2 /\ ptsLifted (suc k) B B2) /\ ptsLifted k X Y)) $;
+
+theorem ptsLiftSubBelowPi (A B: nat):
+ $ ptsLiftSubBelow A -> ptsLiftSubBelow B -> ptsLiftSubBelow (ptsPi A B) $;
+
+theorem ptsLiftSubBelowLam (A B: nat):
+ $ ptsLiftSubBelow A -> ptsLiftSubBelow B -> ptsLiftSubBelow (ptsLam A B) $;
+
+theorem ptsLiftSubBelowApp (A B: nat):
+ $ ptsLiftSubBelow A -> ptsLiftSubBelow B -> ptsLiftSubBelow (ptsApp A B) $;
+
+theorem ptsScopedLiftSubBelow (n M: nat):
+ $ ptsScoped n M -> ptsLiftSubBelow M $;
+
+theorem ptsLiftSubstitutionBelow (m n M X j k A B C Y D: nat):
+ $ ptsScoped m M -> ptsScoped n X -> k <= j ->
+   ptsSubstituted j X M A -> ptsLifted k A B ->
+   ptsLifted k M C -> ptsLifted k X Y -> ptsSubstituted (suc j) Y C D -> B = D $;
+
+def ptsBelowCompletion (n M X j k A B C Y: nat): wff =
+ $ ((ptsScoped (suc n) M /\ ptsScoped n X) /\ (j <= n /\ k <= j)) /\
+   ((ptsSubstituted j X M A /\ ptsLifted k A B) /\
+    (ptsLifted k M C /\ ptsLifted k X Y)) $;
+
+theorem ptsLiftSubstitutionBelowComplete (n M X j k A B C Y: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> j <= n -> k <= j ->
+   ptsSubstituted j X M A -> ptsLifted k A B ->
+   ptsLifted k M C -> ptsLifted k X Y -> ptsSubstituted (suc j) Y C B $;
+
+theorem ptsSubstitutionLiftedBinder (n M X j A B C Y: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> j <= n ->
+   ptsSubstituted j X M A -> ptsLifted 0 A B ->
+   ptsLifted 0 M C -> ptsLifted 0 X Y -> ptsSubstituted (suc j) Y C B $;

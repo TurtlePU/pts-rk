@@ -1,0 +1,185 @@
+-- Constructed coherent substitution maps for variables only.
+-- The root consumes the actual replacement tree; binders use proved RT lifting.
+import "MM0RepresentedVariableImages.mm1";
+import "PTSSubContexts.mm1";
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtSubImage) 'rtSubImageeqd);
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtLifted) 'rtLiftedeqd);
+do ((register-eqd 'ptsLookup) 'ptsLookupeqd);
+do ((register-eqd 'ptsSubstituted) 'ptsSubstitutedeqd);
+@_ def rtCSLookupAt (k z G H i A V: nat): wff =
+ $ (ptsLookup G i A /\ ptsSubstituted k (rtRaw z) A V) ->
+   rtSupported H (rtSubImage k z i) V $;
+@_ def rtCSLookup (k z G H .i .A .V: nat): wff =
+ $ A. i A. A A. V rtCSLookupAt k z G H i A V $;
+@_ def rtCSContext (k z G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\
+   (len G = suc (len H) /\ (ptsScoped (len H) (rtRaw z) /\ (k <= len H /\ rtCSLookup k z G H))) $;
+theorem rtCSLookupUse (k z G H i A V: nat) {.p .q .r: nat}:
+ $ rtCSLookup k z G H -> rtCSLookupAt k z G H i A V $ =
+ '(syl (!! eale r @ rtCSLookupAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale q @ !! aleqd r @ rtCSLookupAteqd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   !! eale p @ !! aleqd q @ !! aleqd r @ rtCSLookupAteqd eqidd eqidd eqidd eqidd id eqidd eqidd);
+pub theorem rtCSVariable (k z G H i A V: nat):
+ $ rtCSContext k z G H -> ptsLookup G i A -> ptsSubstituted k (rtRaw z) A V ->
+   rtSupported H (rtSubImage k z i) V $ =
+ '(exp @ exp @ mpd (iand anlr anr) @ syl rtCSLookupUse @ syl anrr @ syl anr @ syl anr anll);
+theorem rtCSStartNewest (H z D A V: nat) (P: wff)
+ (arg: $ P -> rtSupported H z D $)
+ (look: $ P -> ptsLookup (D : H) 0 A $)
+ (sub: $ P -> ptsSubstituted 0 (rtRaw z) A V $):
+ $ P -> rtSupported H (rtSubImage 0 z 0) V $ =
+ '(mpbird (rtSupportedeqd eqidd (a1i rtSubImageEqual)
+   (mpd sub @ mpd (syl (bi1i ptsLookupZeroExact) look) @
+    syl ptsLiftSubCancellation @ syl rtSupportClassifier arg)) arg);
+theorem rtCSStartOlderKnown (H z i E A V: nat) (P: wff)
+ (ctx: $ P -> ptsContext H $) (look: $ P -> ptsLookup H i E $)
+ (lift: $ P -> ptsLifted 0 E A $) (sub: $ P -> ptsSubstituted 0 (rtRaw z) A V $):
+ $ P -> rtSupported H (rtSubImage 0 z (suc i)) V $ =
+ '(mpbird (rtSupportedeqd eqidd (a1i @ rtSubImageHigh le01)
+    (mpd sub @ mpd lift @ syl ptsLiftSubCancellation @ syl anr @ sylc ptsLookupScope ctx look))
+   (sylc rtSupportVariable ctx look));
+theorem rtCSStartOlderResult (H z i E A V: nat):
+ $ (ptsContext H /\ ptsSubstituted 0 (rtRaw z) A V) ->
+   (ptsLookup H i E /\ ptsLifted 0 E A) -> rtSupported H (rtSubImage 0 z (suc i)) V $ =
+ '(exp @ rtCSStartOlderKnown anll anrl anrr anlr);
+theorem rtCSStartOlder (H z D i A V: nat) {.E: nat}:
+ $ ptsContext H -> ptsLookup (D : H) (suc i) A ->
+   ptsSubstituted 0 (rtRaw z) A V -> rtSupported H (rtSubImage 0 z (suc i)) V $ =
+ '(exp @ exp @ mpd (syl (bi1i ptsLookupSuccExact) anlr) @
+   syl (!! eexd E rtCSStartOlderResult) (iand anll anr));
+@_ def rtCSRootAt (H z D i A V: nat): wff =
+ $ (ptsContext H /\ rtSupported H z D) -> rtCSLookupAt 0 z (D : H) H i A V $;
+theorem rtCSRootZero (H z D i A V: nat):
+ $ i = 0 -> rtCSRootAt H z D i A V $ =
+ '(mpbird (rtCSRootAteqd eqidd eqidd eqidd id eqidd eqidd) @ a1i @ exp @
+   rtCSStartNewest anlr anrl anrr);
+theorem rtCSRootSucc (H z D i j A V: nat):
+ $ i = suc j -> rtCSRootAt H z D i A V $ =
+ '(mpbird (rtCSRootAteqd eqidd eqidd eqidd id eqidd eqidd) @ a1i @ exp @
+   mpd anrr @ mpd anrl @ syl rtCSStartOlder anll);
+theorem rtCSRootVariable (H z D i A V: nat) {.j: nat}:
+ $ rtCSRootAt H z D i A V $ =
+ '(cases rtCSRootZero (sylbi exsuc @ !! eex j rtCSRootSucc));
+theorem rtCSRootLookup (H z D: nat) {.i .A .V: nat}:
+ $ ptsContext H -> rtSupported H z D -> rtCSLookup 0 z (D : H) H $ =
+ '(exp @ !! iald i @ !! iald A @ !! iald V rtCSRootVariable);
+pub theorem rtCSRoot (H z D: nat):
+ $ ptsContext H -> rtSupported H z D -> rtCSContext 0 z (D : H) H $ =
+ '(exp @ iand (iand (sylc ptsContextExtend (syl rtSupportClassifier anr) anl) anl) @
+   iand (a1i lenS) @ iand (syl rtSupportScoped anr) @
+   iand (a1i le01) (sylc rtCSRootLookup anl anr));
+pub theorem rtCSInputScope (k z G H M: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) M -> ptsScoped (suc (len H)) M $ =
+ '(exp @ mpbid (ptsScopedeqd (syl anrl anl) eqidd) anr);
+pub theorem rtCSOutputScope (k z G H M N: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) M ->
+   ptsSubstituted k (rtRaw z) M N -> ptsScoped (len H) N $ =
+ '(exp @ exp @ mpd anr @ mpd (syl anrl @ syl anr anll) @
+   mpd (syl anrl @ syl anrr anll) @ syl ptsSubPreservesScope @
+   sylc rtCSInputScope anll anlr);
+@_ def rtCSExtension (k z G H A B y: nat): wff =
+ $ rtCSContext k z G H /\ ((ptsScoped (len G) A /\ ptsSubstituted k (rtRaw z) A B) /\ rtLifted 0 z y) $;
+theorem rtCSExtensionSource (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> ptsContext (A : G) $ =
+ '(sylc ptsContextExtend (syl anl anrl) (syl anll anl));
+theorem rtCSExtensionDomain (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> ptsScoped (len H) B $ =
+ '(mpd (syl anr anrl) @ sylc rtCSOutputScope anl (syl anl anrl));
+theorem rtCSExtensionTarget (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> ptsContext (B : H) $ =
+ '(sylc ptsContextExtend rtCSExtensionDomain (syl anlr anl));
+theorem rtCSExtensionWeak (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> ptsWeakContext 0 H (B : H) $ =
+ '(sylc ptsWeakContextStart (syl anlr anl) rtCSExtensionDomain);
+theorem rtCSExtensionLength (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> len (A : G) = suc (len (B : H)) $ =
+ '(eqtrd (a1i lenS) @ eqtrd (suceqd @ syl anrl anl) (a1i @ eqcom @ suceq lenS));
+theorem rtCSExtensionArgument (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> ptsScoped (len (B : H)) (rtRaw y) $ =
+ '(sylibr (ptsScopedeq lenS eqid) @ mpd (syl rtLiftRawAgreement anrr) @
+   syl ptsLiftPreservesScope @ syl anrl @ syl anr anl);
+theorem rtCSExtensionCut (k z G H A B y: nat):
+ $ rtCSExtension k z G H A B y -> suc k <= len (B : H) $ =
+ '(sylibr (leeq eqid lenS) @ syl (bi1i lesuc) @ syl anrl @ syl anrr anl);
+theorem rtCSExtensionNewest (k z G H A B y T V: nat):
+ $ rtCSExtension k z G H A B y -> ptsLookup (A : G) 0 T ->
+   ptsSubstituted (suc k) (rtRaw y) T V ->
+   rtSupported (B : H) (rtSubImage (suc k) y 0) V $ =
+ '(exp @ exp @ sylibr (rtSupportedeq eqid rtSubImageNewest eqid) @
+   sylc rtSupportVariable (syl rtCSExtensionTarget anll) @
+   syl ptsLookupZero @ mpd anr @ mpd (syl rtLiftRawAgreement @ syl anrr anll) @
+   mpd (syl (bi1i ptsLookupZeroExact) anlr) @ mpd (syl anr @ syl anrl anll) @
+   mpd (syl anrl @ syl anrr @ syl anl anll) @
+   mpd (syl anrl @ syl anr @ syl anl anll) @
+   syl ptsSubstitutionLiftedBinderInverse @
+   sylc rtCSInputScope (syl anl anll) (syl anl @ syl anrl anll));
+@_ def rtCSOlderFrame (k z G H A B y i D T V: nat): wff =
+ $ rtCSExtension k z G H A B y /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\ ptsSubstituted (suc k) (rtRaw y) T V) $;
+theorem rtCSOlderScope (k z G H A B y i D T V: nat):
+ $ rtCSOlderFrame k z G H A B y i D T V -> ptsScoped (len G) D $ =
+ '(syl anr @ sylc ptsLookupScope (syl anll anll) (syl anl anrl));
+theorem rtCSOlderKnown (k z G H A B y i D T V W: nat) (P: wff)
+ (frame: $ P -> rtCSOlderFrame k z G H A B y i D T V $)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) D W $):
+ $ P -> rtSupported (B : H) (rtSubImage (suc k) y (suc i)) V $ =
+ '(mpd (mpd (syl anrr frame) @ mpd (syl rtLiftRawAgreement @ syl anrr @ syl anl frame) @
+     mpd (syl anr @ syl anrl frame) @ mpd sub @
+     mpd (syl anrl @ syl anrr @ syl anl @ syl anl frame) @
+     mpd (syl anrl @ syl anr @ syl anl @ syl anl frame) @
+     syl ptsSubstitutionLiftedBinderInverse @
+     sylc rtCSInputScope (syl anl @ syl anl frame) (syl rtCSOlderScope frame)) @
+   mpd (syl rtSubImageLift @ syl anrr @ syl anl frame) @
+   mpd (syl rtCSExtensionWeak @ syl anl frame) @
+   syl rtSupportLift @ mpd sub @ mpd (syl anl @ syl anrl frame) @
+   syl rtCSVariable @ syl anl @ syl anl frame);
+theorem rtCSOlderResult (k z G H A B y i D T V W: nat):
+ $ rtCSOlderFrame k z G H A B y i D T V ->
+   ptsSubScopedResult (len H) k (rtRaw z) D W ->
+   rtSupported (B : H) (rtSubImage (suc k) y (suc i)) V $ =
+ '(exp @ rtCSOlderKnown anl anrr);
+theorem rtCSOlderComplete (k z G H A B y i D T V: nat) {.W: nat}:
+ $ rtCSOlderFrame k z G H A B y i D T V ->
+   rtSupported (B : H) (rtSubImage (suc k) y (suc i)) V $ =
+ '(mpd (mpd (syl anrl @ syl anr anll) @ mpd (syl anrl @ syl anrr anll) @
+     syl ptsScopedSubScopedOutput @ sylc rtCSInputScope anll rtCSOlderScope) @
+   !! eexd W rtCSOlderResult);
+theorem rtCSExtensionOlderResult (k z G H A B y i D T V: nat):
+ $ (rtCSExtension k z G H A B y /\ ptsSubstituted (suc k) (rtRaw y) T V) ->
+   (ptsLookup G i D /\ ptsLifted 0 D T) ->
+   rtSupported (B : H) (rtSubImage (suc k) y (suc i)) V $ =
+ '(exp @ syl rtCSOlderComplete (iand anll (iand anr anlr)));
+theorem rtCSExtensionOlder (k z G H A B y i T V: nat) {.D: nat}:
+ $ rtCSExtension k z G H A B y -> ptsLookup (A : G) (suc i) T ->
+   ptsSubstituted (suc k) (rtRaw y) T V ->
+   rtSupported (B : H) (rtSubImage (suc k) y (suc i)) V $ =
+ '(exp @ exp @ mpd (syl (bi1i ptsLookupSuccExact) anlr) @
+   syl (!! eexd D rtCSExtensionOlderResult) (iand anll anr));
+@_ def rtCSExtensionAt (k z G H A B y i T V: nat): wff =
+ $ rtCSExtension k z G H A B y -> rtCSLookupAt (suc k) y (A : G) (B : H) i T V $;
+theorem rtCSExtensionAtZero (k z G H A B y i T V: nat):
+ $ i = 0 -> rtCSExtensionAt k z G H A B y i T V $ =
+ '(mpbird (rtCSExtensionAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   a1i @ exp @ mpd anrr @ mpd anrl @ syl rtCSExtensionNewest anl);
+theorem rtCSExtensionAtSucc (k z G H A B y i j T V: nat):
+ $ i = suc j -> rtCSExtensionAt k z G H A B y i T V $ =
+ '(mpbird (rtCSExtensionAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   a1i @ exp @ mpd anrr @ mpd anrl @ syl rtCSExtensionOlder anl);
+theorem rtCSExtensionAtAll (k z G H A B y i T V: nat) {.j: nat}:
+ $ rtCSExtensionAt k z G H A B y i T V $ =
+ '(cases rtCSExtensionAtZero (sylbi exsuc @ !! eex j rtCSExtensionAtSucc));
+theorem rtCSExtensionLookup (k z G H A B y: nat) {.i .T .V: nat}:
+ $ rtCSExtension k z G H A B y -> rtCSLookup (suc k) y (A : G) (B : H) $ =
+ '(!! iald i @ !! iald T @ !! iald V rtCSExtensionAtAll);
+pub theorem rtCSBinder (k z G H A B y: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) A ->
+   ptsSubstituted k (rtRaw z) A B -> rtLifted 0 z y ->
+   rtCSContext (suc k) y (A : G) (B : H) $ =
+ '(exp @ exp @ exp @ syl
+   (iand (iand rtCSExtensionSource rtCSExtensionTarget) @
+     iand rtCSExtensionLength @ iand rtCSExtensionArgument @
+     iand rtCSExtensionCut rtCSExtensionLookup)
+   (iand (syl anll anl) (iand (iand (syl anlr anl) anlr) anr)));

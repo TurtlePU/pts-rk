@@ -1,0 +1,34 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0FinitePrefixShapes.mm0";
+
+def mm0SortedTelAt (L d M T: nat): wff =
+ $ mm0Form 0 L (ptsU d) (ptsU 0) M T -> mm0Hilbert 0 M T $;
+
+def mm0SortedTel (L .d .M .T: nat): wff =
+ $ A. d A. M A. T mm0SortedTelAt L d M T $;
+
+def mm0SortedPrefixesAt (L k R: nat): wff =
+ $ mm0Prefix k L R -> mm0SortedTel R $;
+
+def mm0SortedPrefixes (L .k .R: nat): wff =
+ $ A. k A. R mm0SortedPrefixesAt L k R $;
+
+theorem mm0SortedPrefixesP1 (a: nat): $ mm0SortedPrefixes (mm0T1 a) $;
+
+theorem mm0SortedPrefixesP2 (a b: nat): $ mm0SortedPrefixes (mm0TP a b) $;
+
+theorem mm0SortedPrefixesP3 (a b: nat): $ mm0SortedPrefixes (mm0TPX a b) $;
+
+theorem mm0SortedPrefixesI (a: nat): $ mm0SortedPrefixes (mm0TI a) $;
+
+theorem mm0SortedPrefixesK (a b: nat): $ mm0SortedPrefixes (mm0TK a b) $;
+
+theorem mm0SortedPrefixesS (a b c: nat): $ mm0SortedPrefixes (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $;
+
+theorem mm0SortedPrefixesRestrict (L k R: nat):
+ $ mm0SortedPrefixes L -> mm0Prefix k L R -> mm0SortedPrefixes R $;
+
+theorem mm0SortedPrefixForm (L k R d M T: nat):
+ $ mm0SortedPrefixes L -> mm0Prefix k L R ->
+   mm0Form 0 R (ptsU d) (ptsU 0) M T -> mm0Hilbert 0 M T $;

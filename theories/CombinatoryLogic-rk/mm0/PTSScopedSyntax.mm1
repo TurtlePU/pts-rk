@@ -1,0 +1,165 @@
+-- Arithmetic scoping certificates for the SAME annotated syntax codes.
+-- Empty scope is allowed. Declaration typing is NOT a scoping premise.
+import "PTSUniverseFragment.mm1";
+
+@_ def ptsHead (t: nat): nat = $ fst (t - 1) $;
+@_ def ptsTail (t: nat): nat = $ snd (t - 1) $;
+@_ def ptsFirst (t: nat): nat = $ ptsHead (ptsTail t) $;
+@_ def ptsSecond (t: nat): nat = $ ptsHead (ptsTail (ptsTail t)) $;
+
+pub theorem ptsHeadCons (a t: nat): $ ptsHead (a : t) = a $ = 'consfst;
+pub theorem ptsTailCons (a t: nat): $ ptsTail (a : t) = t $ = 'conssnd;
+pub theorem ptsFirstU (i: nat): $ ptsFirst (ptsU i) = i $ =
+ '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem ptsFirstV (i: nat): $ ptsFirst (ptsV i) = i $ =
+ '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem ptsFirstPi (A B: nat): $ ptsFirst (ptsPi A B) = A $ =
+ '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem ptsSecondPi (A B: nat): $ ptsSecond (ptsPi A B) = B $ =
+ '(eqtr (ptsHeadeq @ eqtr (ptsTaileq ptsTailCons) ptsTailCons) ptsHeadCons);
+pub theorem ptsFirstLam (A t: nat): $ ptsFirst (ptsLam A t) = A $ =
+ '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem ptsSecondLam (A t: nat): $ ptsSecond (ptsLam A t) = t $ =
+ '(eqtr (ptsHeadeq @ eqtr (ptsTaileq ptsTailCons) ptsTailCons) ptsHeadCons);
+pub theorem ptsFirstApp (f x: nat): $ ptsFirst (ptsApp f x) = f $ =
+ '(eqtr (ptsHeadeq ptsTailCons) ptsHeadCons);
+pub theorem ptsSecondApp (f x: nat): $ ptsSecond (ptsApp f x) = x $ =
+ '(eqtr (ptsHeadeq @ eqtr (ptsTaileq ptsTailCons) ptsTailCons) ptsHeadCons);
+
+-- Exactly five constructor cases. The equality guard rejects malformed tags
+-- and tails; the lambda annotation is an explicit recursive child.
+@_ def ptsScopeU (t: nat): wff = $ t = ptsU (ptsFirst t) $;
+@_ def ptsScopeV (n t: nat): wff =
+ $ t = ptsV (ptsFirst t) /\ ptsFirst t < n $;
+@_ def ptsScopePi (n t l: nat): wff =
+ $ t = ptsPi (ptsFirst t) (ptsSecond t) /\
+   ((n, ptsFirst t) IN l /\ (suc n, ptsSecond t) IN l) $;
+@_ def ptsScopeLam (n t l: nat): wff =
+ $ t = ptsLam (ptsFirst t) (ptsSecond t) /\
+   ((n, ptsFirst t) IN l /\ (suc n, ptsSecond t) IN l) $;
+@_ def ptsScopeApp (n t l: nat): wff =
+ $ t = ptsApp (ptsFirst t) (ptsSecond t) /\
+   ((n, ptsFirst t) IN l /\ (n, ptsSecond t) IN l) $;
+@_ def ptsScopeRule (n t l: nat): wff =
+ $ ptsScopeU t \/ (ptsScopeV n t \/ (ptsScopePi n t l \/
+   (ptsScopeLam n t l \/ ptsScopeApp n t l))) $;
+@_ def ptsScopeSteps (.e: nat): set =
+ $ {e | ptsScopeRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsScoped (n t: nat): wff =
+ $ proofDerivable ptsScopeSteps (n, t) $;
+
+pub theorem ptsScopeStep (n t l: nat) {.e: nat}:
+ $ ((n, t), l) e. ptsScopeSteps <-> ptsScopeRule n t l $ =
+ '(bitr (!! elabe e @ ptsScopeRuleeqd
+   (fsteqd fsteq) (sndeqd fsteq) sndeq) @ ptsScopeRuleeq
+   (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr);
+
+pub theorem ptsScopeUniverse (n i l: nat):
+ $ ptsScopeRule n (ptsU i) l $ =
+ '(orl @ eqcom @ ptsUeq ptsFirstU);
+pub theorem ptsScopeVariable (n i l: nat):
+ $ i < n -> ptsScopeRule n (ptsV i) l $ =
+ '(syl orr @ syl orl @ iand (a1i @ eqcom @ ptsVeq ptsFirstV)
+   (bi2i @ lteq1 ptsFirstV));
+pub theorem ptsScopeProduct (n A B l: nat):
+ $ (n, A) IN l /\ (suc n, B) IN l -> ptsScopeRule n (ptsPi A B) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi)
+   (bi2i @ aneq (lmemeq1 @ preq2 ptsFirstPi) (lmemeq1 @ preq2 ptsSecondPi)));
+pub theorem ptsScopeAbstraction (n A t l: nat):
+ $ (n, A) IN l /\ (suc n, t) IN l -> ptsScopeRule n (ptsLam A t) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam)
+   (bi2i @ aneq (lmemeq1 @ preq2 ptsFirstLam) (lmemeq1 @ preq2 ptsSecondLam)));
+pub theorem ptsScopeApplication (n f x l: nat):
+ $ (n, f) IN l /\ (n, x) IN l -> ptsScopeRule n (ptsApp f x) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp)
+   (bi2i @ aneq (lmemeq1 @ preq2 ptsFirstApp) (lmemeq1 @ preq2 ptsSecondApp)));
+
+pub theorem ptsScopeExtend (n t l: nat):
+ $ ptsScopeRule n t l -> proofTrace ptsScopeSteps l ->
+   proofTrace ptsScopeSteps ((n, t) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsScopeStep) anr);
+pub theorem ptsScopeAccept (n t l: nat) {.k: nat}:
+ $ proofTrace ptsScopeSteps l -> (n, t) IN l -> ptsScoped n t $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsScopeUniverseWitness (n i: nat): $ ptsScoped n (ptsU i) $ =
+ '(ptsScopeAccept (ptsScopeExtend ptsScopeUniverse proofTrace0) lmemconsid);
+pub theorem ptsScopeVariableWitness (n i: nat): $ i < n -> ptsScoped n (ptsV i) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsScopeAccept @
+    mpd (a1i proofTrace0) @ syl ptsScopeExtend ptsScopeVariable);
+
+-- Monotonicity is proved for this concrete five-case rule, not supplied.
+pub theorem ptsScopeRuleMonotone (n t l r: nat):
+ $ lmems l C_ lmems r -> ptsScopeRule n t l -> ptsScopeRule n t r $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ animd ssel ssel)
+   (orimd (anim2d @ animd ssel ssel) (anim2d @ animd ssel ssel)));
+
+theorem scopeRawStep (a l: nat):
+ $ (a, l) e. ptsScopeSteps <-> ptsScopeRule (fst a) (snd a) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) ptsScopeStep);
+theorem scopeMemberAppend (a l r: nat): $ a IN l -> a IN l ++ r $ =
+ '(sylibr lmemappend orl);
+theorem scopeMemberAppendRight (a l r: nat): $ a IN r -> a IN l ++ r $ =
+ '(sylibr lmemappend orr);
+theorem scopeAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a scopeMemberAppend);
+theorem scopeStepAppend (a l r: nat):
+ $ (a, l) e. ptsScopeSteps -> (a, l ++ r) e. ptsScopeSteps $ =
+ '(sylibr scopeRawStep @ syl (ptsScopeRuleMonotone scopeAppendSubset) @
+   bi1i scopeRawStep);
+theorem scopeTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsScopeSteps l -> proofTrace ptsScopeSteps r ->
+   proofTrace ptsScopeSteps (l ++ r)) ->
+   proofTrace ptsScopeSteps (a : l) -> proofTrace ptsScopeSteps r ->
+   proofTrace ptsScopeSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl scopeStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsScopeTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsScopeSteps l -> proofTrace ptsScopeSteps r ->
+   proofTrace ptsScopeSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l
+   '(a1i @ bi2i @ proofTraceeq2 append0)
+   'scopeTraceAppendStep);
+
+theorem scopeProductTraces (n A B l r: nat):
+ $ (proofTrace ptsScopeSteps l /\ (n, A) IN l) /\
+   (proofTrace ptsScopeSteps r /\ (suc n, B) IN r) ->
+   ptsScoped n (ptsPi A B) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsScopeAccept @ sylc ptsScopeExtend
+   (syl ptsScopeProduct @ iand (syl scopeMemberAppend anlr)
+     (syl scopeMemberAppendRight anrr))
+   (sylc ptsScopeTraceAppend anll anrl));
+pub theorem ptsScopedProduct (n A B: nat) {.l .r: nat}:
+ $ ptsScoped n A -> ptsScoped (suc n) B ->
+   ptsScoped n (ptsPi A B) $ =
+ '(!! eex l @ !! eexd r @ exp scopeProductTraces);
+
+theorem scopeAbstractionTraces (n A t l r: nat):
+ $ (proofTrace ptsScopeSteps l /\ (n, A) IN l) /\
+   (proofTrace ptsScopeSteps r /\ (suc n, t) IN r) ->
+   ptsScoped n (ptsLam A t) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsScopeAccept @ sylc ptsScopeExtend
+   (syl ptsScopeAbstraction @ iand (syl scopeMemberAppend anlr)
+     (syl scopeMemberAppendRight anrr))
+   (sylc ptsScopeTraceAppend anll anrl));
+pub theorem ptsScopedAbstraction (n A t: nat) {.l .r: nat}:
+ $ ptsScoped n A -> ptsScoped (suc n) t ->
+   ptsScoped n (ptsLam A t) $ =
+ '(!! eex l @ !! eexd r @ exp scopeAbstractionTraces);
+
+theorem scopeApplicationTraces (n f x l r: nat):
+ $ (proofTrace ptsScopeSteps l /\ (n, f) IN l) /\
+   (proofTrace ptsScopeSteps r /\ (n, x) IN r) ->
+   ptsScoped n (ptsApp f x) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsScopeAccept @ sylc ptsScopeExtend
+   (syl ptsScopeApplication @ iand (syl scopeMemberAppend anlr)
+     (syl scopeMemberAppendRight anrr))
+   (sylc ptsScopeTraceAppend anll anrl));
+pub theorem ptsScopedApplication (n f x: nat) {.l .r: nat}:
+ $ ptsScoped n f -> ptsScoped (n) x ->
+   ptsScoped n (ptsApp f x) $ =
+ '(!! eex l @ !! eexd r @ exp scopeApplicationTraces);

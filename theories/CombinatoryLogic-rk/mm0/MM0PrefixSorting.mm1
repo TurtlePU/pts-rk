@@ -1,0 +1,69 @@
+-- Finite reference-catalogue closure under sorting of every prefix product.
+-- The input prefix/form certificates are arbitrary accepted derivations.
+import "MM0FinitePrefixShapes.mm1";
+do ((register-eqd 'mm0Prefix) 'mm0Prefixeqd);
+do ((register-eqd 'mm0Form) 'mm0Formeqd);
+do ((register-eqd 'mm0Hilbert) 'mm0Hilberteqd);
+@_ def mm0SortedTelAt (L d M T: nat): wff =
+ $ mm0Form 0 L (ptsU d) (ptsU 0) M T -> mm0Hilbert 0 M T $;
+@_ def mm0SortedTel (L .d .M .T: nat): wff =
+ $ A. d A. M A. T mm0SortedTelAt L d M T $;
+theorem sortedTelFor (L d M T: nat) {.q .X .Y: nat}:
+ $ mm0SortedTel L -> mm0SortedTelAt L d M T $ =
+ '(syl (!! eale Y @ mm0SortedTelAteqd eqidd eqidd eqidd id) @
+   syl (!! eale X @ !! aleqd Y @ mm0SortedTelAteqd eqidd eqidd id eqidd) @
+   !! eale q @ !! aleqd X @ !! aleqd Y @ mm0SortedTelAteqd eqidd id eqidd eqidd);
+theorem sortedTelNil {.d .M .T: nat}: $ mm0SortedTel 0 $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @
+   mpbird (mm0Hilberteqd eqidd (syl anrl mm0FormNilInverse) (syl anrr mm0FormNilInverse))
+     (a1i mm0HUniverseConstructor));
+theorem sortedTelP1 (a: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0T1 a) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme mm0AxSortP1);
+theorem sortedTelP2 (a b: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TP a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme mm0AxSortP2);
+theorem sortedTelP3 (a b: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TPX a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme mm0AxSortP3);
+theorem sortedTelI (a: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TI a) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme mm0AxSortI);
+theorem sortedTelK2 (a b: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortK2p (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))));
+theorem sortedTelK3 (a b: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 (mm0TelCons (ptsV 1) a 0))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortK3 (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))));
+theorem sortedTelK4 (a b: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TK a b) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme mm0AxSortK4);
+theorem sortedTelS3 (a b c: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) 0))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))));
+theorem sortedTelS4 (a b c: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) 0)))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))));
+theorem sortedTelS5 (a b c: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) 0))))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))))));
+theorem sortedTelS6 (a b c: nat) {.d .M .T: nat}: $ mm0SortedTel (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $ =
+ '(!! ax_gen d @ !! ax_gen M @ !! ax_gen T @ syl mm0HReferenceScheme (mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))))));
+@_ def mm0SortedPrefixesAt (L k R: nat): wff =
+ $ mm0Prefix k L R -> mm0SortedTel R $;
+@_ def mm0SortedPrefixes (L .k .R: nat): wff =
+ $ A. k A. R mm0SortedPrefixesAt L k R $;
+theorem sortedPrefixesFor (L k R: nat) {.j .S: nat}:
+ $ mm0SortedPrefixes L -> mm0SortedPrefixesAt L k R $ =
+ '(syl (!! eale S @ mm0SortedPrefixesAteqd eqidd eqidd id) @
+   !! eale j @ !! aleqd S @ mm0SortedPrefixesAteqd eqidd id eqidd);
+pub theorem mm0SortedPrefixesP1 (a: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0T1 a) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes1 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1))));
+pub theorem mm0SortedPrefixesP2 (a b: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0TP a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes2 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelP2)))));
+pub theorem mm0SortedPrefixesP3 (a b: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0TPX a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes3 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP2)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelP3))))));
+pub theorem mm0SortedPrefixesI (a: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0TI a) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes2 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelI)))));
+pub theorem mm0SortedPrefixesK (a b: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0TK a b) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes4 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelK2)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelK3)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelK4)))))));
+pub theorem mm0SortedPrefixesS (a b c: nat) {.k .R: nat}: $ mm0SortedPrefixes (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (max (suc a) (suc b)) (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (max (max (suc a) (suc b)) c) (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (max (suc a) b) (mm0TelCons (ptsV 4) a 0)))))) $ =
+ '(!! ax_gen k @ !! ax_gen R @ rsyl mm0PrefixShapes6 (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelNil)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP1)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelP2)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelS3)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelS4)) (eori (mpbird (mm0SortedTeleqd id) (a1i sortedTelS5)) (mpbird (mm0SortedTeleqd id) (a1i sortedTelS6)))))))));
+pub theorem mm0SortedPrefixesRestrict (L k R: nat) {.j .S: nat}:
+ $ mm0SortedPrefixes L -> mm0Prefix k L R -> mm0SortedPrefixes R $ =
+ '(exp @ !! iald j @ !! iald S @ exp @
+   mpd (sylc mm0PrefixComposition anlr anr) (syl sortedPrefixesFor anll));
+pub theorem mm0SortedPrefixForm (L k R d M T: nat):
+ $ mm0SortedPrefixes L -> mm0Prefix k L R ->
+   mm0Form 0 R (ptsU d) (ptsU 0) M T -> mm0Hilbert 0 M T $ =
+ '(syl6 sortedTelFor sortedPrefixesFor);

@@ -1,0 +1,130 @@
+-- Arbitrary-certificate iff: literal six-rule red = source forward beta paths.
+-- Both rule graphs are independent arithmetic definitions with finite proofs.
+import "MM0LiteralReduction.mm1";
+
+@_ def mm0RedPathCodes (.j: nat): set = $ {j | ptsPath (fst j) (snd j)} $;
+theorem redPathMember (j: nat) {.e: nat}:
+ $ j e. mm0RedPathCodes <-> ptsPath (fst j) (snd j) $ =
+ '(!! elabe e @ ptsPatheqd fsteq sndeq);
+theorem redPathPair (M N: nat):
+ $ (M, N) e. mm0RedPathCodes <-> ptsPath M N $ =
+ '(bitr redPathMember (ptsPatheq fstpr sndpr));
+theorem redPathPrefix (M N l: nat):
+ $ all mm0RedPathCodes l -> (M, N) IN l -> ptsPath M N $ =
+ '(syl6ib redPathPair elall);
+theorem redPathRefl (M N: nat): $ M = N -> ptsPath M N $ =
+ '(mpbid (ptsPatheqd eqidd id) (a1i ptsPathRefl));
+theorem redPathTrans (M K N l: nat):
+ $ all mm0RedPathCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPath M N $ =
+ '(exp @ sylc ptsPathTrans (sylc redPathPrefix anl anrl) (sylc redPathPrefix anl anrr));
+theorem redPathBeta (M N: nat): $ ptsBetaRoot M N -> ptsPath M N $ =
+ '(mpbird (ptsPatheqd (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsPathBeta anrr));
+theorem redPathApp (M N l: nat):
+ $ all mm0RedPathCodes l -> mm0RedAppCase M N l -> ptsPath M N $ =
+ '(exp @ mpbird (ptsPatheqd anrl (syl anrl anr)) @ sylc ptsPathApp
+   (sylc redPathPrefix anl (syl anrl anrr))
+   (sylc redPathPrefix anl (syl anrr anrr)));
+theorem redPathPi (M N l: nat):
+ $ all mm0RedPathCodes l -> mm0RedPiCase M N l -> ptsPath M N $ =
+ '(exp @ mpbird (ptsPatheqd anrl (syl anrl anr)) @ sylc ptsPathPi
+   (sylc redPathPrefix anl (syl anrl anrr))
+   (sylc redPathPrefix anl (syl anrr anrr)));
+theorem redPathLam (M N l: nat):
+ $ all mm0RedPathCodes l -> mm0RedLamCase M N l -> ptsPath M N $ =
+ '(exp @ mpbird (ptsPatheqd anrl (syl anrl anr)) @ sylc ptsPathLam
+   (sylc redPathPrefix anl (syl anrl anrr))
+   (sylc redPathPrefix anl (syl anrr anrr)));
+theorem redPathRule (M N l: nat) {.K: nat}:
+ $ all mm0RedPathCodes l -> mm0RedRule M N l -> ptsPath M N $ =
+ '(eord (a1i redPathRefl) @ eord (!! eexd K redPathTrans) @
+   eord (a1i redPathBeta) @ eord redPathApp @ eord redPathPi redPathLam);
+theorem redPathStep (j l: nat):
+ $ all mm0RedPathCodes l -> (j, l) e. mm0RedSteps -> j e. mm0RedPathCodes $ =
+ '(syl6ibr redPathMember @ syl5bi mm0RedRawStep redPathRule);
+pub theorem mm0RedToPath (M N: nat) {.j .l: nat}:
+ $ mm0Red M N -> ptsPath M N $ =
+ '(syl (bi1i redPathPair) @ !! proofDerivableInvariant j l redPathStep);
+
+@_ def mm0ReductionCodes (.j: nat): set = $ {j | mm0Red (fst j) (snd j)} $;
+theorem redCodeMember (j: nat) {.e: nat}:
+ $ j e. mm0ReductionCodes <-> mm0Red (fst j) (snd j) $ =
+ '(!! elabe e @ mm0Redeqd fsteq sndeq);
+theorem redCodePair (M N: nat):
+ $ (M, N) e. mm0ReductionCodes <-> mm0Red M N $ =
+ '(bitr redCodeMember (mm0Redeq fstpr sndpr));
+theorem redCodePrefix (M N l: nat):
+ $ all mm0ReductionCodes l -> (M, N) IN l -> mm0Red M N $ =
+ '(syl6ib redCodePair elall);
+theorem redCodeBeta (M N: nat): $ ptsBetaRoot M N -> mm0Red M N $ =
+ '(mpbird (mm0Redeqd (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl mm0RedBeta anrr));
+pub theorem mm0RedPiLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsPi M B) (ptsPi N B) $ = '(mpi mm0RedRefl mm0RedPi);
+pub theorem mm0RedPiRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsPi B M) (ptsPi B N) $ = '(mm0RedPi mm0RedRefl);
+pub theorem mm0RedLamLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsLam M B) (ptsLam N B) $ = '(mpi mm0RedRefl mm0RedLam);
+pub theorem mm0RedLamRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsLam B M) (ptsLam B N) $ = '(mm0RedLam mm0RedRefl);
+pub theorem mm0RedAppLeft (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsApp M B) (ptsApp N B) $ = '(mpi mm0RedRefl mm0RedApp);
+pub theorem mm0RedAppRight (B M N: nat):
+ $ mm0Red M N -> mm0Red (ptsApp B M) (ptsApp B N) $ = '(mm0RedApp mm0RedRefl);
+theorem redCodePiLeftRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReducePiLeft M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl mm0RedPiLeft @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodePiRightRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReducePiRight M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl mm0RedPiRight @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodeLamLeftRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReduceLamLeft M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl mm0RedLamLeft @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodeLamRightRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReduceLamRight M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl mm0RedLamRight @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodeAppLeftRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReduceAppLeft M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl mm0RedAppLeft @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodeAppRightRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReduceAppRight M N l -> mm0Red M N $ =
+ '(exp @ mpbird (mm0Redeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl mm0RedAppRight @ sylc redCodePrefix anl (syl anrr anrr));
+theorem redCodeSingleRule (M N l: nat):
+ $ all mm0ReductionCodes l -> ptsReduceRule M N l -> mm0Red M N $ =
+ '(eord (a1i redCodeBeta) @ eord redCodePiLeftRule @ eord redCodePiRightRule @
+   eord redCodeLamLeftRule @ eord redCodeLamRightRule @
+   eord redCodeAppLeftRule redCodeAppRightRule);
+theorem redCodeSingleStep (j l: nat):
+ $ all mm0ReductionCodes l -> (j, l) e. ptsReductionSteps -> j e. mm0ReductionCodes $ =
+ '(syl6ibr redCodeMember @ syl5bi reductionRawStep redCodeSingleRule);
+pub theorem mm0RedFromSingle (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> mm0Red M N $ =
+ '(syl (bi1i redCodePair) @ !! proofDerivableInvariant j l redCodeSingleStep);
+theorem redCodeRefl (M N: nat): $ M = N -> mm0Red M N $ =
+ '(mpbid (mm0Redeqd eqidd id) (a1i mm0RedRefl));
+theorem redCodeTrans (M K N l: nat):
+ $ all mm0ReductionCodes l -> ((M, K) IN l /\ (K, N) IN l) -> mm0Red M N $ =
+ '(exp @ sylc mm0RedTrans (sylc redCodePrefix anl anrl) (sylc redCodePrefix anl anrr));
+theorem redCodePathRule (M N l: nat) {.K: nat}:
+ $ all mm0ReductionCodes l -> ptsPathRule M N l -> mm0Red M N $ =
+ '(eord (a1i redCodeRefl) @ eord (a1i mm0RedFromSingle) (!! eexd K redCodeTrans));
+theorem redCodePathStep (j l: nat):
+ $ all mm0ReductionCodes l -> (j, l) e. ptsPathSteps -> j e. mm0ReductionCodes $ =
+ '(syl6ibr redCodeMember @ syl5bi pathRawStep redCodePathRule);
+pub theorem mm0RedFromPath (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> mm0Red M N $ =
+ '(syl (bi1i redCodePair) @ !! proofDerivableInvariant j l redCodePathStep);
+pub theorem mm0RedExact (M N: nat): $ mm0Red M N <-> ptsPath M N $ =
+ '(ibii mm0RedToPath mm0RedFromPath);

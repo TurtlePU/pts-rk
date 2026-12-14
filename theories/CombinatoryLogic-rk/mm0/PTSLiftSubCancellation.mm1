@@ -1,0 +1,173 @@
+-- Cancellation of arbitrary accepted lift/substitution certificates.
+-- The replacement need not be scoped: the inserted gap never occurs.
+-- Induction uses the actual independent source scoping derivation.
+import "PTSSubFunction.mm1";
+
+@_ def ptsLiftSubCancelAt (k X M L N: nat): wff =
+ $ (ptsLifted k M L /\ ptsSubstituted k X L N) -> N = M $;
+@_ def ptsLiftSubCancelOutputs (k X M .L .N: nat): wff =
+ $ A. L A. N ptsLiftSubCancelAt k X M L N $;
+@_ def ptsLiftSubCancel (M .k .X: nat): wff =
+ $ A. k A. X ptsLiftSubCancelOutputs k X M $;
+@_ def ptsLiftSubCancelCodes (.j: nat): set =
+ $ {j | ptsLiftSubCancel (snd j)} $;
+theorem cancelArguments (M k X: nat) {.r .s: nat}:
+ $ ptsLiftSubCancel M -> ptsLiftSubCancelOutputs k X M $ =
+ '(syl (!! eale s @ ptsLiftSubCancelOutputseqd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ ptsLiftSubCancelOutputseqd id eqidd eqidd);
+theorem cancelOutputs (M k X L N: nat) {.r .s: nat}:
+ $ ptsLiftSubCancelOutputs k X M -> ptsLiftSubCancelAt k X M L N $ =
+ '(syl (!! eale s @ ptsLiftSubCancelAteqd eqidd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsLiftSubCancelAteqd eqidd eqidd eqidd id eqidd);
+pub theorem ptsLiftSubCancelUse (M k X L N: nat):
+ $ ptsLiftSubCancel M -> ptsLiftSubCancelAt k X M L N $ =
+ '(syl cancelOutputs cancelArguments);
+theorem cancelAt (M k X L N: nat) (G: wff)
+ (ih: $ G -> ptsLiftSubCancel M $)
+ (hl: $ G -> ptsLifted k M L $)
+ (hs: $ G -> ptsSubstituted k X L N $): $ G -> N = M $ =
+ '(mpd (iand hl hs) @ syl ptsLiftSubCancelUse ih);
+pub theorem ptsLiftSubUniverseCancel (a: nat) {.k .X .L .N: nat}:
+ $ ptsLiftSubCancel (ptsU a) $ =
+ '(!! ax_gen k @ !! ax_gen X @ !! ax_gen L @ !! ax_gen N @
+   syl (bi1i ptsSubUniverseExact) @ mpbid
+   (ptsSubstitutedeqd eqidd eqidd (syl (bi1i ptsLiftUniverseExact) anl) eqidd) anr);
+pub theorem ptsSubVariableFunctionalRaw (k X i N P: nat):
+ $ ptsSubstituted k X (ptsV i) N -> ptsSubstituted k X (ptsV i) P -> N = P $ =
+ '(exp @ syl (imp subVariableViewsUnique)
+   (anim (bi1i ptsSubVariableExact) (bi1i ptsSubVariableExact)));
+pub theorem ptsSubVariableLowExact (k X i N: nat):
+ $ i < k -> ptsSubstituted k X (ptsV i) N -> N = ptsV i $ =
+ '(exp @ mpd (syl ptsSubLow anl) @ syl ptsSubVariableFunctionalRaw anr);
+pub theorem ptsSubVariableEqualExact (k X N: nat):
+ $ ptsSubstituted k X (ptsV k) N -> N = X $ =
+ '(mpi ptsSubZero ptsSubVariableFunctionalRaw);
+pub theorem ptsSubVariableHighExact (k X i N: nat):
+ $ k <= i -> ptsSubstituted k X (ptsV (suc i)) N -> N = ptsV i $ =
+ '(exp @ mpd (syl ptsSubHigh anl) @ syl ptsSubVariableFunctionalRaw anr);
+theorem cancelVariableLow (k X i L N: nat):
+ $ (i < k /\ L = ptsV i) -> ptsSubstituted k X L N -> N = ptsV i $ =
+ '(exp @ sylc ptsSubVariableLowExact anll
+   (mpbid (ptsSubstitutedeqd eqidd eqidd anlr eqidd) anr));
+theorem cancelVariableHigh (k X i L N: nat):
+ $ (k <= i /\ L = ptsV (suc i)) -> ptsSubstituted k X L N -> N = ptsV i $ =
+ '(exp @ sylc ptsSubVariableHighExact anll
+   (mpbid (ptsSubstitutedeqd eqidd eqidd anlr eqidd) anr));
+pub theorem ptsLiftSubVariableCancel (i: nat) {.k .X .L .N: nat}:
+ $ ptsLiftSubCancel (ptsV i) $ =
+ '(!! ax_gen k @ !! ax_gen X @ !! ax_gen L @ !! ax_gen N @
+   imp @ syl (eori cancelVariableLow cancelVariableHigh) (bi1i ptsLiftVariableExact));
+
+theorem cancelBinderConcrete (A B k X C D E F Y: nat):
+ $ ((ptsLiftSubCancel A /\ ptsLiftSubCancel B) /\
+    (ptsLifted k A C /\ ptsLifted (suc k) B D)) ->
+   ptsSubstituted k X C E ->
+   (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y D F) -> (E = A /\ F = B) $ =
+ '(exp @ exp @ iand
+   (cancelAt (syl anll anll) (syl anrl anll) anlr)
+   (cancelAt (syl anlr anll) (syl anrr anll) anrr));
+theorem cancelBinderViews (A B k X C D E F: nat) {.Y: nat}:
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLifted k A C /\ ptsLifted (suc k) B D) ->
+   ptsSubBinderView k X C D E F -> (E = A /\ F = B) $ =
+ '(exp @ impd @ exp @ !! eexd Y @ imp cancelBinderConcrete);
+theorem cancelPiConcrete (A B C D k X N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLifted k A C /\ ptsLifted (suc k) B D) ->
+   ptsSubPiView k X C D N -> N = ptsPi A B $ =
+ '(exp @ exp @ eqtrd anrl @
+   syl (bi2i ptsPiInjective) @ mpd anrr @ mpd anlr @
+   syl cancelBinderViews anll);
+theorem cancelPiViews (A B k X L N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLiftPiView k A B L /\ ptsSubstituted k X L N) ->
+   N = ptsPi A B $ =
+ '(exp @ mpd
+   (syl (bi1i ptsSubPiExact) @
+    mpbid (ptsSubstitutedeqd eqidd eqidd (syl anl anrl) eqidd) anrr) @
+   mpd (syl anr anrl) @ syl cancelPiConcrete anl);
+pub theorem ptsLiftSubPiCancel (A B: nat) {.k .X .L .N: nat}:
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsPi A B) $ =
+ '(exp @ !! iald k @ !! iald X @ !! iald L @ !! iald N @
+   syl5 (anim (bi1i ptsLiftPiExact) id) cancelPiViews);
+theorem cancelLamConcrete (A B C D k X N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLifted k A C /\ ptsLifted (suc k) B D) ->
+   ptsSubLamView k X C D N -> N = ptsLam A B $ =
+ '(exp @ exp @ eqtrd anrl @
+   syl (bi2i ptsLamInjective) @ mpd anrr @ mpd anlr @
+   syl cancelBinderViews anll);
+theorem cancelLamViews (A B k X L N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLiftLamView k A B L /\ ptsSubstituted k X L N) ->
+   N = ptsLam A B $ =
+ '(exp @ mpd
+   (syl (bi1i ptsSubLamExact) @
+    mpbid (ptsSubstitutedeqd eqidd eqidd (syl anl anrl) eqidd) anrr) @
+   mpd (syl anr anrl) @ syl cancelLamConcrete anl);
+pub theorem ptsLiftSubLamCancel (A B: nat) {.k .X .L .N: nat}:
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsLam A B) $ =
+ '(exp @ !! iald k @ !! iald X @ !! iald L @ !! iald N @
+   syl5 (anim (bi1i ptsLiftLamExact) id) cancelLamViews);
+theorem cancelAppConcrete (A B C D k X N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLifted k A C /\ ptsLifted k B D) ->
+   ptsSubAppView k X C D N -> N = ptsApp A B $ =
+ '(exp @ exp @ eqtrd anrl @ ptsAppeqd
+   (cancelAt (syl anl anll) (syl anl anlr) (syl anl anrr))
+   (cancelAt (syl anr anll) (syl anr anlr) (syl anr anrr)));
+theorem cancelAppViews (A B k X L N: nat):
+ $ (ptsLiftSubCancel A /\ ptsLiftSubCancel B) ->
+   (ptsLiftAppView k A B L /\ ptsSubstituted k X L N) ->
+   N = ptsApp A B $ =
+ '(exp @ mpd
+   (syl (bi1i ptsSubAppExact) @
+    mpbid (ptsSubstitutedeqd eqidd eqidd (syl anl anrl) eqidd) anrr) @
+   mpd (syl anr anrl) @ syl cancelAppConcrete anl);
+pub theorem ptsLiftSubAppCancel (A B: nat) {.k .X .L .N: nat}:
+ $ ptsLiftSubCancel A -> ptsLiftSubCancel B -> ptsLiftSubCancel (ptsApp A B) $ =
+ '(exp @ !! iald k @ !! iald X @ !! iald L @ !! iald N @
+   syl5 (anim (bi1i ptsLiftAppExact) id) cancelAppViews);
+theorem cancelCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftSubCancelCodes <-> ptsLiftSubCancel (snd j) $ =
+ '(!! elabe r @ ptsLiftSubCanceleqd sndeq);
+theorem cancelPairMember (n M: nat):
+ $ (n, M) e. ptsLiftSubCancelCodes <-> ptsLiftSubCancel M $ =
+ '(bitr cancelCodeMember (ptsLiftSubCanceleq sndpr));
+theorem cancelFromPrefix (n M l: nat):
+ $ all ptsLiftSubCancelCodes l -> (n, M) IN l -> ptsLiftSubCancel M $ =
+ '(syl6ib cancelPairMember elall);
+theorem scopeCancelUniverse (t: nat):
+ $ ptsScopeU t -> ptsLiftSubCancel t $ =
+ '(mpbird (ptsLiftSubCanceleqd id) (a1i ptsLiftSubUniverseCancel));
+theorem scopeCancelVariable (n t: nat):
+ $ ptsScopeV n t -> ptsLiftSubCancel t $ =
+ '(mpbird (ptsLiftSubCanceleqd anl) (a1i ptsLiftSubVariableCancel));
+theorem scopeCancelPi (n t l: nat):
+ $ all ptsLiftSubCancelCodes l -> ptsScopePi n t l -> ptsLiftSubCancel t $ =
+ '(exp @ mpbird (ptsLiftSubCanceleqd anrl) @ sylc ptsLiftSubPiCancel
+   (sylc cancelFromPrefix anl (syl anl anrr))
+   (sylc cancelFromPrefix anl (syl anr anrr)));
+theorem scopeCancelLam (n t l: nat):
+ $ all ptsLiftSubCancelCodes l -> ptsScopeLam n t l -> ptsLiftSubCancel t $ =
+ '(exp @ mpbird (ptsLiftSubCanceleqd anrl) @ sylc ptsLiftSubLamCancel
+   (sylc cancelFromPrefix anl (syl anl anrr))
+   (sylc cancelFromPrefix anl (syl anr anrr)));
+theorem scopeCancelApp (n t l: nat):
+ $ all ptsLiftSubCancelCodes l -> ptsScopeApp n t l -> ptsLiftSubCancel t $ =
+ '(exp @ mpbird (ptsLiftSubCanceleqd anrl) @ sylc ptsLiftSubAppCancel
+   (sylc cancelFromPrefix anl (syl anl anrr))
+   (sylc cancelFromPrefix anl (syl anr anrr)));
+theorem scopeCancelRule (n t l: nat):
+ $ all ptsLiftSubCancelCodes l -> ptsScopeRule n t l -> ptsLiftSubCancel t $ =
+ '(eord (a1i scopeCancelUniverse) @ eord (a1i scopeCancelVariable) @
+   eord scopeCancelPi @ eord scopeCancelLam scopeCancelApp);
+theorem scopeCancelStep (j l: nat):
+ $ all ptsLiftSubCancelCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftSubCancelCodes $ =
+ '(syl6ibr cancelCodeMember @ syl5bi scopeRawStep scopeCancelRule);
+pub theorem ptsScopedLiftSubCancel (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLiftSubCancel M $ =
+ '(syl (bi1i cancelPairMember) @ !! proofDerivableInvariant j l scopeCancelStep);
+pub theorem ptsLiftSubCancellation (n M k X L N: nat):
+ $ ptsScoped n M -> ptsLifted k M L -> ptsSubstituted k X L N -> N = M $ =
+ '(expd @ syl ptsLiftSubCancelUse ptsScopedLiftSubCancel);

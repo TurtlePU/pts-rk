@@ -1,0 +1,77 @@
+-- Inversion of arbitrary parallel certificates, not just constructor proofs.
+import "PTSParallelPaths.mm1";
+pub theorem ptsParallelLastRule (M N: nat) {l: nat}:
+ $ ptsParallel M N <-> E. l (proofTrace ptsParallelSteps l /\ ptsParallelRule M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsParallelStep);
+@_ def ptsParallelPiView (A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel A (ptsFirst N) /\ ptsParallel B (ptsSecond N)) $;
+theorem parallelPiIdentity (A B: nat): $ ptsParallelPiView A B (ptsPi A B) $ =
+ '(iani (eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iani
+   (mpbir (ptsParalleleq eqid ptsFirstPi) ptsParallelRefl)
+   (mpbir (ptsParalleleq eqid ptsSecondPi) ptsParallelRefl));
+theorem parallelPiReflView (A B N: nat):
+ $ ptsPi A B = N -> ptsParallelPiView A B N $ =
+ '(mpbid (ptsParallelPiVieweqd eqidd eqidd id) (a1i parallelPiIdentity));
+theorem parallelPiCongruenceView (A B N l: nat):
+ $ proofTrace ptsParallelSteps l -> mm0RedPiCase (ptsPi A B) N l -> ptsParallelPiView A B N $ =
+ '(exp @ iand (syl anrl anr) @ iand
+   (sylib (ptsParalleleq ptsFirstPi eqid) @ sylc ptsParallelAccept anl (syl anrl anrr))
+   (sylib (ptsParalleleq ptsSecondPi eqid) @ sylc ptsParallelAccept anl (syl anrr anrr)));
+theorem parallelPiRuleView (A B N l: nat):
+ $ proofTrace ptsParallelSteps l -> ptsParallelRule (ptsPi A B) N l -> ptsParallelPiView A B N $ =
+ '(eord (a1i parallelPiReflView) @ eord parallelPiCongruenceView @ eord (a1i @ syl (absurd syntaxPiNotLam) anl) @
+   eord (a1i @ syl (absurd syntaxPiNotApp) anl)
+   (a1i @ syl (absurd syntaxPiNotApp) anl));
+pub theorem ptsParallelPiInversion (A B N: nat) {.l: nat}:
+ $ ptsParallel (ptsPi A B) N -> ptsParallelPiView A B N $ =
+ '(sylbi (!! ptsParallelLastRule l) @ !! eex l @ imp parallelPiRuleView);
+pub theorem ptsParallelPiExact (A B C D: nat):
+ $ ptsParallel (ptsPi A B) (ptsPi C D) <-> ptsParallel A C /\ ptsParallel B D $ =
+ '(ibii (sylib (aneq (ptsParalleleq eqid ptsFirstPi) (ptsParalleleq eqid ptsSecondPi)) @
+   syl anr ptsParallelPiInversion) (imp ptsParallelPi));
+@_ def ptsParallelLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel A (ptsFirst N) /\ ptsParallel B (ptsSecond N)) $;
+theorem parallelLamIdentity (A B: nat): $ ptsParallelLamView A B (ptsLam A B) $ =
+ '(iani (eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iani
+   (mpbir (ptsParalleleq eqid ptsFirstLam) ptsParallelRefl)
+   (mpbir (ptsParalleleq eqid ptsSecondLam) ptsParallelRefl));
+theorem parallelLamReflView (A B N: nat):
+ $ ptsLam A B = N -> ptsParallelLamView A B N $ =
+ '(mpbid (ptsParallelLamVieweqd eqidd eqidd id) (a1i parallelLamIdentity));
+theorem parallelLamCongruenceView (A B N l: nat):
+ $ proofTrace ptsParallelSteps l -> mm0RedLamCase (ptsLam A B) N l -> ptsParallelLamView A B N $ =
+ '(exp @ iand (syl anrl anr) @ iand
+   (sylib (ptsParalleleq ptsFirstLam eqid) @ sylc ptsParallelAccept anl (syl anrl anrr))
+   (sylib (ptsParalleleq ptsSecondLam eqid) @ sylc ptsParallelAccept anl (syl anrr anrr)));
+theorem parallelLamRuleView (A B N l: nat):
+ $ proofTrace ptsParallelSteps l -> ptsParallelRule (ptsLam A B) N l -> ptsParallelLamView A B N $ =
+ '(eord (a1i parallelLamReflView) @ eord (a1i @ syl (absurd syntaxLamNotPi) anl) @ eord parallelLamCongruenceView @
+   eord (a1i @ syl (absurd syntaxLamNotApp) anl)
+   (a1i @ syl (absurd syntaxLamNotApp) anl));
+pub theorem ptsParallelLamInversion (A B N: nat) {.l: nat}:
+ $ ptsParallel (ptsLam A B) N -> ptsParallelLamView A B N $ =
+ '(sylbi (!! ptsParallelLastRule l) @ !! eex l @ imp parallelLamRuleView);
+pub theorem ptsParallelLamExact (A B C D: nat):
+ $ ptsParallel (ptsLam A B) (ptsLam C D) <-> ptsParallel A C /\ ptsParallel B D $ =
+ '(ibii (sylib (aneq (ptsParalleleq eqid ptsFirstLam) (ptsParalleleq eqid ptsSecondLam)) @
+   syl anr ptsParallelLamInversion) (imp ptsParallelLam));
+theorem parallelURuleView (a N l: nat):
+ $ ptsParallelRule (ptsU a) N l -> ptsU a = N $ =
+ '(eori id @ eori (syl (absurd syntaxUNotPi) anl) @
+   eori (syl (absurd syntaxUNotLam) anl) @
+   eori (syl (absurd syntaxUNotApp) anl) (syl (absurd syntaxUNotApp) anl));
+pub theorem ptsParallelUExact (a N: nat) {.l: nat}:
+ $ ptsParallel (ptsU a) N <-> ptsU a = N $ =
+ '(ibii (sylbi (!! ptsParallelLastRule l) @ !! eex l @ syl parallelURuleView anr)
+   (mpbid (ptsParalleleqd eqidd id) (a1i ptsParallelRefl)));
+theorem parallelVRuleView (a N l: nat):
+ $ ptsParallelRule (ptsV a) N l -> ptsV a = N $ =
+ '(eori id @ eori (syl (absurd syntaxVNotPi) anl) @
+   eori (syl (absurd syntaxVNotLam) anl) @
+   eori (syl (absurd syntaxVNotApp) anl) (syl (absurd syntaxVNotApp) anl));
+pub theorem ptsParallelVExact (a N: nat) {.l: nat}:
+ $ ptsParallel (ptsV a) N <-> ptsV a = N $ =
+ '(ibii (sylbi (!! ptsParallelLastRule l) @ !! eex l @ syl parallelVRuleView anr)
+   (mpbid (ptsParalleleqd eqidd id) (a1i ptsParallelRefl)));

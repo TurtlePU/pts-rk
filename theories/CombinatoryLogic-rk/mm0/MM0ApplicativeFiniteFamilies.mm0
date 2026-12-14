@@ -1,0 +1,82 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeIdentity.mm0";
+
+def mm0ACConstantFamily (a c: nat): nat = $ ptsLam (ptsU a) (ptsU c) $;
+
+def mm0ACConstantFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU 0) $;
+
+def mm0ACConstantFamilyCode (a c: nat): nat =
+ $ mm0ACAtom (mm0ACConstantFamily a c) (mm0ACConstantFamilyType a) $;
+
+def mm0ACProductFamily (a b c: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (mm0PFamily b) (ptsU c)) $;
+
+def mm0ACProductFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU (suc (suc a))) $;
+
+def mm0ACProductFamilyCode (a b c: nat): nat =
+ $ mm0ACAtom (mm0ACProductFamily a b c) (mm0ACProductFamilyType a) $;
+
+theorem mm0ACConstantFamilyAxiom (a c: nat):
+ $ mm0Ax (mm0ACConstantFamily a c) (mm0ACConstantFamilyType a) $;
+
+theorem mm0ACProductFamilyAxiom (a b c: nat):
+ $ mm0Ax (mm0ACProductFamily a b c) (mm0ACProductFamilyType a) $;
+
+theorem mm0ACConstantFamilyFormed (G a c: nat):
+ $ mm0ACFormed G (mm0ACConstantFamilyCode a c) $;
+
+theorem mm0ACProductFamilyFormed (G a b c: nat):
+ $ mm0ACFormed G (mm0ACProductFamilyCode a b c) $;
+
+theorem mm0ACConstantFamilyScoped (n a c: nat):
+ $ ptsScoped n (mm0ACConstantFamily a c) $;
+
+theorem mm0ACProductFamilyScoped (n a b c: nat):
+ $ ptsScoped n (mm0ACProductFamily a b c) $;
+
+theorem mm0ACConstantFamilyLift (a c: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACConstantFamilyCode a c)) (mm0ACConstantFamily a c) $;
+
+theorem mm0ACProductFamilyLift (a b c: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACProductFamilyCode a b c)) (mm0ACProductFamily a b c) $;
+
+theorem mm0ACConstantFamilyHeadGuard (n a c: nat):
+ $ ptsEquivalentAt n (ptsPi (ptsU a) (ptsU c))
+   (ptsPi (ptsU a) (ptsApp (mm0ACConstantFamily a c) (ptsV 0))) $;
+
+theorem mm0ACProductFamilyHeadGuard (n a b c: nat):
+ $ ptsEquivalentAt n (mm0OriginalPType a b c)
+   (ptsPi (ptsU a) (ptsApp (mm0ACProductFamily a b c) (ptsV 0))) $;
+
+def mm0ACUniverseApplication (a c f d: nat): nat =
+ $ mm0ACApplication 0 0 (mm0ACUniverse a) (mm0ACConstantFamilyCode a c) f d $;
+
+def mm0ACProductFirstApplication (a b c f d: nat): nat =
+ $ mm0ACApplication 0 (suc (suc a)) (mm0ACUniverse a) (mm0ACProductFamilyCode a b c) f d $;
+
+theorem mm0ACUniverseApplicationGuards (G a c f d: nat):
+ $ mm0ACClassifier f = ptsPi (ptsU a) (ptsU c) ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACConstantFamily a c)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACConstantFamilyCode a c))
+    (mm0ACClassifier f) (mm0ACClassifier d) 0 0 $;
+
+theorem mm0ACProductFirstApplicationGuards (G a b c f d: nat):
+ $ mm0ACClassifier f = mm0OriginalPType a b c ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACProductFamily a b c)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACProductFamilyCode a b c))
+    (mm0ACClassifier f) (mm0ACClassifier d) 0 (suc (suc a)) $;
+
+theorem mm0ACUniverseApplicationFormed (G a c f d: nat):
+ $ mm0ACFormed G f -> mm0ACFormed G d ->
+   mm0ACClassifier f = ptsPi (ptsU a) (ptsU c) ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ACFormed G (mm0ACUniverseApplication a c f d) $;
+
+theorem mm0ACProductFirstApplicationFormed (G a b c f d: nat):
+ $ mm0ACFormed G f -> mm0ACFormed G d ->
+   mm0ACClassifier f = mm0OriginalPType a b c ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ACFormed G (mm0ACProductFirstApplication a b c f d) $;

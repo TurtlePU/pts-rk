@@ -1,0 +1,12 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceConstructors.mm0";
+
+theorem rtCoherentPi ( G a b d e D E: nat):
+ $ (rtCoherent G d D /\ (rtCoherent (rtRaw d : G) e E /\ (ptsEquivalentAt (len G) D (ptsU a) /\ ptsEquivalentAt (len (rtRaw d : G)) E (ptsU b)))) -> rtCoherent G (rtPi a b d e) (ptsU (max (suc a) b)) $;
+
+theorem rtCoherentLam ( G a b d e f D E F: nat):
+ $ (rtCoherent G d D /\ (rtCoherent (rtRaw d : G) e E /\ (rtCoherent (rtRaw d : G) f F /\ (ptsEquivalentAt (len G) D (ptsU a) /\ (ptsEquivalentAt (len (rtRaw d : G)) E (ptsU b) /\ ptsEquivalentAt (len (rtRaw d : G)) F (rtRaw e)))))) -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $;
+
+theorem rtCoherentApp ( G a b d e f x D E F X T: nat):
+ $ (rtCoherent G d D /\ (rtCoherent (rtRaw d : G) e E /\ (rtCoherent G f F /\ (rtCoherent G x X /\ (ptsEquivalentAt (len G) D (ptsU a) /\ (ptsEquivalentAt (len (rtRaw d : G)) E (ptsU b) /\ (ptsEquivalentAt (len G) F (ptsPi (rtRaw d) (rtRaw e)) /\ (ptsEquivalentAt (len G) X (rtRaw d) /\ ptsSubstituted 0 (rtRaw x) (rtRaw e) T)))))))) -> rtCoherent G (rtApp a b d e f x) T $;

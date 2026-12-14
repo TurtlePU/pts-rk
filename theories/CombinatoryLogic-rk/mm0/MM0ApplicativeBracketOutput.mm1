@@ -1,0 +1,55 @@
+-- The S lambda endpoint computes the exact annotated application bracket.
+import "MM0CompilationBracketCases.mm1";
+do ((register-eqd 'mm0ACBracketApplicationFrame) 'mm0ACBracketApplicationFrameeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+@_ def mm0ACBracketApplicationOutputFrame (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat): wff =
+ $ mm0ACBracketApplicationFrame G A h q a b d e f x E1 B C F X B1 C1 C2 /\
+   (ptsLifted 0 (mm0ACSubject F) F1 /\ ptsLifted 0 (mm0ACSubject X) X1) $;
+theorem acBracketFOpeningInput (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsFamilyForwardInput (len G) (mm0ACSubject F) A (mm0ACSubject f) F1 $ =
+ '(iand (syl mm0ACSubjectScope @ syl anl @ syl acBracketFCompilation anl) @
+   iand (syl anrl @ syl acBracketFCompilation anl) anrl);
+theorem acBracketXOpeningInput (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsFamilyForwardInput (len G) (mm0ACSubject X) A (mm0ACSubject x) X1 $ =
+ '(iand (syl mm0ACSubjectScope @ syl anl @ syl acBracketXCompilation anl) @
+   iand (syl anrl @ syl acBracketXCompilation anl) anrr);
+pub theorem mm0ACBracketApplicationSubjectPath (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsPath (ptsLam (mm0ACSubject q) (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp X1 (ptsV 0))))
+     (ptsLam A (ptsApp (mm0ACSubject f) (mm0ACSubject x))) $ =
+ '(sylc ptsPathLam (syl anrl @ syl acBracketDomain anl) @ sylc ptsPathApp
+   (syl ptsForwardFamilyOpening acBracketFOpeningInput)
+   (syl ptsForwardFamilyOpening acBracketXOpeningInput));
+pub theorem mm0ACBracketApplicationClassifierPath (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat):
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 ->
+   ptsPath (ptsPi (mm0ACSubject q) (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp X1 (ptsV 0))))
+     (ptsPi A (ptsApp (mm0ACSubject e) (mm0ACSubject x))) $ =
+ '(sylc ptsPathPi (syl anrl @ syl acBracketDomain anl) @ sylc ptsPathApp
+   (syl ptsForwardFamilyOpening @ syl acBracketCOpeningInput anl)
+   (syl ptsForwardFamilyOpening acBracketXOpeningInput));
+@_ def mm0ACBracketApplicationFinal (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s: nat): wff =
+ $ mm0ACBracketApplicationOutputFrame G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 /\
+   (mm0ACFormed G s /\
+    (ptsPath (mm0ACSubject s) (ptsLam (mm0ACSubject q) (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp X1 (ptsV 0)))) /\
+     ptsEquivalentAt (len G) (mm0ACClassifier s) (ptsPi (mm0ACSubject q) (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp X1 (ptsV 0)))))) $;
+theorem acBracketApplicationFinalExpanded (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s: nat):
+ $ mm0ACBracketApplicationFinal G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s ->
+   mm0ACCompilation G (ptsLam A (ptsApp (mm0ACSubject f) (mm0ACSubject x)))
+    (ptsPi A (ptsApp (mm0ACSubject e) (mm0ACSubject x))) s $ =
+ '(iand anrl @ iand
+   (sylc ptsPathTrans (syl anl anrr) (syl mm0ACBracketApplicationSubjectPath anl))
+   (sylc ptsEquivalentAtTrans (syl anr anrr) @ sylc ptsPathOriginalEquality
+     (syl anr @ syl ptsEquivalentAtScoped @ syl anr anrr)
+     (syl mm0ACBracketApplicationClassifierPath anl)));
+pub theorem mm0ACBracketApplicationConcludes (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s: nat):
+ $ mm0ACBracketApplicationFinal G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 s ->
+   mm0ACBracketResult G A (mm0ACApplication a b d e f x) s $ =
+ '(mpbird (mm0ACCompilationeqd eqidd
+    (a1i @ ptsLameq eqid mm0ACApplicationSubject)
+    (a1i @ ptsPieq eqid mm0ACApplicationClassifier) eqidd) acBracketApplicationFinalExpanded);

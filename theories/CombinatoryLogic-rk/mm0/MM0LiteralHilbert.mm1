@@ -1,0 +1,168 @@
+-- Literal six Hilbert inference rows with finite certificates.
+-- c=0 is the 55-rule reference, c=1 the 52-rule compact catalogue.
+-- Numeric codes here are not assumed well scoped or originally typed.
+import "MM0LiteralAxioms.mm1";
+
+@_ def mm0Catalogue (c M A: nat): wff =
+ $ (c = 0 /\ mm0Ax M A) \/ (c = 1 /\ mm0CompactAx M A) $;
+pub theorem mm0CatalogueReference (M A: nat):
+ $ mm0Ax M A -> mm0Catalogue 0 M A $ = '(syl orl @ iand (a1i eqid) id);
+pub theorem mm0CatalogueCompact (M A: nat):
+ $ mm0CompactAx M A -> mm0Catalogue 1 M A $ = '(syl orr @ iand (a1i eqid) id);
+@_ def mm0HUniverse (M A: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ A = ptsU 0 $;
+@_ def mm0HApplyBody (f x A l D B: nat): wff =
+ $ (f, ptsPi D B) IN l /\ ((x, D) IN l /\ ptsSubstituted 0 x B A) $;
+@_ def mm0HApply1 (f x A l D .B: nat): wff =
+ $ E. B mm0HApplyBody f x A l D B $;
+theorem mm0HApplyWitness1 (f x A l D B: nat) {.w: nat}:
+ $ mm0HApplyBody f x A l D B -> mm0HApply1 f x A l D $ = '(!! iexe w @ mm0HApplyBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0HApply0 (f x A l .D: nat): wff =
+ $ E. D mm0HApply1 f x A l D $;
+theorem mm0HApplyWitness0 (f x A l D B: nat) {.w: nat}:
+ $ mm0HApplyBody f x A l D B -> mm0HApply0 f x A l $ = '(syl (!! iexe w @ mm0HApply1eqd eqidd eqidd eqidd eqidd id) mm0HApplyWitness1);
+@_ def mm0HApplication (M A l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\ mm0HApply0 (ptsFirst M) (ptsSecond M) A l $;
+@_ def mm0HConvertBody (M A l T C r: nat): wff =
+ $ (M, T) IN l /\ ((A, ptsU r) IN l /\ (mm0Red T C /\ mm0Red A C)) $;
+@_ def mm0HConvert2 (M A l T C .r: nat): wff =
+ $ E. r mm0HConvertBody M A l T C r $;
+theorem mm0HConvertWitness2 (M A l T C r: nat) {.w: nat}:
+ $ mm0HConvertBody M A l T C r -> mm0HConvert2 M A l T C $ = '(!! iexe w @ mm0HConvertBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0HConvert1 (M A l T .C: nat): wff =
+ $ E. C mm0HConvert2 M A l T C $;
+theorem mm0HConvertWitness1 (M A l T C r: nat) {.w: nat}:
+ $ mm0HConvertBody M A l T C r -> mm0HConvert1 M A l T $ = '(syl (!! iexe w @ mm0HConvert2eqd eqidd eqidd eqidd eqidd id) mm0HConvertWitness2);
+@_ def mm0HConvert0 (M A l .T: nat): wff =
+ $ E. T mm0HConvert1 M A l T $;
+theorem mm0HConvertWitness0 (M A l T C r: nat) {.w: nat}:
+ $ mm0HConvertBody M A l T C r -> mm0HConvert0 M A l $ = '(syl (!! iexe w @ mm0HConvert1eqd eqidd eqidd eqidd id) mm0HConvertWitness1);
+@_ def mm0HSubjectBody (M A l N: nat): wff =
+ $ (N, A) IN l /\ mm0Red N M $;
+@_ def mm0HSubject0 (M A l .N: nat): wff =
+ $ E. N mm0HSubjectBody M A l N $;
+theorem mm0HSubjectWitness0 (M A l N: nat) {.w: nat}:
+ $ mm0HSubjectBody M A l N -> mm0HSubject0 M A l $ = '(!! iexe w @ mm0HSubjectBodyeqd eqidd eqidd eqidd id);
+@_ def mm0HTypeBody (M A l B: nat): wff =
+ $ (M, B) IN l /\ mm0Red B A $;
+@_ def mm0HType0 (M A l .B: nat): wff =
+ $ E. B mm0HTypeBody M A l B $;
+theorem mm0HTypeWitness0 (M A l B: nat) {.w: nat}:
+ $ mm0HTypeBody M A l B -> mm0HType0 M A l $ = '(!! iexe w @ mm0HTypeBodyeqd eqidd eqidd eqidd id);
+@_ def mm0HRule (c M A l: nat): wff =
+ $ mm0HUniverse M A \/ (mm0Catalogue c M A \/
+  (mm0HApplication M A l \/ (mm0HConvert0 M A l \/
+   (mm0HSubject0 M A l \/ mm0HType0 M A l)))) $;
+@_ def mm0HSteps (c .e: nat): set =
+ $ {e | mm0HRule c (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def mm0Hilbert (c M A: nat): wff = $ proofDerivable (mm0HSteps c) (M, A) $;
+pub theorem mm0HUniverseRule (c i l: nat):
+ $ mm0HRule c (ptsU i) (ptsU 0) l $ =
+ '(orl @ iani (eqcom @ ptsUeq ptsFirstU) eqid);
+pub theorem mm0HSchemeRule (c M A l: nat):
+ $ mm0Catalogue c M A -> mm0HRule c M A l $ = '(syl orr orl);
+pub theorem mm0HApplyRule (c f x D B A l: nat):
+ $ (f, ptsPi D B) IN l /\ ((x, D) IN l /\ ptsSubstituted 0 x B A) ->
+   mm0HRule c (ptsApp f x) A l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @
+   sylibr (mm0HApply0eq ptsFirstApp ptsSecondApp eqid eqid) mm0HApplyWitness0);
+pub theorem mm0HConvertRule (c M A T C r l: nat):
+ $ (M, T) IN l /\ ((A, ptsU r) IN l /\ (mm0Red T C /\ mm0Red A C)) ->
+   mm0HRule c M A l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl mm0HConvertWitness0);
+pub theorem mm0HSubjectRule (c M N A l: nat):
+ $ (M, A) IN l /\ mm0Red M N -> mm0HRule c N A l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl mm0HSubjectWitness0);
+pub theorem mm0HTypeRule (c M A B l: nat):
+ $ (M, A) IN l /\ mm0Red A B -> mm0HRule c M B l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr mm0HTypeWitness0);
+pub theorem mm0HStep (c M A l: nat) {.e: nat}:
+ $ ((M, A), l) e. mm0HSteps c <-> mm0HRule c M A l $ =
+ '(bitr (!! elabe e @ mm0HRuleeqd eqidd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (mm0HRuleeq eqid (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem mm0HExtend (c M A l: nat):
+ $ mm0HRule c M A l -> proofTrace (mm0HSteps c) l ->
+   proofTrace (mm0HSteps c) ((M, A) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0HStep) anr);
+pub theorem mm0HAccept (c M A l: nat) {.k: nat}:
+ $ proofTrace (mm0HSteps c) l -> (M, A) IN l -> mm0Hilbert c M A $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem mm0HUniverseConstructor (c i: nat):
+ $ mm0Hilbert c (ptsU i) (ptsU 0) $ =
+ '(mm0HAccept (mm0HExtend mm0HUniverseRule proofTrace0) lmemconsid);
+pub theorem mm0HSchemeConstructor (c M A: nat):
+ $ mm0Catalogue c M A -> mm0Hilbert c M A $ =
+ '(mpd (a1i lmemconsid) @ syl mm0HAccept @
+   mpd (a1i proofTrace0) @ syl mm0HExtend mm0HSchemeRule);
+pub theorem mm0HReferenceScheme (M A: nat):
+ $ mm0Ax M A -> mm0Hilbert 0 M A $ = '(syl mm0HSchemeConstructor mm0CatalogueReference);
+pub theorem mm0HCompactScheme (M A: nat):
+ $ mm0CompactAx M A -> mm0Hilbert 1 M A $ = '(syl mm0HSchemeConstructor mm0CatalogueCompact);
+pub theorem mm0HRuleMonotone (c M A l t: nat) {.a .b .d: nat}:
+ $ lmems l C_ lmems t -> mm0HRule c M A l -> mm0HRule c M A t $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ !! eximd a @ !! eximd b @ animd ssel @ anim1d ssel) @
+   orimd (!! eximd a @ !! eximd b @ !! eximd d @ animd ssel @ anim1d ssel) @
+   orimd (!! eximd a @ anim1d ssel) (!! eximd a @ anim1d ssel));
+theorem mm0HRawStep (c j l: nat):
+ $ (j, l) e. mm0HSteps c <-> mm0HRule c (fst j) (snd j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) mm0HStep);
+theorem mm0HStepAppend (c j l t: nat):
+ $ (j, l) e. mm0HSteps c -> (j, l ++ t) e. mm0HSteps c $ =
+ '(sylibr mm0HRawStep @ syl (mm0HRuleMonotone pathAppendSubset) @ bi1i mm0HRawStep);
+theorem mm0HTraceAppendStep (c a l t: nat):
+ $ (proofTrace (mm0HSteps c) l -> proofTrace (mm0HSteps c) t -> proofTrace (mm0HSteps c) (l ++ t)) ->
+   proofTrace (mm0HSteps c) (a : l) -> proofTrace (mm0HSteps c) t ->
+   proofTrace (mm0HSteps c) ((a : l) ++ t) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl mm0HStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem mm0HTraceAppend (c l t: nat) {.z .a .b: nat}:
+ $ proofTrace (mm0HSteps c) l -> proofTrace (mm0HSteps c) t -> proofTrace (mm0HSteps c) (l ++ t) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'mm0HTraceAppendStep);
+theorem mm0HApplyTraces (c f x D B A l t: nat):
+ $ ((proofTrace (mm0HSteps c) l /\ (f, ptsPi D B) IN l) /\
+   (proofTrace (mm0HSteps c) t /\ (x, D) IN t)) -> ptsSubstituted 0 x B A ->
+   mm0Hilbert c (ptsApp f x) A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0HAccept @ sylc mm0HExtend
+   (syl mm0HApplyRule @ iand
+     (syl pathMemberAppend @ syl anlr anl) @ iand
+     (syl pathMemberAppendRight @ syl anrr anl) anr)
+   (anwl @ sylc mm0HTraceAppend anll anrl));
+pub theorem mm0HApplyConstructor (c f x D B A: nat) {.l .t: nat}:
+ $ mm0Hilbert c f (ptsPi D B) -> mm0Hilbert c x D ->
+   ptsSubstituted 0 x B A -> mm0Hilbert c (ptsApp f x) A $ =
+ '(!! eex l @ !! eexd t @ exp mm0HApplyTraces);
+theorem mm0HConvertTraces (c M A B C r l t: nat):
+ $ ((proofTrace (mm0HSteps c) l /\ (M, A) IN l) /\
+   (proofTrace (mm0HSteps c) t /\ (B, ptsU r) IN t)) ->
+   (mm0Red A C /\ mm0Red B C) -> mm0Hilbert c M B $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0HAccept @ sylc mm0HExtend
+   (syl mm0HConvertRule @ iand
+     (syl pathMemberAppend @ syl anlr anl) @ iand
+     (syl pathMemberAppendRight @ syl anrr anl) anr)
+   (anwl @ sylc mm0HTraceAppend anll anrl));
+pub theorem mm0HConvertConstructor (c M A B C r: nat) {.l .t: nat}:
+ $ mm0Hilbert c M A -> mm0Hilbert c B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> mm0Hilbert c M B $ =
+ '(!! eex l @ !! eexd t @ exp @ expd mm0HConvertTraces);
+theorem mm0HSubjectTrace (c M N A l: nat):
+ $ (proofTrace (mm0HSteps c) l /\ (M, A) IN l) ->
+   mm0Red M N -> mm0Hilbert c N A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0HAccept @ sylc mm0HExtend
+   (syl mm0HSubjectRule @ iand anlr anr) anll);
+pub theorem mm0HSubjectConstructor (c M N A: nat) {.l: nat}:
+ $ mm0Hilbert c M A -> mm0Red M N -> mm0Hilbert c N A $ =
+ '(!! eex l mm0HSubjectTrace);
+theorem mm0HTypeTrace (c M A B l: nat):
+ $ (proofTrace (mm0HSteps c) l /\ (M, A) IN l) ->
+   mm0Red A B -> mm0Hilbert c M B $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0HAccept @ sylc mm0HExtend
+   (syl mm0HTypeRule @ iand anlr anr) anll);
+pub theorem mm0HTypeConstructor (c M A B: nat) {.l: nat}:
+ $ mm0Hilbert c M A -> mm0Red A B -> mm0Hilbert c M B $ =
+ '(!! eex l mm0HTypeTrace);
+pub theorem mm0HLastRule (c M A: nat) {l: nat}:
+ $ mm0Hilbert c M A <-> E. l (proofTrace (mm0HSteps c) l /\ mm0HRule c M A l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i mm0HStep);

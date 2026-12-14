@@ -1,0 +1,42 @@
+(** Concrete instance of the shared remembered original-typing invariant. *)
+From PTSrk.SelfConsistency Require Import ArithmeticTypedFamilyInvariant ArithmeticFusedFutureFrameFamily ArithmeticFusedFutureFamilyActions.
+Module ArithmeticFusedFutureFamilyInvariant.
+Definition schema:ArithmeticTypedFamilyInvariant.signature.
+Proof.
+ refine ({|
+  ArithmeticTypedFamilyInvariant.schema_family:=ArithmeticFusedFutureFrameFamily.family;
+  ArithmeticTypedFamilyInvariant.schema_action:=ArithmeticFusedFutureFrameFamily.action;
+  ArithmeticTypedFamilyInvariant.schema_ext:=ArithmeticFusedFutureFrameFamily.action_ext;
+  ArithmeticTypedFamilyInvariant.schema_comp:=ArithmeticFusedFutureFrameFamily.action_comp;
+  ArithmeticTypedFamilyInvariant.schema_id:=ArithmeticFusedFutureFrameFamily.action_id;
+  ArithmeticTypedFamilyInvariant.schema_origin:=ArithmeticFusedFutureFrameFamily.origin;
+  ArithmeticTypedFamilyInvariant.schema_origin_action:=_;
+  ArithmeticTypedFamilyInvariant.schema_spec:=ArithmeticFusedFutureFrameFamily.spec;
+  ArithmeticTypedFamilyInvariant.schema_bounded:=ArithmeticFusedFutureFrameFamily.spec_bounded;
+  ArithmeticTypedFamilyInvariant.schema_ren:=ArithmeticFusedFutureFamilyActions.spec_ren;
+  ArithmeticTypedFamilyInvariant.schema_sub:=ArithmeticFusedFutureFamilyActions.spec_sub |}).
+ intros;reflexivity.
+Defined.
+Definition code_case:=ArithmeticTypedFamilyInvariant.code_case schema.
+Definition at_code:=ArithmeticTypedFamilyInvariant.at_code schema.
+Definition property:=ArithmeticTypedFamilyInvariant.property schema.
+Definition candidate:=ArithmeticTypedFamilyInvariant.candidate schema.
+Definition case_bounded:=ArithmeticTypedFamilyInvariant.case_bounded schema.
+Definition at_bounded:=ArithmeticTypedFamilyInvariant.at_bounded schema.
+Definition code_case_rename:=ArithmeticTypedFamilyInvariant.code_case_rename schema.
+Definition at_code_rename:=ArithmeticTypedFamilyInvariant.at_code_rename schema.
+Definition code_case_subst:=ArithmeticTypedFamilyInvariant.code_case_subst schema.
+Definition at_code_subst:=ArithmeticTypedFamilyInvariant.at_code_subst schema.
+Definition property_inst:=ArithmeticTypedFamilyInvariant.property_inst schema.
+Definition property_rename:=ArithmeticTypedFamilyInvariant.property_rename schema.
+Definition candidate_rename:=ArithmeticTypedFamilyInvariant.candidate_rename schema.
+Definition equal_k:=ArithmeticTypedFamilyInvariant.equal_k schema.
+Definition equal_C:=ArithmeticTypedFamilyInvariant.equal_C schema.
+Definition equal_t:=ArithmeticTypedFamilyInvariant.equal_t schema.
+Definition equal_A:=ArithmeticTypedFamilyInvariant.equal_A schema.
+Definition introduce:=ArithmeticTypedFamilyInvariant.introduce schema.
+Definition other:=ArithmeticTypedFamilyInvariant.other schema.
+Definition extract:=ArithmeticTypedFamilyInvariant.extract schema.
+Definition premise:=ArithmeticTypedFamilyInvariant.premise schema.
+End ArithmeticFusedFutureFamilyInvariant.
+Print Assumptions ArithmeticFusedFutureFamilyInvariant.premise.

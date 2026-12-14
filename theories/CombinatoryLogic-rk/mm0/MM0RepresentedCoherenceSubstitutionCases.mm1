@@ -1,0 +1,79 @@
+-- Every non-leaf represented substitution preserves coherent support.
+import "MM0RepresentedCoherenceSubstitutionBase.mm1";
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtA) 'rtAeqd);
+do ((register-eqd 'rtB) 'rtBeqd);
+do ((register-eqd 'rtD) 'rtDeqd);
+do ((register-eqd 'rtE) 'rtEeqd);
+do ((register-eqd 'rtF) 'rtFeqd);
+do ((register-eqd 'rtX) 'rtXeqd);
+do ((register-eqd 'rtPi) 'rtPieqd);
+do ((register-eqd 'rtLam) 'rtLameqd);
+do ((register-eqd 'rtApp) 'rtAppeqd);
+do ((register-eqd 'rtV) 'rtVeqd);
+do ((register-eqd 'rtFormed) 'rtFormedeqd);
+do ((register-eqd 'rtCoherent) 'rtCoherenteqd);
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtCohPiView) 'rtCohPiVieweqd);
+do ((register-eqd 'rtCohLamView) 'rtCohLamVieweqd);
+do ((register-eqd 'rtCohAppView) 'rtCohAppVieweqd);
+do ((register-eqd 'rtCohPiChildren) 'rtCohPiChildreneqd);
+do ((register-eqd 'rtCohLamChildren) 'rtCohLamChildreneqd);
+do ((register-eqd 'rtCohAppChildren) 'rtCohAppChildreneqd);
+do ((register-eqd 'rtSubPi) 'rtSubPieqd);
+do ((register-eqd 'rtSubLam) 'rtSubLameqd);
+do ((register-eqd 'rtSubApp) 'rtSubAppeqd);
+do ((register-eqd 'rtSubPiBody) 'rtSubPiBodyeqd);
+do ((register-eqd 'rtSubLamBody) 'rtSubLamBodyeqd);
+do ((register-eqd 'rtSubAppBody) 'rtSubAppBodyeqd);
+do ((register-eqd 'rtSubPiPremises) 'rtSubPiPremiseseqd);
+do ((register-eqd 'rtSubLamPremises) 'rtSubLamPremiseseqd);
+do ((register-eqd 'rtSubAppPremises) 'rtSubAppPremiseseqd);
+theorem rtCSPiKnown (G H k z y r s T V q: nat) (P: wff)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) T V $)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (view: $ P -> rtCohPiView G r T $)
+ (out: $ P -> s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) $)
+ (children: $ P -> rtCohPiChildren G r q $)
+ (lift: $ P -> rtLifted 0 z y $)
+ (ihD: $ P -> rtCSGood k z (rtD r) (rtD s) $)
+ (ihE: $ P -> rtCSGood (suc k) y (rtE r) (rtE s) $)
+ : $ P -> rtSupported H s V $ =
+ '(mpbird (rtSupportedeqd eqidd out (syl (bi1i ptsSubUniverseExact) (mpbid (ptsSubstitutedeqd eqidd eqidd (syl anrl view) eqidd) sub))) (mpd (a1i ptsScopeUniverseWitness) (syl rtSupportCoherent (mpd (rtCSApply ihE (syl rtSupportWitness (iand (syl (syl id anr) (syl anl children)) (syl anr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (a1i ptsSubUniverse)) (syl rtSupportPi (rtCSApply ihD (syl rtSupportWitness (iand (syl anl (syl anl children)) (syl anl (syl anr children)))) ctx (a1i ptsSubUniverse)))))));
+theorem rtCSLamKnown (G H k z y r s T V q: nat) (P: wff)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) T V $)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (view: $ P -> rtCohLamView G r T $)
+ (out: $ P -> s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) $)
+ (children: $ P -> rtCohLamChildren G r q $)
+ (lift: $ P -> rtLifted 0 z y $)
+ (ihD: $ P -> rtCSGood k z (rtD r) (rtD s) $)
+ (ihE: $ P -> rtCSGood (suc k) y (rtE r) (rtE s) $)
+ (ihF: $ P -> rtCSGood (suc k) y (rtF r) (rtF s) $)
+ : $ P -> rtSupported H s V $ =
+ '(mpbird (rtSupportedeqd eqidd out (mpd (mpd (syl anl ihE) (mpd (syl rtLiftRawAgreement lift) (syl ptsSubPiCertified (syl anl ihD)))) (mpd (mpbid (ptsSubstitutedeqd eqidd eqidd (syl anrl view) eqidd) sub) (mpd (syl anrl (syl anr ctx)) (syl ptsSubFunctional (mpd (sylib (ptsScopedeq lenS eqid) (syl rtCoherenceScoped (syl (syl anl anr) (syl anl children)))) (syl ptsScopedProduct (syl rtCoherenceScoped (syl anl (syl anl children)))))))))) (mpd (mpd (sylib (ptsScopedeq lenS eqid) (syl rtSupportScoped (rtCSApply ihE (syl rtSupportWitness (iand (syl (syl anl anr) (syl anl children)) (syl anlr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (a1i ptsSubUniverse)))) (syl ptsScopedProduct (syl rtSupportScoped (rtCSApply ihD (syl rtSupportWitness (iand (syl anl (syl anl children)) (syl anll (syl anr children)))) ctx (a1i ptsSubUniverse))))) (syl rtSupportCoherent (mpd (rtCSApply ihF (syl rtSupportWitness (iand (syl (syl (syl id anr) anr) (syl anl children)) (syl anr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (syl anl ihE)) (mpd (rtCSApply ihE (syl rtSupportWitness (iand (syl (syl anl anr) (syl anl children)) (syl anlr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (a1i ptsSubUniverse)) (syl rtSupportLam (rtCSApply ihD (syl rtSupportWitness (iand (syl anl (syl anl children)) (syl anll (syl anr children)))) ctx (a1i ptsSubUniverse))))))));
+theorem rtCSAppResult (G H k z y r s V q: nat) (P: wff)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (out: $ P -> s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) $)
+ (children: $ P -> rtCohAppChildren G r q $)
+ (lift: $ P -> rtLifted 0 z y $)
+ (ihD: $ P -> rtCSGood k z (rtD r) (rtD s) $)
+ (ihE: $ P -> rtCSGood (suc k) y (rtE r) (rtE s) $)
+ (ihF: $ P -> rtCSGood k z (rtF r) (rtF s) $)
+ (ihX: $ P -> rtCSGood k z (rtX r) (rtX s) $)
+ (result: $ P -> ptsSubstituted 0 (rtRaw (rtX s)) (rtRaw (rtE s)) V $)
+ : $ P -> rtSupported H s V $ =
+ '(mpbird (rtSupportedeqd eqidd out eqidd) (mpd (mpd result (mpd (syl rtSupportScoped (rtCSApply ihX (syl rtSupportWitness (iand (syl (syl (syl (syl id anr) anr) anr) (syl anl children)) (syl anrr (syl anr children)))) ctx (syl anl ihD))) (mpd (a1i le01) (syl ptsSubPreservesScope (sylib (ptsScopedeq lenS eqid) (syl rtSupportScoped (rtCSApply ihE (syl rtSupportWitness (iand (syl (syl anl anr) (syl anl children)) (syl anlr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (a1i ptsSubUniverse)))))))) (syl rtSupportCoherent (mpd result (mpd (rtCSApply ihX (syl rtSupportWitness (iand (syl (syl (syl (syl id anr) anr) anr) (syl anl children)) (syl anrr (syl anr children)))) ctx (syl anl ihD)) (mpd (rtCSApply ihF (syl rtSupportWitness (iand (syl (syl (syl anl anr) anr) (syl anl children)) (syl anrl (syl anr children)))) ctx (mpd (syl anl ihE) (mpd (syl rtLiftRawAgreement lift) (syl ptsSubPiCertified (syl anl ihD))))) (mpd (rtCSApply ihE (syl rtSupportWitness (iand (syl (syl anl anr) (syl anl children)) (syl anlr (syl anr children)))) (mpd lift (mpd (syl anl ihD) (mpd (syl rtCoherenceScoped (syl anl (syl anl children))) (syl rtCSBinder ctx)))) (a1i ptsSubUniverse)) (syl rtSupportApp (rtCSApply ihD (syl rtSupportWitness (iand (syl anl (syl anl children)) (syl anll (syl anr children)))) ctx (a1i ptsSubUniverse))))))))));
+theorem rtCSAppKnown (G H k z y r s T V q: nat) (P: wff)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) T V $)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (view: $ P -> rtCohAppView G r T $)
+ (out: $ P -> s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) $)
+ (children: $ P -> rtCohAppChildren G r q $)
+ (lift: $ P -> rtLifted 0 z y $)
+ (ihD: $ P -> rtCSGood k z (rtD r) (rtD s) $)
+ (ihE: $ P -> rtCSGood (suc k) y (rtE r) (rtE s) $)
+ (ihF: $ P -> rtCSGood k z (rtF r) (rtF s) $)
+ (ihX: $ P -> rtCSGood k z (rtX r) (rtX s) $)
+ : $ P -> rtSupported H s V $ =
+ '(rtCSAppResult ctx out children lift ihD ihE ihF ihX (mpd (syl anl ihX) (mpd (syl anl ihE) (mpd (syl rtLiftRawAgreement lift) (mpd sub (mpd (syl anrl view) (mpd (syl anrl (syl anrr ctx)) (mpd (a1i le01) (mpd (sylc rtCSInputScope ctx (syl rtCoherenceScoped (syl (syl (syl (syl id anr) anr) anr) (syl anl children)))) (mpd (syl anrl (syl anr ctx)) (syl ptsSubstitutionCompositionComplete (mpbid (ptsScopedeqd (eqtrd (a1i lenS) (suceqd (syl anrl ctx))) eqidd) (syl rtCoherenceScoped (syl (syl anl anr) (syl anl children)))))))))))))));

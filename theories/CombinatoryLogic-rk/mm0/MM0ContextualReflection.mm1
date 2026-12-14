@@ -1,0 +1,77 @@
+-- Arbitrary contextual certificates at the empty context reflect to literal H.
+-- Start/weakening cannot produce an empty-context judgment.
+import "MM0ContextualEmbedding.mm1";
+do ((register-eqd 'mm0Hilbert) 'mm0Hilberteqd);
+@_ def mm0EmptyReflect (c G M A: nat): wff = $ G = 0 -> mm0Hilbert c M A $;
+@_ def mm0EmptyReflectCodes (c .j: nat): set =
+ $ {j | mm0EmptyReflect c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem contextReflectMember (c j: nat) {.r: nat}:
+ $ j e. mm0EmptyReflectCodes c <-> mm0EmptyReflect c (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ mm0EmptyReflecteqd eqidd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem contextReflectPair (c G M A: nat):
+ $ ptsJudgment G M A e. mm0EmptyReflectCodes c <-> mm0EmptyReflect c G M A $ =
+ '(bitr contextReflectMember @ mm0EmptyReflecteq eqid ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem contextReflectPrefix (c G M A l: nat):
+ $ all (mm0EmptyReflectCodes c) l -> ptsJudgment G M A IN l -> mm0EmptyReflect c G M A $ =
+ '(syl6ib contextReflectPair elall);
+theorem contextReflectAt (c G M A l: nat) (P: wff)
+ (a: $ P -> all (mm0EmptyReflectCodes c) l $)
+ (m: $ P -> ptsJudgment G M A IN l $) (z: $ P -> G = 0 $):
+ $ P -> mm0Hilbert c M A $ = '(mpd z @ sylc contextReflectPrefix a m);
+theorem contextReflectUniverse (c G M A: nat):
+ $ mm0ContextUniverse G M A -> mm0EmptyReflect c G M A $ =
+ '(a1d @ syl (mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0HUniverseConstructor)) anr);
+theorem contextReflectScheme (c G M A: nat):
+ $ mm0ContextScheme c G M A -> mm0EmptyReflect c G M A $ =
+ '(a1d @ syl mm0HSchemeConstructor anr);
+theorem contextReflectStart (c G M A l: nat):
+ $ mm0ContextStart G M A l -> mm0EmptyReflect c G M A $ =
+ '(exp @ syl (absurd @ necom consne0) (eqtrd (eqcomd anr) anll));
+theorem contextReflectWeak (c G M A l: nat):
+ $ mm0ContextWeak G M A l -> mm0EmptyReflect c G M A $ =
+ '(exp @ syl (absurd @ necom consne0) (eqtrd (eqcomd anr) anll));
+theorem contextReflectApplyBody (c G f x A l D B: nat):
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextApplyBody G f x A l D B -> mm0EmptyReflect c G (ptsApp f x) A $ =
+ '(exp @ exp @ mpd (syl anrr anlr) @ sylc mm0HApplyConstructor
+   (contextReflectAt anll (syl anl anlr) anr)
+   (contextReflectAt anll (syl anrl anlr) anr));
+theorem contextReflectApplyPremises (c G f x A l: nat) {.D .B: nat}:
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextApplyPremises G f x A l -> mm0EmptyReflect c G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B contextReflectApplyBody);
+theorem contextReflectApply (c G M A l: nat):
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextApply G M A l -> mm0EmptyReflect c G M A $ =
+ '(exp @ mpbird (mm0EmptyReflecteqd eqidd eqidd anrl eqidd) @ sylc contextReflectApplyPremises anl anrr);
+theorem contextReflectConvertBody (c G M A l T C r: nat):
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextConvertBody G M A l T C r -> mm0EmptyReflect c G M A $ =
+ '(exp @ exp @ mpd (syl anrr @ syl anrr anl) @ mpd (syl anrl @ syl anrr anl) @
+   sylc mm0HConvertConstructor
+    (contextReflectAt anll (syl anl anlr) anr)
+    (contextReflectAt anll (syl anrl anlr) anr));
+theorem contextReflectConvert (c G M A l: nat) {.T .C .r: nat}:
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextConvert G M A l -> mm0EmptyReflect c G M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r contextReflectConvertBody);
+theorem contextReflectSubject (c G M A l: nat) {.N: nat}:
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextSubject G M A l -> mm0EmptyReflect c G M A $ =
+ '(!! eexd N @ exp @ exp @ sylc mm0HSubjectConstructor
+   (contextReflectAt anll (syl anl anlr) anr) (syl anr anlr));
+theorem contextReflectType (c G M A l: nat) {.B: nat}:
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextType G M A l -> mm0EmptyReflect c G M A $ =
+ '(!! eexd B @ exp @ exp @ sylc mm0HTypeConstructor
+   (contextReflectAt anll (syl anl anlr) anr) (syl anr anlr));
+theorem contextReflectRule (c G M A l: nat):
+ $ all (mm0EmptyReflectCodes c) l -> mm0ContextRule c G M A l -> mm0EmptyReflect c G M A $ =
+ '(eord (a1i contextReflectUniverse) @ eord (a1i contextReflectScheme) @
+   eord (a1i contextReflectStart) @ eord (a1i contextReflectWeak) @
+   eord contextReflectApply @ eord contextReflectConvert @ eord contextReflectSubject contextReflectType);
+theorem contextReflectStep (c j l: nat):
+ $ all (mm0EmptyReflectCodes c) l -> (j, l) e. mm0ContextSteps c -> j e. mm0EmptyReflectCodes c $ =
+ '(syl6ibr contextReflectMember @ syl5bi contextRawStep contextReflectRule);
+pub theorem mm0ContextualEmptyReflection (c G M A: nat) {.j .l: nat}:
+ $ mm0Contextual c G M A -> mm0EmptyReflect c G M A $ =
+ '(syl (bi1i contextReflectPair) @ !! proofDerivableInvariant j l contextReflectStep);
+pub theorem mm0ContextualToLiteral (c M A: nat):
+ $ mm0Contextual c 0 M A -> mm0Hilbert c M A $ =
+ '(mpd (a1i eqid) mm0ContextualEmptyReflection);
+pub theorem mm0ContextualClosedExact (c M A: nat):
+ $ mm0Contextual c 0 M A <-> mm0Hilbert c M A $ =
+ '(ibii mm0ContextualToLiteral mm0LiteralToContextual);

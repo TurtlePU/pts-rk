@@ -1,0 +1,32 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelPaths.mm0";
+
+theorem ptsParallelLastRule (M N: nat) {l: nat}:
+ $ ptsParallel M N <-> E. l (proofTrace ptsParallelSteps l /\ ptsParallelRule M N l) $;
+
+def ptsParallelPiView (A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel A (ptsFirst N) /\ ptsParallel B (ptsSecond N)) $;
+
+theorem ptsParallelPiInversion (A B N: nat):
+ $ ptsParallel (ptsPi A B) N -> ptsParallelPiView A B N $;
+
+theorem ptsParallelPiExact (A B C D: nat):
+ $ ptsParallel (ptsPi A B) (ptsPi C D) <-> ptsParallel A C /\ ptsParallel B D $;
+
+def ptsParallelLamView (A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel A (ptsFirst N) /\ ptsParallel B (ptsSecond N)) $;
+
+theorem ptsParallelLamInversion (A B N: nat):
+ $ ptsParallel (ptsLam A B) N -> ptsParallelLamView A B N $;
+
+theorem ptsParallelLamExact (A B C D: nat):
+ $ ptsParallel (ptsLam A B) (ptsLam C D) <-> ptsParallel A C /\ ptsParallel B D $;
+
+theorem ptsParallelUExact (a N: nat):
+ $ ptsParallel (ptsU a) N <-> ptsU a = N $;
+
+theorem ptsParallelVExact (a N: nat):
+ $ ptsParallel (ptsV a) N <-> ptsV a = N $;

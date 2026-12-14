@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherence.mm0";
+
+theorem rtCoherenceRuleMonotone (G t T l r: nat):
+ $ lmems l C_ lmems r -> rtCohRule G t T l -> rtCohRule G t T r $;
+
+theorem rtCoherenceTraceAppend (l r: nat):
+ $ proofTrace rtCohSteps l -> proofTrace rtCohSteps r -> proofTrace rtCohSteps (l ++ r) $;
+
+def rtCohPiData (G r T q: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (T = ptsU (max (suc (rtA r)) (rtB r)) /\ rtCohSortGuards G r q) $;
+
+theorem rtCoherencePiConstructor (G r T q: nat):
+ $ rtFormed (len G) r -> rtCohPiData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent G r T $;
+
+def rtCohLamData (G r T q: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (T = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) /\ rtCohLamGuards G r q) $;
+
+theorem rtCoherenceLamConstructor (G r T q: nat):
+ $ rtFormed (len G) r -> rtCohLamData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent (rtRaw (rtD r) : G) (rtF r) (rtClassF q) -> rtCoherent G r T $;
+
+def rtCohAppData (G r T q: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T /\ rtCohAppGuards G r q) $;
+
+theorem rtCoherenceAppConstructor (G r T q: nat):
+ $ rtFormed (len G) r -> rtCohAppData G r T q -> rtCoherent G (rtD r) (rtClassD q) -> rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) -> rtCoherent G (rtF r) (rtClassF q) -> rtCoherent G (rtX r) (rtClassX q) -> rtCoherent G r T $;

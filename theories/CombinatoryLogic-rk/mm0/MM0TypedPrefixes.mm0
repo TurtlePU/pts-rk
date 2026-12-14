@@ -1,0 +1,32 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0OriginalCoreS.mm0";
+
+def mm0TelEndContextCodes (.j: nat): set = $ {j | ptsContext (ptsTypeOf j)} $;
+
+theorem mm0TypedTelEndContext (G L H: nat):
+ $ mm0TypedTel G L H -> ptsContext H $;
+
+theorem mm0TypedTelStartContext (G L H: nat):
+ $ mm0TypedTel G L H -> ptsContext G $;
+
+def mm0TypedPrefixResult (G R .J: nat): wff = $ E. J mm0TypedTel G R J $;
+
+def mm0TypedPrefixAt (L R G H: nat): wff =
+ $ mm0TypedTel G L H -> mm0TypedPrefixResult G R $;
+
+def mm0TypedPrefix (L R .G .H: nat): wff =
+ $ A. G A. H mm0TypedPrefixAt L R G H $;
+
+def mm0TypedPrefixCodes (.j: nat): set =
+ $ {j | mm0TypedPrefix (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem mm0TypedPrefixSound (k L R: nat):
+ $ mm0Prefix k L R -> mm0TypedPrefix L R $;
+
+theorem mm0TypedPrefixExists (k L R G H: nat):
+ $ mm0Prefix k L R -> mm0TypedTel G L H -> mm0TypedPrefixResult G R $;
+
+theorem mm0TypedPrefixSort (G H k L R d e M T: nat):
+ $ mm0TypedTel G L H -> mm0Prefix k L R ->
+   mm0Form e R (ptsU d) (ptsU 0) M T -> ptsOriginalTyped G M T $;

@@ -1,0 +1,60 @@
+From Stdlib Require Import Lists.List Lia.
+From PTSrk.SelfConsistency Require Import ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions
+  ArithmeticOrderDeductions ArithmeticDiscreteOrder ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticPrefixRules
+  ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticBoundedQuantifierBlocks ArithmeticBoundedClauseSyntax
+  ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts
+  ArithmeticNumericEnvelopes ArithmeticNaturalModelRecovery ArithmeticScopeCarrier.
+From PTSrk.SelfConsistency Require Import ArithmeticDomainDeductions ArithmeticStrongInduction ArithmeticDigitBounds ArithmeticAdditionCancellation ArithmeticSuccessorDeductions ArithmeticPairDeductions ArithmeticCallSyntax ArithmeticCallBounds ArithmeticCallCongruence ArithmeticHornProofs ArithmeticHornCases ArithmeticClauseArguments ArithmeticBinaryConstructors ArithmeticScopeConstructors ArithmeticScopeClauseViews ArithmeticStructuralCallBounds ArithmeticQuantifierBlocks.
+From PTSrk.SelfConsistency Require Import StructuralCodes ArithmeticHornModelSubstitution ArithmeticFiniteSetActions ArithmeticFormulaScopes ArithmeticFiniteComprehension ArithmeticTreeDeductions ArithmeticCheckerRules ArithmeticCallCongruence ArithmeticFiniteLeastRelation ArithmeticFactTransport ArithmeticArgumentPruning ArithmeticClauseAssignments ArithmeticWitnessAssignments ArithmeticTraceFiniteModel ArithmeticTraceInputBounds ArithmeticCheckerArithmetization ArithmeticOriginalModelExistence ArithmeticProfileConstruction ArithmeticTerminalWorkerProfile ArithmeticPartialWorkerProfile.
+From PTSrk.SelfConsistency Require Import ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax ArithmeticTypedEnvironmentSyntax ArithmeticNormalizedFacts ArithmeticNormalizedProgram ArithmeticReadbackFunctionality ArithmeticNormalReadIdentity ArithmeticNormalizedConstruction ArithmeticDigitSubstitution.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourcePackets ArithmeticTypedSourceImages.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceEqualityPackets ArithmeticSourcePremiseInduction ArithmeticTypedSourceImagePrefix ArithmeticTypedModelSyntax ArithmeticTypedLiftModelActions ArithmeticTowerRowSyntax ArithmeticTowerSyntax ArithmeticBoundedDigits ArithmeticBoundedDigitSubstitution ArithmeticTypedSourceTreeViews ArithmeticTypedSourceApplicationRules.
+From PTSrk.SelfConsistency Require Import ArithmeticSourcePacketWindow ArithmeticAdditionOrder.
+From PTSrk.SelfConsistency Require Import ArithmeticWorkerBodyEnvironment ArithmeticWorkerBodyRows ArithmeticTermTowerBounds ArithmeticTowerFixedIteration ArithmeticTypedSourceTransfer ArithmeticTowerRowSyntax ArithmeticNumeralDeductions ArithmeticProductComparison.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceWindowBudget ArithmeticSourcePacketAccess ArithmeticTypedSourceLeafPackets ArithmeticTypedSourceImageBinders ArithmeticTypedSourceImageContext ArithmeticNormalizedProgram.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceLeafBudget ArithmeticNaturalHeadRecovery ArithmeticNaturalFunctionality.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceWindowLeaves ArithmeticSourceStructuralRules ArithmeticSourcePacketIntroduction ArithmeticSourceTreeInduction ArithmeticHornInstanceSyntax ArithmeticClauseInvariant.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceModelWitnesses ArithmeticBottomReadback ArithmeticSourceJudgmentFields ArithmeticSourceRootReserve.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceBottomObservation ArithmeticSourceModelWitnesses ArithmeticTypedSourceTreeViews.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceBottomModels ArithmeticSourceModelWitnesses ArithmeticTypedSourceLambda.
+From PTSrk.SelfConsistency Require Import ArithmeticTypedSourceImages ArithmeticSourceConversion ArithmeticSourceEqualityPackets ArithmeticSourcePacketAccess.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceCommonImages ArithmeticTypedSourceEqualityReadback ArithmeticReadbackConstructors ArithmeticNormalConstructors ArithmeticTypedSourceProductGrade ArithmeticTypedSourceBinderPackets ArithmeticTypedSourceLambda.
+From PTSrk.SelfConsistency Require Import ArithmeticSourceBinderEquality.
+Module ArithmeticSourceBinderBudget.
+Import ListNotations ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic
+  ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions
+  ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax
+  ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming
+  ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax
+  ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments
+  ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts
+  ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes.
+
+Import ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallCongruence.ArithmeticCallCongruence ArithmeticHornProofs.ArithmeticHornProofs ArithmeticHornCases.ArithmeticHornCases ArithmeticClauseArguments.ArithmeticClauseArguments ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticScopeConstructors.ArithmeticScopeConstructors ArithmeticScopeClauseViews.ArithmeticScopeClauseViews ArithmeticStructuralCallBounds.ArithmeticStructuralCallBounds ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks.
+
+Import StructuralCodes ArithmeticClauseArguments.ArithmeticClauseArguments ArithmeticTreeCodes.ArithmeticTreeCodes.
+Import ArithmeticHereditaryNormalSetup.ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax.ArithmeticHereditaryNormalSyntax ArithmeticTypedEnvironmentSyntax.ArithmeticTypedEnvironmentSyntax.
+Import ArithmeticTypedSourcePackets.ArithmeticTypedSourcePackets ArithmeticTypedSourceImages.ArithmeticTypedSourceImages.
+Import ArithmeticSourcePremiseInduction.ArithmeticSourcePremiseInduction.
+
+Import ArithmeticNormalizedProgram.ArithmeticNormalizedProgram.
+
+Import ArithmeticClauseInvariant.ArithmeticClauseInvariant.
+
+Definition pi_patterns:=ArithmeticSourceBinderEquality.pi_queries (Var 0) (Var 1) (Var 2) (Var 3) (Var 4) (Var 5) (Var 6) (Var 7) (Var 8) (Var 9) (Var 10) (Var 11) (Var 12) (Var 13) (Var 14).
+Lemma pi_short:ArithmeticSourceLeafBudget.short pi_patterns.
+Proof. vm_compute;repeat constructor. Qed.
+Definition pi_paid G cap start n D A A2 B B2 U V da ia ea db ib eb c
+ (X:derives G (ArithmeticTypedSourceLeafPackets.fits start [n;D;A;A2;B;B2;U;V;da;ia;ea;db;ib;eb;c]))
+ (H:derives G (Le (ArithmeticTermTowerBounds.iterate 256 start) cap)):derives G (ArithmeticTypedSourceLeafPackets.fits cap (ArithmeticSourceBinderEquality.pi_queries n D A A2 B B2 U V da ia ea db ib eb c)).
+Proof. exact (ArithmeticSourceLeafBudget.expression G cap start pi_patterns (fun i=>nth i [n;D;A;A2;B;B2;U;V;da;ia;ea;db;ib;eb;c] Zero) pi_short (ArithmeticSourceBottomObservation.nth_bound G start _ X) H). Defined.
+Definition lam_patterns:=ArithmeticSourceBinderEquality.lam_queries (Var 0) (Var 1) (Var 2) (Var 3) (Var 4) (Var 5) (Var 6) (Var 7) (Var 8) (Var 9) (Var 10) (Var 11) (Var 12) (Var 13) (Var 14) (Var 15) (Var 16) (Var 17) (Var 18) (Var 19) (Var 20) (Var 21).
+Lemma lam_short:ArithmeticSourceLeafBudget.short lam_patterns.
+Proof. vm_compute;repeat constructor. Qed.
+Definition lam_paid G cap start n D A A2 B t t2 U V u da ia ea db ib dt it et a b av bv
+ (X:derives G (ArithmeticTypedSourceLeafPackets.fits start [n;D;A;A2;B;t;t2;U;V;u;da;ia;ea;db;ib;dt;it;et;a;b;av;bv]))
+ (H:derives G (Le (ArithmeticTermTowerBounds.iterate 256 start) cap)):derives G (ArithmeticTypedSourceLeafPackets.fits cap (ArithmeticSourceBinderEquality.lam_queries n D A A2 B t t2 U V u da ia ea db ib dt it et a b av bv)).
+Proof. exact (ArithmeticSourceLeafBudget.expression G cap start lam_patterns (fun i=>nth i [n;D;A;A2;B;t;t2;U;V;u;da;ia;ea;db;ib;dt;it;et;a;b;av;bv] Zero) lam_short (ArithmeticSourceBottomObservation.nth_bound G start _ X) H). Defined.
+End ArithmeticSourceBinderBudget.
+Print Assumptions ArithmeticSourceBinderBudget.pi_paid.
+Print Assumptions ArithmeticSourceBinderBudget.lam_paid.

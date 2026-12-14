@@ -1,0 +1,49 @@
+-- Dependent application includes construction of its substituted classifier tree.
+import "MM0RepresentedCoverageConstructors.mm1";
+theorem rtCoverageSubTypeResult (G z r a A s: nat):
+ $ rtSupportedSubResult G z r (ptsU a) A s -> rtTypeRepresentation G A $ =
+ '(syl rtTypeWitness @ iand (syl rtSortedWitness anl) anrr);
+theorem rtCoverageSubTypeOutput (G z r a A: nat) {.s: nat}:
+ $ rtSupportedSubOutput G z r (ptsU a) A -> rtTypeRepresentation G A $ =
+ '(!! eex s rtCoverageSubTypeResult);
+pub theorem rtCoverageSubstitutedType (G z r D a A: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r (ptsU a) ->
+   ptsSubstituted 0 (rtRaw z) (rtRaw r) A -> rtTypeRepresentation G A $ =
+ '(exp @ exp @ exp @ syl rtCoverageSubTypeOutput @ mpd (a1i ptsSubUniverse) @
+   mpd anr @ mpd anlr @ sylc rtSupportedSubstituteOriginal (syl anll anl) (syl anlr anl));
+
+theorem rtCoverageApplicationKnown (G f x D E T q F X: nat) (P: wff)
+ (ctx: $ P -> ptsContext G $)
+ (fun: $ P -> rtTermBody G f (ptsPi D E) F $)
+ (arg: $ P -> rtTermBody G x D X $)
+ (view: $ P -> rtSupportedPiView G q D E $)
+ (sub: $ P -> ptsSubstituted 0 x E T $):
+ $ P -> rtTypedRepresentation G (ptsApp f x) T $ =
+ '(iand (syl rtTermWitness (iand (mpd (mpd (mpbird (ptsSubstitutedeqd eqidd (syl anr arg) (syl anrl (syl anr view)) eqidd) sub) (mpd (syl rtSupportScoped (syl anl arg)) (mpd (a1i le01) (syl ptsSubPreservesScope (sylib (ptsScopedeq lenS eqid) (syl rtSupportScoped (syl anrr (syl anrr view)))))))) (syl rtSupportCoherent (mpd (mpbird (ptsSubstitutedeqd eqidd (syl anr arg) (syl anrl (syl anr view)) eqidd) sub) (mpd (mpbird (rtSupportedeqd eqidd eqidd (syl anrl view)) (syl anl arg)) (mpd (mpbird (rtSupportedeqd eqidd eqidd (ptsPieqd (syl anrl view) (syl anrl (syl anr view)))) (syl anl fun)) (mpd (mpbird (rtSupportedeqd (conseq1d (syl anrl view)) eqidd eqidd) (syl anrr (syl anrr view))) (syl rtSupportApp (syl anrl (syl anrr view))))))))) (eqtrd (a1i rtRawNode) (ptsAppeqd (syl anr fun) (syl anr arg))))) (mpd (mpbird (ptsSubstitutedeqd eqidd (syl anr arg) (syl anrl (syl anr view)) eqidd) sub) (mpd (syl anrr (syl anrr view)) (mpd (syl anl arg) (syl rtCoverageSubstitutedType ctx)))));
+theorem rtCoverageApplicationBodies (G f x D E T q F X: nat):
+ $ ((ptsContext G /\ rtTermBody G f (ptsPi D E) F) /\ rtTermBody G x D X) ->
+   rtTypeBody G (ptsPi D E) q -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $ =
+ '(exp @ exp @ rtCoverageApplicationKnown (syl anll anll) (syl anlr anll)
+   (syl anr anll) (sylc rtSortedPiComponents (syl anl anlr) (syl anr anlr)) anr);
+theorem rtCoverageApplicationType (G f x D E T F X: nat) {.q: nat}:
+ $ ((ptsContext G /\ rtTermBody G f (ptsPi D E) F) /\ rtTermBody G x D X) ->
+   rtTypeRepresentation G (ptsPi D E) -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $ =
+ '(!! eexd q rtCoverageApplicationBodies);
+theorem rtCoverageApplicationArgument (G f x D E T F: nat) {.X: nat}:
+ $ (ptsContext G /\ rtTermBody G f (ptsPi D E) F) ->
+   rtTermRepresentation G x D -> rtTypeRepresentation G (ptsPi D E) -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $ =
+ '(!! eexd X @ exp rtCoverageApplicationType);
+theorem rtCoverageApplicationFunction (G f x D E T: nat) {.F: nat}:
+ $ ptsContext G -> rtTermRepresentation G f (ptsPi D E) ->
+   rtTermRepresentation G x D -> rtTypeRepresentation G (ptsPi D E) -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $ =
+ '(!! eexd F @ exp rtCoverageApplicationArgument);
+pub theorem rtCoverageApplication (G f x D E T: nat):
+ $ ptsContext G -> rtTypedRepresentation G f (ptsPi D E) ->
+   rtTermRepresentation G x D -> ptsSubstituted 0 x E T ->
+   rtTypedRepresentation G (ptsApp f x) T $ =
+ '(exp @ exp @ exp @ mpd anr @ mpd (syl anrr anll) @ mpd anlr @
+   sylc rtCoverageApplicationFunction (syl anll anl) (syl anrl anll));

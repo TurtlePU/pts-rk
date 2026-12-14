@@ -1,0 +1,280 @@
+-- Inversion for ARBITRARY accepted finite certificates, not only constructors.
+-- No local semantic preservation theorem is an argument of these results.
+import "PTSOriginal.mm1";
+
+@_ def proofOrigin (R: set) (j .l: nat): wff =
+ $ E. l (proofTrace R l /\ (j, l) e. R) $;
+theorem originHead (R: set) (a l: nat) {.k: nat}:
+ $ proofTrace R (a : l) -> proofOrigin R a $ =
+ '(syl (!! iexe k @ aneqd proofTraceeq2 (eleq1d @ preq2d id)) @
+   iand (sylbi proofTraceS anr) (sylbi proofTraceS anl));
+theorem originHeadAt (R: set) (j a l: nat):
+ $ proofTrace R (a : l) -> j = a -> proofOrigin R j $ =
+ '(syl5ibrcom (proofOrigineq2d id) originHead);
+theorem originTraceStep (R: set) (j a l: nat):
+ $ (proofTrace R l -> j IN l -> proofOrigin R j) ->
+   proofTrace R (a : l) -> j IN a : l -> proofOrigin R j $ =
+ '(exp @ syl5bi lmemS @ eord (anwr originHeadAt)
+   (mpd (syl (sylbi proofTraceS anr) anr) anl));
+pub theorem proofTraceOrigin (R: set) (j l: nat) {.x .a .b: nat}:
+ $ proofTrace R l -> j IN l -> proofOrigin R j $ =
+ (induct '(!! listind x a b) 'l '(a1i @ absurd lmem0) 'originTraceStep);
+pub theorem proofDerivableOrigin (R: set) (j: nat) {.l: nat}:
+ $ proofDerivable R j -> proofOrigin R j $ =
+ '(!! eex l @ imp proofTraceOrigin);
+theorem originFinish (R: set) (j l: nat) {.k: nat}:
+ $ proofTrace R l /\ (j, l) e. R -> proofDerivable R j $ =
+ '(syl (!! iexe k @ aneqd proofTraceeq2 lmemeq2) @
+   iand (sylibr proofTraceS ancom) (a1i lmemconsid));
+pub theorem proofOriginDerivable (R: set) (j: nat) {.l: nat}:
+ $ proofOrigin R j -> proofDerivable R j $ = '(!! eex l originFinish);
+pub theorem proofDerivableOriginExact (R: set) (j: nat):
+ $ proofDerivable R j <-> proofOrigin R j $ =
+ '(ibii proofDerivableOrigin proofOriginDerivable);
+
+-- The accepted source proof has a genuine final original-rule application.
+-- Its earlier premises are in the actual independently verified prefix.
+pub theorem ptsOriginalLastRule (G M A: nat) {l: nat}:
+ $ ptsOriginalTyped G M A <-> E. l
+   (proofTrace ptsOriginalSteps l /\ ptsOriginalRule G M A l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsOriginalStep);
+pub theorem ptsScopeLastRule (n t: nat) {l: nat}:
+ $ ptsScoped n t <-> E. l
+   (proofTrace ptsScopeSteps l /\ ptsScopeRule n t l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsScopeStep);
+pub theorem ptsLookupLastRule (G i A: nat) {l: nat}:
+ $ ptsLookup G i A <-> E. l
+   (proofTrace ptsLookupSteps l /\ ptsLookupRule G i A l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsLookupStep);
+pub theorem ptsReductionLastRule (M N: nat) {l: nat}:
+ $ ptsReduces M N <-> E. l
+   (proofTrace ptsReductionSteps l /\ ptsReduceRule M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsReductionStep);
+pub theorem ptsEqualityLastRule (M N: nat) {l: nat}:
+ $ ptsEquivalent M N <-> E. l
+   (proofTrace ptsEqualitySteps l /\ ptsEqRule M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsEqualityStep);
+
+-- Typed operation tags cannot be confused, even on arbitrary raw numerals.
+pub theorem ptsLiftNotSub (k M N p X Q R: nat):
+ $ ptsLift k M N != ptsSub p X Q R $ =
+ '(mt (sylbi consinj anl) (necom d1ne0));
+pub theorem ptsSubNotLift (k X M N p Q R: nat):
+ $ ptsSub k X M N != ptsLift p Q R $ =
+ '(mt (sylbi consinj anl) d1ne0);
+theorem operationLiftOnly (k M N l: nat):
+ $ ptsOperationRule (ptsLift k M N) l -> ptsLiftRule k M N l $ =
+ '(eori (syl (bi1i @ ptsLiftRuleeq ptsOpFirst ptsOpField3 ptsOpField4 eqid) anr)
+   (syl (absurd ptsLiftNotSub) anl));
+theorem operationSubOnly (k X M N l: nat):
+ $ ptsOperationRule (ptsSub k X M N) l -> ptsSubRule k X M N l $ =
+ '(eori (syl (absurd ptsSubNotLift) anl)
+   (syl (bi1i @ ptsSubRuleeq ptsOpFirst ptsOpSecond ptsOpField3 ptsOpField4 eqid) anr));
+pub theorem ptsLiftStepExact (k M N l: nat):
+ $ (ptsLift k M N, l) e. ptsOperationSteps <-> ptsLiftRule k M N l $ =
+ '(bitr ptsOperationStep @ ibii operationLiftOnly ptsLiftEntry);
+pub theorem ptsSubStepExact (k X M N l: nat):
+ $ (ptsSub k X M N, l) e. ptsOperationSteps <-> ptsSubRule k X M N l $ =
+ '(bitr ptsOperationStep @ ibii operationSubOnly ptsSubEntry);
+pub theorem ptsLiftLastRule (k M N: nat) {l: nat}:
+ $ ptsLifted k M N <-> E. l
+   (proofTrace ptsOperationSteps l /\ ptsLiftRule k M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsLiftStepExact);
+pub theorem ptsSubLastRule (k X M N: nat) {l: nat}:
+ $ ptsSubstituted k X M N <-> E. l
+   (proofTrace ptsOperationSteps l /\ ptsSubRule k X M N l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsSubStepExact);
+
+-- A genuine inverse syntax view: children are accepted scoped codes, not just
+-- arbitrary numbers occurring in a proposed constructor or supplied trace.
+@_ def ptsScopedPiView (n t: nat): wff =
+ $ t = ptsPi (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped (suc n) (ptsSecond t)) $;
+@_ def ptsScopedLamView (n t: nat): wff =
+ $ t = ptsLam (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped (suc n) (ptsSecond t)) $;
+@_ def ptsScopedAppView (n t: nat): wff =
+ $ t = ptsApp (ptsFirst t) (ptsSecond t) /\
+   (ptsScoped n (ptsFirst t) /\ ptsScoped n (ptsSecond t)) $;
+@_ def ptsScopeView (n t: nat): wff =
+ $ ptsScopeU t \/ (ptsScopeV n t \/ (ptsScopedPiView n t \/
+   (ptsScopedLamView n t \/ ptsScopedAppView n t))) $;
+
+theorem scopeUniverseViewAccepted (n t: nat):
+ $ ptsScopeU t -> ptsScoped n t $ =
+ '(mpbird (ptsScopedeqd eqidd id) (a1i ptsScopeUniverseWitness));
+theorem scopeVariableViewAccepted (n t: nat):
+ $ ptsScopeV n t -> ptsScoped n t $ =
+ '(mpbird (ptsScopedeqd eqidd anl) (syl ptsScopeVariableWitness anr));
+theorem scopePiViewAccepted (n t: nat):
+ $ ptsScopedPiView n t -> ptsScoped n t $ =
+ '(mpbird (ptsScopedeqd eqidd anl) (sylc ptsScopedProduct anrl anrr));
+theorem scopeLamViewAccepted (n t: nat):
+ $ ptsScopedLamView n t -> ptsScoped n t $ =
+ '(mpbird (ptsScopedeqd eqidd anl) (sylc ptsScopedAbstraction anrl anrr));
+theorem scopeAppViewAccepted (n t: nat):
+ $ ptsScopedAppView n t -> ptsScoped n t $ =
+ '(mpbird (ptsScopedeqd eqidd anl) (sylc ptsScopedApplication anrl anrr));
+pub theorem ptsScopeViewAccepted (n t: nat):
+ $ ptsScopeView n t -> ptsScoped n t $ =
+ '(eori scopeUniverseViewAccepted @ eori scopeVariableViewAccepted @
+   eori scopePiViewAccepted @ eori scopeLamViewAccepted scopeAppViewAccepted);
+theorem scopeRuleView (n t l: nat):
+ $ proofTrace ptsScopeSteps l -> ptsScopeRule n t l -> ptsScopeView n t $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ animd ptsScopeAccept ptsScopeAccept) @ orimd
+   (anim2d @ animd ptsScopeAccept ptsScopeAccept)
+   (anim2d @ animd ptsScopeAccept ptsScopeAccept));
+pub theorem ptsScopeAcceptedView (n t: nat) {.l: nat}:
+ $ ptsScoped n t -> ptsScopeView n t $ =
+ '(sylbi (!! ptsScopeLastRule l) @ !! eex l @ imp scopeRuleView);
+pub theorem ptsScopedSyntaxExact (n t: nat):
+ $ ptsScoped n t <-> ptsScopeView n t $ =
+ '(ibii ptsScopeAcceptedView ptsScopeViewAccepted);
+
+pub theorem ptsRedRecordNotEq (n M N p Q R: nat):
+ $ ptsRedRecord n M N != ptsEqRecord p Q R $ =
+ '(mt (sylbi consinj anl) (necom d1ne0));
+pub theorem ptsEqRecordNotRed (n M N p Q R: nat):
+ $ ptsEqRecord n M N != ptsRedRecord p Q R $ =
+ '(mt (sylbi consinj anl) d1ne0);
+theorem conversionRedOnly (n M N l: nat):
+ $ ptsConversionRule (ptsRedRecord n M N) l ->
+   ptsConversionScoped n M N /\ ptsScopedRedRule n M N l $ =
+ '(iand (syl (bi1i @ ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4) anl) @
+   syl (eori
+     (syl (bi1i @ ptsScopedRedRuleeq ptsOpFirst ptsOpField3 ptsOpField4 eqid) anr)
+     (syl (absurd ptsRedRecordNotEq) anl)) anr);
+theorem conversionEqOnly (n M N l: nat):
+ $ ptsConversionRule (ptsEqRecord n M N) l ->
+   ptsConversionScoped n M N /\ ptsScopedEqRule n M N l $ =
+ '(iand (syl (bi1i @ ptsConversionScopedeq ptsOpFirst ptsOpField3 ptsOpField4) anl) @
+   syl (eori (syl (absurd ptsEqRecordNotRed) anl)
+     (syl (bi1i @ ptsScopedEqRuleeq ptsOpFirst ptsOpField3 ptsOpField4 eqid) anr)) anr);
+pub theorem ptsRedAtStepExact (n M N l: nat):
+ $ (ptsRedRecord n M N, l) e. ptsConversionSteps <->
+   ptsConversionScoped n M N /\ ptsScopedRedRule n M N l $ =
+ '(bitr ptsConversionStep @ ibii conversionRedOnly @ imp ptsRedRecordEntry);
+pub theorem ptsEqAtStepExact (n M N l: nat):
+ $ (ptsEqRecord n M N, l) e. ptsConversionSteps <->
+   ptsConversionScoped n M N /\ ptsScopedEqRule n M N l $ =
+ '(bitr ptsConversionStep @ ibii conversionEqOnly @ imp ptsEqRecordEntry);
+pub theorem ptsReducesAtLastRule (n M N: nat) {l: nat}:
+ $ ptsReducesAt n M N <-> E. l (proofTrace ptsConversionSteps l /\
+   (ptsConversionScoped n M N /\ ptsScopedRedRule n M N l)) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsRedAtStepExact);
+pub theorem ptsEquivalentAtLastRule (n M N: nat) {l: nat}:
+ $ ptsEquivalentAt n M N <-> E. l (proofTrace ptsConversionSteps l /\
+   (ptsConversionScoped n M N /\ ptsScopedEqRule n M N l)) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i ptsEqAtStepExact);
+
+-- Recursive syntax decoding is well-founded on the literal natural code:
+-- both retained children are strictly smaller, including lambda annotation.
+pub theorem ptsPiDomainSmaller (A B: nat): $ A < ptsPi A B $ =
+ '(lttr ltconsid1 ltconsid2);
+pub theorem ptsPiBodySmaller (A B: nat): $ B < ptsPi A B $ =
+ '(lttr ltconsid1 @ lttr ltconsid2 ltconsid2);
+pub theorem ptsLamAnnotationSmaller (A t: nat): $ A < ptsLam A t $ =
+ '(lttr ltconsid1 ltconsid2);
+pub theorem ptsLamBodySmaller (A t: nat): $ t < ptsLam A t $ =
+ '(lttr ltconsid1 @ lttr ltconsid2 ltconsid2);
+pub theorem ptsAppFunctionSmaller (f x: nat): $ f < ptsApp f x $ =
+ '(lttr ltconsid1 ltconsid2);
+pub theorem ptsAppArgumentSmaller (f x: nat): $ x < ptsApp f x $ =
+ '(lttr ltconsid1 @ lttr ltconsid2 ltconsid2);
+
+-- All constructor-specific converses; tags and annotations remain literal.
+theorem syntaxUNotV (a c: nat):
+ $ ptsU a != ptsV c $ =
+ '(mt (sylbi consinj anl) (necom peano1));
+theorem syntaxUNotPi (a c d: nat):
+ $ ptsU a != ptsPi c d $ =
+ '(mt (sylbi consinj anl) (necom peano1));
+theorem syntaxUNotLam (a c d: nat):
+ $ ptsU a != ptsLam c d $ =
+ '(mt (sylbi consinj anl) (necom peano1));
+theorem syntaxUNotApp (a c d: nat):
+ $ ptsU a != ptsApp c d $ =
+ '(mt (sylbi consinj anl) (necom peano1));
+theorem syntaxVNotU (a c: nat):
+ $ ptsV a != ptsU c $ =
+ '(mt (sylbi consinj anl) peano1);
+theorem syntaxVNotPi (a c d: nat):
+ $ ptsV a != ptsPi c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) peano1)));
+theorem syntaxVNotLam (a c d: nat):
+ $ ptsV a != ptsLam c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) peano1)));
+theorem syntaxVNotApp (a c d: nat):
+ $ ptsV a != ptsApp c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) peano1)));
+theorem syntaxPiNotU (a b c: nat):
+ $ ptsPi a b != ptsU c $ =
+ '(mt (sylbi consinj anl) peano1);
+theorem syntaxPiNotV (a b c: nat):
+ $ ptsPi a b != ptsV c $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) peano1));
+theorem syntaxPiNotLam (a b c d: nat):
+ $ ptsPi a b != ptsLam c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) (mt (bi1i peano2) peano1))));
+theorem syntaxPiNotApp (a b c d: nat):
+ $ ptsPi a b != ptsApp c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) (mt (bi1i peano2) peano1))));
+theorem syntaxLamNotU (a b c: nat):
+ $ ptsLam a b != ptsU c $ =
+ '(mt (sylbi consinj anl) peano1);
+theorem syntaxLamNotV (a b c: nat):
+ $ ptsLam a b != ptsV c $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) peano1));
+theorem syntaxLamNotPi (a b c d: nat):
+ $ ptsLam a b != ptsPi c d $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) (mt (bi1i peano2) peano1)));
+theorem syntaxLamNotApp (a b c d: nat):
+ $ ptsLam a b != ptsApp c d $ =
+ '(mt (sylbi consinj anl) (necom (mt (bi1i peano2) (mt (bi1i peano2) (mt (bi1i peano2) peano1)))));
+theorem syntaxAppNotU (a b c: nat):
+ $ ptsApp a b != ptsU c $ =
+ '(mt (sylbi consinj anl) peano1);
+theorem syntaxAppNotV (a b c: nat):
+ $ ptsApp a b != ptsV c $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) peano1));
+theorem syntaxAppNotPi (a b c d: nat):
+ $ ptsApp a b != ptsPi c d $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) (mt (bi1i peano2) peano1)));
+theorem syntaxAppNotLam (a b c d: nat):
+ $ ptsApp a b != ptsLam c d $ =
+ '(mt (sylbi consinj anl) (mt (bi1i peano2) (mt (bi1i peano2) (mt (bi1i peano2) peano1))));
+theorem scopeVInverse (n i: nat):
+ $ ptsScoped n (ptsV i) -> i < n $ =
+ '(syl (eori (absurd syntaxVNotU) (eori (syl (bi1i @ lteq1 ptsFirstV) anr) (eori (syl (absurd syntaxVNotPi) anl) (eori (syl (absurd syntaxVNotLam) anl) (syl (absurd syntaxVNotApp) anl))))) ptsScopeAcceptedView);
+pub theorem ptsScopedVExact (n i: nat):
+ $ ptsScoped n (ptsV i) <-> i < n $ =
+ '(ibii scopeVInverse ptsScopeVariableWitness);
+theorem scopePiInverse (n A B: nat):
+ $ ptsScoped n (ptsPi A B) -> ptsScoped n A /\ ptsScoped (suc n) B $ =
+ '(syl (eori (absurd syntaxPiNotU) (eori (syl (absurd syntaxPiNotV) anl) (eori (syl (bi1i @ aneq
+     (ptsScopedeq eqid ptsFirstPi) (ptsScopedeq eqid ptsSecondPi)) anr) (eori (syl (absurd syntaxPiNotLam) anl) (syl (absurd syntaxPiNotApp) anl))))) ptsScopeAcceptedView);
+pub theorem ptsScopedPiExact (n A B: nat):
+ $ ptsScoped n (ptsPi A B) <-> ptsScoped n A /\ ptsScoped (suc n) B $ =
+ '(ibii scopePiInverse  @ imp ptsScopedProduct);
+theorem scopeLamInverse (n A B: nat):
+ $ ptsScoped n (ptsLam A B) -> ptsScoped n A /\ ptsScoped (suc n) B $ =
+ '(syl (eori (absurd syntaxLamNotU) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotPi) anl) (eori (syl (bi1i @ aneq
+     (ptsScopedeq eqid ptsFirstLam) (ptsScopedeq eqid ptsSecondLam)) anr) (syl (absurd syntaxLamNotApp) anl))))) ptsScopeAcceptedView);
+pub theorem ptsScopedLamExact (n A B: nat):
+ $ ptsScoped n (ptsLam A B) <-> ptsScoped n A /\ ptsScoped (suc n) B $ =
+ '(ibii scopeLamInverse  @ imp ptsScopedAbstraction);
+theorem scopeAppInverse (n A B: nat):
+ $ ptsScoped n (ptsApp A B) -> ptsScoped n A /\ ptsScoped n B $ =
+ '(syl (eori (absurd syntaxAppNotU) (eori (syl (absurd syntaxAppNotV) anl) (eori (syl (absurd syntaxAppNotPi) anl) (eori (syl (absurd syntaxAppNotLam) anl) (syl (bi1i @ aneq
+     (ptsScopedeq eqid ptsFirstApp) (ptsScopedeq eqid ptsSecondApp)) anr))))) ptsScopeAcceptedView);
+pub theorem ptsScopedAppExact (n A B: nat):
+ $ ptsScoped n (ptsApp A B) <-> ptsScoped n A /\ ptsScoped n B $ =
+ '(ibii scopeAppInverse  @ imp ptsScopedApplication);
+theorem scopeZeroImpossible (n: nat): $ ~ptsScopeView n 0 $ =
+ '(inot @ eori (absurd @ necom consne0) @
+   eori (syl (absurd @ necom consne0) anl) @
+   eori (syl (absurd @ necom consne0) anl) @
+   eori (syl (absurd @ necom consne0) anl) (syl (absurd @ necom consne0) anl));
+pub theorem ptsZeroNotScoped (n: nat): $ ~ptsScoped n 0 $ =
+ '(mt ptsScopeAcceptedView scopeZeroImpossible);

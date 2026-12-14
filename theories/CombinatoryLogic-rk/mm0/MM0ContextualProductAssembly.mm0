@@ -1,0 +1,24 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftVariableRestore.mm0";
+
+theorem mm0CompactProduct (a b: nat):
+ $ mm0Hilbert 1 (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $;
+
+def mm0ProductAfterFirst (A A1 b: nat): nat =
+ $ ptsLam (ptsPi A (ptsU b)) (ptsPi A1 (ptsApp (ptsV 1) (ptsV 0))) $;
+
+def mm0ProductInputs (G A F a b: nat): wff =
+ $ mm0Contextual 1 G A (ptsU a) /\ mm0Contextual 1 G F (ptsPi A (ptsU b)) $;
+
+def mm0ProductFrame (G A F a b A1 A2 F1: nat): wff =
+ $ mm0ProductInputs G A F a b /\
+   (ptsLifted 0 A A1 /\ (ptsLifted 0 A1 A2 /\ ptsLifted 0 F F1)) $;
+
+theorem mm0ContextualProductFamily (G A F a b F1: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G F (ptsPi A (ptsU b)) -> ptsLifted 0 F F1 ->
+   mm0Contextual 1 G (ptsPi A (ptsApp F1 (ptsV 0))) (ptsU (max (suc a) b)) $;
+
+theorem mm0ContextualProductFromAbstractedFamily (G A B a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G (ptsLam A B) (ptsPi A (ptsU b)) ->
+   mm0Contextual 1 G (ptsPi A B) (ptsU (max (suc a) b)) $;

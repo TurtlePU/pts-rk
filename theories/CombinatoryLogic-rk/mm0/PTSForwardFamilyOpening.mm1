@@ -1,0 +1,38 @@
+-- Opening forward-represented families once and beneath one further binder.
+import "MM0CompilationBracketPrerequisites.mm1";
+do ((register-eqd 'ptsFamilyForwardInput) 'ptsFamilyForwardInputeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+pub theorem ptsScopedPiConversion (n A D B E: nat):
+ $ ptsEquivalentAt n A D -> ptsEquivalentAt (suc n) B E ->
+   ptsEquivalentAt n (ptsPi A B) (ptsPi D E) $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc ptsProductFamilyConversion (syl anl @ syl ptsEquivalentAtScoped anl) anr)
+   (sylc ptsProductDomainConversion anl (syl anr @ syl ptsEquivalentAtScoped anr)));
+@_ def ptsFamilyDoubleForwardInput (n E A B E1 E2 B1: nat): wff =
+ $ ptsFamilyForwardInput n E A B E1 /\ (ptsLifted 0 E1 E2 /\ ptsLifted 0 B B1) $;
+theorem familyOpenedScope (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 -> ptsScoped (suc n) (ptsApp E1 (ptsV 0)) $ =
+ '(syl (com12 ptsScopedApplication @ ptsScopeVariableWitness mm0NumericLT0) @
+   sylc ptsLiftPreservesScope anll (syl anr anlr));
+theorem familyOpenedLift (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 -> ptsLifted 0 (ptsApp E1 (ptsV 0)) (ptsApp E2 (ptsV 1)) $ =
+ '(syl (com12 ptsLiftAppCertified @ ptsLiftHigh le01) anrl);
+pub theorem ptsForwardFamilyDoubleOpening (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 -> ptsPath (ptsApp E2 (ptsV 1)) B1 $ =
+ '(mpd anrr @ mpd familyOpenedLift @ mpd familyOpenedScope @
+   syl ptsForwardPathPreservedByLift (syl ptsForwardFamilyOpening anl));
+pub theorem ptsForwardFamilyDoubleApplied (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 ->
+   ptsPath (ptsApp (ptsApp E2 (ptsV 1)) (ptsV 0)) (ptsApp B1 (ptsV 0)) $ =
+ '(syl ptsPathAppLeft ptsForwardFamilyDoubleOpening);
+pub theorem ptsForwardFamilyOpeningConversion (n E A B E1: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsEquivalentAt (suc n) (ptsApp E1 (ptsV 0)) B $ =
+ '(sylc ptsPathOriginalEquality
+   (syl (com12 ptsScopedApplication @ ptsScopeVariableWitness mm0NumericLT0) @
+    sylc ptsLiftPreservesScope anl anrr) ptsForwardFamilyOpening);
+pub theorem ptsForwardFamilyDoubleAppliedConversion (n E A B E1 E2 B1: nat):
+ $ ptsFamilyDoubleForwardInput n E A B E1 E2 B1 ->
+   ptsEquivalentAt (suc (suc n)) (ptsApp (ptsApp E2 (ptsV 1)) (ptsV 0)) (ptsApp B1 (ptsV 0)) $ =
+ '(sylc ptsPathOriginalEquality
+   (syl (com12 ptsScopedApplication @ ptsScopeVariableWitness mm0NumericLT0) @
+    sylc ptsLiftPreservesScope familyOpenedScope familyOpenedLift) ptsForwardFamilyDoubleApplied);

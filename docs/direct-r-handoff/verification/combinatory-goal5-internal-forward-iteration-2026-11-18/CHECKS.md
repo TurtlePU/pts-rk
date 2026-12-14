@@ -1,0 +1,20 @@
+# Fresh verification: supplied-tower forward iteration
+
+**Step 2 remains open; continue until complete.**
+
+| Stage | Exit | Wall seconds | Process completion | Retrieved |
+| --- | ---: | ---: | --- | --- |
+| [fresh](acceptance/fresh.command.json) | 0 | 279.276217 | 2026-11-18T08:30:21.447491+00:00 | 2026-11-18T08:31:05.310Z |
+| [kernel](acceptance/kernel.command.json) | 0 | 33.220737 | 2026-11-18T08:31:38.980164+00:00 | 2026-11-18T08:31:48.868Z |
+| [pristine-build](acceptance/pristine-build.command.json) | 0 | 3.403116 | 2026-11-18T08:25:45.573020+00:00 | 2026-11-18T08:26:15.569Z |
+| [pristine-kernel](acceptance/pristine-kernel.command.json) | 0 | 6.938016 | 2026-11-18T08:26:23.381049+00:00 | 2026-11-18T08:31:05.398Z |
+
+145 explicit declarations / 1179 closed reports, 808 sources / 809 objects. All four exact completions retrieved. Full recursive VM assumptions match freshly built pristine upstream: inherited dependent functional extensionality, predicative Set, no unsafe fixpoints, assumed positivity or type-in-type. All explicitly audited declarations are closed. Focused dependency-closure acceptance, not full repository CI.
+
+ArithmeticConstructedForwardHistory constructs global models and an actual reverse digit history from the original invariant and supplied tower/reserve certificates. Its length is at most the normalizing count; actual steps, source scope and normal endpoint are retained. Initial model-code bounds, arbitrary-height tower totality and a history selector are not assumed. Converting the history to a Standard path and then the original readback remains open; reuse ArithmeticConstructedNormalStep.transport.
+
+open: full quantitative pullback and public construction of its complete model telescope are proved in bounded EA. All 103 auxiliary models and the exact original node count are constructed; the nine-witness package retains genuine source/output certificates. The constructed quantitative forward STEP now aligns the shared source successor, decreases the normalizing count by exactly one, and retains the other continuation bound. It reuses public pullback and constructs only three more progress models. Normal-target uniqueness, original/normal forward scope preservation and genuine common-carrier construction with all chain inclusions are proved. Scoped Normal-or-Step selection and its complete eight-model construction are now proved internally; the public theorem assumes only the original model and literal scope. The integrated stopping-or-transition theorem now constructs every alignment/output model, retains both actual normal steps in one common carrier, derives target scope and both continuation paths, and preserves i=1+a. A fixed tower bound for all retained storage is proved from syntax. Supplied-tower forward iteration is now proved by bounded course-of-values induction. The public constructor constructs the global models and an actual reverse digit history of length at most the original normalizing count, retains source scope and normal endpoint, and bounds the history table by 2^((M+1)^2). It assumes only the original state and actual supplied tower/reserve certificates; no history selector, arbitrary-height tower totality, or initial model-code bound is assumed. Remaining: replacement scripts, dependent naturality, bounded joint typing, supplied tower/model/work bounds, native source coverage, measured raw-code history selection, Bottom exclusion, bounded EA soundness and literal derives [] C^(2S)
+
+The [feedback index](feedback-index.json) retains commands, closures, source versions, failures and exact completions. All selected candidate checks and all four fresh acceptance stages have exact tool receipts. Process completion and retrieval are recorded separately.
+
+All 4,117 prior proof files and Git HEAD/index/staged bytes were preserved; 10 additions give 4,127. No note/PDF change, staging, commit or push. Continue with supplied-resource folding of the history into a Standard path, then original readback, in the next pinned workspace.

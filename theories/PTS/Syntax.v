@@ -1,5 +1,5 @@
 From Equations Require Import Equations.
-Require Import Morphisms.
+From Stdlib.Classes Require Import Morphisms.
 
 Inductive Fin: nat -> Type :=
 | fzero {n}: Fin (S n)

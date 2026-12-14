@@ -1,0 +1,50 @@
+-- Lifting at the end of the available scope leaves actual scoped codes fixed.
+-- In particular, every closed annotated code is unchanged by weakening.
+import "MM0ContextualFormation.mm1";
+@_ def ptsLiftOutsideCodes (.j: nat): set =
+ $ {j | ptsLifted (fst j) (snd j) (snd j)} $;
+theorem liftOutsideMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftOutsideCodes <-> ptsLifted (fst j) (snd j) (snd j) $ =
+ '(!! elabe r @ ptsLiftedeqd fsteq sndeq sndeq);
+theorem liftOutsidePair (n M: nat):
+ $ (n, M) e. ptsLiftOutsideCodes <-> ptsLifted n M M $ =
+ '(bitr liftOutsideMember @ ptsLiftedeq fstpr sndpr sndpr);
+theorem liftOutsidePrefix (n M l: nat):
+ $ all ptsLiftOutsideCodes l -> (n, M) IN l -> ptsLifted n M M $ =
+ '(syl6ib liftOutsidePair elall);
+theorem liftOutsideUniverse (n M: nat):
+ $ ptsScopeU M -> ptsLifted n M M $ =
+ '(mpbird (ptsLiftedeqd eqidd id id) (a1i ptsLiftUniverse));
+theorem liftOutsideVariable (n M: nat):
+ $ ptsScopeV n M -> ptsLifted n M M $ =
+ '(mpbird (ptsLiftedeqd eqidd anl anl) (syl ptsLiftLow anr));
+theorem liftOutsidePi (n M l: nat):
+ $ all ptsLiftOutsideCodes l -> ptsScopePi n M l -> ptsLifted n M M $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd anrl anrl) @
+   sylc ptsLiftPiCertified
+    (sylc liftOutsidePrefix anl (syl anl anrr))
+    (sylc liftOutsidePrefix anl (syl anr anrr)));
+theorem liftOutsideLam (n M l: nat):
+ $ all ptsLiftOutsideCodes l -> ptsScopeLam n M l -> ptsLifted n M M $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd anrl anrl) @
+   sylc ptsLiftLamCertified
+    (sylc liftOutsidePrefix anl (syl anl anrr))
+    (sylc liftOutsidePrefix anl (syl anr anrr)));
+theorem liftOutsideApp (n M l: nat):
+ $ all ptsLiftOutsideCodes l -> ptsScopeApp n M l -> ptsLifted n M M $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd anrl anrl) @
+   sylc ptsLiftAppCertified
+    (sylc liftOutsidePrefix anl (syl anl anrr))
+    (sylc liftOutsidePrefix anl (syl anr anrr)));
+theorem liftOutsideRule (n M l: nat):
+ $ all ptsLiftOutsideCodes l -> ptsScopeRule n M l -> ptsLifted n M M $ =
+ '(eord (a1i liftOutsideUniverse) @ eord (a1i liftOutsideVariable) @
+   eord liftOutsidePi @ eord liftOutsideLam liftOutsideApp);
+theorem liftOutsideStep (j l: nat):
+ $ all ptsLiftOutsideCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftOutsideCodes $ =
+ '(syl6ibr liftOutsideMember @ syl5bi scopeRawStep liftOutsideRule);
+pub theorem ptsLiftOutsideScope (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLifted n M M $ =
+ '(sylib liftOutsidePair @ !! proofDerivableInvariant j l liftOutsideStep);
+pub theorem ptsClosedLiftIdentity (M: nat):
+ $ ptsScoped 0 M -> ptsLifted 0 M M $ = 'ptsLiftOutsideScope;

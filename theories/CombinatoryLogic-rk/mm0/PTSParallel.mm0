@@ -1,0 +1,72 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalRegularity.mm0";
+
+def ptsParallelBetaBody (M N l f x: nat): wff =
+ $ ((ptsSecond (ptsFirst M), f) IN l /\ (ptsSecond M, x) IN l) /\
+   ptsSubstituted 0 x f N $;
+
+def ptsParallelBetaTail (M N l f .x: nat): wff =
+ $ E. x ptsParallelBetaBody M N l f x $;
+
+def ptsParallelBetaPremises (M N l .f: nat): wff =
+ $ E. f ptsParallelBetaTail M N l f $;
+
+def ptsParallelBetaCase (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) /\
+    ptsParallelBetaPremises M N l) $;
+
+def ptsParallelRule (M N l: nat): wff =
+ $ M = N \/ (mm0RedPiCase M N l \/ (mm0RedLamCase M N l \/
+   (mm0RedAppCase M N l \/ ptsParallelBetaCase M N l))) $;
+
+def ptsParallelSteps (.e: nat): set =
+ $ {e | ptsParallelRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def ptsParallel (M N: nat): wff = $ proofDerivable ptsParallelSteps (M, N) $;
+
+theorem ptsParallelReflRule (M l: nat): $ ptsParallelRule M M l $;
+
+theorem ptsParallelPiRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsPi A B) (ptsPi C D) l $;
+
+theorem ptsParallelLamRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsLam A B) (ptsLam C D) l $;
+
+theorem ptsParallelAppRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsApp A B) (ptsApp C D) l $;
+
+theorem ptsParallelBetaRule (A f x g y N l: nat):
+ $ ((f, g) IN l /\ (x, y) IN l) /\ ptsSubstituted 0 y g N ->
+   ptsParallelRule (ptsApp (ptsLam A f) x) N l $;
+
+theorem ptsParallelStep (M N l: nat):
+ $ ((M, N), l) e. ptsParallelSteps <-> ptsParallelRule M N l $;
+
+theorem ptsParallelExtend (M N l: nat):
+ $ ptsParallelRule M N l -> proofTrace ptsParallelSteps l -> proofTrace ptsParallelSteps ((M, N) : l) $;
+
+theorem ptsParallelAccept (M N l: nat):
+ $ proofTrace ptsParallelSteps l -> (M, N) IN l -> ptsParallel M N $;
+
+theorem ptsParallelRefl (M: nat): $ ptsParallel M M $;
+
+theorem ptsParallelMonotone (M N l r: nat):
+ $ lmems l C_ lmems r -> ptsParallelRule M N l -> ptsParallelRule M N r $;
+
+theorem ptsParallelTraceAppend (l r: nat):
+ $ proofTrace ptsParallelSteps l -> proofTrace ptsParallelSteps r -> proofTrace ptsParallelSteps (l ++ r) $;
+
+theorem ptsParallelPi (A B C D: nat):
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsParallelLam (A B C D: nat):
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsParallelApp (A B C D: nat):
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsApp A B) (ptsApp C D) $;
+
+theorem ptsParallelBeta (A f x g y N: nat):
+ $ ptsParallel f g -> ptsParallel x y -> ptsSubstituted 0 y g N ->
+   ptsParallel (ptsApp (ptsLam A f) x) N $;

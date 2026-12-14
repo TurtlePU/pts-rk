@@ -1,0 +1,66 @@
+-- Compiled type data retains an actual code, a forward subject path and a
+-- scoped classifier guard. A typing proof is not used in place of the code.
+import "PTSForwardPathLifting.mm1";
+do ((register-eqd 'mm0Contextual) 'mm0Contextualeqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+@_ def mm0ACTypeRepresentation (G A a c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) A /\
+   ptsEquivalentAt (len G) (mm0ACClassifier c) (ptsU a)) $;
+@_ def mm0ACTypeRepresentedAt (G A a .c: nat): wff =
+ $ E. c mm0ACTypeRepresentation G A a c $;
+@_ def mm0ACTypeRepresented (G A .a: nat): wff =
+ $ E. a mm0ACTypeRepresentedAt G A a $;
+pub theorem mm0ACTypeRepresentationWitness (G A a c: nat) {.r: nat}:
+ $ mm0ACTypeRepresentation G A a c -> mm0ACTypeRepresentedAt G A a $ =
+ '(!! iexe r @ mm0ACTypeRepresentationeqd eqidd eqidd eqidd id);
+pub theorem mm0ACTypeRepresentationRank (G A a: nat) {.r: nat}:
+ $ mm0ACTypeRepresentedAt G A a -> mm0ACTypeRepresented G A $ =
+ '(!! iexe r @ mm0ACTypeRepresentedAteqd eqidd eqidd id);
+pub theorem mm0ACRepresentationSourceSorted (G A a c: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentation G A a c ->
+   mm0Contextual 1 G (mm0ACSubject c) (ptsU a) $ =
+ '(exp @ mpd (syl anr anrr) @ sylc mm0ContextualBetaConversion
+    (sylc mm0ApplicativeHilbertTyping anrl anl)
+    (syl mm0ContextualUniverseInContext anl));
+pub theorem mm0ACRepresentationSorted (G A a c: nat):
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentation G A a c -> mm0Contextual 1 G A (ptsU a) $ =
+ '(exp @ sylc mm0ContextSubjectConstructor
+    (sylc mm0ACRepresentationSourceSorted anl anr) (syl mm0RedFromPath @ syl anl anrr));
+pub theorem mm0ACRepresentedAtSorted (G A a: nat) {.c: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentedAt G A a -> mm0Contextual 1 G A (ptsU a) $ =
+ '(!! eexd c mm0ACRepresentationSorted);
+pub theorem mm0ACRepresentedSorted (G A: nat) {.a: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresented G A -> mm0ContextSorted 1 G A $ =
+ '(!! eexd a @ syl6 mm0ContextSortedWitness mm0ACRepresentedAtSorted);
+@_ def mm0ACTypeWeakFrame (G A a c Z z B: nat): wff =
+ $ (mm0ContextFormed 1 G /\ mm0ACTypeRepresentation G A a c) /\
+   (mm0Contextual 1 G Z (ptsU z) /\ ptsLifted 0 A B) $;
+theorem acTypeWeakSourceScope (G A a c Z z B: nat):
+ $ mm0ACTypeWeakFrame G A a c Z z B -> ptsScoped (len G) (mm0ACSubject c) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ACRepresentationSourceSorted anll anlr);
+theorem acTypeWeakResult (G A a c Z z B d: nat):
+ $ mm0ACTypeWeakFrame G A a c Z z B -> mm0ACWeakResult G Z c d ->
+   mm0ACTypeRepresentation (Z : G) B a d $ =
+ '(exp @ iand anrl @ iand
+   (mpd (syl anr anlr) @ mpd (syl anl anrr) @
+    mpd (syl acTypeWeakSourceScope anl) @ syl ptsForwardPathPreservedByLift @ syl anrl @ syl anr anll)
+   (mpbird (ptsEquivalentAteqd (a1i lenS) eqidd eqidd) @
+    mpd (a1i ptsLiftUniverse) @ mpd (syl anr anrr) @
+    syl ptsScopedConversionPreservedByLift @ syl anrr @ syl anr anll));
+theorem acTypeWeakOutput (G A a c Z z B: nat) {.d: nat}:
+ $ mm0ACTypeWeakFrame G A a c Z z B -> mm0ACWeakOutput G Z c ->
+   mm0ACTypeRepresentedAt (Z : G) B a $ =
+ '(!! eexd d @ syl6 mm0ACTypeRepresentationWitness acTypeWeakResult);
+pub theorem mm0ACTypeRepresentationWeakens (G A a c Z z B: nat):
+ $ mm0ACTypeWeakFrame G A a c Z z B -> mm0ACTypeRepresentedAt (Z : G) B a $ =
+ '(mpd (sylc mm0ACWeakeningOutput (syl anl anlr) anrl) @ syl acTypeWeakOutput id);
+pub theorem mm0ACTypeRepresentedAtWeakens (G A a Z z B: nat) {.c: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresentedAt G A a ->
+   mm0Contextual 1 G Z (ptsU z) -> ptsLifted 0 A B -> mm0ACTypeRepresentedAt (Z : G) B a $ =
+ '(!! eexd c @ exp @ exp @ exp @ syl mm0ACTypeRepresentationWeakens @
+   iand anll (iand anlr anr));
+pub theorem mm0ACTypeRepresentedWeakens (G A Z z B: nat) {.a: nat}:
+ $ mm0ContextFormed 1 G -> mm0ACTypeRepresented G A ->
+   mm0Contextual 1 G Z (ptsU z) -> ptsLifted 0 A B -> mm0ACTypeRepresented (Z : G) B $ =
+ '(!! eexd a @ exp @ exp @ exp @ syl mm0ACTypeRepresentationRank @
+   mpd anr @ mpd anlr @ sylc mm0ACTypeRepresentedAtWeakens (syl anl anll) (syl anr anll));

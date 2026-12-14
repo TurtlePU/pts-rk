@@ -1,0 +1,99 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOperations.mm0";
+
+def ptsBetaRoot (M N: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) /\
+    ptsSubstituted 0 (ptsSecond M) (ptsSecond (ptsFirst M)) N) $;
+
+def ptsReducePiLeft (M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+
+def ptsReducePiRight (M N l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+
+def ptsReduceLamLeft (M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+
+def ptsReduceLamRight (M N l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+
+def ptsReduceAppLeft (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsSecond M = ptsSecond N /\ (ptsFirst M, ptsFirst N) IN l)) $;
+
+def ptsReduceAppRight (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (N = ptsApp (ptsFirst N) (ptsSecond N) /\
+    (ptsFirst M = ptsFirst N /\ (ptsSecond M, ptsSecond N) IN l)) $;
+
+def ptsReduceRule (M N l: nat): wff =
+ $ ptsBetaRoot M N \/ (ptsReducePiLeft M N l \/ (ptsReducePiRight M N l \/ (ptsReduceLamLeft M N l \/ (ptsReduceLamRight M N l \/ (ptsReduceAppLeft M N l \/ (ptsReduceAppRight M N l)))))) $;
+
+def ptsReductionSteps (.e: nat): set =
+ $ {e | ptsReduceRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def ptsReduces (M N: nat): wff =
+ $ proofDerivable ptsReductionSteps (M, N) $;
+
+theorem ptsBetaRule (A f x N l: nat):
+ $ ptsSubstituted 0 x f N -> ptsReduceRule (ptsApp (ptsLam A f) x) N l $;
+
+theorem ptsReducePiLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsPi A B) (ptsPi C B) l $;
+
+theorem ptsReducePiRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsPi A B) (ptsPi A C) l $;
+
+theorem ptsReduceLamLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsLam A B) (ptsLam C B) l $;
+
+theorem ptsReduceLamRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsLam A B) (ptsLam A C) l $;
+
+theorem ptsReduceAppLeftRule (A B C l: nat):
+ $ (A, C) IN l -> ptsReduceRule (ptsApp A B) (ptsApp C B) l $;
+
+theorem ptsReduceAppRightRule (A B C l: nat):
+ $ (B, C) IN l -> ptsReduceRule (ptsApp A B) (ptsApp A C) l $;
+
+theorem ptsReductionStep (M N l: nat):
+ $ ((M, N), l) e. ptsReductionSteps <-> ptsReduceRule M N l $;
+
+theorem ptsReductionExtend (M N l: nat):
+ $ ptsReduceRule M N l -> proofTrace ptsReductionSteps l ->
+   proofTrace ptsReductionSteps ((M, N) : l) $;
+
+theorem ptsReductionAccept (M N l: nat):
+ $ proofTrace ptsReductionSteps l -> (M, N) IN l -> ptsReduces M N $;
+
+theorem ptsBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsReduces (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsReducesPiLeft (A B C: nat):
+ $ ptsReduces A C -> ptsReduces (ptsPi A B) (ptsPi C B) $;
+
+theorem ptsReducesPiRight (A B C: nat):
+ $ ptsReduces B C -> ptsReduces (ptsPi A B) (ptsPi A C) $;
+
+theorem ptsReducesLamLeft (A B C: nat):
+ $ ptsReduces A C -> ptsReduces (ptsLam A B) (ptsLam C B) $;
+
+theorem ptsReducesLamRight (A B C: nat):
+ $ ptsReduces B C -> ptsReduces (ptsLam A B) (ptsLam A C) $;
+
+theorem ptsReducesAppLeft (A B C: nat):
+ $ ptsReduces A C -> ptsReduces (ptsApp A B) (ptsApp C B) $;
+
+theorem ptsReducesAppRight (A B C: nat):
+ $ ptsReduces B C -> ptsReduces (ptsApp A B) (ptsApp A C) $;

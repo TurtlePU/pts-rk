@@ -1,0 +1,78 @@
+-- Eliminate all auxiliary shifts from the actual seven-application K code.
+import "MM0ApplicativeConstantCode.mm1";
+theorem kInputDScope (G a b d e t: nat):
+ $ mm0ACKInputs G a b d e t -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (syl anl anr) anl);
+theorem kInputEScope (G a b d e t: nat):
+ $ mm0ACKInputs G a b d e t -> ptsScoped (len G) (mm0ACSubject e) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (syl (syl anl anr) anr) anl);
+theorem kInputMScope (G a b d e t: nat):
+ $ mm0ACKInputs G a b d e t -> ptsScoped (len G) (mm0ACSubject t) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (syl (syl (syl anl anr) anr) anr) anl);
+@_ def mm0ACKResult (G a b d e t D1 M1: nat): wff =
+ $ mm0ACFormed G (mm0ACKApply3 a b d e t) /\ (mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) /\ mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1)) $;
+@_ def mm0ACKClose0 (G a b d e t D1 M1: nat): wff =
+ $ mm0ACKInputs G a b d e t /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ ptsLifted 0 (mm0ACSubject t) M1) $;
+@_ def mm0ACKClose1 (G a b d e t D1 M1 D2: nat): wff =
+ $ mm0ACKClose0 G a b d e t D1 M1 /\ ptsLifted 0 D1 D2 $;
+@_ def mm0ACKClose2 (G a b d e t D1 M1 D2 D3: nat): wff =
+ $ mm0ACKClose1 G a b d e t D1 M1 D2 /\ ptsLifted 0 D2 D3 $;
+@_ def mm0ACKClose3 (G a b d e t D1 M1 D2 D3 E1: nat): wff =
+ $ mm0ACKClose2 G a b d e t D1 M1 D2 D3 /\ ptsLifted 0 (mm0ACSubject e) E1 $;
+@_ def mm0ACKClose4 (G a b d e t D1 M1 D2 D3 E1 E2: nat): wff =
+ $ mm0ACKClose3 G a b d e t D1 M1 D2 D3 E1 /\ ptsLifted 0 E1 E2 $;
+theorem kCloseShifted (G a b d e t D1 M1 D2 D3 E1 E2: nat):
+ $ mm0ACKClose4 G a b d e t D1 M1 D2 D3 E1 E2 -> mm0ACKShifted G a b d e t D1 D2 D3 E1 E2 M1 $ =
+ '(iand (syl (syl (syl (syl anl anl) anl) anl) anl) (iand (syl (syl (syl (syl anrl anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) (iand anr (syl (syl (syl (syl anrr anl) anl) anl) anl)))))));
+theorem kCloseFinish4 (G a b d e t D1 M1 D2 D3 E1 E2: nat):
+ $ mm0ACKClose4 G a b d e t D1 M1 D2 D3 E1 E2 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(syl (iand mm0ACKShiftedFormed (iand mm0ACKShiftedClassifier mm0ACKShiftedSubject)) kCloseShifted);
+theorem kCloseFinish3 (G a b d e t D1 M1 D2 D3 E1: nat) {.E2: nat}:
+ $ mm0ACKClose3 G a b d e t D1 M1 D2 D3 E1 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl kInputEScope (syl (syl (syl anl anl) anl) anl)) anr)) @ !! eexd E2 @ exp kCloseFinish4);
+theorem kCloseFinish2 (G a b d e t D1 M1 D2 D3: nat) {.E1: nat}:
+ $ mm0ACKClose2 G a b d e t D1 M1 D2 D3 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(mpd (syl ptsScopedLiftOutput (syl kInputEScope (syl (syl anl anl) anl))) @ !! eexd E1 @ exp kCloseFinish3);
+theorem kCloseFinish1 (G a b d e t D1 M1 D2: nat) {.D3: nat}:
+ $ mm0ACKClose1 G a b d e t D1 M1 D2 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (sylc ptsLiftPreservesScope (syl kInputDScope (syl anl anl)) (syl anrl anl)) anr)) @ !! eexd D3 @ exp kCloseFinish2);
+theorem kCloseFinish0 (G a b d e t D1 M1: nat) {.D2: nat}:
+ $ mm0ACKClose0 G a b d e t D1 M1 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl kInputDScope anl) anrl)) @ !! eexd D2 @ exp kCloseFinish1);
+pub theorem mm0ACKConstructed (G a b d e t D1 M1: nat):
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject d) D1 -> ptsLifted 0 (mm0ACSubject t) M1 -> mm0ACKResult G a b d e t D1 M1 $ =
+ '(exp @ exp @ syl kCloseFinish0 (iand anll (iand anlr anr)));
+theorem kChooseValueShift (G a b d e t D1: nat) {.M1: nat}:
+ $ (mm0ACKInputs G a b d e t /\ ptsLifted 0 (mm0ACSubject d) D1) ->
+   mm0ACFormed G (mm0ACKApply3 a b d e t) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl kInputMScope anl) @ !! eexd M1 @
+   exp @ syl anl @ syl kCloseFinish0 (iand anll (iand anlr anr)));
+pub theorem mm0ACKFormed (G a b d e t: nat) {.D1: nat}:
+ $ mm0ACKInputs G a b d e t -> mm0ACFormed G (mm0ACKApply3 a b d e t) $ =
+ '(mpd (syl ptsScopedLiftOutput kInputDScope) @ !! eexd D1 @ exp kChooseValueShift);
+pub theorem mm0ACKSubject (a b d e t: nat):
+ $ mm0ACSubject (mm0ACKApply3 a b d e t) =
+   ptsApp (ptsApp (ptsApp (mm0OriginalK a b) (mm0ACSubject d)) (mm0ACSubject e)) (mm0ACSubject t) $ =
+ '(eqtr mm0ACApplicationSubject @ ptsAppeq
+   (eqtr mm0ACApplicationSubject @ ptsAppeq
+    (eqtr mm0ACApplicationSubject @ ptsAppeq mm0ACAtomSubject eqid) eqid) eqid);
+theorem kClassifierAtValueShift (G a b d e t D1 M1: nat):
+ $ (mm0ACKInputs G a b d e t /\ ptsLifted 0 (mm0ACSubject d) D1) ->
+   ptsLifted 0 (mm0ACSubject t) M1 ->
+   mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $ =
+ '(exp @ syl anrl @ syl kCloseFinish0 (iand anll (iand anlr anr)));
+pub theorem mm0ACKClassifierForward (G a b d e t D1: nat) {.M1: nat}:
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi (mm0ACSubject e) D1) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl kInputMScope anl) @
+   !! eexd M1 kClassifierAtValueShift);
+theorem kSubjectAtDomainShift (G a b d e t D1 M1: nat):
+ $ (mm0ACKInputs G a b d e t /\ ptsLifted 0 (mm0ACSubject t) M1) ->
+   ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $ =
+ '(exp @ syl anrr @ syl kCloseFinish0 (iand anll (iand anr anlr)));
+pub theorem mm0ACKSubjectForward (G a b d e t M1: nat) {.D1: nat}:
+ $ mm0ACKInputs G a b d e t -> ptsLifted 0 (mm0ACSubject t) M1 ->
+   mm0Red (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam (mm0ACSubject e) M1) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl kInputDScope anl) @
+   !! eexd D1 kSubjectAtDomainShift);

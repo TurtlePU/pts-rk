@@ -1,0 +1,58 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalVariableSubstitution.mm0";
+
+def ptsLiftSquare (k l M A B C D: nat): wff =
+ $ (ptsLifted k M A /\ ptsLifted (suc l) A B) /\
+   (ptsLifted l M C /\ ptsLifted k C D) $;
+
+def ptsLiftCommuteAt (k l M A B C D: nat): wff =
+ $ k <= l -> ptsLiftSquare k l M A B C D -> B = D $;
+
+def ptsLiftCommuteOutputs (k l M .A .B .C .D: nat): wff =
+ $ A. A A. B A. C A. D ptsLiftCommuteAt k l M A B C D $;
+
+def ptsLiftCommute (M .k .l: nat): wff =
+ $ A. k A. l ptsLiftCommuteOutputs k l M $;
+
+def ptsLiftCommuteCodes (.j: nat): set = $ {j | ptsLiftCommute (snd j)} $;
+
+theorem ptsLiftCommuteUse (M k l A B C D: nat):
+ $ ptsLiftCommute M -> ptsLiftCommuteAt k l M A B C D $;
+
+theorem ptsLiftVariableFunctionalRaw (k i N P: nat):
+ $ ptsLifted k (ptsV i) N -> ptsLifted k (ptsV i) P -> N = P $;
+
+theorem ptsLiftUniverseCommute (i: nat):
+ $ ptsLiftCommute (ptsU i) $;
+
+theorem ptsLiftVariableCommute (i: nat):
+ $ ptsLiftCommute (ptsV i) $;
+
+theorem ptsLiftPiCommute (A B: nat):
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsPi A B) $;
+
+theorem ptsLiftLamCommute (A B: nat):
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsLam A B) $;
+
+theorem ptsLiftAppCommute (A B: nat):
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsApp A B) $;
+
+theorem ptsScopedLiftCommute (n M: nat):
+ $ ptsScoped n M -> ptsLiftCommute M $;
+
+theorem ptsLiftCommutation (n M k l A B C D: nat):
+ $ ptsScoped n M -> k <= l -> ptsLifted k M A -> ptsLifted (suc l) A B ->
+   ptsLifted l M C -> ptsLifted k C D -> B = D $;
+
+def ptsLiftDiamond (n M k l A C D: nat): wff =
+ $ (ptsScoped n M /\ k <= l) /\
+   (ptsLifted k M A /\ (ptsLifted l M C /\ ptsLifted k C D)) $;
+
+theorem ptsLiftDiamondComplete (n M k l A C D: nat):
+ $ ptsScoped n M -> k <= l -> ptsLifted k M A ->
+   ptsLifted l M C -> ptsLifted k C D -> ptsLifted (suc l) A D $;
+
+theorem ptsLiftBinderReplacement (n X k X0 Y Y0: nat):
+ $ ptsScoped n X -> ptsLifted 0 X X0 -> ptsLifted k X Y ->
+   ptsLifted 0 Y Y0 -> ptsLifted (suc k) X0 Y0 $;

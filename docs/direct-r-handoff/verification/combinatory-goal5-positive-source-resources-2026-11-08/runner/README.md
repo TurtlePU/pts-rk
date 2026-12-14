@@ -1,0 +1,1 @@
+Draft only. No final list, registration, sealing, source-only snapshot or fresh acceptance is authorized by creating these scripts. Review the exact template diff and final source inventory before root authorization. Source-only full compilation, recursive VM and pristine comparison remain mandatory.

@@ -1,0 +1,97 @@
+-- Literal ranked telescope data and actual finite prefix derivations.
+-- Numerical premises use the pinned PA arithmetic interpretation.
+import "MM0ReductionScope.mm1";
+
+@_ def mm0TelCons (A a L: nat): nat = $ (A, a) : L $;
+@_ def mm0TelType (L: nat): nat = $ fst (ptsHead L) $;
+@_ def mm0TelRank (L: nat): nat = $ snd (ptsHead L) $;
+pub theorem mm0TelTypeCons (A a L: nat): $ mm0TelType (mm0TelCons A a L) = A $ =
+ '(eqtr (fsteq ptsHeadCons) fstpr);
+pub theorem mm0TelRankCons (A a L: nat): $ mm0TelRank (mm0TelCons A a L) = a $ =
+ '(eqtr (sndeq ptsHeadCons) sndpr);
+pub theorem mm0TelTailCons (A a L: nat): $ ptsTail (mm0TelCons A a L) = L $ = 'ptsTailCons;
+@_ def mm0T1 (a: nat): nat = $ mm0TelCons (ptsU a) 0 0 $;
+@_ def mm0TI (a: nat): nat =
+ $ mm0TelCons (ptsU a) 0 (mm0TelCons (ptsV 0) a 0) $;
+@_ def mm0TK (a b: nat): nat =
+ $ mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0
+   (mm0TelCons (ptsV 1) a (mm0TelCons (ptsV 1) b 0))) $;
+@_ def mm0TP (a b: nat): nat =
+ $ mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a) 0) $;
+@_ def mm0TPX (a b: nat): nat =
+ $ mm0TelCons (ptsU a) 0 (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a)
+   (mm0TelCons (ptsV 1) a 0)) $;
+@_ def mm0TS (a b c q r t: nat): nat =
+ $ mm0TelCons (ptsU a) 0
+   (mm0TelCons (ptsPi (ptsV 0) (ptsU b)) (suc a)
+   (mm0TelCons (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) q
+   (mm0TelCons (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0))
+      (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) r
+   (mm0TelCons (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) t
+   (mm0TelCons (ptsV 4) a 0))))) $;
+@_ def mm0Stel (a b c L: nat): wff =
+ $ L = mm0TS a b c (max (suc a) (suc b))
+   (max (max (suc a) (suc b)) c) (max (suc a) b) $;
+pub theorem mm0NumericLE0 (n: nat): $ 0 <= n $ = 'le01;
+pub theorem mm0NumericLES (a b: nat): $ a <= b -> suc a <= suc b $ = '(bi1i lesuc);
+pub theorem mm0NumericLT0 (n: nat): $ 0 < suc n $ = 'lt01S;
+pub theorem mm0NumericLTS (a b: nat): $ a < b -> suc a < suc b $ = '(bi1i ltsuc);
+pub theorem mm0NumericMAX0 (n: nat): $ max 0 n = n $ = '(eqmax2 le01);
+pub theorem mm0NumericMAXZ (n: nat): $ max n 0 = n $ = '(eqmax1 le01);
+pub theorem mm0NumericMAXS (a b c: nat):
+ $ max a b = c -> max (suc a) (suc b) = suc c $ =
+ '(syl5eq (eqcom maxS) suceq);
+pub theorem mm0StelST (a b c q r t: nat):
+ $ max (suc a) (suc b) = q -> max q c = r -> max (suc a) b = t ->
+   mm0Stel a b c (mm0TS a b c q r t) $ =
+ '(exp @ exp @ eqcomd @ mm0TSeqd eqidd eqidd eqidd anll
+   (eqtrd (maxeqd anll eqidd) anlr) anr);
+
+@_ def mm0PrefixZero (k R: nat): wff = $ k = 0 /\ R = 0 $;
+@_ def mm0PrefixSucc (k L R l: nat): wff =
+ $ k = suc (k - 1) /\
+   (L = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L) /\
+   (R = mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail R) /\
+    ptsJudgment (k - 1) (ptsTail L) (ptsTail R) IN l)) $;
+@_ def mm0PrefixRule (k L R l: nat): wff =
+ $ mm0PrefixZero k R \/ mm0PrefixSucc k L R l $;
+@_ def mm0PrefixSteps (.e: nat): set =
+ $ {e | mm0PrefixRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+   (ptsTypeOf (fst e)) (snd e)} $;
+@_ def mm0Prefix (k L R: nat): wff = $ proofDerivable mm0PrefixSteps (ptsJudgment k L R) $;
+pub theorem mm0PrefixP0 (L l: nat): $ mm0PrefixRule 0 L 0 l $ = '(orl @ iani eqid eqid);
+pub theorem mm0PrefixPS (k A a L R l: nat):
+ $ ptsJudgment k L R IN l ->
+   mm0PrefixRule (suc k) (mm0TelCons A a L) (mm0TelCons A a R) l $ =
+ '(syl orr @ iand (a1i @ eqcom @ suceq sucsub1) @
+   iand (a1i @ eqcom @ mm0TelConseq mm0TelTypeCons mm0TelRankCons mm0TelTailCons) @
+   iand (a1i @ eqcom @ mm0TelConseq mm0TelTypeCons mm0TelRankCons mm0TelTailCons)
+   (bi2i @ lmemeq1 @ ptsJudgmenteq sucsub1 mm0TelTailCons mm0TelTailCons));
+pub theorem mm0PrefixStep (k L R l: nat) {.e: nat}:
+ $ (ptsJudgment k L R, l) e. mm0PrefixSteps <-> mm0PrefixRule k L R l $ =
+ '(bitr (!! elabe e @ mm0PrefixRuleeqd
+   (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (mm0PrefixRuleeq (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+     (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+     (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem mm0PrefixExtend (k L R l: nat):
+ $ mm0PrefixRule k L R l -> proofTrace mm0PrefixSteps l ->
+   proofTrace mm0PrefixSteps (ptsJudgment k L R : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i mm0PrefixStep) anr);
+pub theorem mm0PrefixAccept (k L R l: nat) {.s: nat}:
+ $ proofTrace mm0PrefixSteps l -> ptsJudgment k L R IN l -> mm0Prefix k L R $ =
+ '(exp @ !! iexe s @ aneqd proofTraceeq2 lmemeq2);
+pub theorem mm0PrefixZeroConstructor (L: nat): $ mm0Prefix 0 L 0 $ =
+ '(mm0PrefixAccept (mm0PrefixExtend mm0PrefixP0 proofTrace0) lmemconsid);
+theorem mm0PrefixSuccTrace (k A a L R l: nat):
+ $ proofTrace mm0PrefixSteps l /\ ptsJudgment k L R IN l ->
+   mm0Prefix (suc k) (mm0TelCons A a L) (mm0TelCons A a R) $ =
+ '(mpd (a1i lmemconsid) @ syl mm0PrefixAccept @
+   sylc mm0PrefixExtend (syl mm0PrefixPS anr) anl);
+pub theorem mm0PrefixSuccConstructor (k A a L R: nat) {.l: nat}:
+ $ mm0Prefix k L R -> mm0Prefix (suc k) (mm0TelCons A a L) (mm0TelCons A a R) $ =
+ '(!! eex l mm0PrefixSuccTrace);
+pub theorem mm0PrefixLastRule (k L R: nat) {l: nat}:
+ $ mm0Prefix k L R <-> E. l
+   (proofTrace mm0PrefixSteps l /\ mm0PrefixRule k L R l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i mm0PrefixStep);

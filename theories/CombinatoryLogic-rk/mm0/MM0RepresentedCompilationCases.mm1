@@ -1,0 +1,107 @@
+-- Constructive closure of actual forward compiler outputs at source constructors.
+import "MM0CompilationBracketComplete.mm1";
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'mm0ACCompiled) 'mm0ACCompiledeqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+@_ def rtCompileAbstractionInput (G D M T a d e: nat): wff =
+ $ (mm0ACContext G /\ mm0ACTypeRepresentation G D a d) /\ mm0ACCompilation (D : G) M T e $;
+theorem rtCompileBracketOutput (G D M T a d e: nat):
+ $ rtCompileAbstractionInput G D M T a d e -> mm0ACBracketOutput G D e $ =
+ '(mpd (syl mm0ACTypeRepresentationRank @ syl mm0ACTypeRepresentationWitness anlr) @
+   mpd anll @ syl mm0ACBracket anrl);
+theorem rtCompileAbstractionResult (G D M T a d e k: nat):
+ $ rtCompileAbstractionInput G D M T a d e -> mm0ACBracketResult G D e k ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(exp @ syl mm0ACAbstractionEndpointCompiled @ iand (syl anlr anl) (iand anlr anr));
+theorem rtCompileAbstractionOutput (G D M T a d e: nat) {.k: nat}:
+ $ rtCompileAbstractionInput G D M T a d e -> mm0ACBracketOutput G D e ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(!! eexd k rtCompileAbstractionResult);
+theorem rtCompileAbstractionConcrete (G D M T a d e: nat):
+ $ (mm0ACContext G /\ mm0ACTypeRepresentation G D a d) -> mm0ACCompilation (D : G) M T e ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(exp @ mpd rtCompileBracketOutput rtCompileAbstractionOutput);
+theorem rtCompileAbstractionBody (G D M T a d: nat) {.e: nat}:
+ $ (mm0ACContext G /\ mm0ACTypeRepresentation G D a d) -> mm0ACCompiled (D : G) M T ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(!! eexd e rtCompileAbstractionConcrete);
+theorem rtCompileAbstractionDomain (G D M T a d: nat):
+ $ mm0ACContext G -> mm0ACCompilation G D (ptsU a) d -> mm0ACCompiled (D : G) M T ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(exp rtCompileAbstractionBody);
+pub theorem mm0ACCompiledAbstraction (G D M T a: nat) {.d: nat}:
+ $ mm0ACContext G -> mm0ACCompiled G D (ptsU a) -> mm0ACCompiled (D : G) M T ->
+   mm0ACCompiled G (ptsLam D M) (ptsPi D T) $ =
+ '(!! eexd d rtCompileAbstractionDomain);
+pub theorem mm0ACCompiledContext (G D a: nat):
+ $ mm0ACContext G -> mm0ACCompiled G D (ptsU a) -> mm0ACContext (D : G) $ =
+ '(syl5 (syl mm0ACTypeRepresentationRank mm0ACCompiledType) mm0ACContextExtend);
+@_ def rtCompileProductInput (G D E a b d e: nat): wff =
+ $ (mm0ACContext G /\ mm0ACCompilation G D (ptsU a) d) /\
+   mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e $;
+theorem rtCompileProductDomainBack (G D E a b d e: nat):
+ $ rtCompileProductInput G D E a b d e -> ptsEquivalentAt (len G) D (mm0ACSubject d) $ =
+ '(syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality (syl mm0ACSubjectScope @ syl anl anlr) (syl anrl anlr));
+theorem rtCompileProductFamilyClass (G D E a b d e: nat):
+ $ rtCompileProductInput G D E a b d e ->
+   ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(sylc ptsEquivalentAtTrans (syl anrr anr) @ mpd (a1i ptsScopeUniverseWitness) @
+   syl ptsProductDomainConversion rtCompileProductDomainBack);
+theorem rtCompileProductOriginalInput (G D E a b d e: nat):
+ $ rtCompileProductInput G D E a b d e -> mm0ACPOriginalInput G a b d e D E $ =
+ '(iand (syl mm0ACContextHilbert anll) @ iand
+   (iand (syl anl anlr) @ iand anrl @ iand (syl anrr anlr) rtCompileProductFamilyClass)
+   (iand (syl anrl anlr) (syl anrl anr)));
+theorem rtCompileProductConcrete (G D E a b d e: nat):
+ $ (mm0ACContext G /\ mm0ACCompilation G D (ptsU a) d) ->
+   mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e ->
+   mm0ACCompiled G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ syl mm0ACCompiledWitness @ syl mm0ACProductRepresents rtCompileProductOriginalInput);
+theorem rtCompileProductFamily (G D E a b d: nat) {.e: nat}:
+ $ (mm0ACContext G /\ mm0ACCompilation G D (ptsU a) d) ->
+   mm0ACCompiled G (ptsLam D E) (ptsPi D (ptsU b)) ->
+   mm0ACCompiled G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(!! eexd e rtCompileProductConcrete);
+theorem rtCompileProductDomain (G D E a b d: nat):
+ $ mm0ACContext G -> mm0ACCompilation G D (ptsU a) d ->
+   mm0ACCompiled G (ptsLam D E) (ptsPi D (ptsU b)) ->
+   mm0ACCompiled G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp rtCompileProductFamily);
+pub theorem mm0ACCompiledProductFamily (G D E a b: nat) {.d: nat}:
+ $ mm0ACContext G -> mm0ACCompiled G D (ptsU a) ->
+   mm0ACCompiled G (ptsLam D E) (ptsPi D (ptsU b)) ->
+   mm0ACCompiled G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(!! eexd d rtCompileProductDomain);
+pub theorem mm0ACCompiledProduct (G D E a b: nat):
+ $ mm0ACContext G -> mm0ACCompiled G D (ptsU a) ->
+   mm0ACCompiled (D : G) E (ptsU b) ->
+   mm0ACCompiled G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ exp @ mpd (mpd anr @ sylc mm0ACCompiledAbstraction anll anlr) @
+   sylc mm0ACCompiledProductFamily anll anlr);
+
+@_ def rtCompileApplicationInput (G D E F X T a b d e f x: nat): wff =
+ $ (((mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) /\ mm0ACCompilation G F (ptsPi D E) f) /\ mm0ACCompilation G X D x) /\ ptsSubstituted 0 X E T $;
+theorem rtCompileApplicationConcrete (G D E F X T a b d e f x: nat):
+ $ (((mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) /\ mm0ACCompilation G F (ptsPi D E) f) /\ mm0ACCompilation G X D x) -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(exp @ syl mm0ACCompiledWitness @ syl mm0ACRepresentedApplication (iand (syl anl (syl anl (syl anl (syl anl anl)))) (iand (syl anl (syl anr (syl anl (syl anl anl)))) (iand (syl anl (syl anr (syl anl anl))) (iand (syl anl (syl anr anl)) (iand (syl anr (syl anr (syl anl (syl anl (syl anl anl))))) (iand (syl anl (syl anr (syl anl (syl anl (syl anl anl))))) (iand (syl anr (syl anr (syl anr (syl anl (syl anl anl))))) (iand (syl anr (syl anr (syl anr (syl anl anl)))) (iand (syl anr (syl anr (syl anr anl))) (iand (syl anl (syl anr (syl anr (syl anl (syl anl anl))))) (iand (syl anl (syl anr (syl anr (syl anl anl)))) (iand (syl anl (syl anr (syl anr anl))) anr)))))))))))));
+theorem rtCompileApplicationX (G D E F X T a b d e f x: nat):
+ $ (mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) /\ mm0ACCompilation G F (ptsPi D E) f -> mm0ACCompilation G X D x -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(exp rtCompileApplicationConcrete);
+theorem rtCompileApplicationXExists (G D E F X T a b d e f: nat) {.x: nat}:
+ $ (mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) /\ mm0ACCompilation G F (ptsPi D E) f -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(!! eexd x rtCompileApplicationX);
+theorem rtCompileApplicationF (G D E F X T a b d e f: nat):
+ $ (mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) -> mm0ACCompilation G F (ptsPi D E) f -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(exp rtCompileApplicationXExists);
+theorem rtCompileApplicationFExists (G D E F X T a b d e: nat) {.f: nat}:
+ $ (mm0ACCompilation G D (ptsU a) d /\ mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e) -> mm0ACCompiled G F (ptsPi D E) -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(!! eexd f rtCompileApplicationF);
+theorem rtCompileApplicationE (G D E F X T a b d e: nat):
+ $ mm0ACCompilation G D (ptsU a) d -> mm0ACCompilation G (ptsLam D E) (ptsPi D (ptsU b)) e -> mm0ACCompiled G F (ptsPi D E) -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(exp rtCompileApplicationFExists);
+theorem rtCompileApplicationEExists (G D E F X T a b d: nat) {.e: nat}:
+ $ mm0ACCompilation G D (ptsU a) d -> mm0ACCompiled G (ptsLam D E) (ptsPi D (ptsU b)) -> mm0ACCompiled G F (ptsPi D E) -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(!! eexd e rtCompileApplicationE);
+pub theorem mm0ACCompiledApplicationFamily (G D E F X T a b: nat) {.d: nat}:
+ $ mm0ACCompiled G D (ptsU a) -> mm0ACCompiled G (ptsLam D E) (ptsPi D (ptsU b)) -> mm0ACCompiled G F (ptsPi D E) -> mm0ACCompiled G X D -> ptsSubstituted 0 X E T -> mm0ACCompiled G (ptsApp F X) T $ =
+ '(!! eex d rtCompileApplicationEExists);

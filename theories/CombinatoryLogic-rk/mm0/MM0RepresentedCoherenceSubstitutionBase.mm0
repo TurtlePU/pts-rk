@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSubstitutionContexts.mm0";
+
+import "MM0RepresentedSupportAssembly.mm0";
+
+import "PTSConversionSubstitution.mm0";
+
+import "PTSSubComposition.mm0";
+
+def rtCSTAt (k z r s G H T V: nat): wff =
+ $ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) -> rtSupported H s V $;
+
+def rtCST (k z r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCSTAt k z r s G H T V $;
+
+def rtCSAt (k z r s G H T V: nat): wff =
+ $ (rtSupported G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) -> rtSupported H s V $;
+
+def rtCS (k z r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCSAt k z r s G H T V $;
+
+def rtCSGood (k z r s: nat): wff =
+ $ ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) /\ rtCS k z r s $;
+
+def rtCSConvertFrame (k z r s G H T V C: nat): wff =
+ $ rtCST k z r s /\ (rtSupportBody G r T C /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) $;

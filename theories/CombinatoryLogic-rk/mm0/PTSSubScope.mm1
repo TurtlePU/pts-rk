@@ -1,0 +1,226 @@
+-- Exact scope-preserving substitution existence for accepted source syntax.
+-- The replacement lift is constructed, not supplied as a transcript oracle.
+import "PTSLiftFunction.mm1";
+
+@_ def ptsSubScopedResult (n k X M N: nat): wff =
+ $ ptsScoped n N /\ ptsSubstituted k X M N $;
+@_ def ptsSubScopedOutput (n k X M .N: nat): wff =
+ $ E. N ptsSubScopedResult n k X M N $;
+@_ def ptsSubScopedAt (n k X M: nat): wff =
+ $ k <= n -> ptsScoped n X -> ptsSubScopedOutput n k X M $;
+@_ def ptsSubScopedFor (n M .k .X: nat): wff =
+ $ A. k A. X ptsSubScopedAt n k X M $;
+@_ def ptsSubScopedTotal (m M .n: nat): wff =
+ $ A. n (m = suc n -> ptsSubScopedFor n M) $;
+@_ def ptsSubScopedCodes (.j: nat): set =
+ $ {j | ptsSubScopedTotal (fst j) (snd j)} $;
+pub theorem ptsSubScopedWitness (n k X M N: nat) {.r: nat}:
+ $ ptsSubScopedResult n k X M N -> ptsSubScopedOutput n k X M $ =
+ '(!! iexe r @ ptsSubScopedResulteqd eqidd eqidd eqidd eqidd id);
+theorem subScopedForAt (n k X M: nat) {.r .s: nat}:
+ $ ptsSubScopedFor n M -> ptsSubScopedAt n k X M $ =
+ '(syl (!! eale s @ ptsSubScopedAteqd eqidd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ ptsSubScopedAteqd eqidd id eqidd eqidd);
+theorem subScopedTotalAt (m n M: nat) {.r: nat}:
+ $ ptsSubScopedTotal m M -> m = suc n -> ptsSubScopedFor n M $ =
+ '(!! eale r @ imeqd (eqeq2d suceq) (ptsSubScopedForeqd id eqidd));
+pub theorem ptsSubUniverseScopedFor (n a: nat) {.k .X: nat}:
+ $ ptsSubScopedFor n (ptsU a) $ =
+ '(!! ax_gen k @ !! ax_gen X @ a1i @ a1i @ ptsSubScopedWitness @
+   iani ptsScopeUniverseWitness ptsSubUniverse);
+pub theorem ptsSubUniverseScoped (m a: nat) {.n: nat}:
+ $ ptsSubScopedTotal m (ptsU a) $ =
+ '(!! ax_gen n @ a1i ptsSubUniverseScopedFor);
+
+theorem scopedSubLow (n k X i: nat):
+ $ k <= n -> i < k -> ptsSubScopedOutput n k X (ptsV i) $ =
+ '(exp @ syl ptsSubScopedWitness @ iand
+   (syl ptsScopeVariableWitness @ sylc ltletr anr anl)
+   (syl ptsSubLow anr));
+theorem scopedSubZero (n k X: nat):
+ $ ptsScoped n X -> ptsSubScopedOutput n k X (ptsV k) $ =
+ '(syl ptsSubScopedWitness @ iand id (a1i ptsSubZero));
+theorem scopedSubEqual (n k X i: nat):
+ $ ptsScoped n X -> i = k -> ptsSubScopedOutput n k X (ptsV i) $ =
+ '(exp @ mpbird (ptsSubScopedOutputeqd eqidd eqidd eqidd (ptsVeqd anr))
+   (syl scopedSubZero anl));
+theorem scopedSubHigh (n k X i: nat):
+ $ i < n -> k <= i -> ptsSubScopedOutput n k X (ptsV (suc i)) $ =
+ '(exp @ syl ptsSubScopedWitness @ iand
+   (syl ptsScopeVariableWitness anl) (syl ptsSubHigh anr));
+theorem scopedSubHighAt (n k X i j: nat):
+ $ (i < suc n /\ k < i) -> i = suc j ->
+   ptsSubScopedOutput n k X (ptsV i) $ =
+ '(exp @ mpbird (ptsSubScopedOutputeqd eqidd eqidd eqidd (ptsVeqd anr)) @
+   sylc scopedSubHigh
+     (syl (bi2i ltsuc) @ mpbid (lteq1d anr) anll)
+     (syl (bi2i leltsuc) @ mpbid (lteq2d anr) anlr));
+theorem scopedSubAbove (n k X i: nat) {.j: nat}:
+ $ i < suc n -> k < i -> ptsSubScopedOutput n k X (ptsV i) $ =
+ '(exp @ mpd
+   (syl (bi1i (!! exsuc j)) @ syl (bi1i lt01) @
+     sylc lelttr (a1i le01) anr) @
+   !! eexd j scopedSubHighAt);
+theorem scopedSubVariableCases (n k X i: nat):
+ $ (i < suc n /\ k <= n) /\ ptsScoped n X ->
+   ptsSubScopedOutput n k X (ptsV i) $ =
+ '(mpd (a1i ltorle) @ eord
+   (syl scopedSubLow anlr)
+   (syl5 (bi1i leloe) @ eord
+     (syl scopedSubAbove anll)
+     (syl5 eqcom @ syl scopedSubEqual anr)));
+pub theorem ptsSubVariableScopedFor (n i: nat) {.k .X: nat}:
+ $ i < suc n -> ptsSubScopedFor n (ptsV i) $ =
+ '(!! iald k @ !! iald X @ expd @ exp @
+   syl scopedSubVariableCases (bi2i anass));
+pub theorem ptsSubVariableScoped (m i: nat) {.n: nat}:
+ $ i < m -> ptsSubScopedTotal m (ptsV i) $ =
+ '(!! iald n @ exp @ syl ptsSubVariableScopedFor @
+   mpbid (lteq2d anr) anl);
+
+theorem scopedSubPiResults (n k X Y A B C D: nat):
+ $ ptsSubScopedResult n k X A C /\
+   (ptsLifted 0 X Y /\ ptsSubScopedResult (suc n) (suc k) Y B D) ->
+   ptsSubScopedOutput n k X (ptsPi A B) $ =
+ '(syl ptsSubScopedWitness @ iand
+   (sylc ptsScopedProduct anll (syl anl anrr))
+   (mpd (syl anr anrr) @ mpd anrl @ syl ptsSubPiCertified anlr));
+theorem scopedSubPiOutputs (n k X Y A B: nat) {.C .D: nat}:
+ $ ptsSubScopedOutput n k X A -> ptsLifted 0 X Y ->
+   ptsSubScopedOutput (suc n) (suc k) Y B -> ptsSubScopedOutput n k X (ptsPi A B) $ =
+ '(!! eex C @ exp @ !! eexd D @ exp @
+   syl scopedSubPiResults (bi1i anass));
+theorem scopedSubPiLift (n k X Y A B: nat):
+ $ ((ptsSubScopedFor n A /\ ptsSubScopedFor (suc n) B) /\
+    (k <= n /\ ptsScoped n X)) -> ptsLiftScopedResult n 0 X Y ->
+   ptsSubScopedOutput n k X (ptsPi A B) $ =
+ '(exp @ mpd
+   (mpd anrl @ mpd (syl (bi1i lesuc) @ syl anrl anl) @
+     syl subScopedForAt @ syl anlr anl) @
+   mpd anrr @ syl scopedSubPiOutputs @
+   mpd (syl anrr anl) @ mpd (syl anrl anl) @
+   syl subScopedForAt @ syl anll anl);
+theorem scopedSubPiAt (n k X A B: nat) {.Y: nat}:
+ $ (ptsSubScopedFor n A /\ ptsSubScopedFor (suc n) B) /\
+   (k <= n /\ ptsScoped n X) -> ptsSubScopedOutput n k X (ptsPi A B) $ =
+ '(mpd (syl ptsScopedLiftScopedOutput anrr) @
+   !! eexd Y scopedSubPiLift);
+pub theorem ptsSubPiScopedFor (n A B: nat) {.k .X: nat}:
+ $ ptsSubScopedFor n A -> ptsSubScopedFor (suc n) B ->
+   ptsSubScopedFor n (ptsPi A B) $ =
+ '(exp @ !! iald k @ !! iald X @ expd @ exp scopedSubPiAt);
+pub theorem ptsSubPiScoped (m A B: nat) {.n: nat}:
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal (suc m) B ->
+   ptsSubScopedTotal m (ptsPi A B) $ =
+ '(exp @ !! iald n @ exp @ sylc ptsSubPiScopedFor
+   (mpd anr @ syl subScopedTotalAt anll)
+   (mpd (suceqd anr) @ syl subScopedTotalAt anlr));
+
+theorem scopedSubLamResults (n k X Y A B C D: nat):
+ $ ptsSubScopedResult n k X A C /\
+   (ptsLifted 0 X Y /\ ptsSubScopedResult (suc n) (suc k) Y B D) ->
+   ptsSubScopedOutput n k X (ptsLam A B) $ =
+ '(syl ptsSubScopedWitness @ iand
+   (sylc ptsScopedAbstraction anll (syl anl anrr))
+   (mpd (syl anr anrr) @ mpd anrl @ syl ptsSubLamCertified anlr));
+theorem scopedSubLamOutputs (n k X Y A B: nat) {.C .D: nat}:
+ $ ptsSubScopedOutput n k X A -> ptsLifted 0 X Y ->
+   ptsSubScopedOutput (suc n) (suc k) Y B -> ptsSubScopedOutput n k X (ptsLam A B) $ =
+ '(!! eex C @ exp @ !! eexd D @ exp @
+   syl scopedSubLamResults (bi1i anass));
+theorem scopedSubLamLift (n k X Y A B: nat):
+ $ ((ptsSubScopedFor n A /\ ptsSubScopedFor (suc n) B) /\
+    (k <= n /\ ptsScoped n X)) -> ptsLiftScopedResult n 0 X Y ->
+   ptsSubScopedOutput n k X (ptsLam A B) $ =
+ '(exp @ mpd
+   (mpd anrl @ mpd (syl (bi1i lesuc) @ syl anrl anl) @
+     syl subScopedForAt @ syl anlr anl) @
+   mpd anrr @ syl scopedSubLamOutputs @
+   mpd (syl anrr anl) @ mpd (syl anrl anl) @
+   syl subScopedForAt @ syl anll anl);
+theorem scopedSubLamAt (n k X A B: nat) {.Y: nat}:
+ $ (ptsSubScopedFor n A /\ ptsSubScopedFor (suc n) B) /\
+   (k <= n /\ ptsScoped n X) -> ptsSubScopedOutput n k X (ptsLam A B) $ =
+ '(mpd (syl ptsScopedLiftScopedOutput anrr) @
+   !! eexd Y scopedSubLamLift);
+pub theorem ptsSubLamScopedFor (n A B: nat) {.k .X: nat}:
+ $ ptsSubScopedFor n A -> ptsSubScopedFor (suc n) B ->
+   ptsSubScopedFor n (ptsLam A B) $ =
+ '(exp @ !! iald k @ !! iald X @ expd @ exp scopedSubLamAt);
+pub theorem ptsSubLamScoped (m A B: nat) {.n: nat}:
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal (suc m) B ->
+   ptsSubScopedTotal m (ptsLam A B) $ =
+ '(exp @ !! iald n @ exp @ sylc ptsSubLamScopedFor
+   (mpd anr @ syl subScopedTotalAt anll)
+   (mpd (suceqd anr) @ syl subScopedTotalAt anlr));
+
+theorem scopedSubAppResults (n k X A B C D: nat):
+ $ ptsSubScopedResult n k X A C /\ ptsSubScopedResult n k X B D ->
+   ptsSubScopedOutput n k X (ptsApp A B) $ =
+ '(syl ptsSubScopedWitness @ iand
+   (sylc ptsScopedApplication anll anrl) (sylc ptsSubAppCertified anlr anrr));
+theorem scopedSubAppOutputs (n k X A B: nat) {.C .D: nat}:
+ $ ptsSubScopedOutput n k X A -> ptsSubScopedOutput n k X B ->
+   ptsSubScopedOutput n k X (ptsApp A B) $ =
+ '(!! eex C @ !! eexd D @ exp scopedSubAppResults);
+theorem scopedSubAppAt (n k X A B: nat):
+ $ (ptsSubScopedFor n A /\ ptsSubScopedFor n B) /\
+   (k <= n /\ ptsScoped n X) -> ptsSubScopedOutput n k X (ptsApp A B) $ =
+ '(sylc scopedSubAppOutputs
+   (mpd anrr @ mpd anrl @ syl subScopedForAt anll)
+   (mpd anrr @ mpd anrl @ syl subScopedForAt anlr));
+pub theorem ptsSubAppScopedFor (n A B: nat) {.k .X: nat}:
+ $ ptsSubScopedFor n A -> ptsSubScopedFor n B -> ptsSubScopedFor n (ptsApp A B) $ =
+ '(exp @ !! iald k @ !! iald X @ expd @ exp scopedSubAppAt);
+pub theorem ptsSubAppScoped (m A B: nat) {.n: nat}:
+ $ ptsSubScopedTotal m A -> ptsSubScopedTotal m B -> ptsSubScopedTotal m (ptsApp A B) $ =
+ '(exp @ !! iald n @ exp @ sylc ptsSubAppScopedFor
+   (mpd anr @ syl subScopedTotalAt anll)
+   (mpd anr @ syl subScopedTotalAt anlr));
+
+theorem subScopedCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsSubScopedCodes <-> ptsSubScopedTotal (fst j) (snd j) $ =
+ '(!! elabe r @ ptsSubScopedTotaleqd fsteq sndeq);
+theorem subScopedPairMember (m M: nat):
+ $ (m, M) e. ptsSubScopedCodes <-> ptsSubScopedTotal m M $ =
+ '(bitr subScopedCodeMember (ptsSubScopedTotaleq fstpr sndpr));
+theorem subScopedFromPrefix (m M l: nat):
+ $ all ptsSubScopedCodes l -> (m, M) IN l -> ptsSubScopedTotal m M $ =
+ '(syl6ib subScopedPairMember elall);
+theorem scopeSubScopedUniverse (m t: nat):
+ $ ptsScopeU t -> ptsSubScopedTotal m t $ =
+ '(mpbird (ptsSubScopedTotaleqd eqidd id) (a1i ptsSubUniverseScoped));
+theorem scopeSubScopedVariable (m t: nat):
+ $ ptsScopeV m t -> ptsSubScopedTotal m t $ =
+ '(mpbird (ptsSubScopedTotaleqd eqidd anl) (syl ptsSubVariableScoped anr));
+theorem scopeSubScopedPi (m t l: nat):
+ $ all ptsSubScopedCodes l -> ptsScopePi m t l -> ptsSubScopedTotal m t $ =
+ '(exp @ mpbird (ptsSubScopedTotaleqd eqidd anrl) @ sylc ptsSubPiScoped
+   (sylc subScopedFromPrefix anl (syl anl anrr))
+   (sylc subScopedFromPrefix anl (syl anr anrr)));
+theorem scopeSubScopedLam (m t l: nat):
+ $ all ptsSubScopedCodes l -> ptsScopeLam m t l -> ptsSubScopedTotal m t $ =
+ '(exp @ mpbird (ptsSubScopedTotaleqd eqidd anrl) @ sylc ptsSubLamScoped
+   (sylc subScopedFromPrefix anl (syl anl anrr))
+   (sylc subScopedFromPrefix anl (syl anr anrr)));
+theorem scopeSubScopedApp (m t l: nat):
+ $ all ptsSubScopedCodes l -> ptsScopeApp m t l -> ptsSubScopedTotal m t $ =
+ '(exp @ mpbird (ptsSubScopedTotaleqd eqidd anrl) @ sylc ptsSubAppScoped
+   (sylc subScopedFromPrefix anl (syl anl anrr))
+   (sylc subScopedFromPrefix anl (syl anr anrr)));
+theorem scopeSubScopedRule (m t l: nat):
+ $ all ptsSubScopedCodes l -> ptsScopeRule m t l -> ptsSubScopedTotal m t $ =
+ '(eord (a1i scopeSubScopedUniverse) @ eord (a1i scopeSubScopedVariable) @
+   eord scopeSubScopedPi @ eord scopeSubScopedLam scopeSubScopedApp);
+theorem scopeSubScopedStep (j l: nat):
+ $ all ptsSubScopedCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsSubScopedCodes $ =
+ '(syl6ibr subScopedCodeMember @ syl5bi scopeRawStep scopeSubScopedRule);
+pub theorem ptsScopedSubScopedTotal (m M: nat) {.j .l: nat}:
+ $ ptsScoped m M -> ptsSubScopedTotal m M $ =
+ '(syl (bi1i subScopedPairMember) @ !! proofDerivableInvariant j l scopeSubScopedStep);
+pub theorem ptsScopedSubScopedFor (n M: nat):
+ $ ptsScoped (suc n) M -> ptsSubScopedFor n M $ =
+ '(mpi eqid @ syl subScopedTotalAt ptsScopedSubScopedTotal);
+pub theorem ptsScopedSubScopedOutput (n M k X: nat):
+ $ ptsScoped (suc n) M -> k <= n -> ptsScoped n X -> ptsSubScopedOutput n k X M $ =
+ '(syl subScopedForAt ptsScopedSubScopedFor);

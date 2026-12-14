@@ -1,0 +1,127 @@
+-- Capture-avoiding represented substitution, including every metadata child.
+import "MM0RepresentedLiftClosure.mm1";
+@_ def rtSub (k X r s: nat): nat = $ ptsJudgment (k, X) r s $;
+@_ def rtSubU (r s: nat): wff = $ rtURule r /\ s = r $;
+@_ def rtSubLo (k r s: nat): wff = $ r = rtV (ptsFirst (rtRaw r)) /\ (ptsFirst (rtRaw r) < k /\ s = r) $;
+@_ def rtSubEq (k X r s: nat): wff = $ r = rtV k /\ s = X $;
+@_ def rtSubHi (k r s: nat): wff =
+ $ r = rtV (suc (ptsFirst (rtRaw s))) /\ (s = rtV (ptsFirst (rtRaw s)) /\ k <= ptsFirst (rtRaw s)) $;
+@_ def rtSubPiBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ rtSub (suc k) y (rtE r) (rtE s) IN l) $;
+@_ def rtSubPiPremises (k z r s l .y: nat): wff = $ E. y rtSubPiBody k z r s l y $;
+@_ def rtSubPi (k z r s l: nat): wff = $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ rtSubPiPremises k z r s l) $;
+@_ def rtSubLamBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ (rtSub (suc k) y (rtE r) (rtE s) IN l /\ rtSub (suc k) y (rtF r) (rtF s) IN l)) $;
+@_ def rtSubLamPremises (k z r s l .y: nat): wff = $ E. y rtSubLamBody k z r s l y $;
+@_ def rtSubLam (k z r s l: nat): wff = $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ rtSubLamPremises k z r s l) $;
+@_ def rtSubAppBody (k z r s l y: nat): wff = $ rtLifted 0 z y /\ (rtSub (k) z (rtD r) (rtD s) IN l /\ (rtSub (suc k) y (rtE r) (rtE s) IN l /\ (rtSub (k) z (rtF r) (rtF s) IN l /\ rtSub (k) z (rtX r) (rtX s) IN l))) $;
+@_ def rtSubAppPremises (k z r s l .y: nat): wff = $ E. y rtSubAppBody k z r s l y $;
+@_ def rtSubApp (k z r s l: nat): wff = $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ rtSubAppPremises k z r s l) $;
+@_ def rtSubRule (k z r s l: nat): wff =
+ $ rtSubU r s \/ (rtSubLo k r s \/ (rtSubEq k z r s \/ (rtSubHi k r s \/
+   (rtSubPi k z r s l \/ (rtSubLam k z r s l \/ rtSubApp k z r s l))))) $;
+@_ def rtSubSteps (.j: nat): set =
+ $ {j | rtSubRule (fst (ptsContextOf (fst j))) (snd (ptsContextOf (fst j))) (ptsSubjectOf (fst j)) (ptsTypeOf (fst j)) (snd j)} $;
+@_ def rtSubstituted (k z r s: nat): wff = $ proofDerivable rtSubSteps (rtSub k z r s) $;
+pub theorem rtSubStep (k z r s l: nat) {.j: nat}:
+ $ (rtSub k z r s, l) e. rtSubSteps <-> rtSubRule k z r s l $ =
+ '(bitr (!! elabe j @ rtSubRuleeqd (fsteqd @ ptsContextOfeqd fsteq) (sndeqd @ ptsContextOfeqd fsteq)
+   (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (rtSubRuleeq (eqtr (fsteq @ eqtr (ptsContextOfeq fstpr) ptsContextProjection) fstpr)
+    (eqtr (sndeq @ eqtr (ptsContextOfeq fstpr) ptsContextProjection) sndpr)
+    (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+    (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem rtSubUniverseRule (k z i l: nat): $ rtSubRule k z (rtU i) (rtU i) l $ =
+ '(orl @ iani (eqcom @ rtUeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstU) eqid);
+pub theorem rtSubLowRule (k z i l: nat): $ i < k -> rtSubRule k z (rtV i) (rtV i) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) @ iand
+   (bi2i @ lteq1 @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) (a1i eqid));
+pub theorem rtSubEqualRule (k z l: nat): $ rtSubRule k z (rtV k) z l $ =
+ '(orr @ orr @ orl @ iani eqid eqid);
+pub theorem rtSubHighRule (k z i l: nat): $ k <= i -> rtSubRule k z (rtV (suc i)) (rtV i) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ suceq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV)
+   (bi2i @ leeq2 @ eqtr (ptsFirsteq rtRawNode) ptsFirstV));
+theorem rtSubPiWitness (k z r s l y: nat) {.w: nat}:
+ $ rtSubPiBody k z r s l y -> rtSubPiPremises k z r s l $ =
+ '(!! iexe w @ rtSubPiBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+pub theorem rtSubPiRule (k z y a b d e D E l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ rtSub (suc k) y e E IN l) -> rtSubRule k z (rtPi a b d e) (rtPi a b D E) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand (a1i @ eqcom @ rtPieq rtANode rtBNode rtDNode rtENode) @ iand
+   (a1i @ eqcom @ rtPieq rtANode rtBNode rtDNode rtENode) @ syl rtSubPiWitness @
+   bi2i @ aneq biid (aneq (lmemeq1 @ rtSubeq eqid eqid rtDNode rtDNode) (lmemeq1 @ rtSubeq eqid eqid rtENode rtENode)));
+theorem rtSubLamWitness (k z r s l y: nat) {.w: nat}:
+ $ rtSubLamBody k z r s l y -> rtSubLamPremises k z r s l $ =
+ '(!! iexe w @ rtSubLamBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+pub theorem rtSubLamRule (k z y a b d e f D E F l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ (rtSub (suc k) y e E IN l /\ rtSub (suc k) y f F IN l)) -> rtSubRule k z (rtLam a b d e f) (rtLam a b D E F) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand (a1i @ eqcom @ rtLameq rtANode rtBNode rtDNode rtENode rtFNode) @ iand
+   (a1i @ eqcom @ rtLameq rtANode rtBNode rtDNode rtENode rtFNode) @ syl rtSubLamWitness @
+   bi2i @ aneq biid (aneq (lmemeq1 @ rtSubeq eqid eqid rtDNode rtDNode) (aneq (lmemeq1 @ rtSubeq eqid eqid rtENode rtENode) (lmemeq1 @ rtSubeq eqid eqid rtFNode rtFNode))));
+theorem rtSubAppWitness (k z r s l y: nat) {.w: nat}:
+ $ rtSubAppBody k z r s l y -> rtSubAppPremises k z r s l $ =
+ '(!! iexe w @ rtSubAppBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+pub theorem rtSubAppRule (k z y a b d e f x D E F X l: nat):
+ $ rtLifted 0 z y /\ (rtSub (k) z d D IN l /\ (rtSub (suc k) y e E IN l /\ (rtSub (k) z f F IN l /\ rtSub (k) z x X IN l))) -> rtSubRule k z (rtApp a b d e f x) (rtApp a b D E F X) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ iand (a1i @ eqcom @ rtAppeq rtANode rtBNode rtDNode rtENode rtFNode rtXNode) @ iand
+   (a1i @ eqcom @ rtAppeq rtANode rtBNode rtDNode rtENode rtFNode rtXNode) @ syl rtSubAppWitness @
+   bi2i @ aneq biid (aneq (lmemeq1 @ rtSubeq eqid eqid rtDNode rtDNode) (aneq (lmemeq1 @ rtSubeq eqid eqid rtENode rtENode) (aneq (lmemeq1 @ rtSubeq eqid eqid rtFNode rtFNode) (lmemeq1 @ rtSubeq eqid eqid rtXNode rtXNode)))));
+pub theorem rtSubExtend (k z r s l: nat):
+ $ rtSubRule k z r s l -> proofTrace rtSubSteps l -> proofTrace rtSubSteps (rtSub k z r s : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtSubStep) anr);
+pub theorem rtSubAccept (k z r s l: nat) {.w: nat}:
+ $ proofTrace rtSubSteps l -> rtSub k z r s IN l -> rtSubstituted k z r s $ =
+ '(exp @ !! iexe w @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtSubUniverse (k z i: nat): $ rtSubstituted k z (rtU i) (rtU i) $ =
+ '(rtSubAccept (rtSubExtend rtSubUniverseRule proofTrace0) lmemconsid);
+pub theorem rtSubZero (k z: nat): $ rtSubstituted k z (rtV k) z $ =
+ '(rtSubAccept (rtSubExtend rtSubEqualRule proofTrace0) lmemconsid);
+pub theorem rtSubLow (k z i: nat): $ i < k -> rtSubstituted k z (rtV i) (rtV i) $ =
+ '(mpd (a1i lmemconsid) @ syl rtSubAccept @ mpd (a1i proofTrace0) @ syl rtSubExtend rtSubLowRule);
+pub theorem rtSubHigh (k z i: nat): $ k <= i -> rtSubstituted k z (rtV (suc i)) (rtV i) $ =
+ '(mpd (a1i lmemconsid) @ syl rtSubAccept @ mpd (a1i proofTrace0) @ syl rtSubExtend rtSubHighRule);
+pub theorem rtSubRuleMonotone (k z t s l r: nat) {.y: nat}:
+ $ lmems l C_ lmems r -> rtSubRule k z t s l -> rtSubRule k z t s r $ =
+ '(orim2d @ orim2d @ orim2d @ orim2d @ orimd
+   (anim2d @ anim2d @ !! eximd y @ anim2d @ animd ssel ssel) @ orimd
+   (anim2d @ anim2d @ !! eximd y @ anim2d @ animd ssel @ animd ssel ssel)
+   (anim2d @ anim2d @ !! eximd y @ anim2d @ animd ssel @ animd ssel @ animd ssel ssel));
+theorem rtSubRawStep (j l: nat):
+ $ (j, l) e. rtSubSteps <-> rtSubRule (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq fstsnd fstsnd) fstsnd) rtSubStep);
+theorem rtSubStepAppend (j l r: nat):
+ $ (j, l) e. rtSubSteps -> (j, l ++ r) e. rtSubSteps $ =
+ '(sylibr rtSubRawStep @ syl (rtSubRuleMonotone rtAppendSubset) @ bi1i rtSubRawStep);
+theorem rtSubTraceAppendStep (a l r: nat):
+ $ (proofTrace rtSubSteps l -> proofTrace rtSubSteps r -> proofTrace rtSubSteps (l ++ r)) ->
+   proofTrace rtSubSteps (a : l) -> proofTrace rtSubSteps r -> proofTrace rtSubSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl rtSubStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem rtSubTraceAppend (l r: nat) {.w .a .b: nat}:
+ $ proofTrace rtSubSteps l -> proofTrace rtSubSteps r -> proofTrace rtSubSteps (l ++ r) $ =
+ (induct '(!! listind w a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'rtSubTraceAppendStep);
+theorem rtSubPiTraces (k z y a b d e D E l0 l1: nat):
+ $ ((rtLifted 0 z y /\ (proofTrace rtSubSteps l0 /\ rtSub (k) z d D IN l0)) /\ (proofTrace rtSubSteps l1 /\ rtSub (suc k) y e E IN l1)) -> rtSubstituted k z (rtPi a b d e) (rtPi a b D E) $ =
+ '(mpd (a1i lmemconsid) @ syl rtSubAccept @ sylc rtSubExtend
+   (syl rtSubPiRule (iand (syl (syl id anl) anl) (iand (syl scopeMemberAppend (syl anr (syl anr anl))) (syl scopeMemberAppendRight (syl anr anr)))))
+   (sylc rtSubTraceAppend (syl anl (syl anr anl)) (syl anl anr)));
+pub theorem rtSubPiCertified (k z y a b d e D E: nat) {.l0 .l1: nat}:
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted k z (rtPi a b d e) (rtPi a b D E) $ =
+ '(!! eexd l0 @ exp @ !! eexd l1 @ exp @ rtSubPiTraces);
+theorem rtSubLamTraces (k z y a b d e f D E F l0 l1 l2: nat):
+ $ (((rtLifted 0 z y /\ (proofTrace rtSubSteps l0 /\ rtSub (k) z d D IN l0)) /\ (proofTrace rtSubSteps l1 /\ rtSub (suc k) y e E IN l1)) /\ (proofTrace rtSubSteps l2 /\ rtSub (suc k) y f F IN l2)) -> rtSubstituted k z (rtLam a b d e f) (rtLam a b D E F) $ =
+ '(mpd (a1i lmemconsid) @ syl rtSubAccept @ sylc rtSubExtend
+   (syl rtSubLamRule (iand (syl (syl (syl id anl) anl) anl) (iand (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl)))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr)))))))
+   (sylc rtSubTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtSubTraceAppend (syl anl (syl anr anl)) (syl anl anr))));
+pub theorem rtSubLamCertified (k z y a b d e f D E F: nat) {.l0 .l1 .l2: nat}:
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted (suc k) y f F -> rtSubstituted k z (rtLam a b d e f) (rtLam a b D E F) $ =
+ '(!! eexd l0 @ exp @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ rtSubLamTraces);
+theorem rtSubAppTraces (k z y a b d e f x D E F X l0 l1 l2 l3: nat):
+ $ ((((rtLifted 0 z y /\ (proofTrace rtSubSteps l0 /\ rtSub (k) z d D IN l0)) /\ (proofTrace rtSubSteps l1 /\ rtSub (suc k) y e E IN l1)) /\ (proofTrace rtSubSteps l2 /\ rtSub (k) z f F IN l2)) /\ (proofTrace rtSubSteps l3 /\ rtSub (k) z x X IN l3)) -> rtSubstituted k z (rtApp a b d e f x) (rtApp a b D E F X) $ =
+ '(mpd (a1i lmemconsid) @ syl rtSubAccept @ sylc rtSubExtend
+   (syl rtSubAppRule (iand (syl (syl (syl (syl id anl) anl) anl) anl) (iand (syl scopeMemberAppend (syl anr (syl (syl (syl anr anl) anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl)))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl))))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr)))))))))
+   (sylc rtSubTraceAppend (syl anl (syl (syl (syl anr anl) anl) anl)) (sylc rtSubTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtSubTraceAppend (syl anl (syl anr anl)) (syl anl anr)))));
+pub theorem rtSubAppCertified (k z y a b d e f x D E F X: nat) {.l0 .l1 .l2 .l3: nat}:
+ $ rtLifted 0 z y -> rtSubstituted (k) z d D -> rtSubstituted (suc k) y e E -> rtSubstituted (k) z f F -> rtSubstituted (k) z x X -> rtSubstituted k z (rtApp a b d e f x) (rtApp a b D E F X) $ =
+ '(!! eexd l0 @ exp @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ !! eexd l3 @ exp @ rtSubAppTraces);

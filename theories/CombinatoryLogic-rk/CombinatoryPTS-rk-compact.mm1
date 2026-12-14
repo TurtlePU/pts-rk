@@ -1,0 +1,125 @@
+-- Universal derived P4/P5 and K12/K14 rules over the 52-rule compact view.
+-- The checker resolves all metavariables; no new axiom is declared.
+
+import "CombinatoryPTS-rk-compact.mm0";
+
+local def k0: tm = $ (lam (u z) (lam (u z) (lam (v one) (lam (v one) (v one))))) $;
+local def k0_type: tm = $ (pi (u z) (pi (u z) (pi (v one) (pi (v one) (v three))))) $;
+local def product0: tm = $ (lam (u z) (lam (pi (v z) (u z)) (pi (v one) (app (v one) (v z))))) $;
+local def p0_type: tm = $ (pi (u z) (pi (pi (v z) (u z)) (u one))) $;
+local def p4_code (a c: nat): tm = $ app (app (app k0 (u z)) (u a)) (u c) $;
+local def p5_code (a c: nat): tm = $ app (app product0 (u a)) (p4_code a c) $;
+
+
+local def k10: tm = $ (lam (u one) (lam (u z) (lam (v one) (lam (v one) (v one))))) $;
+local def product01: tm = $ (lam (u z) (lam (pi (v z) (u one)) (pi (v one) (app (v one) (v z))))) $;
+
+theorem compact_k0:
+  $ h k0 k0_type $ =
+  '(h_scheme (coreK (fl (fl (fl (fl f0))))));
+
+theorem compact_p0:
+  $ h product0 p0_type $ =
+  '(h_scheme (coreP maxz (fl (fl f0))));
+
+theorem p4_apply1:
+  $ h (app k0 (u z)) (pi (u z) (pi (u z) (pi (v one) (u z)))) $ =
+  '(h_apply compact_k0 h_universe (sp su lu (sp sveq lu (sp (svlo (lts lt0)) lu sveq))));
+
+theorem p4_apply2 (a: nat):
+  $ h (app (app k0 (u z)) (u a)) (pi (u z) (pi (u a) (u z))) $ =
+  '(h_apply p4_apply1 h_universe (sp su lu (sp sveq lu su)));
+
+theorem p4_apply3 (a c: nat):
+  $ h (p4_code a c) (pi (u a) (u z)) $ =
+  '(h_apply p4_apply2 h_universe (sp su lu su));
+
+theorem p4_reduces (a c: nat):
+  $ red (p4_code a c) (lam (u a) (u c)) $ =
+  '(rt (ra (ra (rb (sl su lu (sl sveq lu (sl (svlo (lts lt0)) lu (svlo (lts lt0)))))) rr) rr) (rt (ra (rb (sl su lu (sl sveq lu (svlo (lts lt0))))) rr) (rb (sl su lu sveq))));
+
+theorem compact_P4 (a c: nat):
+  $ h (lam (u a) (u c)) (pi (u a) (u z)) $ =
+  '(h_subject p4_apply3 p4_reduces);
+
+theorem p5_apply1 (a: nat):
+  $ h (app product0 (u a)) (pi (pi (u a) (u z)) (u one)) $ =
+  '(h_apply compact_p0 h_universe (sp (sp sveq lu su) lu su));
+
+theorem p5_apply2 (a c: nat):
+  $ h (p5_code a c) (u one) $ =
+  '(h_apply p5_apply1 p4_apply3 su);
+
+theorem p5_reduces (a c: nat):
+  $ red (p5_code a c) (pi (u a) (u c)) $ =
+  '(rt (ra rr p4_reduces) (rt (ra (rb (sl (sp sveq lu su) lu (sp sveq lu (sa (svlo (lts lt0)) (svlo lt0))))) rr) (rt (rb (sp su (ll lu lu) (sa sveq (svlo lt0)))) (rp rr (rb su)))));
+
+theorem compact_P5 (a c: nat):
+  $ h (pi (u a) (u c)) (u one) $ =
+  '(h_subject p5_apply2 p5_reduces);
+
+-- Closed-tail product and constant wrappers are derived too.
+
+theorem compact_k10:
+  $ h k10 (pi (u one) (pi (u z) (pi (v one) (pi (v one) (v three))))) $ =
+  '(h_scheme (coreK (fl (fl (fl (fl f0))))));
+
+theorem compact_p01:
+  $ h product01 (pi (u z) (pi (pi (v z) (u one)) (u one))) $ =
+  '(h_scheme (coreP (maxs max0) (fl (fl f0))));
+
+theorem k13_apply1:
+  $ h (app k0 (u one)) (pi (u z) (pi (u one) (pi (v one) (u one)))) $ =
+  '(h_apply compact_k0 h_universe (sp su lu (sp sveq lu (sp (svlo (lts lt0)) lu sveq))));
+
+theorem k13_apply2 (a: nat):
+  $ h (app (app k0 (u one)) (u a)) (pi (u one) (pi (u a) (u one))) $ =
+  '(h_apply k13_apply1 h_universe (sp su lu (sp sveq lu su)));
+
+theorem k13_apply3 (a b c: nat):
+  $ h (app (app (app k0 (u one)) (u a)) (pi (u b) (u c))) (pi (u a) (u one)) $ =
+  '(h_apply k13_apply2 compact_P5 (sp su (lp lu lu) su));
+
+theorem k13_reduces (a b c: nat):
+  $ red (app (app (app k0 (u one)) (u a)) (pi (u b) (u c))) (lam (u a) (pi (u b) (u c))) $ =
+  '(rt (ra (ra (rb (sl su lu (sl sveq lu (sl (svlo (lts lt0)) lu (svlo (lts lt0)))))) rr) rr) (rt (ra (rb (sl su lu (sl sveq lu (svlo (lts lt0))))) rr) (rb (sl su (lp lu lu) sveq))));
+
+theorem compact_K13 (a b c: nat):
+  $ h (lam (u a) (pi (u b) (u c))) (pi (u a) (u one)) $ =
+  '(h_subject k13_apply3 k13_reduces);
+
+theorem k14_apply1 (b: nat):
+  $ h (app k10 (pi (u b) (u z))) (pi (u z) (pi (pi (u b) (u z)) (pi (v one) (pi (u b) (u z))))) $ =
+  '(h_apply compact_k10 compact_P5 (sp su (lp lu lu) (sp sveq (lp lu lu) (sp (svlo (lts lt0)) (lp lu lu) sveq))));
+
+theorem k14_apply2 (a b: nat):
+  $ h (app (app k10 (pi (u b) (u z))) (u a)) (pi (pi (u b) (u z)) (pi (u a) (pi (u b) (u z)))) $ =
+  '(h_apply k14_apply1 h_universe (sp (sp su lu su) lu (sp sveq lu (sp su lu su))));
+
+theorem k14_apply3 (a b c: nat):
+  $ h (app (app (app k10 (pi (u b) (u z))) (u a)) (lam (u b) (u c))) (pi (u a) (pi (u b) (u z))) $ =
+  '(h_apply k14_apply2 compact_P4 (sp su (ll lu lu) (sp su (ll lu lu) su)));
+
+theorem k14_reduces (a b c: nat):
+  $ red (app (app (app k10 (pi (u b) (u z))) (u a)) (lam (u b) (u c))) (lam (u a) (lam (u b) (u c))) $ =
+  '(rt (ra (ra (rb (sl su (lp lu lu) (sl sveq (lp lu lu) (sl (svlo (lts lt0)) (lp lu lu) (svlo (lts lt0)))))) rr) rr) (rt (ra (rb (sl (sp su lu su) lu (sl sveq lu (svlo (lts lt0))))) rr) (rb (sl su (ll lu lu) sveq))));
+
+theorem compact_K14 (a b c: nat):
+  $ h (lam (u a) (lam (u b) (u c))) (pi (u a) (pi (u b) (u z))) $ =
+  '(h_subject k14_apply3 k14_reduces);
+
+theorem k12_apply1 (a: nat):
+  $ h (app product01 (u a)) (pi (pi (u a) (u one)) (u one)) $ =
+  '(h_apply compact_p01 h_universe (sp (sp sveq lu su) lu su));
+
+theorem k12_apply2 (a b c: nat):
+  $ h (app (app product01 (u a)) (lam (u a) (pi (u b) (u c)))) (u one) $ =
+  '(h_apply k12_apply1 compact_K13 su);
+
+theorem k12_reduces (a b c: nat):
+  $ red (app (app product01 (u a)) (lam (u a) (pi (u b) (u c)))) (pi (u a) (pi (u b) (u c))) $ =
+  '(rt (ra (rb (sl (sp sveq lu su) lu (sp sveq lu (sa (svlo (lts lt0)) (svlo lt0))))) rr) (rt (rb (sp su (ll lu (lp lu lu)) (sa sveq (svlo lt0)))) (rp rr (rb (sp su (lvhi le0) su)))));
+
+theorem compact_K12 (a b c: nat):
+  $ h (pi (u a) (pi (u b) (u c))) (u one) $ =
+  '(h_subject k12_apply2 k12_reduces);

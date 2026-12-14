@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationOriginalInputs.mm0";
+
+def mm0ACUniverseFamily (a b d: nat): nat =
+ $ mm0ACKApply3 0 a (mm0ACUniverse 0) d (mm0ACUniverse b) $;
+
+def mm0ACUniverseFamilyInput (G a d: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G d /\ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a)) $;
+
+theorem mm0ACUniverseFamilyFormed (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0ACFormed G (mm0ACUniverseFamily a b d) $;
+
+theorem mm0ACUniverseFamilySubjectForward (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (mm0ACSubject (mm0ACUniverseFamily a b d)) (ptsLam (mm0ACSubject d) (ptsU b)) $;
+
+theorem mm0ACUniverseFamilyClassifierForward (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (mm0ACClassifier (mm0ACUniverseFamily a b d)) (ptsPi (mm0ACSubject d) (ptsU 0)) $;
+
+theorem mm0ACUniverseFamilySubjectGuard (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> ptsEquivalentAt (len G) (mm0ACSubject (mm0ACUniverseFamily a b d)) (ptsLam (mm0ACSubject d) (ptsU b)) $;
+
+theorem mm0ACUniverseFamilyClassifierGuard (G a b d: nat):
+ $ mm0ACUniverseFamilyInput G a d -> ptsEquivalentAt (len G) (mm0ACClassifier (mm0ACUniverseFamily a b d)) (ptsPi (mm0ACSubject d) (ptsU 0)) $;
+
+theorem mm0ACUniverseFamilyApplied (G a b d X: nat):
+ $ mm0ACUniverseFamilyInput G a d -> mm0Red (ptsApp (mm0ACSubject (mm0ACUniverseFamily a b d)) X) (ptsU b) $;

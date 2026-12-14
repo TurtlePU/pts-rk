@@ -1,0 +1,89 @@
+-- Functional reconstruction of arbitrary accepted original context lookups.
+import "PTSLookupScope.mm1";
+
+@_ def ptsLookupUniqueAt (G i A B: nat): wff =
+ $ ptsContext G -> ptsLookup G i B -> A = B $;
+@_ def ptsLookupUnique (G i A .B: nat): wff =
+ $ A. B ptsLookupUniqueAt G i A B $;
+@_ def ptsLookupChecked (G i A: nat): wff =
+ $ ptsLookup G i A /\ ptsLookupUnique G i A $;
+@_ def ptsLookupCheckedCodes (.j: nat): set =
+ $ {j | ptsLookupChecked (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem lookupUniqueUse (G i A B: nat) {.r: nat}:
+ $ ptsLookupUnique G i A -> ptsLookupUniqueAt G i A B $ =
+ '(!! eale r @ ptsLookupUniqueAteqd eqidd eqidd eqidd id);
+theorem lookupZeroUniqueAt (G D A B: nat):
+ $ ptsLifted 0 D A -> ptsContext (D : G) -> ptsLookup (D : G) 0 B -> A = B $ =
+ '(exp @ exp @ mpd (syl (bi1i ptsLookupZeroExact) anr) @
+   mpd anll @ syl ptsLiftFunctional @ syl anl @ syl (bi1i ptsContextCons) anlr);
+pub theorem ptsLookupZeroUnique (G D A: nat) {.B: nat}:
+ $ ptsLifted 0 D A -> ptsLookupUnique (D : G) 0 A $ =
+ '(!! iald B lookupZeroUniqueAt);
+theorem lookupZeroChecked (G D A: nat):
+ $ ptsLifted 0 D A -> ptsLookupChecked (D : G) 0 A $ =
+ '(iand ptsLookupZero ptsLookupZeroUnique);
+
+theorem lookupSuccEquality (G D i C A E B: nat) (Q: wff)
+ (hc: $ Q -> ptsLookupChecked G i C $) (ha: $ Q -> ptsLifted 0 C A $)
+ (hg: $ Q -> ptsContext (D : G) $)
+ (he: $ Q -> ptsLookup G i E $) (hb: $ Q -> ptsLifted 0 E B $): $ Q -> A = B $ =
+ '(mpd
+   (mpbird (ptsLiftedeqd eqidd
+     (mpd he @ mpd (syl anr @ syl (bi1i ptsContextCons) hg) @
+       syl lookupUniqueUse @ syl anr hc) eqidd) hb) @
+   mpd ha @ syl ptsLiftFunctional @ syl anr @
+   sylc ptsLookupScope (syl anr @ syl (bi1i ptsContextCons) hg) (syl anl hc));
+theorem lookupSuccUniqueWitness (G D i C A E B: nat):
+ $ ((ptsLookupChecked G i C /\ ptsLifted 0 C A) /\ ptsContext (D : G)) ->
+   (ptsLookup G i E /\ ptsLifted 0 E B) -> A = B $ =
+ '(exp @ lookupSuccEquality (syl anll anl) (syl anlr anl) anlr anrl anrr);
+theorem lookupSuccUniqueAt (G D i C A B: nat) {.E: nat}:
+ $ (ptsLookupChecked G i C /\ ptsLifted 0 C A) ->
+   ptsContext (D : G) -> ptsLookup (D : G) (suc i) B -> A = B $ =
+ '(exp @ syl5bi ptsLookupSuccExact @ !! eexd E lookupSuccUniqueWitness);
+pub theorem ptsLookupSuccUnique (G D i C A: nat) {.B: nat}:
+ $ ptsLookupChecked G i C -> ptsLifted 0 C A -> ptsLookupUnique (D : G) (suc i) A $ =
+ '(exp @ !! iald B lookupSuccUniqueAt);
+theorem lookupSuccChecked (G D i C A: nat):
+ $ ptsLookupChecked G i C -> ptsLifted 0 C A -> ptsLookupChecked (D : G) (suc i) A $ =
+ '(exp @ iand (sylc ptsLookupSucc anll anr) (sylc ptsLookupSuccUnique anl anr));
+
+theorem lookupCheckedMember (j: nat) {.e: nat}:
+ $ j e. ptsLookupCheckedCodes <->
+   ptsLookupChecked (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsLookupCheckedeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem lookupCheckedJudgment (G i A: nat):
+ $ ptsJudgment G i A e. ptsLookupCheckedCodes <-> ptsLookupChecked G i A $ =
+ '(bitr lookupCheckedMember @ ptsLookupCheckedeq
+   ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem lookupCheckedFromPrefix (G i A l: nat):
+ $ all ptsLookupCheckedCodes l -> ptsJudgment G i A IN l -> ptsLookupChecked G i A $ =
+ '(syl6ib lookupCheckedJudgment elall);
+theorem lookupZeroCheckedRule (G i A: nat):
+ $ ptsLookupZeroCase G i A -> ptsLookupChecked G i A $ =
+ '(mpbird (ptsLookupCheckedeqd anl anrl eqidd) (syl lookupZeroChecked anrr));
+theorem lookupSuccCheckedWitness (G i A B l: nat):
+ $ all ptsLookupCheckedCodes l ->
+   (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) ->
+   ptsLookupChecked (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(exp @ sylc lookupSuccChecked (sylc lookupCheckedFromPrefix anl anrl) anrr);
+theorem lookupSuccCheckedTail (G i A l: nat) {.B: nat}:
+ $ all ptsLookupCheckedCodes l -> ptsLookupTail G i A l ->
+   ptsLookupChecked (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(!! eexd B lookupSuccCheckedWitness);
+theorem lookupSuccCheckedRule (G i A l: nat):
+ $ all ptsLookupCheckedCodes l -> ptsLookupSuccCase G i A l -> ptsLookupChecked G i A $ =
+ '(exp @ mpbird (ptsLookupCheckedeqd anrl (syl anl anrr) eqidd)
+   (sylc lookupSuccCheckedTail anl (syl anr anrr)));
+theorem lookupCheckedRule (G i A l: nat):
+ $ all ptsLookupCheckedCodes l -> ptsLookupRule G i A l -> ptsLookupChecked G i A $ =
+ '(eord (a1i lookupZeroCheckedRule) lookupSuccCheckedRule);
+theorem lookupCheckedStep (j l: nat):
+ $ all ptsLookupCheckedCodes l -> (j, l) e. ptsLookupSteps -> j e. ptsLookupCheckedCodes $ =
+ '(syl6ibr lookupCheckedMember @ syl5bi lookupRawStep lookupCheckedRule);
+pub theorem ptsLookupCheckedAccepted (G i A: nat) {.j .l: nat}:
+ $ ptsLookup G i A -> ptsLookupChecked G i A $ =
+ '(syl (bi1i lookupCheckedJudgment) @ !! proofDerivableInvariant j l lookupCheckedStep);
+pub theorem ptsLookupFunctional (G i A B: nat):
+ $ ptsContext G -> ptsLookup G i A -> ptsLookup G i B -> A = B $ =
+ '(com12 @ syl lookupUniqueUse @ syl anr ptsLookupCheckedAccepted);

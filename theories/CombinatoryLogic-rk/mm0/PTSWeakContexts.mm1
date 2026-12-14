@@ -1,0 +1,153 @@
+-- Concrete insertion-generated context lookup maps for original weakening.
+-- A map only talks about variable lookup and scoping, never arbitrary typing.
+import "PTSConversionLifting.mm1";
+
+@_ def ptsWeakIndex (k i: nat): nat = $ if (i < k) i (suc i) $;
+pub theorem ptsWeakIndexLow (k i: nat): $ i < k -> ptsWeakIndex k i = i $ = 'ifpos;
+pub theorem ptsWeakIndexHigh (k i: nat): $ k <= i -> ptsWeakIndex k i = suc i $ =
+ '(syl ifneg (bi1i lenlt));
+pub theorem ptsWeakIndexZeroCut (i: nat): $ ptsWeakIndex 0 i = suc i $ =
+ '(ptsWeakIndexHigh le01);
+pub theorem ptsWeakIndexNewest (k: nat): $ ptsWeakIndex (suc k) 0 = 0 $ =
+ '(ptsWeakIndexLow (mpbi leltsuc le01));
+theorem weakIndexSuccLow (k i: nat):
+ $ i < k -> ptsWeakIndex (suc k) (suc i) = suc (ptsWeakIndex k i) $ =
+ '(eqtr4d (syl ptsWeakIndexLow (bi1i ltsuc)) (suceqd ptsWeakIndexLow));
+theorem weakIndexSuccHigh (k i: nat):
+ $ k <= i -> ptsWeakIndex (suc k) (suc i) = suc (ptsWeakIndex k i) $ =
+ '(eqtr4d (syl ptsWeakIndexHigh (bi1i lesuc)) (suceqd ptsWeakIndexHigh));
+pub theorem ptsWeakIndexSuccessor (k i: nat):
+ $ ptsWeakIndex (suc k) (suc i) = suc (ptsWeakIndex k i) $ =
+ '(eori weakIndexSuccLow weakIndexSuccHigh ltorle);
+pub theorem ptsLiftVariableIndex (k i: nat): $ ptsLifted k (ptsV i) (ptsV (ptsWeakIndex k i)) $ =
+ '(eori (mpbird (ptsLiftedeqd eqidd eqidd (ptsVeqd ptsWeakIndexLow)) ptsLiftLow)
+   (mpbird (ptsLiftedeqd eqidd eqidd (ptsVeqd ptsWeakIndexHigh)) ptsLiftHigh) ltorle);
+pub theorem ptsLiftVariableValue (k i U: nat):
+ $ ptsLifted k (ptsV i) U -> U = ptsV (ptsWeakIndex k i) $ =
+ '(mpi ptsLiftVariableIndex ptsLiftVariableFunctionalRaw);
+
+@_ def ptsWeakLookupAt (k G H i A B: nat): wff =
+ $ (ptsLookup G i A /\ ptsLifted k A B) -> ptsLookup H (ptsWeakIndex k i) B $;
+@_ def ptsWeakLookup (k G H .i .A .B: nat): wff =
+ $ A. i A. A A. B ptsWeakLookupAt k G H i A B $;
+@_ def ptsWeakContext (k G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\ (len H = suc (len G) /\ ptsWeakLookup k G H) $;
+theorem weakLookupUse (k G H i A B: nat) {.r .s .t: nat}:
+ $ ptsWeakLookup k G H -> ptsWeakLookupAt k G H i A B $ =
+ '(syl (!! eale t @ ptsWeakLookupAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale s @ !! aleqd t @ ptsWeakLookupAteqd eqidd eqidd eqidd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ ptsWeakLookupAteqd eqidd eqidd eqidd id eqidd eqidd);
+pub theorem ptsWeakContextLookup (k G H i A B: nat):
+ $ ptsWeakContext k G H -> ptsLookup G i A -> ptsLifted k A B ->
+   ptsLookup H (ptsWeakIndex k i) B $ =
+ '(expd @ syl weakLookupUse anrr);
+pub theorem ptsWeakContextVariable (k G H i A B U: nat):
+ $ ptsWeakContext k G H -> ptsLookup G i A -> ptsLifted k A B ->
+   ptsLifted k (ptsV i) U -> ptsOriginalTyped H U B $ =
+ '(exp @ exp @ exp @ mpbird
+   (ptsOriginalTypedeqd eqidd (syl ptsLiftVariableValue anr) eqidd) @
+   sylc ptsOriginalVariableConstructor (syl anlr (syl anll anl))
+   (mpd anlr @ mpd (syl anlr anl) @ syl ptsWeakContextLookup (syl anll anl)));
+theorem weakLookupStart (G D: nat) {.i .A .B: nat}:
+ $ ptsWeakLookup 0 G (D : G) $ =
+ '(!! ax_gen i @ !! ax_gen A @ !! ax_gen B @
+   sylibr (ptsLookupeq eqid ptsWeakIndexZeroCut eqid) @ imp ptsLookupSucc);
+pub theorem ptsWeakContextStart (G D: nat):
+ $ ptsContext G -> ptsScoped (len G) D -> ptsWeakContext 0 G (D : G) $ =
+ '(exp @ iand (iand anl (sylc ptsContextExtend anr anl))
+   (iand (a1i lenS) (a1i weakLookupStart)));
+
+-- The other side of the lifting diamond, with actual output existence.
+@_ def ptsWeakDiamond (n A k T U B: nat): wff =
+ $ ptsScoped n A /\ (ptsLifted 0 A T /\ (ptsLifted (suc k) T U /\ ptsLifted k A B)) $;
+theorem weakDiamondWitness (n A k T U B W: nat):
+ $ ptsWeakDiamond n A k T U B -> ptsLifted 0 B W -> ptsLifted 0 B U $ =
+ '(exp @ mpbird (ptsLiftedeqd eqidd eqidd
+   (commuteAt (syl ptsScopedLiftCommute anll) (a1i le01)
+     (syl anrl anl) (syl anrl (syl anr anl)) (syl anrr (syl anr anl)) anr)) anr);
+theorem weakDiamondResult (n A k T U B W: nat):
+ $ ptsWeakDiamond n A k T U B -> ptsLiftScopedResult (suc n) 0 B W -> ptsLifted 0 B U $ =
+ '(syl5 anr weakDiamondWitness);
+theorem weakDiamond (n A k T U B: nat) {.W: nat}:
+ $ ptsWeakDiamond n A k T U B -> ptsLifted 0 B U $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ mpd (syl anrr anr) @ syl ptsLiftPreservesScope anl) @
+   !! eexd W weakDiamondResult);
+pub theorem ptsWeakBinderLookupLift (n A k T U B: nat):
+ $ ptsScoped n A -> ptsLifted 0 A T -> ptsLifted (suc k) T U -> ptsLifted k A B ->
+   ptsLifted 0 B U $ =
+ '(exp @ exp @ exp @ syl weakDiamond (iand (syl anll anl) (iand (syl anlr anl) (iand anlr anr))));
+
+@_ def ptsWeakExtension (k G H A B: nat): wff =
+ $ ptsWeakContext k G H /\ (ptsScoped (len G) A /\ ptsLifted k A B) $;
+theorem weakExtensionContexts (k G H A B: nat):
+ $ ptsWeakExtension k G H A B -> ptsContext (A : G) /\ ptsContext (B : H) $ =
+ '(iand (sylc ptsContextExtend anrl (syl anll anl))
+   (sylc ptsContextExtend
+     (mpbird (ptsScopedeqd (syl anrl anl) eqidd)
+       (mpd anrr @ syl ptsLiftPreservesScope anrl))
+     (syl anlr anl)));
+theorem weakExtensionLength (k G H A B: nat):
+ $ ptsWeakExtension k G H A B -> len (B : H) = suc (len (A : G)) $ =
+ '(eqtrd (a1i lenS) @ eqtrd (suceqd @ syl anrl anl) (a1i @ eqcom @ suceq lenS));
+theorem weakExtensionZero (k G H A B T U: nat):
+ $ ptsWeakExtension k G H A B ->
+   (ptsLookup (A : G) 0 T /\ ptsLifted (suc k) T U) ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) 0) U $ =
+ '(exp @ sylibr (ptsLookupeq eqid ptsWeakIndexNewest eqid) @
+   syl ptsLookupZero @ mpd (syl anrr anl) @ mpd anrr @
+   mpd (syl (bi1i ptsLookupZeroExact) anrl) @
+   syl ptsWeakBinderLookupLift (syl anrl anl));
+@_ def ptsWeakOlderFrame (k G H A B i D T U: nat): wff =
+ $ ptsWeakExtension k G H A B /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\ ptsLifted (suc k) T U) $;
+theorem weakOlderScope (k G H A B i D T U: nat):
+ $ ptsWeakOlderFrame k G H A B i D T U -> ptsScoped (len G) D $ =
+ '(syl anr @ mpd (syl anl anrl) @ syl ptsLookupScope @ syl anll anll);
+theorem weakOlderWitness (k G H A B i D T U E: nat):
+ $ ptsWeakOlderFrame k G H A B i D T U -> ptsLifted k D E ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(exp @ sylibr (ptsLookupeq eqid ptsWeakIndexSuccessor eqid) @
+   sylc ptsLookupSucc
+     (mpd anr @ mpd (syl anl (syl anrl anl)) @ syl ptsWeakContextLookup (syl anl anll))
+     (mpd anr @ mpd (syl anrr anl) @ mpd (syl anr (syl anrl anl)) @
+      syl ptsWeakBinderLookupLift @ syl weakOlderScope anl));
+theorem weakOlderResult (k G H A B i D T U E: nat):
+ $ ptsWeakOlderFrame k G H A B i D T U -> ptsLiftScopedResult (len G) k D E ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(syl5 anr weakOlderWitness);
+theorem weakOlderCompleted (k G H A B i D T U: nat) {.E: nat}:
+ $ ptsWeakOlderFrame k G H A B i D T U ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(mpd (syl ptsScopedLiftScopedOutput weakOlderScope) @ !! eexd E weakOlderResult);
+theorem weakExtensionOlderConcrete (k G H A B i D T U: nat):
+ $ (ptsWeakExtension k G H A B /\ ptsLifted (suc k) T U) ->
+   (ptsLookup G i D /\ ptsLifted 0 D T) ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(exp @ syl weakOlderCompleted (iand anll (iand anr anlr)));
+theorem weakExtensionOlderView (k G H A B i T U: nat) {.D: nat}:
+ $ (ptsWeakExtension k G H A B /\ ptsLifted (suc k) T U) ->
+   ptsLookupSuccView G i T -> ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(!! eexd D weakExtensionOlderConcrete);
+theorem weakExtensionSuccessor (k G H A B i T U: nat):
+ $ ptsWeakExtension k G H A B ->
+   (ptsLookup (A : G) (suc i) T /\ ptsLifted (suc k) T U) ->
+   ptsLookup (B : H) (ptsWeakIndex (suc k) (suc i)) U $ =
+ '(exp @ sylc weakExtensionOlderView (iand anl anrr)
+   (syl (bi1i ptsLookupSuccExact) anrl));
+theorem weakExtensionZeroIndex (k G H A B i T U: nat):
+ $ ptsWeakExtension k G H A B -> i = 0 -> ptsWeakLookupAt (suc k) (A : G) (B : H) i T U $ =
+ '(exp @ mpbird (ptsWeakLookupAteqd eqidd eqidd eqidd anr eqidd eqidd)
+   (syl weakExtensionZero anl));
+theorem weakExtensionSuccessorIndex (k G H A B i h T U: nat):
+ $ ptsWeakExtension k G H A B -> i = suc h -> ptsWeakLookupAt (suc k) (A : G) (B : H) i T U $ =
+ '(exp @ mpbird (ptsWeakLookupAteqd eqidd eqidd eqidd anr eqidd eqidd)
+   (syl weakExtensionSuccessor anl));
+theorem weakExtensionLookup (k G H A B: nat) {.i .h .T .U: nat}:
+ $ ptsWeakExtension k G H A B -> ptsWeakLookup (suc k) (A : G) (B : H) $ =
+ '(!! iald i @ !! iald T @ !! iald U @
+   casesd weakExtensionZeroIndex
+     (syl5bi exsuc @ !! eexd h weakExtensionSuccessorIndex));
+pub theorem ptsWeakContextExtend (k G H A B: nat):
+ $ ptsWeakContext k G H -> ptsScoped (len G) A -> ptsLifted k A B ->
+   ptsWeakContext (suc k) (A : G) (B : H) $ =
+ '(expd @ exp @ iand weakExtensionContexts (iand weakExtensionLength weakExtensionLookup));

@@ -1,0 +1,41 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelApplication.mm0";
+
+def ptsDevelopCofinalAt (n M T N: nat): wff =
+ $ (ptsScoped n M /\ ptsParallel M N) -> ptsParallel N T $;
+
+def ptsDevelopCofinal (M T .n .N: nat): wff =
+ $ A. n A. N ptsDevelopCofinalAt n M T N $;
+
+theorem ptsDevelopUniverseCofinal (a: nat):
+ $ ptsDevelopCofinal (ptsU a) (ptsU a) $;
+
+theorem ptsDevelopVariableCofinal (a: nat):
+ $ ptsDevelopCofinal (ptsV a) (ptsV a) $;
+
+theorem ptsDevelopPiCofinal (A B C D: nat):
+ $ ptsDevelopCofinal A C -> ptsDevelopCofinal B D -> ptsDevelopCofinal (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsDevelopLamCofinal (A B C D: nat):
+ $ ptsDevelopCofinal A C -> ptsDevelopCofinal B D -> ptsDevelopCofinal (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsDevelopAppCofinal (f x g y: nat):
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) ->
+   f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsDevelopCofinal (ptsApp f x) (ptsApp g y) $;
+
+def ptsCofinalBetaData (n f x g y T: nat): wff =
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) /\
+   ((ptsScoped (suc n) f /\ ptsScoped n x) /\ ptsSubstituted 0 y g T) $;
+
+theorem ptsDevelopBetaCofinal (A f x g y T: nat):
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) ->
+   ptsSubstituted 0 y g T -> ptsDevelopCofinal (ptsApp (ptsLam A f) x) T $;
+
+def ptsDevelopCofinalCodes (.j: nat): set = $ {j | ptsDevelopCofinal (fst j) (snd j)} $;
+
+theorem ptsDevelopmentCofinal (M T: nat):
+ $ ptsDevelop M T -> ptsDevelopCofinal M T $;
+
+theorem ptsCompleteDevelopmentTriangle (n M T N: nat):
+ $ ptsDevelop M T -> ptsScoped n M -> ptsParallel M N -> ptsParallel N T $;

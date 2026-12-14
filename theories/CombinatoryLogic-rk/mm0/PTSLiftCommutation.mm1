@@ -1,0 +1,245 @@
+-- Cutoff-aware commutation of arbitrary accepted lifting certificates.
+-- Structural source-code induction, not a substitution/typing oracle.
+import "PTSOriginalVariableSubstitution.mm1";
+
+@_ def ptsLiftSquare (k l M A B C D: nat): wff =
+ $ (ptsLifted k M A /\ ptsLifted (suc l) A B) /\
+   (ptsLifted l M C /\ ptsLifted k C D) $;
+@_ def ptsLiftCommuteAt (k l M A B C D: nat): wff =
+ $ k <= l -> ptsLiftSquare k l M A B C D -> B = D $;
+@_ def ptsLiftCommuteOutputs (k l M .A .B .C .D: nat): wff =
+ $ A. A A. B A. C A. D ptsLiftCommuteAt k l M A B C D $;
+@_ def ptsLiftCommute (M .k .l: nat): wff =
+ $ A. k A. l ptsLiftCommuteOutputs k l M $;
+@_ def ptsLiftCommuteCodes (.j: nat): set = $ {j | ptsLiftCommute (snd j)} $;
+theorem commuteCutoffs (M k l: nat) {.r .s: nat}:
+ $ ptsLiftCommute M -> ptsLiftCommuteOutputs k l M $ =
+ '(syl (!! eale s @ ptsLiftCommuteOutputseqd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ ptsLiftCommuteOutputseqd id eqidd eqidd);
+theorem commuteOutputs (M k l A B C D: nat) {.r .s .t .u: nat}:
+ $ ptsLiftCommuteOutputs k l M -> ptsLiftCommuteAt k l M A B C D $ =
+ '(syl (!! eale u @ ptsLiftCommuteAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale t @ !! aleqd u @ ptsLiftCommuteAteqd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale s @ !! aleqd t @ !! aleqd u @ ptsLiftCommuteAteqd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ !! aleqd u @ ptsLiftCommuteAteqd eqidd eqidd eqidd id eqidd eqidd eqidd);
+pub theorem ptsLiftCommuteUse (M k l A B C D: nat):
+ $ ptsLiftCommute M -> ptsLiftCommuteAt k l M A B C D $ =
+ '(syl commuteOutputs commuteCutoffs);
+theorem commuteAt (M k l A B C D: nat) (P: wff)
+ (ih: $ P -> ptsLiftCommute M $) (kl: $ P -> k <= l $)
+ (ka: $ P -> ptsLifted k M A $) (lb: $ P -> ptsLifted (suc l) A B $)
+ (lc: $ P -> ptsLifted l M C $) (kd: $ P -> ptsLifted k C D $): $ P -> B = D $ =
+ '(mpd (iand (iand ka lb) (iand lc kd)) @ mpd kl @ syl ptsLiftCommuteUse ih);
+pub theorem ptsLiftVariableFunctionalRaw (k i N P: nat):
+ $ ptsLifted k (ptsV i) N -> ptsLifted k (ptsV i) P -> N = P $ =
+ '(exp @ ptsLiftUniqueAtUse ptsLiftVariableUnique);
+theorem liftVariableChain (k l i j h A B: nat) (P: wff)
+ (ka: $ P -> ptsLifted k (ptsV i) A $)
+ (lb: $ P -> ptsLifted l A B $)
+ (kj: $ P -> ptsLifted k (ptsV i) (ptsV j) $)
+ (lh: $ P -> ptsLifted l (ptsV j) (ptsV h) $): $ P -> B = ptsV h $ =
+ '(mpd lh @ syl ptsLiftVariableFunctionalRaw @
+   mpbid (ptsLiftedeqd eqidd (mpd kj @ syl ptsLiftVariableFunctionalRaw ka) eqidd) lb);
+theorem liftUniverseChain (k l i A B: nat) (P: wff)
+ (ka: $ P -> ptsLifted k (ptsU i) A $)
+ (lb: $ P -> ptsLifted l A B $): $ P -> B = ptsU i $ =
+ '(syl (bi1i ptsLiftUniverseExact) @
+   mpbid (ptsLiftedeqd eqidd (syl (bi1i ptsLiftUniverseExact) ka) eqidd) lb);
+pub theorem ptsLiftUniverseCommute (i: nat) {.k .l .A .B .C .D: nat}:
+ $ ptsLiftCommute (ptsU i) $ =
+ '(!! ax_gen k @ !! ax_gen l @ !! ax_gen A @ !! ax_gen B @ !! ax_gen C @ !! ax_gen D @
+   a1i @ eqtr4d (liftUniverseChain anll anlr) (liftUniverseChain anrl anrr));
+
+theorem commuteVariableLow (k l i A B C D: nat):
+ $ k <= l -> i < k -> ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(exp @ exp @ eqtr4d
+   (liftVariableChain (syl anll anr) (syl anlr anr)
+     (syl ptsLiftLow anlr)
+     (syl ptsLiftLow @ syl (bi1i leltsuc) @ sylc letr (syl ltle anlr) anll))
+   (liftVariableChain (syl anrl anr) (syl anrr anr)
+     (syl ptsLiftLow @ sylc ltletr anlr anll)
+     (syl ptsLiftLow anlr)));
+theorem commuteVariableMiddle (k l i A B C D: nat):
+ $ (k <= i /\ i < l) -> ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(exp @ eqtr4d
+   (liftVariableChain (syl anll anr) (syl anlr anr)
+     (syl ptsLiftHigh anll) (syl ptsLiftLow @ syl (bi1i ltsuc) anlr))
+   (liftVariableChain (syl anrl anr) (syl anrr anr)
+     (syl ptsLiftLow anlr) (syl ptsLiftHigh anll)));
+theorem commuteVariableHigh (k l i A B C D: nat):
+ $ k <= l -> l <= i -> ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(exp @ exp @ eqtr4d
+   (liftVariableChain (syl anll anr) (syl anlr anr)
+     (syl ptsLiftHigh @ sylc letr anll anlr)
+     (syl ptsLiftHigh @ syl (bi1i lesuc) anlr))
+   (liftVariableChain (syl anrl anr) (syl anrr anr)
+     (syl ptsLiftHigh anlr)
+     (syl ptsLiftHigh @ syl ltle @ syl (bi1i leltsuc) @ sylc letr anll anlr)));
+theorem commuteVariableMiddleUnder (k l i A B C D: nat):
+ $ (k <= l /\ k <= i) -> i < l ->
+   ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(exp @ syl commuteVariableMiddle (iand anlr anr));
+theorem commuteVariableHighUnder (k l i A B C D: nat):
+ $ (k <= l /\ k <= i) -> l <= i ->
+   ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(syl commuteVariableHigh anl);
+theorem commuteVariableAbove (k l i A B C D: nat):
+ $ k <= l -> k <= i -> ptsLiftSquare k l (ptsV i) A B C D -> B = D $ =
+ '(exp @ mpd (a1i ltorle) @
+   eord commuteVariableMiddleUnder commuteVariableHighUnder);
+pub theorem ptsLiftVariableCommute (i: nat) {.k .l .A .B .C .D: nat}:
+ $ ptsLiftCommute (ptsV i) $ =
+ '(!! ax_gen k @ !! ax_gen l @ !! ax_gen A @ !! ax_gen B @ !! ax_gen C @ !! ax_gen D @
+   mpd (a1i ltorle) @ eord commuteVariableLow commuteVariableAbove);
+theorem commutePiChainView (k l A B X Y: nat):
+ $ (ptsLifted k (ptsPi A B) X /\ ptsLifted l X Y) ->
+   (ptsLiftPiView k A B X /\
+    ptsLiftPiView l (ptsFirst X) (ptsSecond X) Y) $ =
+ '(iand (syl (bi1i ptsLiftPiExact) anl)
+   (syl (bi1i ptsLiftPiExact) @
+    mpbid (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsLiftPiExact) anl) eqidd) anr));
+theorem commutePiViews (A B k l X Y Z W: nat):
+ $ (ptsLiftCommute A /\ ptsLiftCommute B) -> k <= l ->
+   ((ptsLiftPiView k A B X /\
+     ptsLiftPiView (suc l) (ptsFirst X) (ptsSecond X) Y) /\
+    (ptsLiftPiView l A B Z /\
+     ptsLiftPiView k (ptsFirst Z) (ptsSecond Z) W)) -> Y = W $ =
+ '(exp @ exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (ptsPieqd
+     (commuteAt (syl (syl anl anl) anl) (syl anr anl)
+       (syl (syl (syl (syl anl anr) anl) anl) anr) (syl (syl (syl (syl anl anr) anr) anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (commuteAt (syl (syl anr anl) anl) (syl (bi1i lesuc) (syl anr anl))
+       (syl (syl (syl (syl anr anr) anl) anl) anr) (syl (syl (syl (syl anr anr) anr) anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)))
+   (syl (syl (syl anl anr) anr) anr));
+pub theorem ptsLiftPiCommute (A B: nat) {.k .l .X .Y .Z .W: nat}:
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsPi A B) $ =
+ '(exp @ !! iald k @ !! iald l @ !! iald X @ !! iald Y @ !! iald Z @ !! iald W @
+   exp @ exp @ mpd (syl (anim commutePiChainView commutePiChainView) anr) @
+   mpd anlr @ syl commutePiViews anll);
+theorem commuteLamChainView (k l A B X Y: nat):
+ $ (ptsLifted k (ptsLam A B) X /\ ptsLifted l X Y) ->
+   (ptsLiftLamView k A B X /\
+    ptsLiftLamView l (ptsFirst X) (ptsSecond X) Y) $ =
+ '(iand (syl (bi1i ptsLiftLamExact) anl)
+   (syl (bi1i ptsLiftLamExact) @
+    mpbid (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsLiftLamExact) anl) eqidd) anr));
+theorem commuteLamViews (A B k l X Y Z W: nat):
+ $ (ptsLiftCommute A /\ ptsLiftCommute B) -> k <= l ->
+   ((ptsLiftLamView k A B X /\
+     ptsLiftLamView (suc l) (ptsFirst X) (ptsSecond X) Y) /\
+    (ptsLiftLamView l A B Z /\
+     ptsLiftLamView k (ptsFirst Z) (ptsSecond Z) W)) -> Y = W $ =
+ '(exp @ exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (ptsLameqd
+     (commuteAt (syl (syl anl anl) anl) (syl anr anl)
+       (syl (syl (syl (syl anl anr) anl) anl) anr) (syl (syl (syl (syl anl anr) anr) anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (commuteAt (syl (syl anr anl) anl) (syl (bi1i lesuc) (syl anr anl))
+       (syl (syl (syl (syl anr anr) anl) anl) anr) (syl (syl (syl (syl anr anr) anr) anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)))
+   (syl (syl (syl anl anr) anr) anr));
+pub theorem ptsLiftLamCommute (A B: nat) {.k .l .X .Y .Z .W: nat}:
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsLam A B) $ =
+ '(exp @ !! iald k @ !! iald l @ !! iald X @ !! iald Y @ !! iald Z @ !! iald W @
+   exp @ exp @ mpd (syl (anim commuteLamChainView commuteLamChainView) anr) @
+   mpd anlr @ syl commuteLamViews anll);
+theorem commuteAppChainView (k l A B X Y: nat):
+ $ (ptsLifted k (ptsApp A B) X /\ ptsLifted l X Y) ->
+   (ptsLiftAppView k A B X /\
+    ptsLiftAppView l (ptsFirst X) (ptsSecond X) Y) $ =
+ '(iand (syl (bi1i ptsLiftAppExact) anl)
+   (syl (bi1i ptsLiftAppExact) @
+    mpbid (ptsLiftedeqd eqidd (syl anl @ syl (bi1i ptsLiftAppExact) anl) eqidd) anr));
+theorem commuteAppViews (A B k l X Y Z W: nat):
+ $ (ptsLiftCommute A /\ ptsLiftCommute B) -> k <= l ->
+   ((ptsLiftAppView k A B X /\
+     ptsLiftAppView (suc l) (ptsFirst X) (ptsSecond X) Y) /\
+    (ptsLiftAppView l A B Z /\
+     ptsLiftAppView k (ptsFirst Z) (ptsSecond Z) W)) -> Y = W $ =
+ '(exp @ exp @ eqtrd (syl (syl (syl anl anr) anl) anr) @ eqtr4d
+   (ptsAppeqd
+     (commuteAt (syl (syl anl anl) anl) (syl anr anl)
+       (syl (syl (syl (syl anl anr) anl) anl) anr) (syl (syl (syl (syl anl anr) anr) anl) anr) (syl (syl (syl (syl anl anr) anl) anr) anr) (syl (syl (syl (syl anl anr) anr) anr) anr))
+     (commuteAt (syl (syl anr anl) anl) (syl anr anl)
+       (syl (syl (syl (syl anr anr) anl) anl) anr) (syl (syl (syl (syl anr anr) anr) anl) anr) (syl (syl (syl (syl anr anr) anl) anr) anr) (syl (syl (syl (syl anr anr) anr) anr) anr)))
+   (syl (syl (syl anl anr) anr) anr));
+pub theorem ptsLiftAppCommute (A B: nat) {.k .l .X .Y .Z .W: nat}:
+ $ ptsLiftCommute A -> ptsLiftCommute B -> ptsLiftCommute (ptsApp A B) $ =
+ '(exp @ !! iald k @ !! iald l @ !! iald X @ !! iald Y @ !! iald Z @ !! iald W @
+   exp @ exp @ mpd (syl (anim commuteAppChainView commuteAppChainView) anr) @
+   mpd anlr @ syl commuteAppViews anll);
+theorem commuteCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsLiftCommuteCodes <-> ptsLiftCommute (snd j) $ =
+ '(!! elabe r @ ptsLiftCommuteeqd sndeq);
+theorem commutePairMember (n M: nat):
+ $ (n, M) e. ptsLiftCommuteCodes <-> ptsLiftCommute M $ =
+ '(bitr commuteCodeMember (ptsLiftCommuteeq sndpr));
+theorem commuteFromPrefix (n M l: nat):
+ $ all ptsLiftCommuteCodes l -> (n, M) IN l -> ptsLiftCommute M $ =
+ '(syl6ib commutePairMember elall);
+theorem scopeCommuteUniverse (t: nat):
+ $ ptsScopeU t -> ptsLiftCommute t $ =
+ '(mpbird (ptsLiftCommuteeqd id) (a1i ptsLiftUniverseCommute));
+theorem scopeCommuteVariable (n t: nat):
+ $ ptsScopeV n t -> ptsLiftCommute t $ =
+ '(mpbird (ptsLiftCommuteeqd anl) (a1i ptsLiftVariableCommute));
+theorem scopeCommutePi (n t l: nat):
+ $ all ptsLiftCommuteCodes l -> ptsScopePi n t l -> ptsLiftCommute t $ =
+ '(exp @ mpbird (ptsLiftCommuteeqd anrl) @ sylc ptsLiftPiCommute
+   (sylc commuteFromPrefix anl (syl anl anrr))
+   (sylc commuteFromPrefix anl (syl anr anrr)));
+theorem scopeCommuteLam (n t l: nat):
+ $ all ptsLiftCommuteCodes l -> ptsScopeLam n t l -> ptsLiftCommute t $ =
+ '(exp @ mpbird (ptsLiftCommuteeqd anrl) @ sylc ptsLiftLamCommute
+   (sylc commuteFromPrefix anl (syl anl anrr))
+   (sylc commuteFromPrefix anl (syl anr anrr)));
+theorem scopeCommuteApp (n t l: nat):
+ $ all ptsLiftCommuteCodes l -> ptsScopeApp n t l -> ptsLiftCommute t $ =
+ '(exp @ mpbird (ptsLiftCommuteeqd anrl) @ sylc ptsLiftAppCommute
+   (sylc commuteFromPrefix anl (syl anl anrr))
+   (sylc commuteFromPrefix anl (syl anr anrr)));
+theorem scopeCommuteRule (n t l: nat):
+ $ all ptsLiftCommuteCodes l -> ptsScopeRule n t l -> ptsLiftCommute t $ =
+ '(eord (a1i scopeCommuteUniverse) @ eord (a1i scopeCommuteVariable) @
+   eord scopeCommutePi @ eord scopeCommuteLam scopeCommuteApp);
+theorem scopeCommuteStep (j l: nat):
+ $ all ptsLiftCommuteCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsLiftCommuteCodes $ =
+ '(syl6ibr commuteCodeMember @ syl5bi scopeRawStep scopeCommuteRule);
+pub theorem ptsScopedLiftCommute (n M: nat) {.j .l: nat}:
+ $ ptsScoped n M -> ptsLiftCommute M $ =
+ '(syl (bi1i commutePairMember) @ !! proofDerivableInvariant j l scopeCommuteStep);
+pub theorem ptsLiftCommutation (n M k l A B C D: nat):
+ $ ptsScoped n M -> k <= l -> ptsLifted k M A -> ptsLifted (suc l) A B ->
+   ptsLifted l M C -> ptsLifted k C D -> B = D $ =
+ '(exp @ exp @ exp @ exp @ exp @ commuteAt
+   (syl ptsScopedLiftCommute (syl anll (syl anll anl)))
+   (syl anlr (syl anll anl))
+   (syl anlr (syl anl anl)) (syl anlr anl) anlr anr);
+
+-- Complete a missing side of the actual operation graph; totality is proved,
+-- rather than supplied as a diagram-completion or normalization premise.
+@_ def ptsLiftDiamond (n M k l A C D: nat): wff =
+ $ (ptsScoped n M /\ k <= l) /\
+   (ptsLifted k M A /\ (ptsLifted l M C /\ ptsLifted k C D)) $;
+theorem liftDiamondWitness (n M k l A B C D: nat):
+ $ ptsLiftDiamond n M k l A C D -> ptsLifted (suc l) A B ->
+   ptsLifted (suc l) A D $ =
+ '(exp @ mpbid (ptsLiftedeqd eqidd eqidd
+   (commuteAt (syl ptsScopedLiftCommute (syl anll anl)) (syl anlr anl)
+     (syl anrl anl) anr (syl anrl (syl anr anl)) (syl anrr (syl anr anl)))) anr);
+theorem liftDiamondResult (n M k l A B C D: nat):
+ $ ptsLiftDiamond n M k l A C D ->
+   ptsLiftScopedResult (suc n) (suc l) A B -> ptsLifted (suc l) A D $ =
+ '(syl5 anr liftDiamondWitness);
+theorem liftDiamondCompleteGrouped (n M k l A C D: nat) {.B: nat}:
+ $ ptsLiftDiamond n M k l A C D -> ptsLifted (suc l) A D $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ mpd anrl @ syl ptsLiftPreservesScope anll) @
+   !! eexd B liftDiamondResult);
+pub theorem ptsLiftDiamondComplete (n M k l A C D: nat):
+ $ ptsScoped n M -> k <= l -> ptsLifted k M A ->
+   ptsLifted l M C -> ptsLifted k C D -> ptsLifted (suc l) A D $ =
+ '(exp @ exp @ exp @ exp @ syl liftDiamondCompleteGrouped @
+   iand (iand (syl anll anll) (syl anlr anll))
+     (iand (syl anr anll) (iand anlr anr)));
+pub theorem ptsLiftBinderReplacement (n X k X0 Y Y0: nat):
+ $ ptsScoped n X -> ptsLifted 0 X X0 -> ptsLifted k X Y ->
+   ptsLifted 0 Y Y0 -> ptsLifted (suc k) X0 Y0 $ =
+ '(mpd (a1i le01) ptsLiftDiamondComplete);

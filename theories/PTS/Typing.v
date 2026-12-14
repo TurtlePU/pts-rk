@@ -1,6 +1,8 @@
 From Equations Require Import Equations.
 From PTSrk.PTS Require Export Context DefEq.
 
+Module Declarations.
+
 Class Sort_sig (L: Type) :=
   { axiom: L -> L -> Prop
   ; rule: L -> L -> L -> Prop
@@ -151,3 +153,6 @@ Proof. induction m; dependent elimination Γ.
   with (shift (rename (@up (S m) n) T)).
   apply weakening, IHm. auto. apply shift_up.
 Qed.
+
+End Declarations.
+Include Declarations.

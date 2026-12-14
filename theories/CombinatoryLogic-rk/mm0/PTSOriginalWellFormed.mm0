@@ -1,0 +1,47 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalGeneration.mm0";
+
+def ptsOriginalSorted (G A .a: nat): wff =
+ $ E. a ptsOriginalTyped G A (ptsU a) $;
+
+theorem ptsOriginalSortedWitness (G A a: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsOriginalSorted G A $;
+
+theorem ptsOriginalSortedScope (G A: nat):
+ $ ptsOriginalSorted G A -> ptsScoped (len G) A $;
+
+theorem ptsOriginalSortedContext (G A: nat):
+ $ ptsOriginalSorted G A -> ptsContext G $;
+
+def ptsWellFormedSteps (.e: nat): set =
+ $ {e | ptsOriginalSorted (snd e) (fst e)} $;
+
+def ptsWellFormed (G: nat): wff = $ proofTrace ptsWellFormedSteps G $;
+
+theorem ptsWellFormedEmpty: $ ptsWellFormed 0 $;
+
+theorem ptsWellFormedCons (G D: nat):
+ $ ptsWellFormed (D : G) <-> ptsOriginalSorted G D /\ ptsWellFormed G $;
+
+theorem ptsWellFormedExtend (G D: nat):
+ $ ptsWellFormed G -> ptsOriginalSorted G D -> ptsWellFormed (D : G) $;
+
+theorem ptsWellFormedExtendTyped (G D a: nat):
+ $ ptsWellFormed G -> ptsOriginalTyped G D (ptsU a) -> ptsWellFormed (D : G) $;
+
+theorem ptsWellFormedContext (G: nat):
+ $ ptsWellFormed G -> ptsContext G $;
+
+theorem ptsOriginalSortedWeaken (G A D B: nat):
+ $ ptsOriginalSorted G A -> ptsScoped (len G) D -> ptsLifted 0 A B -> ptsOriginalSorted (D : G) B $;
+
+def ptsSortedLookupAt (G i A: nat): wff = $ ptsLookup G i A -> ptsOriginalSorted G A $;
+
+def ptsSortedLookup (G .i .A: nat): wff = $ A. i A. A ptsSortedLookupAt G i A $;
+
+theorem ptsWellFormedLookupInvariant (G: nat):
+ $ ptsWellFormed G -> ptsSortedLookup G $;
+
+theorem ptsWellFormedLookup (G i A: nat):
+ $ ptsWellFormed G -> ptsLookup G i A -> ptsOriginalSorted G A $;

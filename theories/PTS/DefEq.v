@@ -2,6 +2,8 @@ Require Import Stdlib.Relations.Relations.
 From PTSrk.PTS Require Export Reduction.
 From PTSrk.PTS Require Import Confluence.
 
+Module Declarations.
+
 Definition def_equiv L n: relation (Term L n) :=
   EquivClosure (step L n).
 Infix "=ᵝ" := (def_equiv _ _)
@@ -64,3 +66,6 @@ Proof. intro. apply eq_unmap.
 apply eq_map with (Q := step L m).
 apply replace_step. assumption.
 Qed.
+
+End Declarations.
+Include Declarations.

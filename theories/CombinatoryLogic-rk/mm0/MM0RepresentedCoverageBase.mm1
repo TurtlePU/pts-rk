@@ -1,0 +1,78 @@
+-- Existential data witnesses for the source induction, independent of native typing.
+import "MM0RepresentedSupportedSubstitution.mm1";
+import "MM0RepresentedCoherentLookup.mm1";
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtSorted) 'rtSortedeqd);
+do ((register-eqd 'rtCtxRaw) 'rtCtxRaweqd);
+do ((register-eqd 'rtCoherentContext) 'rtCoherentContexteqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+@_ def rtTermBody (G M T r: nat): wff = $ rtSupported G r T /\ rtRaw r = M $;
+@_ def rtTermRepresentation (G M T .r: nat): wff = $ E. r rtTermBody G M T r $;
+@_ def rtTypeBody (G T r: nat): wff = $ rtSorted G r /\ rtRaw r = T $;
+@_ def rtTypeRepresentation (G T .r: nat): wff = $ E. r rtTypeBody G T r $;
+@_ def rtContextBody (G H: nat): wff = $ rtCoherentContext H /\ rtCtxRaw H = G $;
+@_ def rtContextRepresentation (G .H: nat): wff = $ E. H rtContextBody G H $;
+@_ def rtTypedRepresentation (G M T: nat): wff =
+ $ rtTermRepresentation G M T /\ rtTypeRepresentation G T $;
+@_ def rtOriginalCoverage (G M T: nat): wff =
+ $ rtContextRepresentation G -> rtTypedRepresentation G M T $;
+pub theorem rtTermWitness (G M T r: nat) {.s: nat}:
+ $ rtTermBody G M T r -> rtTermRepresentation G M T $ =
+ '(!! iexe s @ rtTermBodyeqd eqidd eqidd eqidd id);
+pub theorem rtTypeWitness (G T r: nat) {.s: nat}:
+ $ rtTypeBody G T r -> rtTypeRepresentation G T $ =
+ '(!! iexe s @ rtTypeBodyeqd eqidd eqidd id);
+pub theorem rtContextWitness (G H: nat) {.K: nat}:
+ $ rtContextBody G H -> rtContextRepresentation G $ =
+ '(!! iexe K @ rtContextBodyeqd eqidd id);
+theorem rtTermSortBody (G T a r: nat):
+ $ rtTermBody G T (ptsU a) r -> rtTypeRepresentation G T $ =
+ '(syl rtTypeWitness @ iand (syl rtSortedWitness anl) anr);
+pub theorem rtTermSort (G T a: nat) {.r: nat}:
+ $ rtTermRepresentation G T (ptsU a) -> rtTypeRepresentation G T $ =
+ '(!! eex r rtTermSortBody);
+pub theorem rtTermUniverse (G i: nat):
+ $ rtTermRepresentation G (ptsU i) (ptsU 0) $ =
+ '(rtTermWitness @ iani rtSupportUniverse rtRawNode);
+pub theorem rtTypeUniverse (G i: nat): $ rtTypeRepresentation G (ptsU i) $ =
+ '(rtTermSort rtTermUniverse);
+theorem rtTermConvertBody (G M T U r: nat):
+ $ rtTermBody G M T r -> ptsEquivalentAt (len G) T U -> rtTermRepresentation G M U $ =
+ '(exp @ syl rtTermWitness @ iand (sylc rtSupportConversion anll anr) anlr);
+pub theorem rtTermConversion (G M T U: nat) {.r: nat}:
+ $ rtTermRepresentation G M T -> ptsEquivalentAt (len G) T U -> rtTermRepresentation G M U $ =
+ '(!! eex r rtTermConvertBody);
+theorem rtContextScopeBody (G H: nat):
+ $ rtContextBody G H -> ptsContext G $ =
+ '(mpbid (ptsContexteqd anr) (syl rtCoherentContextScoped anl));
+pub theorem rtContextRepresentationScoped (G: nat) {.H: nat}:
+ $ rtContextRepresentation G -> ptsContext G $ =
+ '(!! eex H rtContextScopeBody);
+pub theorem rtContextRepresentationEmpty: $ rtContextRepresentation 0 $ =
+ '(rtContextWitness @ iani rtCoherentContextEmpty rtCtxRawEmpty);
+theorem rtContextExtendBodies (G D a H d: nat):
+ $ rtContextBody G H -> rtTermBody G D (ptsU a) d -> rtContextRepresentation (D : G) $ =
+ '(exp @ syl rtContextWitness @ iand
+   (sylc rtCoherentContextExtend anll (mpbird (rtSortedeqd anlr eqidd) (syl rtSortedWitness anrl)))
+   (eqtrd (a1i rtCtxRawExtend) (conseqd anrr anlr)));
+theorem rtContextExtendTerm (G D a H: nat) {.d: nat}:
+ $ rtContextBody G H -> rtTermRepresentation G D (ptsU a) -> rtContextRepresentation (D : G) $ =
+ '(!! eexd d rtContextExtendBodies);
+pub theorem rtContextRepresentationExtend (G D a: nat) {.H: nat}:
+ $ rtContextRepresentation G -> rtTermRepresentation G D (ptsU a) -> rtContextRepresentation (D : G) $ =
+ '(!! eex H rtContextExtendTerm);
+theorem rtTypeLookupResult (G H i A r: nat):
+ $ rtContextBody G H -> rtCoherentLookupResult H i A r -> rtTypeRepresentation G A $ =
+ '(exp @ syl rtTypeWitness @ iand
+   (mpbid (rtSortedeqd anlr eqidd) anrl) (syl anrr anr));
+theorem rtTypeLookupBody (G H i A: nat) {.r: nat}:
+ $ rtContextBody G H -> ptsLookup G i A -> rtTypeRepresentation G A $ =
+ '(exp @ mpd (sylc rtOriginalLookupCoherent anll (mpbird (ptsLookupeqd anlr eqidd eqidd) anr)) @
+   syl (!! eexd r rtTypeLookupResult) anl);
+pub theorem rtTypeLookup (G i A: nat) {.H: nat}:
+ $ rtContextRepresentation G -> ptsLookup G i A -> rtTypeRepresentation G A $ =
+ '(!! eex H rtTypeLookupBody);
+pub theorem rtTermVariable (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> rtTermRepresentation G (ptsV i) A $ =
+ '(exp @ syl rtTermWitness @ iand (sylc rtSupportVariable anl anr) (a1i rtRawNode));

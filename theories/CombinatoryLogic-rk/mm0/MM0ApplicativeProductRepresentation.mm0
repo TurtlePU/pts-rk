@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeClassifierRepresentation.mm0";
+
+def ptsFamilyForwardInput (n E A B E1: nat): wff =
+ $ ptsScoped n E /\ (ptsPath E (ptsLam A B) /\ ptsLifted 0 E E1) $;
+
+theorem ptsForwardFamilyOpening (n E A B E1: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsPath (ptsApp E1 (ptsV 0)) B $;
+
+def mm0ACPOriginalInput (G a b d e A B: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACPInputs G a b d e /\
+   (ptsPath (mm0ACSubject d) A /\ ptsPath (mm0ACSubject e) (ptsLam A B))) $;
+
+theorem mm0ACProductRepresents (G a b d e A B: nat):
+ $ mm0ACPOriginalInput G a b d e A B ->
+   mm0ACCompilation G (ptsPi A B) (ptsU (max (suc a) b)) (mm0ACProduct a b d e) $;

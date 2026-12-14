@@ -1,0 +1,38 @@
+-- Scoped beta congruence in the literal annotations of Pi and lambda.
+import "PTSScopedChurchRosser.mm1";
+theorem ptsPiDomainJoin (n D E B Q: nat):
+ $ (ptsEquivalentAt n D E /\ ptsScoped (suc n) B) -> ptsJoinBody D E Q ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi E B) $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc ptsPathOriginalEquality
+    (sylc ptsScopedProduct (syl anl @ syl ptsEquivalentAtScoped anll) anlr)
+    (syl ptsPathPiLeft anrl))
+   (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality
+    (sylc ptsScopedProduct (syl anr @ syl ptsEquivalentAtScoped anll) anlr)
+    (syl ptsPathPiLeft anrr)));
+theorem ptsPiDomainCommon (n D E B: nat) {.Q: nat}:
+ $ (ptsEquivalentAt n D E /\ ptsScoped (suc n) B) -> ptsJoin D E ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi E B) $ =
+ '(!! eexd Q ptsPiDomainJoin);
+pub theorem ptsProductDomainConversion (n D E B: nat):
+ $ ptsEquivalentAt n D E -> ptsScoped (suc n) B ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi E B) $ =
+ '(exp @ mpd (syl ptsScopedChurchRosser anl) ptsPiDomainCommon);
+theorem ptsLamDomainJoin (n D E B Q: nat):
+ $ (ptsEquivalentAt n D E /\ ptsScoped (suc n) B) -> ptsJoinBody D E Q ->
+   ptsEquivalentAt n (ptsLam D B) (ptsLam E B) $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc ptsPathOriginalEquality
+    (sylc ptsScopedAbstraction (syl anl @ syl ptsEquivalentAtScoped anll) anlr)
+    (syl ptsPathLamLeft anrl))
+   (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality
+    (sylc ptsScopedAbstraction (syl anr @ syl ptsEquivalentAtScoped anll) anlr)
+    (syl ptsPathLamLeft anrr)));
+theorem ptsLamDomainCommon (n D E B: nat) {.Q: nat}:
+ $ (ptsEquivalentAt n D E /\ ptsScoped (suc n) B) -> ptsJoin D E ->
+   ptsEquivalentAt n (ptsLam D B) (ptsLam E B) $ =
+ '(!! eexd Q ptsLamDomainJoin);
+pub theorem ptsAbstractionDomainConversion (n D E B: nat):
+ $ ptsEquivalentAt n D E -> ptsScoped (suc n) B ->
+   ptsEquivalentAt n (ptsLam D B) (ptsLam E B) $ =
+ '(exp @ mpd (syl ptsScopedChurchRosser anl) ptsLamDomainCommon);

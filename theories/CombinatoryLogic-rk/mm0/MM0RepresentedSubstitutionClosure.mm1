@@ -1,0 +1,226 @@
+-- Substitution exists structurally and projects to the ORIGINAL substitution.
+import "MM0RepresentedSubstitution.mm1";
+@_ def rtSubAgrees (k z r s: nat): wff = $ ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $;
+@_ def rtSubAgreementCodes (.j: nat): set =
+ $ {j | rtSubAgrees (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtSubAgreementMember (j: nat) {.w: nat}:
+ $ j e. rtSubAgreementCodes <-> rtSubAgrees (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe w @ rtSubAgreeseqd (fsteqd ptsContextOfeq) (sndeqd ptsContextOfeq) ptsSubjectOfeq ptsTypeOfeq);
+theorem rtSubAgreementRecord (k z r s: nat):
+ $ rtSub k z r s e. rtSubAgreementCodes <-> rtSubAgrees k z r s $ =
+ '(bitr rtSubAgreementMember @ rtSubAgreeseq
+   (eqtr (fsteq ptsContextProjection) fstpr) (eqtr (sndeq ptsContextProjection) sndpr)
+   ptsSubjectProjection ptsTypeProjection);
+theorem rtSubAgreementPrefix (k z r s l: nat):
+ $ all rtSubAgreementCodes l -> rtSub k z r s IN l -> rtSubAgrees k z r s $ =
+ '(syl6ib rtSubAgreementRecord elall);
+theorem rtSubAgreementU (k z r s: nat): $ rtSubU r s -> rtSubAgrees k z r s $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd (syl rtUViewRaw anl)
+   (eqtrd (rtRaweqd anr) (syl rtUViewRaw anl))) (a1i ptsSubUniverse));
+theorem rtSubAgreementLo (k z r s: nat): $ rtSubLo k r s -> rtSubAgrees k z r s $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd anrr) (eqtrd (rtRaweqd anl) (a1i rtRawNode)))) (syl ptsSubLow anrl));
+theorem rtSubAgreementEq (k z r s: nat): $ rtSubEq k z r s -> rtSubAgrees k z r s $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anl) (a1i rtRawNode)) (rtRaweqd anr)) (a1i ptsSubZero));
+theorem rtSubAgreementHi (k z r s: nat): $ rtSubHi k r s -> rtSubAgrees k z r s $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))) (syl ptsSubHigh anrr));
+theorem rtSubAgreementPiBody (k z r s l y: nat):
+ $ all rtSubAgreementCodes l -> rtSubPiBody k z r s l y ->
+   ptsSubstituted k (rtRaw z) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)))
+    (ptsPi (rtRaw (rtD s)) (rtRaw (rtE s))) $ =
+ '(exp @ mpd (sylc rtSubAgreementPrefix anl (syl (syl id anr) anrr)) (sylc ptsSubPiCertified (sylc rtSubAgreementPrefix anl (syl anl anrr)) (syl rtLiftRawAgreement anrl)));
+theorem rtSubAgreementPiPremises (k z r s l: nat) {.y: nat}:
+ $ all rtSubAgreementCodes l -> rtSubPiPremises k z r s l ->
+   ptsSubstituted k (rtRaw z) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)))
+    (ptsPi (rtRaw (rtD s)) (rtRaw (rtE s))) $ =
+ '(!! eexd y rtSubAgreementPiBody);
+theorem rtSubAgreementPi (k z r s l: nat):
+ $ all rtSubAgreementCodes l -> rtSubPi k z r s l -> rtSubAgrees k z r s $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc rtSubAgreementPiPremises anl (syl anr anrr));
+theorem rtSubAgreementLamBody (k z r s l y: nat):
+ $ all rtSubAgreementCodes l -> rtSubLamBody k z r s l y ->
+   ptsSubstituted k (rtRaw z) (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r)))
+    (ptsLam (rtRaw (rtD s)) (rtRaw (rtF s))) $ =
+ '(exp @ mpd (sylc rtSubAgreementPrefix anl (syl (syl (syl id anr) anr) anrr)) (sylc ptsSubLamCertified (sylc rtSubAgreementPrefix anl (syl anl anrr)) (syl rtLiftRawAgreement anrl)));
+theorem rtSubAgreementLamPremises (k z r s l: nat) {.y: nat}:
+ $ all rtSubAgreementCodes l -> rtSubLamPremises k z r s l ->
+   ptsSubstituted k (rtRaw z) (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r)))
+    (ptsLam (rtRaw (rtD s)) (rtRaw (rtF s))) $ =
+ '(!! eexd y rtSubAgreementLamBody);
+theorem rtSubAgreementLam (k z r s l: nat):
+ $ all rtSubAgreementCodes l -> rtSubLam k z r s l -> rtSubAgrees k z r s $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc rtSubAgreementLamPremises anl (syl anr anrr));
+theorem rtSubAgreementAppBody (k z r s l y: nat):
+ $ all rtSubAgreementCodes l -> rtSubAppBody k z r s l y ->
+   ptsSubstituted k (rtRaw z) (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r)))
+    (ptsApp (rtRaw (rtF s)) (rtRaw (rtX s))) $ =
+ '(exp @ sylc ptsSubAppCertified (sylc rtSubAgreementPrefix anl (syl (syl (syl anl anr) anr) anrr)) (sylc rtSubAgreementPrefix anl (syl (syl (syl (syl id anr) anr) anr) anrr)));
+theorem rtSubAgreementAppPremises (k z r s l: nat) {.y: nat}:
+ $ all rtSubAgreementCodes l -> rtSubAppPremises k z r s l ->
+   ptsSubstituted k (rtRaw z) (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r)))
+    (ptsApp (rtRaw (rtF s)) (rtRaw (rtX s))) $ =
+ '(!! eexd y rtSubAgreementAppBody);
+theorem rtSubAgreementApp (k z r s l: nat):
+ $ all rtSubAgreementCodes l -> rtSubApp k z r s l -> rtSubAgrees k z r s $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd
+   (eqtrd (rtRaweqd anrl) (a1i rtRawNode))
+   (eqtrd (rtRaweqd (syl anl anrr)) (a1i rtRawNode))) @
+   sylc rtSubAgreementAppPremises anl (syl anr anrr));
+theorem rtSubAgreementRule (k z r s l: nat):
+ $ all rtSubAgreementCodes l -> rtSubRule k z r s l -> rtSubAgrees k z r s $ =
+ '(eord (a1i rtSubAgreementU) @ eord (a1i rtSubAgreementLo) @ eord (a1i rtSubAgreementEq) @ eord (a1i rtSubAgreementHi) @
+   eord rtSubAgreementPi @ eord rtSubAgreementLam rtSubAgreementApp);
+theorem rtSubAgreementStep (j l: nat):
+ $ all rtSubAgreementCodes l -> (j, l) e. rtSubSteps -> j e. rtSubAgreementCodes $ =
+ '(syl6ibr rtSubAgreementMember @ syl5bi rtSubRawStep rtSubAgreementRule);
+pub theorem rtSubRawAgreement (k z r s: nat) {.j .l: nat}:
+ $ rtSubstituted k z r s -> ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $ =
+ '(syl (bi1i rtSubAgreementRecord) @ !! proofDerivableInvariant j l rtSubAgreementStep);
+
+@_ def rtSubScopedResult (n k z r s: nat): wff = $ rtFormed n s /\ rtSubstituted k z r s $;
+@_ def rtSubScopedOutput (n k z r .s: nat): wff = $ E. s rtSubScopedResult n k z r s $;
+@_ def rtSubScopedAt (n k z r: nat): wff = $ k <= n -> rtFormed n z -> rtSubScopedOutput n k z r $;
+@_ def rtSubScopedFor (n r .k .z: nat): wff = $ A. k A. z rtSubScopedAt n k z r $;
+@_ def rtSubScopedTotal (m r .n: nat): wff = $ A. n (m = suc n -> rtSubScopedFor n r) $;
+@_ def rtSubScopedCodes (.j: nat): set = $ {j | rtSubScopedTotal (fst j) (snd j)} $;
+pub theorem rtSubScopedWitness (n k z r s: nat) {.w: nat}:
+ $ rtSubScopedResult n k z r s -> rtSubScopedOutput n k z r $ =
+ '(!! iexe w @ rtSubScopedResulteqd eqidd eqidd eqidd eqidd id);
+pub theorem rtSubScopedForAt (n k z r: nat) {.w .y: nat}:
+ $ rtSubScopedFor n r -> rtSubScopedAt n k z r $ =
+ '(syl (!! eale y @ rtSubScopedAteqd eqidd eqidd id eqidd) @
+   !! eale w @ !! aleqd y @ rtSubScopedAteqd eqidd id eqidd eqidd);
+pub theorem rtSubScopedTotalAt (m n r: nat) {.w: nat}:
+ $ rtSubScopedTotal m r -> m = suc n -> rtSubScopedFor n r $ =
+ '(!! eale w @ imeqd (eqeq2d suceq) (rtSubScopedForeqd id eqidd));
+pub theorem rtSubUniverseScopedFor (n i: nat) {.k .z: nat}:
+ $ rtSubScopedFor n (rtU i) $ =
+ '(!! ax_gen k @ !! ax_gen z @ a1i @ a1i @ rtSubScopedWitness @ iani rtUniverse rtSubUniverse);
+pub theorem rtSubUniverseScoped (m i: nat) {.n: nat}: $ rtSubScopedTotal m (rtU i) $ =
+ '(!! ax_gen n @ a1i rtSubUniverseScopedFor);
+theorem rtSubLowScoped (n k z i: nat): $ k <= n -> i < k -> rtSubScopedOutput n k z (rtV i) $ =
+ '(exp @ syl rtSubScopedWitness @ iand (syl rtVariable @ sylc ltletr anr anl) (syl rtSubLow anr));
+theorem rtSubZeroScoped (n k z: nat): $ rtFormed n z -> rtSubScopedOutput n k z (rtV k) $ =
+ '(syl rtSubScopedWitness @ iand id (a1i rtSubZero));
+theorem rtSubEqualScoped (n k z i: nat):
+ $ rtFormed n z -> i = k -> rtSubScopedOutput n k z (rtV i) $ =
+ '(exp @ mpbird (rtSubScopedOutputeqd eqidd eqidd eqidd (rtVeqd anr)) (syl rtSubZeroScoped anl));
+theorem rtSubHighScoped (n k z i: nat):
+ $ i < n -> k <= i -> rtSubScopedOutput n k z (rtV (suc i)) $ =
+ '(exp @ syl rtSubScopedWitness @ iand (syl rtVariable anl) (syl rtSubHigh anr));
+theorem rtSubHighAt (n k z i j: nat):
+ $ (i < suc n /\ k < i) -> i = suc j -> rtSubScopedOutput n k z (rtV i) $ =
+ '(exp @ mpbird (rtSubScopedOutputeqd eqidd eqidd eqidd (rtVeqd anr)) @ sylc rtSubHighScoped
+   (syl (bi2i ltsuc) @ mpbid (lteq1d anr) anll)
+   (syl (bi2i leltsuc) @ mpbid (lteq2d anr) anlr));
+theorem rtSubAbove (n k z i: nat) {.j: nat}:
+ $ i < suc n -> k < i -> rtSubScopedOutput n k z (rtV i) $ =
+ '(exp @ mpd (syl (bi1i (!! exsuc j)) @ syl (bi1i lt01) @ sylc lelttr (a1i le01) anr) @ !! eexd j rtSubHighAt);
+theorem rtSubVariableCases (n k z i: nat):
+ $ (i < suc n /\ k <= n) /\ rtFormed n z -> rtSubScopedOutput n k z (rtV i) $ =
+ '(mpd (a1i ltorle) @ eord (syl rtSubLowScoped anlr)
+   (syl5 (bi1i leloe) @ eord (syl rtSubAbove anll) (syl5 eqcom @ syl rtSubEqualScoped anr)));
+pub theorem rtSubVariableScopedFor (n i: nat) {.k .z: nat}:
+ $ i < suc n -> rtSubScopedFor n (rtV i) $ =
+ '(!! iald k @ !! iald z @ expd @ exp @ syl rtSubVariableCases (bi2i anass));
+pub theorem rtSubVariableScoped (m i: nat) {.n: nat}: $ i < m -> rtSubScopedTotal m (rtV i) $ =
+ '(!! iald n @ exp @ syl rtSubVariableScopedFor @ mpbid (lteq2d anr) anl);
+theorem rtSubPiResults (n k z y a b d e D E: nat):
+ $ ((rtLifted 0 z y /\ rtSubScopedResult (n) (k) z d D) /\ rtSubScopedResult (suc n) (suc k) y e E) -> rtSubScopedOutput n k z (rtPi a b d e) $ =
+ '(syl rtSubScopedWitness @ iand (sylc rtProduct (syl anl (syl anr anl)) (syl anl anr)) (mpd (syl anr anr) (sylc rtSubPiCertified (syl (syl id anl) anl) (syl anr (syl anr anl)))));
+theorem rtSubPiOutputs (n k z y a b d e: nat) {.D .E: nat}:
+ $ rtLifted 0 z y -> rtSubScopedOutput (n) (k) z d -> rtSubScopedOutput (suc n) (suc k) y e -> rtSubScopedOutput n k z (rtPi a b d e) $ =
+ '(!! eexd D @ exp @ !! eexd E @ exp @ rtSubPiResults);
+theorem rtSubPiLift (n k z y a b d e: nat):
+ $ ((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ (k <= n /\ rtFormed n z)) -> rtLiftScopedResult n 0 z y -> rtSubScopedOutput n k z (rtPi a b d e) $ =
+ '(exp @ mpd (mpd anrl @ mpd (syl (bi1i lesuc) (syl anrl anl)) @ syl rtSubScopedForAt (syl anr anll)) (sylc rtSubPiOutputs anrr (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl rtSubScopedForAt (syl (syl id anl) anll))));
+theorem rtSubPiAt (n k z a b d e: nat) {.y: nat}:
+ $ ((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ (k <= n /\ rtFormed n z)) -> rtSubScopedOutput n k z (rtPi a b d e) $ =
+ '(mpd (syl rtFormedLiftOutput anrr) @ !! eexd y rtSubPiLift);
+pub theorem rtSubPiScopedFor (n a b d e: nat) {.k .z: nat}:
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor n (rtPi a b d e) $ =
+ '(exp @ !! iald k @ !! iald z @ expd @ exp rtSubPiAt);
+pub theorem rtSubPiScoped (m a b d e: nat) {.n: nat}:
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal m (rtPi a b d e) $ =
+ '(exp @ !! iald n @ exp @ sylc rtSubPiScopedFor (mpd anr @ syl rtSubScopedTotalAt (syl (syl id anl) anl)) (mpd (suceqd anr) @ syl rtSubScopedTotalAt (syl anr anl)));
+theorem rtSubLamResults (n k z y a b d e f D E F: nat):
+ $ (((rtLifted 0 z y /\ rtSubScopedResult (n) (k) z d D) /\ rtSubScopedResult (suc n) (suc k) y e E) /\ rtSubScopedResult (suc n) (suc k) y f F) -> rtSubScopedOutput n k z (rtLam a b d e f) $ =
+ '(syl rtSubScopedWitness @ iand (mpd (syl anl anr) (sylc rtAbstraction (syl anl (syl (syl anr anl) anl)) (syl anl (syl anr anl)))) (mpd (syl anr anr) (mpd (syl anr (syl anr anl)) (sylc rtSubLamCertified (syl (syl (syl id anl) anl) anl) (syl anr (syl (syl anr anl) anl))))));
+theorem rtSubLamOutputs (n k z y a b d e f: nat) {.D .E .F: nat}:
+ $ rtLifted 0 z y -> rtSubScopedOutput (n) (k) z d -> rtSubScopedOutput (suc n) (suc k) y e -> rtSubScopedOutput (suc n) (suc k) y f -> rtSubScopedOutput n k z (rtLam a b d e f) $ =
+ '(!! eexd D @ exp @ !! eexd E @ exp @ !! eexd F @ exp @ rtSubLamResults);
+theorem rtSubLamLift (n k z y a b d e f: nat):
+ $ (((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ rtSubScopedFor (suc n) f) /\ (k <= n /\ rtFormed n z)) -> rtLiftScopedResult n 0 z y -> rtSubScopedOutput n k z (rtLam a b d e f) $ =
+ '(exp @ mpd (mpd anrl @ mpd (syl (bi1i lesuc) (syl anrl anl)) @ syl rtSubScopedForAt (syl anr anll)) (mpd (mpd anrl @ mpd (syl (bi1i lesuc) (syl anrl anl)) @ syl rtSubScopedForAt (syl (syl anr anl) anll)) (sylc rtSubLamOutputs anrr (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl rtSubScopedForAt (syl (syl (syl id anl) anl) anll)))));
+theorem rtSubLamAt (n k z a b d e f: nat) {.y: nat}:
+ $ (((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ rtSubScopedFor (suc n) f) /\ (k <= n /\ rtFormed n z)) -> rtSubScopedOutput n k z (rtLam a b d e f) $ =
+ '(mpd (syl rtFormedLiftOutput anrr) @ !! eexd y rtSubLamLift);
+pub theorem rtSubLamScopedFor (n a b d e f: nat) {.k .z: nat}:
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor (suc n) f -> rtSubScopedFor n (rtLam a b d e f) $ =
+ '(exp @ exp @ !! iald k @ !! iald z @ expd @ exp rtSubLamAt);
+pub theorem rtSubLamScoped (m a b d e f: nat) {.n: nat}:
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal (suc m) f -> rtSubScopedTotal m (rtLam a b d e f) $ =
+ '(exp @ exp @ !! iald n @ exp @ mpd (mpd (suceqd anr) @ syl rtSubScopedTotalAt (syl anr anl)) (sylc rtSubLamScopedFor (mpd anr @ syl rtSubScopedTotalAt (syl (syl (syl id anl) anl) anl)) (mpd (suceqd anr) @ syl rtSubScopedTotalAt (syl (syl anr anl) anl))));
+theorem rtSubAppResults (n k z y a b d e f x D E F X: nat):
+ $ ((((rtLifted 0 z y /\ rtSubScopedResult (n) (k) z d D) /\ rtSubScopedResult (suc n) (suc k) y e E) /\ rtSubScopedResult (n) (k) z f F) /\ rtSubScopedResult (n) (k) z x X) -> rtSubScopedOutput n k z (rtApp a b d e f x) $ =
+ '(syl rtSubScopedWitness @ iand (mpd (syl anl anr) (mpd (syl anl (syl anr anl)) (sylc rtApplication (syl anl (syl (syl (syl anr anl) anl) anl)) (syl anl (syl (syl anr anl) anl))))) (mpd (syl anr anr) (mpd (syl anr (syl anr anl)) (mpd (syl anr (syl (syl anr anl) anl)) (sylc rtSubAppCertified (syl (syl (syl (syl id anl) anl) anl) anl) (syl anr (syl (syl (syl anr anl) anl) anl)))))));
+theorem rtSubAppOutputs (n k z y a b d e f x: nat) {.D .E .F .X: nat}:
+ $ rtLifted 0 z y -> rtSubScopedOutput (n) (k) z d -> rtSubScopedOutput (suc n) (suc k) y e -> rtSubScopedOutput (n) (k) z f -> rtSubScopedOutput (n) (k) z x -> rtSubScopedOutput n k z (rtApp a b d e f x) $ =
+ '(!! eexd D @ exp @ !! eexd E @ exp @ !! eexd F @ exp @ !! eexd X @ exp @ rtSubAppResults);
+theorem rtSubAppLift (n k z y a b d e f x: nat):
+ $ ((((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ rtSubScopedFor (n) f) /\ rtSubScopedFor (n) x) /\ (k <= n /\ rtFormed n z)) -> rtLiftScopedResult n 0 z y -> rtSubScopedOutput n k z (rtApp a b d e f x) $ =
+ '(exp @ mpd (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl rtSubScopedForAt (syl anr anll)) (mpd (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl rtSubScopedForAt (syl (syl anr anl) anll)) (mpd (mpd anrl @ mpd (syl (bi1i lesuc) (syl anrl anl)) @ syl rtSubScopedForAt (syl (syl (syl anr anl) anl) anll)) (sylc rtSubAppOutputs anrr (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl rtSubScopedForAt (syl (syl (syl (syl id anl) anl) anl) anll))))));
+theorem rtSubAppAt (n k z a b d e f x: nat) {.y: nat}:
+ $ ((((rtSubScopedFor (n) d /\ rtSubScopedFor (suc n) e) /\ rtSubScopedFor (n) f) /\ rtSubScopedFor (n) x) /\ (k <= n /\ rtFormed n z)) -> rtSubScopedOutput n k z (rtApp a b d e f x) $ =
+ '(mpd (syl rtFormedLiftOutput anrr) @ !! eexd y rtSubAppLift);
+pub theorem rtSubAppScopedFor (n a b d e f x: nat) {.k .z: nat}:
+ $ rtSubScopedFor (n) d -> rtSubScopedFor (suc n) e -> rtSubScopedFor (n) f -> rtSubScopedFor (n) x -> rtSubScopedFor n (rtApp a b d e f x) $ =
+ '(exp @ exp @ exp @ !! iald k @ !! iald z @ expd @ exp rtSubAppAt);
+pub theorem rtSubAppScoped (m a b d e f x: nat) {.n: nat}:
+ $ rtSubScopedTotal (m) d -> rtSubScopedTotal (suc m) e -> rtSubScopedTotal (m) f -> rtSubScopedTotal (m) x -> rtSubScopedTotal m (rtApp a b d e f x) $ =
+ '(exp @ exp @ exp @ !! iald n @ exp @ mpd (mpd anr @ syl rtSubScopedTotalAt (syl anr anl)) (mpd (mpd anr @ syl rtSubScopedTotalAt (syl (syl anr anl) anl)) (sylc rtSubAppScopedFor (mpd anr @ syl rtSubScopedTotalAt (syl (syl (syl (syl id anl) anl) anl) anl)) (mpd (suceqd anr) @ syl rtSubScopedTotalAt (syl (syl (syl anr anl) anl) anl)))));
+theorem rtSubScopedMember (j: nat) {.w: nat}:
+ $ j e. rtSubScopedCodes <-> rtSubScopedTotal (fst j) (snd j) $ =
+ '(!! elabe w @ rtSubScopedTotaleqd fsteq sndeq);
+theorem rtSubScopedPair (n r: nat):
+ $ (n, r) e. rtSubScopedCodes <-> rtSubScopedTotal n r $ =
+ '(bitr rtSubScopedMember (rtSubScopedTotaleq fstpr sndpr));
+theorem rtSubScopedPrefix (n r l: nat):
+ $ all rtSubScopedCodes l -> (n, r) IN l -> rtSubScopedTotal n r $ =
+ '(syl6ib rtSubScopedPair elall);
+theorem rtSubScopeU (n r: nat): $ rtURule r -> rtSubScopedTotal n r $ =
+ '(mpbird (rtSubScopedTotaleqd eqidd id) (a1i rtSubUniverseScoped));
+theorem rtSubScopeV (n r: nat): $ rtVRule n r -> rtSubScopedTotal n r $ =
+ '(mpbird (rtSubScopedTotaleqd eqidd anl) (syl rtSubVariableScoped anr));
+theorem rtSubScopePi (n r l: nat):
+ $ all rtSubScopedCodes l -> rtPiRule n r l -> rtSubScopedTotal n r $ =
+ '(exp @ mpbird (rtSubScopedTotaleqd eqidd anrl) @ sylc rtSubPiScoped (sylc rtSubScopedPrefix anl (syl anl anrr)) (sylc rtSubScopedPrefix anl (syl (syl id anr) anrr)));
+theorem rtSubScopeLam (n r l: nat):
+ $ all rtSubScopedCodes l -> rtLamRule n r l -> rtSubScopedTotal n r $ =
+ '(exp @ mpbird (rtSubScopedTotaleqd eqidd anrl) @ mpd (sylc rtSubScopedPrefix anl (syl (syl (syl id anr) anr) anrr)) (sylc rtSubLamScoped (sylc rtSubScopedPrefix anl (syl anl anrr)) (sylc rtSubScopedPrefix anl (syl (syl anl anr) anrr))));
+theorem rtSubScopeApp (n r l: nat):
+ $ all rtSubScopedCodes l -> rtAppRule n r l -> rtSubScopedTotal n r $ =
+ '(exp @ mpbird (rtSubScopedTotaleqd eqidd anrl) @ mpd (sylc rtSubScopedPrefix anl (syl (syl (syl (syl id anr) anr) anr) anrr)) (mpd (sylc rtSubScopedPrefix anl (syl (syl (syl anl anr) anr) anrr)) (sylc rtSubAppScoped (sylc rtSubScopedPrefix anl (syl anl anrr)) (sylc rtSubScopedPrefix anl (syl (syl anl anr) anrr)))));
+theorem rtSubScopeRule (n r l: nat):
+ $ all rtSubScopedCodes l -> rtRule n r l -> rtSubScopedTotal n r $ =
+ '(eord (a1i rtSubScopeU) @ eord (a1i rtSubScopeV) @ eord rtSubScopePi @ eord rtSubScopeLam rtSubScopeApp);
+theorem rtSubScopeStep (j l: nat):
+ $ all rtSubScopedCodes l -> (j, l) e. rtSteps -> j e. rtSubScopedCodes $ =
+ '(syl6ibr rtSubScopedMember @ syl5bi rtRawStep rtSubScopeRule);
+pub theorem rtFormedSubTotal (m r: nat) {.j .l: nat}: $ rtFormed m r -> rtSubScopedTotal m r $ =
+ '(syl (bi1i rtSubScopedPair) @ !! proofDerivableInvariant j l rtSubScopeStep);
+pub theorem rtFormedSubFor (n r: nat): $ rtFormed (suc n) r -> rtSubScopedFor n r $ =
+ '(mpd (a1i eqid) @ syl rtSubScopedTotalAt rtFormedSubTotal);
+pub theorem rtFormedSubOutput (n k z r: nat):
+ $ rtFormed (suc n) r -> k <= n -> rtFormed n z -> rtSubScopedOutput n k z r $ =
+ '(syl rtSubScopedForAt rtFormedSubFor);

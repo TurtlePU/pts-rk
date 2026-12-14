@@ -1,0 +1,37 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelDiamond.mm0";
+
+def ptsJoinBody (M N Q: nat): wff = $ ptsPath M Q /\ ptsPath N Q $;
+
+def ptsJoin (M N .Q: nat): wff = $ E. Q ptsJoinBody M N Q $;
+
+theorem ptsJoinReflexive (M: nat): $ ptsJoin M M $;
+
+theorem ptsJoinForward (M N: nat): $ ptsPath M N -> ptsJoin M N $;
+
+theorem ptsJoinSymmetric (M N: nat): $ ptsJoin M N -> ptsJoin N M $;
+
+theorem ptsJoinExtend (M N P: nat):
+ $ ptsPath M N -> ptsJoin N P -> ptsJoin M P $;
+
+def ptsPathConfluentAt (n M N P: nat): wff =
+ $ (ptsScoped n M /\ ptsPath M P) -> ptsJoin N P $;
+
+def ptsPathConfluent (M N .n .P: nat): wff = $ A. n A. P ptsPathConfluentAt n M N P $;
+
+theorem ptsPathConfluentReflexive (M: nat): $ ptsPathConfluent M M $;
+
+theorem ptsPathConfluentReduction (M N: nat):
+ $ ptsReduces M N -> ptsPathConfluent M N $;
+
+theorem ptsPathConfluentTrans (M K N: nat):
+ $ (ptsPathConfluent M K /\ ptsPathConfluent K N) -> ptsPath M K -> ptsPathConfluent M N $;
+
+def ptsPathConfluentCodes (.j: nat): set = $ {j | ptsPathConfluent (fst j) (snd j)} $;
+
+theorem ptsPathConfluenceInvariant (M N: nat):
+ $ ptsPath M N -> ptsPathConfluent M N $;
+
+theorem ptsPathConfluence (n M N P: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsPath M P -> ptsJoin N P $;

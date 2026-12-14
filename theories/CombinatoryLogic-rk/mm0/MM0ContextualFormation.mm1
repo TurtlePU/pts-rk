@@ -1,0 +1,99 @@
+-- Context declaration evidence generated from actual contextual derivations.
+-- This retains contextual sorting proofs, not just Original WF soundness.
+import "MM0ContextualSoundness.mm1";
+@_ def mm0ContextSorted (c G A .a: nat): wff =
+ $ E. a mm0Contextual c G A (ptsU a) $;
+pub theorem mm0ContextSortedWitness (c G A a: nat) {.r: nat}:
+ $ mm0Contextual c G A (ptsU a) -> mm0ContextSorted c G A $ =
+ '(!! iexe r @ mm0Contextualeqd eqidd eqidd eqidd (ptsUeqd id));
+@_ def mm0ContextDeclarations (c .e: nat): set =
+ $ {e | mm0ContextSorted c (snd e) (fst e)} $;
+@_ def mm0ContextFormed (c G: nat): wff = $ proofTrace (mm0ContextDeclarations c) G $;
+theorem contextDeclaration (c G D: nat) {.e: nat}:
+ $ (D, G) e. mm0ContextDeclarations c <-> mm0ContextSorted c G D $ =
+ '(bitr (!! elabe e @ mm0ContextSortedeqd eqidd sndeq fsteq) @
+   mm0ContextSortedeq eqid sndpr fstpr);
+pub theorem mm0ContextFormedEmpty (c: nat): $ mm0ContextFormed c 0 $ = 'proofTrace0;
+pub theorem mm0ContextFormedCons (c G D: nat):
+ $ mm0ContextFormed c (D : G) <-> mm0ContextSorted c G D /\ mm0ContextFormed c G $ =
+ '(bitr proofTraceS @ aneq1i contextDeclaration);
+pub theorem mm0ContextFormedExtend (c G D: nat):
+ $ mm0ContextFormed c G -> mm0ContextSorted c G D -> mm0ContextFormed c (D : G) $ =
+ '(exp @ sylibr mm0ContextFormedCons (iand anr anl));
+pub theorem mm0ContextFormedExtendTyped (c G D a: nat):
+ $ mm0ContextFormed c G -> mm0Contextual c G D (ptsU a) -> mm0ContextFormed c (D : G) $ =
+ '(syl5 mm0ContextSortedWitness mm0ContextFormedExtend);
+@_ def mm0ContextFormedCodes (c .j: nat): set = $ {j | mm0ContextFormed c (ptsContextOf j)} $;
+theorem contextFormedMember (c j: nat) {.r: nat}:
+ $ j e. mm0ContextFormedCodes c <-> mm0ContextFormed c (ptsContextOf j) $ =
+ '(!! elabe r @ mm0ContextFormedeqd eqidd ptsContextOfeq);
+theorem contextFormedPair (c G M A: nat):
+ $ ptsJudgment G M A e. mm0ContextFormedCodes c <-> mm0ContextFormed c G $ =
+ '(bitr contextFormedMember @ mm0ContextFormedeq eqid ptsContextProjection);
+theorem contextFormedPrefix (c G M A l: nat):
+ $ all (mm0ContextFormedCodes c) l -> ptsJudgment G M A IN l -> mm0ContextFormed c G $ =
+ '(syl6ib contextFormedPair elall);
+@_ def mm0FormationPrefix (c l: nat): wff =
+ $ proofTrace (mm0ContextSteps c) l /\ all (mm0ContextFormedCodes c) l $;
+theorem contextFormedUniverse (c G M A: nat):
+ $ mm0ContextUniverse G M A -> mm0ContextFormed c G $ =
+ '(mpbird (mm0ContextFormedeqd eqidd anl) (a1i mm0ContextFormedEmpty));
+theorem contextFormedScheme (c G M A: nat):
+ $ mm0ContextScheme c G M A -> mm0ContextFormed c G $ =
+ '(mpbird (mm0ContextFormedeqd eqidd anl) (a1i mm0ContextFormedEmpty));
+theorem contextFormedStartBody (c G A l a: nat):
+ $ mm0FormationPrefix c l -> mm0ContextStartBody G A l a -> mm0ContextFormed c (ptsHead G : ptsTail G) $ =
+ '(exp @ sylc mm0ContextFormedExtendTyped
+   (sylc contextFormedPrefix anlr anrl) (sylc mm0ContextAccept anll anrl));
+theorem contextFormedStartPremises (c G A l: nat) {.a: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextStartPremises G A l -> mm0ContextFormed c (ptsHead G : ptsTail G) $ =
+ '(!! eexd a contextFormedStartBody);
+theorem contextFormedStart (c G M A l: nat):
+ $ mm0FormationPrefix c l -> mm0ContextStart G M A l -> mm0ContextFormed c G $ =
+ '(exp @ mpbird (mm0ContextFormedeqd eqidd anrl) @
+   sylc contextFormedStartPremises anl (syl anr anrr));
+theorem contextFormedWeakBody (c G M A l N B b: nat):
+ $ mm0FormationPrefix c l -> mm0ContextWeakBody G M A l N B b -> mm0ContextFormed c (ptsHead G : ptsTail G) $ =
+ '(exp @ sylc mm0ContextFormedExtendTyped
+   (sylc contextFormedPrefix anlr (syl anrl anr))
+   (sylc mm0ContextAccept anll (syl anrl anr)));
+theorem contextFormedWeakPremises (c G M A l: nat) {.N .B .b: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextWeakPremises G M A l -> mm0ContextFormed c (ptsHead G : ptsTail G) $ =
+ '(!! eexd N @ !! eexd B @ !! eexd b contextFormedWeakBody);
+theorem contextFormedWeak (c G M A l: nat):
+ $ mm0FormationPrefix c l -> mm0ContextWeak G M A l -> mm0ContextFormed c G $ =
+ '(exp @ mpbird (mm0ContextFormedeqd eqidd anrl) @ sylc contextFormedWeakPremises anl anrr);
+theorem contextFormedApplyBody (c G f x A l D B: nat):
+ $ mm0FormationPrefix c l -> mm0ContextApplyBody G f x A l D B -> mm0ContextFormed c G $ =
+ '(exp @ sylc contextFormedPrefix anlr anrl);
+theorem contextFormedApplyPremises (c G f x A l: nat) {.D .B: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextApplyPremises G f x A l -> mm0ContextFormed c G $ =
+ '(!! eexd D @ !! eexd B contextFormedApplyBody);
+theorem contextFormedApply (c G M A l: nat):
+ $ mm0FormationPrefix c l -> mm0ContextApply G M A l -> mm0ContextFormed c G $ =
+ '(syl5 anr contextFormedApplyPremises);
+theorem contextFormedConvertBody (c G M A l T C r: nat):
+ $ mm0FormationPrefix c l -> mm0ContextConvertBody G M A l T C r -> mm0ContextFormed c G $ =
+ '(exp @ sylc contextFormedPrefix anlr anrl);
+theorem contextFormedConvert (c G M A l: nat) {.T .C .r: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextConvert G M A l -> mm0ContextFormed c G $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r contextFormedConvertBody);
+theorem contextFormedSubject (c G M A l: nat) {.N: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextSubject G M A l -> mm0ContextFormed c G $ =
+ '(!! eexd N @ exp @ sylc contextFormedPrefix anlr anrl);
+theorem contextFormedType (c G M A l: nat) {.B: nat}:
+ $ mm0FormationPrefix c l -> mm0ContextType G M A l -> mm0ContextFormed c G $ =
+ '(!! eexd B @ exp @ sylc contextFormedPrefix anlr anrl);
+theorem contextFormedRule (c G M A l: nat):
+ $ mm0FormationPrefix c l -> mm0ContextRule c G M A l -> mm0ContextFormed c G $ =
+ '(eord (a1i contextFormedUniverse) @ eord (a1i contextFormedScheme) @
+   eord contextFormedStart @ eord contextFormedWeak @ eord contextFormedApply @
+   eord contextFormedConvert @ eord contextFormedSubject contextFormedType);
+theorem contextFormedStep (c j l: nat):
+ $ proofTrace (mm0ContextSteps c) l -> all (mm0ContextFormedCodes c) l ->
+   (j, l) e. mm0ContextSteps c -> j e. mm0ContextFormedCodes c $ =
+ '(exp @ exp @ sylibr contextFormedMember @ sylc contextFormedRule anl
+   (syl (bi1i contextRawStep) anr));
+pub theorem mm0ContextualFormation (c G M A: nat) {.j .l: nat}:
+ $ mm0Contextual c G M A -> mm0ContextFormed c G $ =
+ '(sylib contextFormedPair @ !! originalDerivablePrefixInduction j l contextFormedStep);

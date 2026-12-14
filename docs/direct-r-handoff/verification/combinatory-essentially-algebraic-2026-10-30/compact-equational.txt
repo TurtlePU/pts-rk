@@ -1,0 +1,147 @@
+GENERATED MATHEMATICAL EQUATIONAL SPECIFICATION — not MM0/Rocq input
+All variables are universally quantified in their displayed sorts.
+Definitions from MM0 are inlined; raw reduction is NOT term equality.
+Sorts: nat, tm, tel, V
+
+Operations:
+  z: () -> nat
+  s: nat -> nat
+  u: nat -> tm
+  v: nat -> tm
+  app: tm * tm -> tm
+  pi: tm * tm -> tm
+  lam: tm * tm -> tm
+  nil: () -> tel
+  cons: tm * nat * tel -> tel
+  value_le: nat * nat -> V
+  value_lt: nat * nat -> V
+  value_max: nat * nat * nat -> V
+  value_lift: nat * tm * tm -> V
+  value_sub: nat * tm * tm * tm -> V
+  value_red: tm * tm -> V
+  value_stel: nat * nat * nat * tel -> V
+  value_prefix: nat * tel * tel -> V
+  value_form: nat * tel * tm * tm * tm * tm -> V
+  value_ax: tm * tm -> V
+  value_h: tm * tm -> V
+  meet: V * V -> V
+  zero_V, one_V: () -> V
+
+Semilattice equations (x,y,z:V):
+  meet(meet(x,y),z) = meet(x,meet(y,z))
+  meet(x,y) = meet(y,x)
+  meet(x,x) = x
+  meet(x,one_V) = x
+  meet(x,zero_V) = zero_V
+
+Translated compact Horn equations:
+  [le0] n:nat
+    meet(one_V, value_le(z, n)) = one_V
+  [les] a:nat, b:nat
+    meet(meet(one_V, value_le(a, b)), value_le(s(a), s(b))) = meet(one_V, value_le(a, b))
+  [lt0] n:nat
+    meet(one_V, value_lt(z, s(n))) = one_V
+  [lts] a:nat, b:nat
+    meet(meet(one_V, value_lt(a, b)), value_lt(s(a), s(b))) = meet(one_V, value_lt(a, b))
+  [max0] n:nat
+    meet(one_V, value_max(z, n, n)) = one_V
+  [maxz] n:nat
+    meet(one_V, value_max(n, z, n)) = one_V
+  [maxs] a:nat, b:nat, c:nat
+    meet(meet(one_V, value_max(a, b, c)), value_max(s(a), s(b), s(c))) = meet(one_V, value_max(a, b, c))
+  [lu] k:nat, a:nat
+    meet(one_V, value_lift(k, u(a), u(a))) = one_V
+  [lvlo] k:nat, i:nat
+    meet(meet(one_V, value_lt(i, k)), value_lift(k, v(i), v(i))) = meet(one_V, value_lt(i, k))
+  [lvhi] k:nat, i:nat
+    meet(meet(one_V, value_le(k, i)), value_lift(k, v(i), v(s(i)))) = meet(one_V, value_le(k, i))
+  [la] k:nat, f:tm, g:tm, x:tm, y:tm
+    meet(meet(meet(one_V, value_lift(k, f, g)), value_lift(k, x, y)), value_lift(k, app(f, x), app(g, y))) = meet(meet(one_V, value_lift(k, f, g)), value_lift(k, x, y))
+  [lp] k:nat, A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(one_V, value_lift(k, A, C)), value_lift(s(k), B, D)), value_lift(k, pi(A, B), pi(C, D))) = meet(meet(one_V, value_lift(k, A, C)), value_lift(s(k), B, D))
+  [ll] k:nat, A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(one_V, value_lift(k, A, C)), value_lift(s(k), B, D)), value_lift(k, lam(A, B), lam(C, D))) = meet(meet(one_V, value_lift(k, A, C)), value_lift(s(k), B, D))
+  [su] k:nat, a:nat, X:tm
+    meet(one_V, value_sub(k, X, u(a), u(a))) = one_V
+  [svlo] k:nat, i:nat, X:tm
+    meet(meet(one_V, value_lt(i, k)), value_sub(k, X, v(i), v(i))) = meet(one_V, value_lt(i, k))
+  [sveq] k:nat, X:tm
+    meet(one_V, value_sub(k, X, v(k), X)) = one_V
+  [svhi] k:nat, i:nat, X:tm
+    meet(meet(one_V, value_le(k, i)), value_sub(k, X, v(s(i)), v(i))) = meet(one_V, value_le(k, i))
+  [sa] k:nat, X:tm, f:tm, g:tm, x:tm, y:tm
+    meet(meet(meet(one_V, value_sub(k, X, f, g)), value_sub(k, X, x, y)), value_sub(k, X, app(f, x), app(g, y))) = meet(meet(one_V, value_sub(k, X, f, g)), value_sub(k, X, x, y))
+  [sp] k:nat, X:tm, Y:tm, A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(meet(one_V, value_sub(k, X, A, C)), value_lift(z, X, Y)), value_sub(s(k), Y, B, D)), value_sub(k, X, pi(A, B), pi(C, D))) = meet(meet(meet(one_V, value_sub(k, X, A, C)), value_lift(z, X, Y)), value_sub(s(k), Y, B, D))
+  [sl] k:nat, X:tm, Y:tm, A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(meet(one_V, value_sub(k, X, A, C)), value_lift(z, X, Y)), value_sub(s(k), Y, B, D)), value_sub(k, X, lam(A, B), lam(C, D))) = meet(meet(meet(one_V, value_sub(k, X, A, C)), value_lift(z, X, Y)), value_sub(s(k), Y, B, D))
+  [rr] M:tm
+    meet(one_V, value_red(M, M)) = one_V
+  [rt] M:tm, N:tm, P:tm
+    meet(meet(meet(one_V, value_red(M, N)), value_red(N, P)), value_red(M, P)) = meet(meet(one_V, value_red(M, N)), value_red(N, P))
+  [rb] A:tm, B:tm, X:tm, N:tm
+    meet(meet(one_V, value_sub(z, X, B, N)), value_red(app(lam(A, B), X), N)) = meet(one_V, value_sub(z, X, B, N))
+  [ra] f:tm, g:tm, x:tm, y:tm
+    meet(meet(meet(one_V, value_red(f, g)), value_red(x, y)), value_red(app(f, x), app(g, y))) = meet(meet(one_V, value_red(f, g)), value_red(x, y))
+  [rp] A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(one_V, value_red(A, C)), value_red(B, D)), value_red(pi(A, B), pi(C, D))) = meet(meet(one_V, value_red(A, C)), value_red(B, D))
+  [rl] A:tm, C:tm, B:tm, D:tm
+    meet(meet(meet(one_V, value_red(A, C)), value_red(B, D)), value_red(lam(A, B), lam(C, D))) = meet(meet(one_V, value_red(A, C)), value_red(B, D))
+  [st] a:nat, b:nat, c:nat, q:nat, r:nat, t:nat
+    meet(meet(meet(meet(one_V, value_max(s(a), s(b), q)), value_max(q, c, r)), value_max(s(a), b, t)), value_stel(a, b, c, cons(u(a), z, cons(pi(v(z), u(b)), s(a), cons(pi(v(s(z)), pi(app(v(s(z)), v(z)), u(c))), q, cons(pi(v(s(s(z))), pi(app(v(s(s(z))), v(z)), app(app(v(s(s(z))), v(s(z))), v(z)))), r, cons(pi(v(s(s(s(z)))), app(v(s(s(s(z)))), v(z))), t, cons(v(s(s(s(s(z))))), a, nil)))))))) = meet(meet(meet(one_V, value_max(s(a), s(b), q)), value_max(q, c, r)), value_max(s(a), b, t))
+  [p0] L:tel
+    meet(one_V, value_prefix(z, L, nil)) = one_V
+  [ps] k:nat, a:nat, A:tm, L:tel, R:tel
+    meet(meet(one_V, value_prefix(k, L, R)), value_prefix(s(k), cons(A, a, L), cons(A, a, R))) = meet(one_V, value_prefix(k, L, R))
+  [f0] D:tm, E:tm
+    meet(one_V, value_form(z, nil, D, E, D, E)) = one_V
+  [fp] a:nat, b:nat, c:nat, A:tm, D:tm, E:tm, M:tm, L:tel
+    meet(meet(meet(one_V, value_form(z, L, D, E, M, u(b))), value_max(s(a), b, c)), value_form(z, cons(A, a, L), D, E, pi(A, M), u(c))) = meet(meet(one_V, value_form(z, L, D, E, M, u(b))), value_max(s(a), b, c))
+  [fl] e:nat, a:nat, A:tm, D:tm, E:tm, M:tm, T:tm, L:tel
+    meet(meet(one_V, value_form(e, L, D, E, M, T)), value_form(s(e), cons(A, a, L), D, E, lam(A, M), pi(A, T))) = meet(one_V, value_form(e, L, D, E, M, T))
+  [coreI] a:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(s(s(z)), cons(u(a), z, cons(v(z), a, nil)), v(z), v(s(z)), M, T)), value_ax(M, T)) = meet(one_V, value_form(s(s(z)), cons(u(a), z, cons(v(z), a, nil)), v(z), v(s(z)), M, T))
+  [coreK] a:nat, b:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(s(s(s(s(z)))), cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), v(s(z)), v(s(s(s(z)))), M, T)), value_ax(M, T)) = meet(one_V, value_form(s(s(s(s(z)))), cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), v(s(z)), v(s(s(s(z)))), M, T))
+  [coreS] a:nat, b:nat, c:nat, L:tel, M:tm, T:tm
+    meet(meet(meet(one_V, value_stel(a, b, c, L)), value_form(s(s(s(s(s(s(z)))))), L, app(app(v(s(s(z))), v(z)), app(v(s(z)), v(z))), app(app(v(s(s(s(z)))), v(z)), app(v(s(z)), v(z))), M, T)), value_ax(M, T)) = meet(meet(one_V, value_stel(a, b, c, L)), value_form(s(s(s(s(s(s(z)))))), L, app(app(v(s(s(z))), v(z)), app(v(s(z)), v(z))), app(app(v(s(s(s(z)))), v(z)), app(v(s(z)), v(z))), M, T))
+  [coreP] a:nat, b:nat, r:nat, M:tm, T:tm
+    meet(meet(meet(one_V, value_max(s(a), b, r)), value_form(s(s(z)), cons(u(a), z, cons(pi(v(z), u(b)), s(a), nil)), pi(v(s(z)), app(v(s(z)), v(z))), u(r), M, T)), value_ax(M, T)) = meet(meet(one_V, value_max(s(a), b, r)), value_form(s(s(z)), cons(u(a), z, cons(pi(v(z), u(b)), s(a), nil)), pi(v(s(z)), app(v(s(z)), v(z))), u(r), M, T))
+  [typeI] a:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(v(z), a, nil)), v(s(z)), u(a), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(v(z), a, nil)), v(s(z)), u(a), M, T))
+  [typeK] a:nat, b:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), v(s(s(s(z)))), u(a), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), v(s(s(s(z)))), u(a), M, T))
+  [typeS] a:nat, b:nat, c:nat, e:nat, L:tel, M:tm, T:tm
+    meet(meet(meet(one_V, value_stel(a, b, c, L)), value_form(e, L, app(app(v(s(s(s(z)))), v(z)), app(v(s(z)), v(z))), u(c), M, T)), value_ax(M, T)) = meet(meet(one_V, value_stel(a, b, c, L)), value_form(e, L, app(app(v(s(s(s(z)))), v(z)), app(v(s(z)), v(z))), u(c), M, T))
+  [exposeP] a:nat, b:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(s(s(s(z))), cons(u(a), z, cons(pi(v(z), u(b)), s(a), cons(v(s(z)), a, nil))), app(v(s(z)), v(z)), u(b), M, T)), value_ax(M, T)) = meet(one_V, value_form(s(s(s(z))), cons(u(a), z, cons(pi(v(z), u(b)), s(a), cons(v(s(z)), a, nil))), app(v(s(z)), v(z)), u(b), M, T))
+  [sortP2] a:nat, b:nat, d:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(pi(v(z), u(b)), s(a), nil)), u(d), u(z), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(pi(v(z), u(b)), s(a), nil)), u(d), u(z), M, T))
+  [sortP3] a:nat, b:nat, d:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(pi(v(z), u(b)), s(a), cons(v(s(z)), a, nil))), u(d), u(z), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(pi(v(z), u(b)), s(a), cons(v(s(z)), a, nil))), u(d), u(z), M, T))
+  [sortI] a:nat, d:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(v(z), a, nil)), u(d), u(z), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(v(z), a, nil)), u(d), u(z), M, T))
+  [sortK3] a:nat, b:nat, d:nat, e:nat, L:tel, M:tm, T:tm
+    meet(meet(meet(one_V, value_prefix(s(s(s(z))), cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), L)), value_form(e, L, u(d), u(z), M, T)), value_ax(M, T)) = meet(meet(one_V, value_prefix(s(s(s(z))), cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), L)), value_form(e, L, u(d), u(z), M, T))
+  [sortK4] a:nat, b:nat, d:nat, e:nat, M:tm, T:tm
+    meet(meet(one_V, value_form(e, cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), u(d), u(z), M, T)), value_ax(M, T)) = meet(one_V, value_form(e, cons(u(a), z, cons(u(b), z, cons(v(s(z)), a, cons(v(s(z)), b, nil)))), u(d), u(z), M, T))
+  [sortS] a:nat, b:nat, c:nat, d:nat, e:nat, k:nat, L:tel, R:tel, M:tm, T:tm
+    meet(meet(meet(meet(one_V, value_stel(a, b, c, L)), value_prefix(s(s(s(k))), L, R)), value_form(e, R, u(d), u(z), M, T)), value_ax(M, T)) = meet(meet(meet(one_V, value_stel(a, b, c, L)), value_prefix(s(s(s(k))), L, R)), value_form(e, R, u(d), u(z), M, T))
+  [h_universe] i:nat
+    meet(one_V, value_h(u(i), u(z))) = one_V
+  [h_scheme] M:tm, A:tm
+    meet(meet(one_V, value_ax(M, A)), value_h(M, A)) = meet(one_V, value_ax(M, A))
+  [h_apply] f:tm, x:tm, A:tm, B:tm, T:tm
+    meet(meet(meet(meet(one_V, value_h(f, pi(A, B))), value_h(x, A)), value_sub(z, x, B, T)), value_h(app(f, x), T)) = meet(meet(meet(one_V, value_h(f, pi(A, B))), value_h(x, A)), value_sub(z, x, B, T))
+  [h_convert] M:tm, A:tm, B:tm, C:tm, r:nat
+    meet(meet(meet(meet(meet(one_V, value_h(M, A)), value_h(B, u(r))), value_red(A, C)), value_red(B, C)), value_h(M, B)) = meet(meet(meet(meet(one_V, value_h(M, A)), value_h(B, u(r))), value_red(A, C)), value_red(B, C))
+  [h_subject] M:tm, N:tm, A:tm
+    meet(meet(meet(one_V, value_h(M, A)), value_red(M, N)), value_h(N, A)) = meet(meet(one_V, value_h(M, A)), value_red(M, N))
+  [h_type] M:tm, A:tm, B:tm
+    meet(meet(meet(one_V, value_h(M, A)), value_red(A, B)), value_h(M, B)) = meet(meet(one_V, value_h(M, A)), value_red(A, B))
+
+Void-denial equation (M:tm):
+  value_h(M, pi(u(z), v(z))) = zero_V
+
+Additional NON-EQUATIONAL nondegeneracy condition:
+  zero_V != one_V

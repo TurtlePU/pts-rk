@@ -1,0 +1,52 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationSConstructor.mm0";
+import "MM0SInputTyping.mm0";
+
+def mm0ACBracketLift0 (G A h q a b d e f x E1 B C F X: nat): wff =
+ $ mm0ACContext G /\ (mm0ACTypeRepresentation G A h q /\ (mm0ACApplicationData (A : G) a b d e f x E1 /\ (mm0ACBracketResult G A d B /\ (mm0ACBracketResult G A e C /\ (mm0ACBracketResult G A f F /\ (mm0ACBracketResult G A x X)))))) $;
+
+def mm0ACBracketLift1 (G A h q a b d e f x E1 B C F X B1: nat): wff =
+ $ mm0ACBracketLift0 G A h q a b d e f x E1 B C F X /\ ptsLifted 0 (mm0ACSubject B) B1 $;
+
+def mm0ACBracketLift2 (G A h q a b d e f x E1 B C F X B1 C1: nat): wff =
+ $ mm0ACBracketLift1 G A h q a b d e f x E1 B C F X B1 /\ ptsLifted 0 (mm0ACSubject C) C1 $;
+
+def mm0ACBracketLift3 (G A h q a b d e f x E1 B C F X B1 C1 C2: nat): wff =
+ $ mm0ACBracketLift2 G A h q a b d e f x E1 B C F X B1 C1 /\ ptsLifted 0 C1 C2 $;
+
+def mm0ACBracketLift4 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1: nat): wff =
+ $ mm0ACBracketLift3 G A h q a b d e f x E1 B C F X B1 C1 C2 /\ ptsLifted 0 (mm0ACSubject F) F1 $;
+
+def mm0ACBracketLift5 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1: nat): wff =
+ $ mm0ACBracketLift4 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 /\ ptsLifted 0 (mm0ACSubject X) X1 $;
+
+def mm0ACBracketLift6 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1: nat): wff =
+ $ mm0ACBracketLift5 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 /\ ptsLifted 0 (mm0ACSubject q) A1 $;
+
+def mm0ACBracketLift7 (G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 B2: nat): wff =
+ $ mm0ACBracketLift6 G A h q a b d e f x E1 B C F X B1 C1 C2 F1 X1 A1 /\ ptsLifted 0 B1 B2 $;
+
+def mm0ACBracketApplicationPremises (G A a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData (A : G) a b d e f x E1 /\
+   (mm0ACBracketAt G A d /\ (mm0ACBracketAt G A e /\ (mm0ACBracketAt G A f /\ mm0ACBracketAt G A x))) $;
+
+def mm0ACBracketApplicationStart (G A a b d e f x E1 h q: nat): wff =
+ $ (mm0ACBracketApplicationPremises G A a b d e f x E1 /\ mm0ACContext G) /\ mm0ACTypeRepresentation G A h q $;
+
+def mm0ACBracketResults1 (G A a b d e f x E1 h q B: nat): wff =
+ $ mm0ACBracketApplicationStart G A a b d e f x E1 h q /\ mm0ACBracketResult G A d B $;
+
+def mm0ACBracketResults2 (G A a b d e f x E1 h q B C: nat): wff =
+ $ mm0ACBracketResults1 G A a b d e f x E1 h q B /\ mm0ACBracketResult G A e C $;
+
+def mm0ACBracketResults3 (G A a b d e f x E1 h q B C F: nat): wff =
+ $ mm0ACBracketResults2 G A a b d e f x E1 h q B C /\ mm0ACBracketResult G A f F $;
+
+def mm0ACBracketResults4 (G A a b d e f x E1 h q B C F X: nat): wff =
+ $ mm0ACBracketResults3 G A a b d e f x E1 h q B C F /\ mm0ACBracketResult G A x X $;
+
+theorem mm0ACBracketApplication (G A a b d e f x E1: nat):
+ $ mm0ACApplicationData (A : G) a b d e f x E1 ->
+   (mm0ACBracketAt G A d /\ (mm0ACBracketAt G A e /\ (mm0ACBracketAt G A f /\ mm0ACBracketAt G A x))) ->
+   mm0ACBracketAt G A (mm0ACApplication a b d e f x) $;

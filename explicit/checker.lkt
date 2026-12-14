@@ -1,0 +1,432 @@
+package pts-rk.explicit
+title: Typechecker for explicit PTSrk in O(n²)-time and O(n)-space
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: tools/module-preamble.tex
+
+:::Abstract
+In explicit PTSrk, a proof certificate records how two types reduce to a common term.
+We present a sequential typechecker that verifies each marked β-reduction and checks
+the proof against its stated type. A tree certificate takes linear time to check.
+In a certificate, a proof can refer to an earlier statement, which the checker reads
+again at each use. For a certificate of $n$ bytes whose longest statement
+has $m$ bytes, checking takes $O(mn)$ time, at most $O(n²)$,
+and $O(n)$ space.
+:::
+
+# Introduction
+
+Suppose $h$ proves $P\,a$, and a function expects a proof of $P\,v$. Can we pass it $h$? Take $a:X$ and $v=(λz:X.\,z)\,a$, with $P$ a family of types indexed by $X$. Contracting the identity application gives $a$, so the function can accept $h$.
+
+In ordinary PTS-rk the checker must discover that agreement. For arbitrary $a,v:X$ and a variable $P$, the same question requires deciding β-convertibility of $a$ and $v$. In Explicit PTS-rk the proof author casts $h$ to the desired type and supplies two reduction paths.
+$$
+  [P\,a] \qquad\text{and}\qquad [P\,v,\;P\,a].
+$$
+The first path has zero steps. The second has one, marked at the occurrence of $v$. The checker verifies that step and compares the endpoints. Erasure removes the cast and its evidence. The function still receives $h$.
+
+A certificate contains an ordered list of closed judgments, each with a statement and a decorated proof. Binding $X,a,P,h$ in that order closes our example and places the marked step under four binders.^[The calculus and its erasure theorem are developed in [Explicit PTS-rk, §§2–4](Explicit_PTSrk.pdf).]
+
+# The sequential algorithm
+
+**Start at the statement.** Check each proof against its statement in an empty local context. Each parent supplies a *demand* to its children. For an application, the certificate names a domain $A$ and a codomain $B$ depending on $x$. The function must have the literal type $Π(x:A).B$ and the argument must have type $A$. For a domain annotation it suffices to establish that its type is some universe $𝒰_i$ and return the rank $i$.
+
+**Return the erasure.** Checking an argument also produces its ordinary term $u$, with all lambda domains intact. To decide whether the result type $B[u/x]$ matches a demanded type $T$, walk through $B$ and $T$ together. At each occurrence of $x$, compare $u$ with the corresponding part of $T$, shifting indices across intervening binders. Even if $x$ occurs many times, the checker never needs to allocate the expanded type.
+
+**Replay each cast.** In preorder, the outer application of $P\,v$ is node 0, $P$ is node 1, and $v$ begins at node 2. At mark 2 the checker verifies that substituting $a$ for $z$ in $z$ gives $a$ and that the sibling $P$ is unchanged. The paths thus justify the conversion. The checker separately establishes that the target $P\,v$ is a type and that $h$ has the source type $P\,a$.
+
+**Make the statement available.** After an entry passes, a later proof may cite it by index. An abbreviated application reuses the domain and codomain of an earlier product statement. In a tree certificate each literal field pays for a bounded number of scans, so checking takes linear time. In a certificate of $n$ bytes with maximum statement size $m$ (at least one), rereading a statement at each use gives an $O(mn)$ time bound, at most quadratic in $n$. Space remains linear.
+
+# The XPR7 certificate and program entry
+
+The first line reads `Explicit PTSrk Proof Certificate v7`. The title ends with LF or CRLF. The next byte starts the binary entry count. Each entry contains its decorated proof followed by the ordinary statement. Proof instructions combine completed children. Ordinary terms use prefix tags. Ranks, indices, counts and reduction marks share a big-endian encoding with continuation bits at byte positions 1, 2, 4, 8 and so on.
+
+For example, the judgment $𝒰₀ : 𝒰₀$ occupies 45 bytes with an LF line ending. After the title and entry count come a three-byte universe proof, the end-of-proof byte and a three-byte universe statement. The [format specification](FORMAT.md) gives every field.
+
+The companion method `Checker.checkStdIn` checks one certificate from standard input. It first validates the title, then reads each proof and its statement. One `Checker` instance retains accepted statements, so later entries can cite them. After the last entry, `checkStdIn` checks EOF and returns.
+
+@import java.io.DataInputStream
+
+@class Checker
+  companion object
+    def @Main checkStdIn()
+      require(readln() = "Explicit PTSrk Proof Certificate v7")
+      val cert = DataInputStream(System.in)
+      with(Checker())
+        repeat(cert ▸readNat())
+          val proof = Proof.read(cert)
+          verifyAndRegisterEntry(Term.read(cert), proof)
+      require(cert ▸read = -1)
+
+  private val domains = ArrayList<Term>()
+  private val statements = ArrayList<Term>()
+
+  def depth = domains.size
+  def statementCount = statements.size
+
+  def lookupVariableDomain(index : Nat) : Term
+    require(index < depth)
+    return domains[domains.lastIndex - index]
+
+  def lookupStatement(index : Nat) : Term
+    require(index < statementCount)
+    return statements[index]
+
+  def <T> withBinder(domain : Term, verify : ()-> T) : T
+    domains ▸add(domain)
+    try
+      return verify()
+    finally
+      domains ▸removeAt(domains.lastIndex)
+
+  def verifyAndRegisterEntry(statement : Term, proof : Proof)
+    require(depth = 0)
+    requireScoped(statement, 0)
+    verifyProof(proof, statement)
+    statements ▸add(statement)
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:1-41}
+  %source[wat]{checker.wat:533-609}
+
+## Ordinary terms
+
+The constructor order defines the entries of `Term::tags`. The companion method `Term.read(s)` consumes one prefix tree. A leaf has one integer field and a binary constructor has two children. Returning from the last child therefore places the stream at the next field. Each compound term caches its volume so the verifier can locate a marked redex without recounting a subtree.
+
+@data Term
+  val volume : Nat
+  Sort(rank : Nat)
+    volume: 1
+  Var(index : Nat)
+    volume: 1
+  App(function : Term, argument : Term)
+    volume: function.volume + argument.volume + 1
+  Lam(domain : Term, body : Term)
+    volume: domain.volume + body.volume + 1
+  Pi(domain : Term, codomain : Term)
+    volume: domain.volume + codomain.volume + 1
+  Global(index : Nat)
+    volume: 1
+  companion object
+    def read(s : DataInputStream) = when (s ▸readTag(Term::tags.entries))
+      Term::tags.Sort ↦ Sort(s ▸readNat)
+      Term::tags.Var ↦ Var(s ▸readNat)
+      Term::tags.App ↦ App(read(s), read(s))
+      Term::tags.Lam ↦ Lam(read(s), read(s))
+      Term::tags.Pi ↦ Pi(read(s), read(s))
+      Term::tags.Global ↦ Global(s ▸readNat)
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:103-137}
+
+## Reading reduction paths and proofs
+
+A `Step` records the position of a redex and the claimed result of contracting it. `Path.read(s)` reads the starting term and one marked result for each continuation byte, stopping at zero. A path with no steps ends at its starting term. The `Proof` constructors use these paths as evidence for a cast. For an application, the decorated proof carries the function’s domain and codomain as well as the two child proofs. The proof reader keeps completed subtrees on a stack. Each rule consumes its children and pushes one proof. The end instruction requires exactly one proof.
+
+@data Step(mark : Nat = 0, result : Term)
+
+@data Path(start : Term, steps : List<Step>)
+  def end = (steps ▸last?)?.result ?: start
+
+  companion object
+    def read(s : DataInputStream) : Path
+      return Path(Term.read(s), buildList
+        while (s ▸readBoolean) { add(Step(s ▸readNat, Term.read(s))) }
+      )
+
+@data Proof
+  Sort(rank : Nat)
+  Var(index : Nat)
+  App(domain : Term, codomain : Term, function : Proof, argument : Proof)
+  Lam(domain : Proof, bodyType : Term, body : Proof)
+  Pi(domain : Proof, codomain : Proof)
+  Global(index : Nat)
+  Cast(source : Path, target : Path, targetType : Proof, subject : Proof)
+  Use(index : Nat, argument : Proof)
+  companion object
+    def read(s : DataInputStream) : Proof
+      val pending = ArrayDeque<Proof>()
+      def combine(rule : (Proof, Proof)-> Proof) : Proof
+        val right = pending ▸removeLast
+        return rule(pending ▸removeLast, right)
+      whileNotNull(val tag = s ▸readTag?(Proof::tags.entries, terminated: true))
+        val proof = when (tag)
+          Proof::tags.Sort ↦ Sort(s ▸readNat)
+          Proof::tags.Var ↦ Var(s ▸readNat)
+          Proof::tags.Global ↦ Global(s ▸readNat)
+          Proof::tags.Use ↦ Use(s ▸readNat, pending ▸removeLast)
+          Proof::tags.App ↦ combine fun(f, x)
+            App(Term.read(s), Term.read(s), f, x)
+          Proof::tags.Lam ↦ combine fun(domain, body)
+            Lam(domain, Term.read(s), body)
+          Proof::tags.Pi ↦ combine fun(domain, body)
+            Pi(domain, body)
+          Proof::tags.Cast ↦ combine fun(subject, target)
+            Cast(Path.read(s), Path.read(s), target, subject)
+        pending ▸addLast(proof)
+      return pending ▸single
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:138-209}
+
+# Weakening and substitution
+
+A variable's declared type was written before that variable and any younger binders entered the context. To compare it with a type at the use site, `matchesAfterWeakening` adds `by` to each free index. The cutoff counts the binders encountered *inside* the declared type. Crossing a lambda or product raises the cutoff in its body only. Weakening changes no constructors, so unequal volumes disprove a match immediately.
+
+@def matchesAfterWeakening(a : Term, b : Term, by : Nat, cut : Nat) : Boolean
+  if (a.volume ≠ b.volume) return false
+  return when (a)
+    is Term.Sort ↦ b is Term.Sort ∧ a.rank = b.rank
+    is Term.Global ↦ b is Term.Global ∧ a.index = b.index
+    is Term.Var ↦ b is Term.Var ∧ b.index = (if (a.index ≥ cut) a.index + by else a.index)
+    is Term.App ↦
+      b is Term.App ∧ matchesAfterWeakening(a.function, b.function, by, cut) ∧
+                 matchesAfterWeakening(a.argument, b.argument, by, cut)
+    is Term.Lam ↦
+      b is Term.Lam ∧ matchesAfterWeakening(a.domain, b.domain, by, cut) ∧
+                 matchesAfterWeakening(a.body, b.body, by, cut + 1)
+    is Term.Pi ↦
+      b is Term.Pi ∧ matchesAfterWeakening(a.domain, b.domain, by, cut) ∧
+                matchesAfterWeakening(a.codomain, b.codomain, by, cut + 1)
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:210-254}
+
+For substitution, the distinguished variable has index `cut` after passing under `cut` binders in `body`. A smaller index belongs to one of those binders. An equal index is replaced by the argument lifted across them. A larger index loses one because substitution removes the distinguished binder.
+
+For example, substituting the free variable numbered 0 for $x$ in $λy:A.\,x$ with closed $A$ must produce body index 1. Index 0 there would refer to $y$. Calling `matchesAfterWeakening(arg, target, cut, 0)` makes exactly this check at an occurrence of $x$. Every replacement has at least one node, so a body already larger than the target cannot possibly match.
+
+@def matchesAfterSubstitution(body : Term, arg : Term,
+                              target : Term, cut : Nat) : Boolean
+  if (body.volume > target.volume) return false
+  return when (body)
+    is Term.Sort ↦ target is Term.Sort ∧ target.rank = body.rank
+    is Term.Global ↦ target is Term.Global ∧ target.index = body.index
+    is Term.Var ↦ if (body.index = cut) matchesAfterWeakening(arg, target, cut, 0)
+             else target is Term.Var ∧
+                  target.index = (if (body.index > cut) body.index - 1
+                                  else body.index)
+    is Term.App ↦
+      target is Term.App ∧
+        matchesAfterSubstitution(body.function, arg, target.function, cut) ∧
+        matchesAfterSubstitution(body.argument, arg, target.argument, cut)
+    is Term.Lam ↦
+      target is Term.Lam ∧
+        matchesAfterSubstitution(body.domain, arg, target.domain, cut) ∧
+        matchesAfterSubstitution(body.body, arg, target.body, cut + 1)
+    is Term.Pi ↦
+      target is Term.Pi ∧
+        matchesAfterSubstitution(body.domain, arg, target.domain, cut) ∧
+        matchesAfterSubstitution(body.codomain, arg, target.codomain, cut + 1)
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:255-306}
+
+# Replaying a marked contraction
+
+A mark is a preorder index in the ordinary term. At mark 0 the current subtree itself must be a redex $(λx:A.b)\,u$. Its proposed result must pass `matchesAfterSubstitution(b, u, result, 0)`. For a positive mark, the boundary between the children is one plus the volume of the left child. This tells the checker which child contains the redex. The enclosing tag and the entire other child must agree literally. In the introductory example a change to $P$ would therefore fail even if the contraction inside $v$ were correct.
+
+@def isContractionAt(a : Term, b : Term, mark : Nat) : Boolean
+  if (mark ≥ a.volume) return false
+  if (mark = 0)
+    return a is Term.App ∧ a.function is Term.Lam ∧
+           matchesAfterSubstitution(a.function.body, a.argument, b, 0)
+  def descend(left : Term, right : Term,
+              nextLeft : Term, nextRight : Term) : Boolean
+    val split = left.volume + 1
+    if (mark < split)
+      return isContractionAt(left, nextLeft, mark - 1) ∧
+             matchesAfterWeakening(right, nextRight, 0, 0)
+    return matchesAfterWeakening(left, nextLeft, 0, 0) ∧
+           isContractionAt(right, nextRight, mark - split)
+  return when (a)
+    is Term.App ↦ b is Term.App ∧ descend(a.function, a.argument, b.function, b.argument)
+    is Term.Lam ↦ b is Term.Lam ∧ descend(a.domain, a.body, b.domain, b.body)
+    is Term.Pi ↦ b is Term.Pi ∧ descend(a.domain, a.codomain, b.domain, b.codomain)
+    else ↦ false
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:307-374}
+
+For each term in a path the verifier checks that its free variables and global references are in scope. It then verifies the claimed contraction against the preceding term. The final term is available as `path.end` to the cast rule.
+
+@def Checker.requireScoped(term : Term, depth : Int32)
+  when (term)
+    is Term.Sort ↦ require(term.rank ≤ Int64.MAX_VALUE)
+    is Term.Var ↦ require(term.index < depth)
+    is Term.Global ↦ require(term.index < statementCount)
+    is Term.App ↦
+      requireScoped(term.function, depth)
+      requireScoped(term.argument, depth)
+    is Term.Lam ↦
+      requireScoped(term.domain, depth)
+      requireScoped(term.body, depth + 1)
+    is Term.Pi ↦
+      requireScoped(term.domain, depth)
+      requireScoped(term.codomain, depth + 1)
+
+@def Checker.verifyReductionPath(path : Path)
+  requireScoped(path.start, depth)
+  path.steps ▸fold(path.start) fun(before, step)
+    requireScoped(step.result, depth)
+    require(isContractionAt(before, step.result, step.mark))
+    step.result
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:375-399}
+
+# Answering a type demand
+
+The optional term `expected` expresses the parent’s demand. A term gives the type to match. A null demand asks whether the result is a universe and, if so, which one. In the latter case the return value is its rank, which may itself be zero. The caller knows how to interpret the return value from the demand it made.
+
+@def checkExpectedType(a : Term, expected : Term?, by : Nat) : Nat
+  if (expected = null)
+    require(a is Term.Sort)
+    return a.rank
+  require(matchesAfterWeakening(a, expected, by, 0))
+  return 0
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:400-410}
+
+For an application under a universe demand, substitution can give a universe at the root in just two ways. The codomain can already be that universe, or the whole codomain can be its bound variable and the argument can erase to that universe. For example, $B=x$ and $u=𝒰_2$ give $B[u/x]=𝒰_2$. If the root of $B$ is a product, substituting in its children leaves it a product. These root tests avoid traversing $B$ merely to discover the rank.
+
+@def checkApplicationResult(body : Term, arg : Term, expected : Term?) : Nat
+  if (expected ≠ null)
+    require(matchesAfterSubstitution(body, arg, expected, 0))
+    return 0
+  if (body is Term.Sort) return body.rank
+  require(body is Term.Var ∧ body.index < 1 ∧ arg is Term.Sort)
+  return arg.rank
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:411-436}
+
+# Checking the proof constructors
+
+A successful call to `verifyProof` returns the ordinary term obtained by erasure. When the caller asks for a universe, the result also carries its rank. The argument and result are ordinary values, so verifying a sibling cannot overwrite them.
+
+**Variables, universes and globals.** Local index $k$ denotes the declaration at slot $\mathit{depth}-k-1$. Its domain was written just before that declaration, so the distance to the use site is $k+1$. A global statement is already closed and the corresponding shift is zero. Every universe $𝒰_i$, including $𝒰_0$, has type $𝒰_0$.
+
+**Products and lambdas.** Check that the domain is a type and enter its erasure at the current depth. For a product, the body must also be a type. For domain rank $i$ and body rank $j$, the product has rank $\max(i+1,j)$. This intermediate rank can exceed the 63 bits available for a literal rank in XPR7. For a lambda, the certificate supplies a literal body type $B$. Checking the body against $B$ under the new binder justifies the result $Π(x:A).B$.
+
+**Applications.** The ordinary instruction supplies the two fields of the function's product type. The abbreviated instruction `USE` obtains those same fields from an earlier theorem whose statement begins with a product. In either case the argument must meet the domain demand. Its erasure is then available for the codomain comparison. A `USE` erases to an application of the rigid global symbol, so checking the new application requires only the stored statement.
+
+**Casts.** Verify both paths and compare their endpoints. Check the target decoration under a universe demand and match its erasure to the second path's start. Finally check the subject against the first path's start. The cast returns the subject’s erasure at the target type. In the introductory example that erasure is $h$.
+
+@data CheckedProof(erasure : Term, rank : Nat)
+
+@def Checker.verifyApplication(function : Term, product : Term.Pi,
+                               argument : Proof,
+                               expected : Term?) : CheckedProof
+  val operand = verifyProof(argument, product.domain).erasure
+  return CheckedProof(Term.App(function, operand),
+                      checkApplicationResult(product.codomain,
+                                             operand, expected))
+
+@def Checker.verifyProof(proof : Proof,
+                         expected : Term?) : CheckedProof = when (proof)
+  is Proof.Sort ↦
+    require(proof.rank ≤ Int64.MAX_VALUE)
+    CheckedProof(Term.Sort(proof.rank), checkExpectedType(Term.Sort(0), expected, 0))
+  is Proof.Var ↦
+    val domain = lookupVariableDomain(proof.index)
+    CheckedProof(Term.Var(proof.index),
+                 checkExpectedType(domain, expected, proof.index + 1))
+  is Proof.Global ↦
+    val type = lookupStatement(proof.index)
+    CheckedProof(Term.Global(proof.index), checkExpectedType(type, expected, 0))
+  is Proof.Pi ↦
+    val domain = verifyProof(proof.domain, null)
+    val body = withBinder(domain.erasure) { verifyProof(proof.codomain, null) }
+    val type = Term.Sort(maxOf(domain.rank + 1, body.rank))
+    CheckedProof(Term.Pi(domain.erasure, body.erasure),
+                 checkExpectedType(type, expected, 0))
+  is Proof.Lam ↦
+    val domain = verifyProof(proof.domain, null).erasure
+    requireScoped(proof.bodyType, depth + 1)
+    val body = withBinder(domain) { verifyProof(proof.body, proof.bodyType) }
+    CheckedProof(Term.Lam(domain, body.erasure),
+                 checkExpectedType(Term.Pi(domain, proof.bodyType), expected, 0))
+  is Proof.App ↦
+    val product = Term.Pi(proof.domain, proof.codomain)
+    requireScoped(product, depth)
+    val function = verifyProof(proof.function, product).erasure
+    verifyApplication(function, product, proof.argument, expected)
+  is Proof.Use ↦
+    val product = lookupStatement(proof.index)
+    require(product is Term.Pi)
+    verifyApplication(Term.Global(proof.index), product, proof.argument, expected)
+  is Proof.Cast ↦
+    verifyReductionPath(proof.source)
+    verifyReductionPath(proof.target)
+    require(matchesAfterWeakening(proof.source.end, proof.target.end, 0, 0))
+    val target = verifyProof(proof.targetType, null).erasure
+    require(matchesAfterWeakening(target, proof.target.start, 0, 0))
+    val subject = verifyProof(proof.subject, proof.source.start).erasure
+    CheckedProof(subject, checkExpectedType(proof.target.start, expected, 0))
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:437-532}
+
+# Helper methods
+
+A first byte below 128 is the natural itself. At each power-of-two byte position, the high bit extends the field and the low seven bits enter the magnitude. Other bytes contribute all eight bits. The reader checks the 63-bit bound and the shortest width. The optional tag reader returns null when the byte has no matching constructor. The required reader reports an unknown constructor. In a terminated instruction sequence, only the byte immediately following the last constructor can end the sequence.
+
+@def DataInputStream.readNat() : Nat
+  val first = readUnsignedByte()
+  if (first < 128) return first.toLong() ▸toNat
+  var n = (first and 127).toLong()
+  var end = 2
+  var pos = 1
+  var previousBits = 7
+  var bits = 7
+  while (true)
+    val b = readUnsignedByte()
+    set pos += 1
+    val boundary = (pos = end)
+    val width = if (boundary) 7 else 8
+    if (n > (Int64.MAX_VALUE ushr width)) throw ArithmeticException~ Nat overflow
+    set n = (n shl width) or (if (boundary) b and 127 else b).toLong()
+    set bits += width
+    if (boundary)
+      if (b < 128)
+        require(n ushr previousBits > 0)~ Nonminimal Nat
+        return n ▸toNat
+      if (end = 16) throw ArithmeticException~ Nat overflow
+      set previousBits = bits
+      set end += end
+
+@private inline def repeat(count : Nat, action : ()-> Unit)
+  for (i in 0L until count ▸toLong) action()
+
+@def <T> DataInputStream.readTag?(tags : List<T>,
+                                  terminated : Boolean = false) : T?
+  val opcode = readUnsignedByte()
+  if (terminated) require(opcode ≤ tags.size)~ Unknown constructor tag
+  return tags[opcode]?
+
+@def <T> DataInputStream.readTag(tags : List<T>) : T =
+  readTag?(tags) ?: throw IllegalArgumentException~ Unknown constructor tag
+
+%compiled[Wasm]
+  %source[wat]{checker.wat:42-102}
+
+# Accepting a closed certificate
+
+For each entry after the header, the decoder passes its statement and proof to `verifyAndRegisterEntry`. The verifier checks the statement’s scope and verifies its proof in the empty local context. Only then does it register the statement for later references. The decoder checks EOF after the last entry.
+
+Each binder contributes one live domain reference to the context. Each accepted entry contributes one statement reference. Each certificate node constructs a bounded number of term objects, and repeated comparisons use the existing trees. An input of $n$ bytes therefore requires $O(n)$ space.
+
+The Wasm entry point returns 1 when every entry passes. The host distinguishes a failed certificate requirement from exhaustion of the arena or the call stack. To run the checker on the published consistency witness from this directory, use `node tools/run.mjs check < examples/consistency.xpr`.
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

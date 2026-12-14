@@ -1,0 +1,293 @@
+(** Complete public proof inventory for the negative-bridge continuation.
+    Conditional adapters and externally certified fixed-fragment assembly
+    are distinguished in the source theorems; this audit asserts no internal
+    all-budget model or rejection-generator result. *)
+From PTSrk.SelfConsistency Require Import CheckerNegativeBridge CheckerTruthCoherence CheckerGuardAgreement.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.arrow_formation.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.arrow_formation.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.bottom_in_context.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.bottom_in_context.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.true_map_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.true_map_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.table_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.table_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.holds_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.holds_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.accepted_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.accepted_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.horn_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.horn_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.negative_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.negative_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.refuter_at_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.refuter_at_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.refuter_type_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.refuter_type_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.motive_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.motive_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.table_application.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.table_application.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.true_map_application.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.true_map_application.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.true_map_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.true_map_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.table_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.table_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.top_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.top_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.holds_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.holds_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.generated_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.generated_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.horn_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.horn_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.negative_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.negative_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.refuter_at_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.refuter_at_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.refuter_type_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.refuter_type_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.motive_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.motive_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.motive_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.motive_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.holds_equiv.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.holds_equiv.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.false_holds.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.false_holds.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.refuter_application.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.refuter_application.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_horn.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_horn.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.point_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.point_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.branch_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.branch_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.consumer_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.consumer_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.consumer_type_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.consumer_type_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.bridge_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.bridge_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.bridge_type_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.bridge_type_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.arbitrary_acceptance_refuted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.arbitrary_acceptance_refuted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.negative_rename.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.negative_rename.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.motive_rename.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.motive_rename.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.consumer_type_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.consumer_type_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_type_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_type_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_type_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.exact_consumer_type_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.exact_bridge_type_sorted.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.exact_bridge_type_sorted.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.exact_bridge_typed.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.exact_bridge_typed.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_call_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_call_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.branch_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.branch_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.consumer_replace.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.consumer_replace.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.bridge_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.bridge_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.consumer_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.consumer_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_consumer_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_consumer_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_true_branch_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_true_branch_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_false_branch_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_false_branch_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.canonical_bridge_beta.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.canonical_bridge_beta.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.bridge_application.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.bridge_application.
+
+Check CheckerNegativeBridge.CheckerNegativeBridge.all_raw_sources_covered.
+Print Assumptions CheckerNegativeBridge.CheckerNegativeBridge.all_raw_sources_covered.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.observed_replace.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.observed_replace.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.transfer_replace.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.transfer_replace.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.motive_replace.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.motive_replace.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.observed_sorted.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.observed_sorted.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.accepted_sorted.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.accepted_sorted.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.transfer_sorted.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.transfer_sorted.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.motive_typed.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.motive_typed.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.motive_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.motive_beta.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.true_root_supported.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.true_root_supported.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.root_truth.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.root_truth.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.observed_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.observed_beta.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.holds_boolean.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.holds_boolean.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.accepted_canonical.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.accepted_canonical.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.branch_typed.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.branch_typed.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.coherence_typed.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.coherence_typed.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.coherence_type_sorted.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.coherence_type_sorted.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.arbitrary_truth_acceptance.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.arbitrary_truth_acceptance.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.arbitrary_horn_acceptance.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.arbitrary_horn_acceptance.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.canonical_coherence_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.canonical_coherence_beta.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.branch_replace.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.branch_replace.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.coherence_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.coherence_beta.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.canonical_transfer_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.canonical_transfer_beta.
+
+Check CheckerTruthCoherence.CheckerTruthCoherence.canonical_recovery_beta.
+Print Assumptions CheckerTruthCoherence.CheckerTruthCoherence.canonical_recovery_beta.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.selector_lift.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.selector_lift.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.cases_body.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.cases_body.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.guard_generated_equal.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.guard_generated_equal.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.source_type_agreement.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.source_type_agreement.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.table_agreement.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.table_agreement.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.holds_agreement.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.holds_agreement.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.motive_agreement.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.motive_agreement.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.rejection_type_agreement.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.rejection_type_agreement.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.rejection_typed.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.rejection_typed.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.rejection_type_sorted.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.rejection_type_sorted.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.arbitrary_acceptance_refuted.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.arbitrary_acceptance_refuted.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refute_body_typed.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refute_body_typed.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.horn_rename.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.horn_rename.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refuter_at_rename.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refuter_at_rename.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refute_horn_typed.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refute_horn_typed.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refute_source_typed.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refute_source_typed.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refuter_typed.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refuter_typed.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.refuter_type_sorted.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.refuter_type_sorted.
+
+Check CheckerGuardAgreement.CheckerGuardAgreement.arbitrary_horn_refuted.
+Print Assumptions CheckerGuardAgreement.CheckerGuardAgreement.arbitrary_horn_refuted.

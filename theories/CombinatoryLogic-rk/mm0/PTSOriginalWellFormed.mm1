@@ -1,0 +1,79 @@
+-- Independently generated well-formed contexts over the unchanged Original.
+-- A context is its own newest-first declaration trace. Each local declaration
+-- has an actual Original sorting derivation over precisely the earlier tail.
+import "PTSOriginalGeneration.mm1";
+@_ def ptsOriginalSorted (G A .a: nat): wff =
+ $ E. a ptsOriginalTyped G A (ptsU a) $;
+pub theorem ptsOriginalSortedWitness (G A a: nat) {.r: nat}:
+ $ ptsOriginalTyped G A (ptsU a) -> ptsOriginalSorted G A $ =
+ '(!! iexe r @ ptsOriginalTypedeqd eqidd eqidd (ptsUeqd id));
+pub theorem ptsOriginalSortedScope (G A: nat) {.r: nat}:
+ $ ptsOriginalSorted G A -> ptsScoped (len G) A $ = '(!! eex r ptsOriginalSubject);
+pub theorem ptsOriginalSortedContext (G A: nat) {.r: nat}:
+ $ ptsOriginalSorted G A -> ptsContext G $ = '(!! eex r ptsOriginalContext);
+@_ def ptsWellFormedSteps (.e: nat): set =
+ $ {e | ptsOriginalSorted (snd e) (fst e)} $;
+@_ def ptsWellFormed (G: nat): wff = $ proofTrace ptsWellFormedSteps G $;
+theorem wellFormedStep (D G: nat) {.e: nat}:
+ $ (D, G) e. ptsWellFormedSteps <-> ptsOriginalSorted G D $ =
+ '(bitr (!! elabe e @ ptsOriginalSortedeqd sndeq fsteq) @ ptsOriginalSortedeq sndpr fstpr);
+pub theorem ptsWellFormedEmpty: $ ptsWellFormed 0 $ = 'proofTrace0;
+pub theorem ptsWellFormedCons (G D: nat):
+ $ ptsWellFormed (D : G) <-> ptsOriginalSorted G D /\ ptsWellFormed G $ =
+ '(bitr proofTraceS @ aneq1i wellFormedStep);
+pub theorem ptsWellFormedExtend (G D: nat):
+ $ ptsWellFormed G -> ptsOriginalSorted G D -> ptsWellFormed (D : G) $ =
+ '(exp @ sylibr ptsWellFormedCons (iand anr anl));
+pub theorem ptsWellFormedExtendTyped (G D a: nat):
+ $ ptsWellFormed G -> ptsOriginalTyped G D (ptsU a) -> ptsWellFormed (D : G) $ =
+ '(syl5 ptsOriginalSortedWitness ptsWellFormedExtend);
+pub theorem ptsWellFormedContext (G: nat) {.x .D .H: nat}:
+ $ ptsWellFormed G -> ptsContext G $ =
+ (induct '(!! listind x D H) 'G '(a1i ptsContextEmpty)
+  '(exp @ sylc ptsContextExtend
+   (syl ptsOriginalSortedScope @ syl (sylbi ptsWellFormedCons anl) anr)
+   (mpd (syl (sylbi ptsWellFormedCons anr) anr) anl)));
+
+pub theorem ptsOriginalSortedWeaken (G A D B: nat) {.a: nat}:
+ $ ptsOriginalSorted G A -> ptsScoped (len G) D -> ptsLifted 0 A B -> ptsOriginalSorted (D : G) B $ =
+ '(!! eex a @ exp @ exp @ syl ptsOriginalSortedWitness @
+   mpd (a1i ptsLiftUniverse) @ mpd anr @ sylc ptsOriginalWeakening anll anlr);
+@_ def ptsSortedLookupAt (G i A: nat): wff = $ ptsLookup G i A -> ptsOriginalSorted G A $;
+@_ def ptsSortedLookup (G .i .A: nat): wff = $ A. i A. A ptsSortedLookupAt G i A $;
+theorem sortedLookupUse (G i A: nat) {.r .s: nat}:
+ $ ptsSortedLookup G -> ptsSortedLookupAt G i A $ =
+ '(syl (!! eale s @ ptsSortedLookupAteqd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsSortedLookupAteqd eqidd id eqidd);
+theorem sortedLookupZero (G D A: nat):
+ $ ptsOriginalSorted G D -> ptsSortedLookupAt (D : G) 0 A $ =
+ '(exp @ mpd (syl (bi1i ptsLookupZeroExact) anr) @
+   sylc ptsOriginalSortedWeaken anl (syl ptsOriginalSortedScope anl));
+theorem sortedLookupSuccBody (G D i A B: nat):
+ $ (ptsOriginalSorted G D /\ ptsSortedLookup G) ->
+   (ptsLookup G i B /\ ptsLifted 0 B A) -> ptsOriginalSorted (D : G) A $ =
+ '(exp @ mpd anrr @ sylc ptsOriginalSortedWeaken
+   (sylc sortedLookupUse anlr anrl) (syl ptsOriginalSortedScope anll));
+theorem sortedLookupSucc (G D i A: nat) {.B: nat}:
+ $ (ptsOriginalSorted G D /\ ptsSortedLookup G) -> ptsSortedLookupAt (D : G) (suc i) A $ =
+ '(syl5bi ptsLookupSuccExact @ !! eexd B sortedLookupSuccBody);
+theorem sortedLookupZeroIndex (G D i A: nat):
+ $ (ptsOriginalSorted G D /\ ptsSortedLookup G) -> i = 0 -> ptsSortedLookupAt (D : G) i A $ =
+ '(exp @ mpbird (ptsSortedLookupAteqd eqidd anr eqidd) @ syl sortedLookupZero anll);
+theorem sortedLookupSuccIndex (G D i A j: nat):
+ $ (ptsOriginalSorted G D /\ ptsSortedLookup G) -> i = suc j -> ptsSortedLookupAt (D : G) i A $ =
+ '(exp @ mpbird (ptsSortedLookupAteqd eqidd anr eqidd) @ syl sortedLookupSucc anl);
+theorem sortedLookupExtend (G D: nat) {.i .A .j: nat}:
+ $ (ptsOriginalSorted G D /\ ptsSortedLookup G) -> ptsSortedLookup (D : G) $ =
+ '(!! iald i @ !! iald A @
+   casesd sortedLookupZeroIndex (syl5bi exsuc @ !! eexd j sortedLookupSuccIndex));
+theorem sortedLookupEmpty {.i .A: nat}: $ ptsSortedLookup 0 $ =
+ '(!! ax_gen i @ !! ax_gen A @ absurd ptsLookupEmptyImpossible);
+pub theorem ptsWellFormedLookupInvariant (G: nat) {.x .D .H: nat}:
+ $ ptsWellFormed G -> ptsSortedLookup G $ =
+ (induct '(!! listind x D H) 'G '(a1i sortedLookupEmpty)
+  '(exp @ syl sortedLookupExtend @ iand
+   (syl (sylbi ptsWellFormedCons anl) anr)
+   (mpd (syl (sylbi ptsWellFormedCons anr) anr) anl)));
+pub theorem ptsWellFormedLookup (G i A: nat):
+ $ ptsWellFormed G -> ptsLookup G i A -> ptsOriginalSorted G A $ =
+ '(syl sortedLookupUse ptsWellFormedLookupInvariant);

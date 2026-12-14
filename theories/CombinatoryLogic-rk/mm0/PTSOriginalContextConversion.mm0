@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalContextTransport.mm0";
+
+def ptsRetypeDomain (G D E a: nat): wff =
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsEquivalentAt (len G) D E $;
+
+theorem ptsOriginalConvertedContext (G D E a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsEquivalentAt (len G) D E ->
+   ptsRetypeContext (D : G) (E : G) $;
+
+theorem ptsOriginalContextConversion (G D E a M A: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsEquivalentAt (len G) D E ->
+   ptsOriginalTyped (D : G) M A -> ptsOriginalTyped (E : G) M A $;

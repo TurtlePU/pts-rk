@@ -1,0 +1,193 @@
+-- Lifting naturality of the ACTUAL scoped conversion graph.
+-- The invariant retains each intermediate scope; raw unscoped equivalence is
+-- never substituted for the conversion judgment used by original typing.
+import "PTSReductionLifting.mm1";
+
+@_ def ptsEqualityLiftAt (n k M N U V: nat): wff =
+ $ (ptsLifted k M U /\ ptsLifted k N V) -> ptsEquivalentAt (suc n) U V $;
+@_ def ptsEqualityLift (n M N .k .U .V: nat): wff =
+ $ A. k A. U A. V ptsEqualityLiftAt n k M N U V $;
+theorem equalityLiftUse (n k M N U V: nat) {.r .s .t: nat}:
+ $ ptsEqualityLift n M N -> ptsEqualityLiftAt n k M N U V $ =
+ '(syl (!! eale t @ ptsEqualityLiftAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale s @ !! aleqd t @ ptsEqualityLiftAteqd eqidd eqidd eqidd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ ptsEqualityLiftAteqd eqidd id eqidd eqidd eqidd eqidd);
+theorem equalityLiftAt (n k M N U V: nat) (P: wff)
+ (ih: $ P -> ptsEqualityLift n M N $)
+ (lu: $ P -> ptsLifted k M U $) (lv: $ P -> ptsLifted k N V $):
+ $ P -> ptsEquivalentAt (suc n) U V $ =
+ '(mpd (iand lu lv) @ syl equalityLiftUse ih);
+pub theorem ptsEqualityLiftReflexive (n M: nat) {.k .U .V: nat}:
+ $ ptsScoped n M -> ptsEqualityLift n M M $ =
+ '(!! iald k @ !! iald U @ !! iald V @ exp @
+   mpbid (ptsEquivalentAteqd eqidd eqidd
+     (mpd anrr @ mpd anrl @ syl ptsLiftFunctional anl)) @
+   syl ptsEquivalentAtRefl @ mpd anrl @ syl ptsLiftPreservesScope anl);
+pub theorem ptsEqualityLiftReduction (n M N: nat) {.k .U .V: nat}:
+ $ ptsScoped n M -> ptsReduces M N -> ptsEqualityLift n M N $ =
+ '(exp @ !! iald k @ !! iald U @ !! iald V @ exp @
+   syl ptsEquivalentAtReduction @ sylc ptsRawReductionAt
+   (mpd anrl @ syl ptsLiftPreservesScope anll)
+   (mpd anrr @ mpd anrl @ mpd anlr @ syl ptsReductionPreservedByLift anll));
+pub theorem ptsEqualityLiftSymmetric (n M N: nat) {.k .U .V: nat}:
+ $ ptsEqualityLift n M N -> ptsEqualityLift n N M $ =
+ '(!! iald k @ !! iald U @ !! iald V @ exp @
+   syl ptsEquivalentAtSym @ equalityLiftAt anl anrr anrl);
+theorem equalityLiftMiddle (n k M K N U W V: nat):
+ $ ((ptsEqualityLift n M K /\ ptsEqualityLift n K N) /\
+    (ptsLifted k M U /\ ptsLifted k N V)) -> ptsLifted k K W ->
+   ptsEquivalentAt (suc n) U V $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (equalityLiftAt (syl anll anl) (syl anrl anl) anr)
+   (equalityLiftAt (syl anlr anl) anr (syl anrr anl)));
+theorem equalityLiftMiddleResult (n k M K N U W V: nat):
+ $ ((ptsEqualityLift n M K /\ ptsEqualityLift n K N) /\
+    (ptsLifted k M U /\ ptsLifted k N V)) -> ptsLiftScopedResult n k K W ->
+   ptsEquivalentAt (suc n) U V $ =
+ '(syl5 anr equalityLiftMiddle);
+theorem equalityLiftTransitiveAt (n k M K N U V: nat) {.W: nat}:
+ $ (ptsScoped n K /\ (ptsEqualityLift n M K /\ ptsEqualityLift n K N)) ->
+   (ptsLifted k M U /\ ptsLifted k N V) -> ptsEquivalentAt (suc n) U V $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput anll) @
+   syl (!! eexd W equalityLiftMiddleResult) (iand anlr anr));
+pub theorem ptsEqualityLiftTransitive (n M K N: nat) {.k .U .V: nat}:
+ $ ptsScoped n K -> ptsEqualityLift n M K -> ptsEqualityLift n K N ->
+   ptsEqualityLift n M N $ =
+ '(exp @ exp @ !! iald k @ !! iald U @ !! iald V @
+   syl equalityLiftTransitiveAt (iand anll (iand anlr anr)));
+
+@_ def ptsConversionLiftData (j n M N: nat): wff =
+ $ ptsConversionScoped n M N /\
+   ((j = ptsRedRecord n M N /\ ptsReduces M N) \/
+    (j = ptsEqRecord n M N /\ ptsEqualityLift n M N)) $;
+@_ def ptsConversionLiftCodes (.j: nat): set =
+ $ {j | ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+theorem conversionLiftMember (j: nat) {.e: nat}:
+ $ j e. ptsConversionLiftCodes <->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(!! elabe e @ ptsConversionLiftDataeqd id ptsFirsteq ptsField3eq ptsField4eq);
+theorem conversionLiftRedMember (n M N: nat):
+ $ ptsRedRecord n M N e. ptsConversionLiftCodes <->
+   ptsConversionLiftData (ptsRedRecord n M N) n M N $ =
+ '(bitr conversionLiftMember @ ptsConversionLiftDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4);
+theorem conversionLiftEqMember (n M N: nat):
+ $ ptsEqRecord n M N e. ptsConversionLiftCodes <->
+   ptsConversionLiftData (ptsEqRecord n M N) n M N $ =
+ '(bitr conversionLiftMember @ ptsConversionLiftDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4);
+theorem conversionLiftRedData (n M N: nat):
+ $ ptsConversionLiftData (ptsRedRecord n M N) n M N -> ptsReduces M N $ =
+ '(syl (eori anr (syl (absurd ptsRedRecordNotEq) anl)) anr);
+theorem conversionLiftEqData (n M N: nat):
+ $ ptsConversionLiftData (ptsEqRecord n M N) n M N -> ptsEqualityLift n M N $ =
+ '(syl (eori (syl (absurd ptsEqRecordNotRed) anl) anr) anr);
+theorem conversionLiftRedFromPrefix (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsRedRecord n M N IN l -> ptsReduces M N $ =
+ '(syl6 conversionLiftRedData @ syl6ib conversionLiftRedMember elall);
+theorem conversionLiftEqFromPrefix (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsEqRecord n M N IN l -> ptsEqualityLift n M N $ =
+ '(syl6 conversionLiftEqData @ syl6ib conversionLiftEqMember elall);
+theorem conversionLiftEqScopeFromPrefix (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsEqRecord n M N IN l -> ptsConversionScoped n M N $ =
+ '(syl6 anl @ syl6ib conversionLiftEqMember elall);
+theorem conversionLiftRawBeta (M N: nat):
+ $ ptsBetaRoot M N -> ptsReduces M N $ =
+ '(mpbird (ptsReduceseqd (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd) @ syl ptsBeta anrr);
+theorem conversionLiftRawPiLeft (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedPiLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesPiLeft @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawPiRight (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedPiRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesPiRight @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawLamLeft (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedLamLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesLamLeft @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawLamRight (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedLamRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesLamRight @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawAppLeft (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedAppLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesAppLeft @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawAppRight (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedAppRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesAppRight @ sylc conversionLiftRedFromPrefix anl (syl anrr anrr));
+theorem conversionLiftRawRule (n M N l: nat):
+ $ all ptsConversionLiftCodes l -> ptsScopedRedRule n M N l -> ptsReduces M N $ =
+ '(eord (a1i conversionLiftRawBeta) @ eord conversionLiftRawPiLeft @
+   eord conversionLiftRawPiRight @ eord conversionLiftRawLamLeft @
+   eord conversionLiftRawLamRight @ eord conversionLiftRawAppLeft conversionLiftRawAppRight);
+
+theorem conversionLiftReflRule (n M N l: nat):
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   M = N -> ptsEqualityLift n M N $ =
+ '(exp @ mpbid (ptsEqualityLifteqd eqidd eqidd anr)
+   (syl ptsEqualityLiftReflexive (syl anl anlr)));
+theorem conversionLiftStepRule (n M N l: nat):
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   ptsRedRecord n M N IN l -> ptsEqualityLift n M N $ =
+ '(exp @ sylc ptsEqualityLiftReduction (syl anl anlr)
+   (sylc conversionLiftRedFromPrefix anll anr));
+theorem conversionLiftSymRule (n M N l: nat):
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   ptsEqRecord n N M IN l -> ptsEqualityLift n M N $ =
+ '(exp @ syl ptsEqualityLiftSymmetric @ sylc conversionLiftEqFromPrefix anll anr);
+theorem conversionLiftTransWitness (n M K N l: nat):
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   (ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l) -> ptsEqualityLift n M N $ =
+ '(exp @ mpd (sylc conversionLiftEqFromPrefix anll anrr) @
+   mpd (sylc conversionLiftEqFromPrefix anll anrl) @
+   syl ptsEqualityLiftTransitive @ syl anr @
+   sylc conversionLiftEqScopeFromPrefix anll anrl);
+theorem conversionLiftTransRule (n M N l: nat) {.K: nat}:
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   ptsScopedEqTrans n M N l -> ptsEqualityLift n M N $ =
+ '(!! eexd K conversionLiftTransWitness);
+theorem conversionLiftEqRule (n M N l: nat):
+ $ (all ptsConversionLiftCodes l /\ ptsConversionScoped n M N) ->
+   ptsScopedEqRule n M N l -> ptsEqualityLift n M N $ =
+ '(eord conversionLiftReflRule @ eord conversionLiftStepRule @
+   eord conversionLiftSymRule conversionLiftTransRule);
+theorem conversionLiftRedEntry (j l: nat):
+ $ (all ptsConversionLiftCodes l /\
+    ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)) ->
+   (j = ptsRedRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+    ptsScopedRedRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) ->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(exp @ iand anlr @ syl orl @ iand anrl
+   (sylc conversionLiftRawRule anll anrr));
+theorem conversionLiftEqEntry (j l: nat):
+ $ (all ptsConversionLiftCodes l /\
+    ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)) ->
+   (j = ptsEqRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+    ptsScopedEqRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) ->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(exp @ iand anlr @ syl orr @ iand anrl
+   (sylc conversionLiftEqRule anl anrr));
+theorem conversionLiftRule (j l: nat):
+ $ all ptsConversionLiftCodes l -> ptsConversionRule j l ->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(impd @ exp @ eord conversionLiftRedEntry conversionLiftEqEntry);
+theorem conversionLiftStep (j l: nat):
+ $ all ptsConversionLiftCodes l -> (j, l) e. ptsConversionSteps -> j e. ptsConversionLiftCodes $ =
+ '(syl6ibr conversionLiftMember @ syl5bi ptsConversionStep conversionLiftRule);
+pub theorem ptsConversionLiftAccepted (j: nat) {.a .l: nat}:
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(syl (bi1i conversionLiftMember) @ !! proofDerivableInvariant a l conversionLiftStep);
+pub theorem ptsScopedReductionRaw (n M N: nat):
+ $ ptsReducesAt n M N -> ptsReduces M N $ =
+ '(syl conversionLiftRedData @ sylib
+   (ptsConversionLiftDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4) ptsConversionLiftAccepted);
+pub theorem ptsScopedEqualityLift (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsEqualityLift n M N $ =
+ '(syl conversionLiftEqData @ sylib
+   (ptsConversionLiftDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4) ptsConversionLiftAccepted);
+pub theorem ptsScopedConversionPreservedByLift (n k M N U V: nat):
+ $ ptsEquivalentAt n M N -> ptsLifted k M U -> ptsLifted k N V ->
+   ptsEquivalentAt (suc n) U V $ =
+ '(expd @ syl equalityLiftUse ptsScopedEqualityLift);

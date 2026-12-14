@@ -1,0 +1,51 @@
+-- Literal certificates embed into the independent contextual graph.
+import "MM0ContextualConstructors.mm1";
+@_ def mm0ContextClosedCodes (c .j: nat): set = $ {j | mm0Contextual c 0 (fst j) (snd j)} $;
+theorem contextEmbedMember (c j: nat) {.e: nat}:
+ $ j e. mm0ContextClosedCodes c <-> mm0Contextual c 0 (fst j) (snd j) $ =
+ '(!! elabe e @ mm0Contextualeqd eqidd eqidd fsteq sndeq);
+theorem contextEmbedPair (c M A: nat):
+ $ (M, A) e. mm0ContextClosedCodes c <-> mm0Contextual c 0 M A $ =
+ '(bitr contextEmbedMember (mm0Contextualeq eqid eqid fstpr sndpr));
+theorem contextEmbedPrefix (c M A l: nat):
+ $ all (mm0ContextClosedCodes c) l -> (M, A) IN l -> mm0Contextual c 0 M A $ =
+ '(syl6ib contextEmbedPair elall);
+theorem contextEmbedUniverse (c M A: nat):
+ $ mm0HUniverse M A -> mm0Contextual c 0 M A $ =
+ '(mpbird (mm0Contextualeqd eqidd eqidd anl anr) (a1i mm0ContextUniverseConstructor));
+theorem contextEmbedApplicationBody (c f x A l D B: nat):
+ $ all (mm0ContextClosedCodes c) l -> mm0HApplyBody f x A l D B -> mm0Contextual c 0 (ptsApp f x) A $ =
+ '(exp @ sylc (impd mm0ContextApplyConstructor)
+   (sylc contextEmbedPrefix anl anrl) @ iand
+   (sylc contextEmbedPrefix anl @ syl anrl anr) (syl anrr anr));
+theorem contextEmbedApplication (c M A l: nat) {.D .B: nat}:
+ $ all (mm0ContextClosedCodes c) l -> mm0HApplication M A l -> mm0Contextual c 0 M A $ =
+ '(exp @ mpbird (mm0Contextualeqd eqidd eqidd anrl eqidd) @
+   sylc (!! eexd D @ !! eexd B contextEmbedApplicationBody) anl anrr);
+theorem contextEmbedConversionBody (c M A l T C r: nat):
+ $ all (mm0ContextClosedCodes c) l -> mm0HConvertBody M A l T C r -> mm0Contextual c 0 M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   mpd (sylc contextEmbedPrefix anl @ syl anrl anr) @
+   syl mm0ContextConvertConstructor (sylc contextEmbedPrefix anl anrl));
+theorem contextEmbedConversion (c M A l: nat) {.T .C .r: nat}:
+ $ all (mm0ContextClosedCodes c) l -> mm0HConvert0 M A l -> mm0Contextual c 0 M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r contextEmbedConversionBody);
+theorem contextEmbedSubject (c M A l: nat) {.N: nat}:
+ $ all (mm0ContextClosedCodes c) l -> mm0HSubject0 M A l -> mm0Contextual c 0 M A $ =
+ '(!! eexd N @ exp @ sylc mm0ContextSubjectConstructor
+   (sylc contextEmbedPrefix anl anrl) anrr);
+theorem contextEmbedType (c M A l: nat) {.B: nat}:
+ $ all (mm0ContextClosedCodes c) l -> mm0HType0 M A l -> mm0Contextual c 0 M A $ =
+ '(!! eexd B @ exp @ sylc mm0ContextTypeConstructor
+   (sylc contextEmbedPrefix anl anrl) anrr);
+theorem contextEmbedRule (c M A l: nat):
+ $ all (mm0ContextClosedCodes c) l -> mm0HRule c M A l -> mm0Contextual c 0 M A $ =
+ '(eord (a1i contextEmbedUniverse) @
+   eord (a1i @ mm0ContextSchemeConstructor) @
+   eord contextEmbedApplication @ eord contextEmbedConversion @ eord contextEmbedSubject contextEmbedType);
+theorem contextEmbedStep (c j l: nat):
+ $ all (mm0ContextClosedCodes c) l -> (j, l) e. mm0HSteps c -> j e. mm0ContextClosedCodes c $ =
+ '(syl6ibr contextEmbedMember @ syl5bi mm0HRawStep contextEmbedRule);
+pub theorem mm0LiteralToContextual (c M A: nat) {.j .l: nat}:
+ $ mm0Hilbert c M A -> mm0Contextual c 0 M A $ =
+ '(syl (bi1i contextEmbedPair) @ !! proofDerivableInvariant j l contextEmbedStep);

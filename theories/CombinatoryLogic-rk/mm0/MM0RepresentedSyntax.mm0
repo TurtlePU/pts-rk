@@ -1,0 +1,107 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSCodeInversion.mm0";
+
+def rtRaw (r: nat): nat = $ ptsHead r $;
+
+def rtNode (M a b d e f x: nat): nat = $ M : ((a, b), (d, e), (f, x)) $;
+
+def rtA (r: nat): nat = $ fst (fst (ptsTail r)) $;
+
+def rtB (r: nat): nat = $ snd (fst (ptsTail r)) $;
+
+def rtD (r: nat): nat = $ fst (fst (snd (ptsTail r))) $;
+
+def rtE (r: nat): nat = $ snd (fst (snd (ptsTail r))) $;
+
+def rtF (r: nat): nat = $ fst (snd (snd (ptsTail r))) $;
+
+def rtX (r: nat): nat = $ snd (snd (snd (ptsTail r))) $;
+
+def rtU (i: nat): nat = $ rtNode (ptsU i) 0 0 0 0 0 0 $;
+
+def rtV (i: nat): nat = $ rtNode (ptsV i) 0 0 0 0 0 0 $;
+
+def rtPi (a b d e: nat): nat = $ rtNode (ptsPi (rtRaw d) (rtRaw e)) a b d e 0 0 $;
+
+def rtLam (a b d e t: nat): nat = $ rtNode (ptsLam (rtRaw d) (rtRaw t)) a b d e t 0 $;
+
+def rtApp (a b d e f x: nat): nat = $ rtNode (ptsApp (rtRaw f) (rtRaw x)) a b d e f x $;
+
+theorem rtRawNode (M a b d e f x: nat): $ rtRaw (rtNode M a b d e f x) = M $;
+
+theorem rtANode (M a b d e f x: nat): $ rtA (rtNode M a b d e f x) = a $;
+
+theorem rtBNode (M a b d e f x: nat): $ rtB (rtNode M a b d e f x) = b $;
+
+theorem rtDNode (M a b d e f x: nat): $ rtD (rtNode M a b d e f x) = d $;
+
+theorem rtENode (M a b d e f x: nat): $ rtE (rtNode M a b d e f x) = e $;
+
+theorem rtFNode (M a b d e f x: nat): $ rtF (rtNode M a b d e f x) = f $;
+
+theorem rtXNode (M a b d e f x: nat): $ rtX (rtNode M a b d e f x) = x $;
+
+def rtURule (r: nat): wff = $ r = rtU (ptsFirst (rtRaw r)) $;
+
+def rtVRule (n r: nat): wff = $ r = rtV (ptsFirst (rtRaw r)) /\ ptsFirst (rtRaw r) < n $;
+
+def rtPiRule (n r l: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   ((n, rtD r) IN l /\ (suc n, rtE r) IN l) $;
+
+def rtLamRule (n r l: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\
+   ((n, rtD r) IN l /\ ((suc n, rtE r) IN l /\ (suc n, rtF r) IN l)) $;
+
+def rtAppRule (n r l: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\
+   ((n, rtD r) IN l /\ ((suc n, rtE r) IN l /\ ((n, rtF r) IN l /\ (n, rtX r) IN l))) $;
+
+def rtRule (n r l: nat): wff =
+ $ rtURule r \/ (rtVRule n r \/ (rtPiRule n r l \/ (rtLamRule n r l \/ rtAppRule n r l))) $;
+
+def rtSteps (.z: nat): set = $ {z | rtRule (fst (fst z)) (snd (fst z)) (snd z)} $;
+
+def rtFormed (n r: nat): wff = $ proofDerivable rtSteps (n, r) $;
+
+theorem rtStep (n r l: nat):
+ $ ((n, r), l) e. rtSteps <-> rtRule n r l $;
+
+theorem rtUniverseRule (n i l: nat): $ rtRule n (rtU i) l $;
+
+theorem rtVariableRule (n i l: nat): $ i < n -> rtRule n (rtV i) l $;
+
+theorem rtProductRule (n a b d e l: nat):
+ $ (n, d) IN l /\ (suc n, e) IN l -> rtRule n (rtPi a b d e) l $;
+
+theorem rtAbstractionRule (n a b d e t l: nat):
+ $ (n, d) IN l /\ ((suc n, e) IN l /\ (suc n, t) IN l) -> rtRule n (rtLam a b d e t) l $;
+
+theorem rtApplicationRule (n a b d e f x l: nat):
+ $ (n, d) IN l /\ ((suc n, e) IN l /\ ((n, f) IN l /\ (n, x) IN l)) -> rtRule n (rtApp a b d e f x) l $;
+
+theorem rtExtend (n r l: nat):
+ $ rtRule n r l -> proofTrace rtSteps l -> proofTrace rtSteps ((n, r) : l) $;
+
+theorem rtAccept (n r l: nat):
+ $ proofTrace rtSteps l -> (n, r) IN l -> rtFormed n r $;
+
+theorem rtUniverse (n i: nat): $ rtFormed n (rtU i) $;
+
+theorem rtVariable (n i: nat): $ i < n -> rtFormed n (rtV i) $;
+
+theorem rtRuleMonotone (n t l r: nat):
+ $ lmems l C_ lmems r -> rtRule n t l -> rtRule n t r $;
+
+theorem rtTraceAppend (l r: nat):
+ $ proofTrace rtSteps l -> proofTrace rtSteps r -> proofTrace rtSteps (l ++ r) $;
+
+theorem rtProduct (n a b d e: nat):
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed n (rtPi a b d e) $;
+
+theorem rtAbstraction (n a b d e t: nat):
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed (suc n) t -> rtFormed n (rtLam a b d e t) $;
+
+theorem rtApplication (n a b d e f x: nat):
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed (n) f -> rtFormed (n) x -> rtFormed n (rtApp a b d e f x) $;

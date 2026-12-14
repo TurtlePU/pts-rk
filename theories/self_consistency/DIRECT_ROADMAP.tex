@@ -1,0 +1,408 @@
+\documentclass[preamble=development-preamble.tex]{markdown}
+title: Uniform bounded soundness: a direct roadmap for PTS-rk
+date: October 24, 2026
+
+:::Abstract
+Fixed-fragment internal soundness is established; one soundness term for
+represented fragments and budgets is not. The missing mathematical step is
+a fixed-rank, source-rule invariant that excludes Bottom, not another
+generic proof consumer. We isolate five remaining milestones, beginning
+with dependent application and conversion as a feasibility test. The
+combinatory normal model supplies a semantic blueprint and useful coherence
+laws, without making its unfinished QIIRT interpretation a prerequisite.
+Resource elimination and identification with the intended consistency
+sentence remain a subsequent phase. This is not a claim of internal
+consistency.
+:::
+
+# The target and the present boundary
+
+Use the original annotated syntax, $\mathsf{Typing.typ}$ and
+$\mathsf{Ranks.RankSorts}$ throughout:
+
+$$
+ U_i:U_0,\qquad
+ \mathsf{rank}(\Pi x:A.B)=\max(a+1,b)
+ \quad(A:U_a,\ B:U_b),\qquad
+ \bot=\Pi X:U_0.X:U_1.
+$$
+
+There is no cumulativity, eta rule, new primitive or assumed soundness
+principle. Native Rocq normalization and noninhabitation theorems are
+external results. The target is an actual closed original-PTS term.
+
+Let $D$ and $B$ be fixed carriers of complete proof codes and resources.
+Codes retain contexts, annotations, binary rank fields, conversion
+instructions and supplied computational witnesses. Independently specify
+$\mathsf{Acc}_{\bot}(q)$ by local source checks concluding the literal
+closed type $\bot$, and $\mathsf{Res}(q,b)$ by structural generation and
+operation capacities. Neither may contain the desired semantic theorem.
+In particular, resources must not assume rejection, a sound model, or a
+successful normalizing history. Malformed and rejected standard codes
+must also receive resources.
+
+Uniform bounded soundness means constructing
+
+$$
+ \mathsf{bs}:
+ \Pi q:D.\Pi b:B.\,
+ \mathsf{Res}(q,b)\to\mathsf{Acc}_{\bot}(q)\to\bot.
+ \qquad\text{(BS)}
+$$
+
+The interface uses one fixed finite collection of exact ranks, independent
+of represented source ranks, proof lengths and budgets. The formula is a
+target specification: its complete concrete implementation is still open.
+
+Three results must be kept separate.
+
+1. **Native bounded soundness is proved.** Independent certificates yield
+   original typing; bounded normalization stays in an explicitly bounded
+   syntactic carrier; native canonicity excludes a closed Bottom proof.
+2. **Internal soundness at each external bound is proved.** A finite
+   table and branch proofs generate an actual rank-four-type PTS refuter
+   for arbitrary guarded inputs and proof inhabitants of that fragment.
+   Its typing certification uses the external result in (1).
+3. **Uniform internal bounded soundness (BS) is open.** The represented
+   budget must be an argument of one term, not an external instruction to
+   generate another table and refuter.
+
+It is legitimate to use metatheorems to certify an actual PTS term.
+The gap is the missing uniform term, not the mere use of Rocq in proving
+its typing. A common rank bound on an externally generated family does
+not turn the family into an internal operation.
+
+# Reuse the combinatory results without inheriting its whole roadmap
+
+The [combinatory note](../CombinatoryLogic-rk/CombinatoryPTS-rk.tex) and
+[second-paper plan](../CombinatoryLogic-rk/SECOND-PAPER-PLAN.md) pursue a
+broader programme: natural-model QIIRT, binder-free normalization, bounded
+fragments, Hilbert/MM0 correspondence and internal interpretation.
+The direct certificate route already has source adequacy and need not
+wait for all those presentations and correspondences.
+
+The useful interfaces are these:
+
+- **Native coverage and contextual soundness.**
+  `NativeRankCoverage.normalize-typed` normalizes originally typed inputs.
+  `FragmentModelSoundness.input-typing` obtains the required typing from
+  independent certificates; `model-soundness`, `model-exact-typing` and
+  `model-coherent` give contextual finite-fragment semantics. These are
+  external Agda theorems, not internal PTS soundness functions over budgets.
+- **Dependent coherence.** `NormalizedContextAdequacy` preserves and
+  reflects original typing across context normalization.
+  `NormalizedModelCoherence` and `NormalizedModelLogical` provide
+  normal-product injectivity, application independence and substitution
+  laws. `NormalFormCoherence` already transfers useful computational
+  projections to the original Rocq syntax. Reproving equality of whole
+  proof records is unnecessary for this route.
+- **An internal fixed-fragment backend.**
+  `MM0IndexedReflection.void_internal_refuter` certifies an actual PTS refuter.
+  `IndexedHornSoundness.uniform_reflect_typed` quantifies internally over
+  queries and proofs, but its clauses, truth assignment and model evidence
+  remain external parameters. It is not budget-uniform soundness.
+- **A concrete direct-source backend.** The self-consistency library's
+  independent checker covers all six original rules and is adequate for
+  original typing. Its faithful graph, clause guards, computed supports and
+  `GuardedClauseAlgebra` already support source-directed proof folds.
+  The fixed-bound refuter and source compilation bypass the unfinished
+  original-PTS-to-Hilbert completeness theorem.
+
+Two limitations prevent shortcuts. First, graded carriers need larger
+output grades for application and explicit bounds on annotations, labels
+and certificate payload. `FiniteNativeModelBoundary.no_finite_native_model`
+rules out a single total ungraded finite native model under its stated
+typing/conversion and empty-Void requirements. Second, the new combinatory
+plan records termination failures in tested computed-type QIIRT recursors,
+already with identity substitution. A displayed relational interpretation
+is an alternative research direction, not a completed recursor or an
+impossibility theorem. Making that recursor a prerequisite would add a
+second unresolved research gate to bounded soundness.
+
+# Why the remaining gap is semantic
+
+The concrete checker's interpretation says that its computed answer is
+correct. For a Bottom query it returns the meaning of
+$\mathsf{raw\_bottom\_check}(q)=b$; it does not establish $b=\mathsf{false}$.
+Likewise, computing clause supports or folding a proof does not prove that
+the chosen interpretation validates its clauses.
+
+The current guarded algebra uses raw atoms $C:U_2$ and an assignment
+$X:C\to U_1$. Its clause-rule types have exact rank two. An independent
+package $\mathsf{All}(d,\mathsf{Rule}_X)$ supplies those rule proofs;
+checked adapters turn it into handlers and a checked fold consumes them.
+Constructing this semantic package is still open. Neither a rank-two
+refuter nor a rank-three continuation can simply be substituted for the
+rank-one atom interpretation. Reabstracting continuations or checking a
+different fixed-rank interface may solve a particular mismatch; no such
+general solution is assumed.
+
+The missing invariant must connect **source typing, dependent substitution
+and conversion** to Bottom exclusion. Scope preservation, normal-form
+coherence, head mismatch and comparison agreement each supply part of this
+connection, but none establishes it. `ComputationBoundary` also rules out
+the resource-only shortcut: a rejected source can have sufficient storage
+and an unrelated successful self-comparison. Increasing capacity cannot
+repair missing source provenance.
+
+# Five remaining milestones
+
+The dependency order is M1, M2, M3, M4, M5. Preliminary interface work for
+M3 and resource estimates for M4 may accompany M2; neither should expand
+into a separate infrastructure programme before the semantic test passes.
+Each milestone below has a concrete completion criterion, not a count of
+helper lemmas. All five remain open as complete deliverables.
+
+## M1. Specify and rank-check the source invariant
+
+Continue by the finite-fragment normalization route. Write the exact
+source-indexed relation or negative continuation that the proof will
+preserve, its context/valuation parameters, its independent resource
+inputs, and its Bottom-separation consequence. State the local obligations
+for all six rules, with the actual annotated application codomain and
+conversion endpoints. The candidate must not define admissibility by
+native typing, semantic soundness or the desired normalization result.
+
+**Completion criterion:** original-PTS formation derivations for the
+candidate interface, a precise connection to the existing consumer (or an
+explicit replacement), and fully stated application and conversion goals.
+No unnamed ``sound model'' premise may hide either goal. Check the logical
+viability of the represented domain in parallel, before substantial coding.
+
+**Decision point:** this is a mathematical design obligation. If the
+invariant demands source-rank-dependent target universes or self-quantifies
+over its own higher-rank graph proofs, do not proceed as if a generic fold
+had resolved the mismatch. Exhibit the failed formation or preservation
+obligation and revise the invariant or the route.
+
+## M2. Prove the difficult semantic case first
+
+Construct actual PTS terms for the invariant's dependent application case,
+including the required annotated substitution/codomain law, and its
+conversion transport. Use arbitrary represented operands at fixed certified
+ranks, not just closed examples or external generation at each bound.
+Assuming the children's invariant as induction hypotheses is legitimate;
+assuming the conclusion's semantic validity is not.
+
+For a normalization-based candidate, the native lemmas
+`normal_nonlambda_not_function`, `normal_variable_type_empty` and
+`normal_void_empty` in `NativeCanonicity` give a smaller external blueprint
+for the final contradiction. They do not themselves internalize the
+normalization/preservation invariant.
+
+Raw intermediate terms in an accepted conversion certificate need not be
+typed or strongly normalizing: `InvariantObstructions` proves an accepted
+detour through an untyped beta-loop. Normalize the accepted subject, not
+every equality intermediate. Use arbitrary-term confluence or an adequate
+negative conversion-transport law for the latter.
+
+**Completion criterion:** checked local application/substitution and
+conversion terms, with their source indices and exact ranks retained, and
+no semantic admission field. If either case remains blocked, report that
+precise mathematical goal before adding more generic infrastructure.
+
+### Pilot result: a blocked candidate, not a general impossibility
+
+The [semantic pilot](SEMANTIC_PILOT.md) has tested the direct functional
+candidate. For $C:U_2$, fibers $P(u):U_a$ and $Q(u):U_b$, the literal clause
+$\Pi u:C.P(u)\to Q(u)$ has exact rank $\max(3,a+1,b)$.
+`ApplicationInvariantPilot` proves that equal-rank fibers cannot close at
+their own rank and that iterating such products exceeds every fixed rank.
+Ordinary double-negation does not remove the growth. Raw head observations
+also fail under typed substitution; normal children alone do not ensure
+normalization of their application. Thus these proposed M1 invariants fail
+the required interface or the M2 application test.
+
+Conversion has a useful partial result. Merely comparing normal outputs is
+not transitive, but bidirectional transport of an existing normal reduct is:
+
+$$
+ F(a,b):=\Pi n:C.\mathsf{NF}(n)\to
+       \mathsf{Down}(a,n)\to\mathsf{Down}(b,n),\qquad
+ \mathsf{Bi}(a,b):=F(a,b)\mathbin{\&}F(b,a).
+$$
+
+`ConversionInvariantPilot` proves native conversion-to-Bi using untyped
+confluence, including independent equality certificates.
+`InternalNormalTransport` constructs actual PTS reflexivity, symmetry,
+transitivity and projection terms for abstract $\mathsf{NF}:C\to U_1$
+and $\mathsf{Down}:C\to C\to U_4$: F has rank five and its Church pair
+Bi rank seven. This does not supply concrete NF/Down relations or the
+internal beta-step strip law. Bi alone is not a general contextual congruence.
+
+A coded single-cut transformation remains possible. Its first unresolved
+application equation is
+
+$$
+ \mathsf{Sub}(B[u])\simeq
+ (\mathsf{Sub}^{+}B)[\mathsf{Sub}(u)],
+$$
+
+with a constructed annotated equality witness and target-type formation.
+The naive same-level proof is ill-stratified: quantifying a rank-twenty
+replacement proof requires a motive above twenty, while the existing
+replacement relation eliminates at rank twelve. Low-rank equality does
+not transport an arbitrary higher-rank predicate. Higher-source/lower-output
+stratification, passing equality certificates to the original conversion
+handler, or a joint graph with shared endpoints remain open alternatives.
+They are not ruled out by the rank counterexample. Repeated normalization
+would additionally need a closed iteration or whole-history invariant.
+M1 and M2 therefore remain incomplete; the direct functional candidate is
+blocked, not uniform bounded soundness itself.
+
+## M3. Supply independent source and operation provenance
+
+Represent the source-rule and operation graphs needed by M2, sharing actual
+context, subject, type, lookup, substitution and conversion endpoints.
+`CheckerSourceGraph` and the fixed-bound proof compiler provide a native
+specification and coverage reference; their external agreement theorems
+are not an internal source bridge.
+
+Prove the consumer-specific laws of these graphs and their internal
+connection to the unchanged local acceptance checks. Standard witness
+construction must cover malformed and rejected inputs as well as accepted
+ones; acceptance witnesses must be constructed for accepted standard
+judgments without eliminating the externally impossible Bottom case.
+Retain faithful, syntax-injective quotation.
+
+**Completion criterion:** the M2 terms can be applied using independently
+specified provenance, and the resource-only self-comparison counterexample
+cannot obtain the required source alignment. A relational graph is enough:
+neither a total internal parser nor a budget-to-whole-graph compiler is a
+prerequisite. Distinguish external construction of standard witnesses from
+an internal consumer valid for arbitrary witnesses.
+
+## M4. Close the rule invariant and justify its resources
+
+Complete the remaining source rules, context extension and the final
+Bottom-separation argument. Construct the semantic handlers from represented
+source/resource data, either as the existing negative All-package or by
+a direct source fold that avoids it. An equivalent fused proof is preferable
+to a redundant intermediate package.
+
+Prove operational sufficiency, not only storage sufficiency: cover actual
+intermediate syntax, annotations, universe labels, conversion payload and
+any witness transport used by the proof. Reuse elementary bounds and
+complete-certificate rank compression where applicable. Every standard raw
+code must receive structural resources independently of acceptance; a
+successful normalization history must be derived when required, not added
+to the admission contract. No uniform internal resource selector is required.
+
+**Completion criterion:** all local semantic branches are constructed, not
+supplied by a model/All/rejection parameter; the selected operations have
+proved coverage at explicit resources. An external compiler of standard
+resources and a fixed internal soundness consumer must remain visibly
+different constructions.
+
+## M5. Assemble and audit one bounded-soundness term
+
+Compose M2--M4 into the literal term (BS), then prove its original formation
+and typing judgments. Its quantified arguments must include the represented
+budget and source, and its complete interface must use fixed exact ranks.
+No external fragment table may stand in for a missing internal operation;
+no supplied semantic package may stand in for its construction.
+
+**Completion criterion:** one closed term, arbitrary-input typing, standard
+resource/acceptance adequacy, and a fresh transitive assumption and recursive
+kernel audit against pristine upstream. Record any external metatheorems
+used in certification honestly. Reusing the old finite rejection schema
+alone does not meet this criterion. No change to the original PTS rules,
+replacement typing judgment, admitted theorem or new axiom is allowed.
+
+# Keep supporting work subordinate to these milestones
+
+Guarded comparison agreement and the head-mismatch refuter are checked.
+A possible next supporting lemma is the weaker negative continuation
+
+$$
+ N(b):=\Pi q:\mathsf{Bool}.\,
+ (\mathsf{Holds}(q)\to\bot)\to
+ \mathsf{Holds}(\mathsf{and}(b,q))\to\bot:U_3.
+$$
+
+Its proposed guarded-trace fold opens $q$ and its refuter before the
+one-layer view elimination; the pair case uses both induction hypotheses
+and the proved Holds-level associativity. Rank-one equality transport uses
+$s\mapsto\mathsf{Holds}(\mathsf{and}(s,q))$, not the higher-rank predicate
+$N$ itself. This proposal is **uncompiled**, unlike the existing guarded
+head consumer. Bare execution traces allow arbitrary Boolean leaves and
+alone do not establish it; the proposed proof requires independent
+literal/comparison provenance.
+
+Prove this lemma only when it discharges a named obligation of M2 or M3.
+It propagates failure through conjunction; it does not establish dependent
+application, conversion, normalization or the semantic All-package.
+Similarly, global lookup functionality, full constructor inversion,
+general Boolean canonicity and full typing reconstruction after every
+reduction are optional unless the chosen invariant needs them.
+
+The PHOAS `GenericFold` supplies typed composition after an algebra exists,
+not that algebra's source-rule soundness. CPS, a rank-only self-interpreter,
+the full QIIRT recursor, directly binder-free normalization, whole-record
+definitional equality and final Hilbert/MM0 correspondence are not gates
+on this direct route. Their broader programme remains useful independently.
+
+# After bounded soundness: admission and the intended sentence
+
+Resource elimination is a separate phase. A continuation package avoids
+demanding a uniform budget selector:
+
+$$
+\begin{aligned}
+ \mathsf{Adm}(q)&:=\Pi Z:U_1.\,
+       (\Pi b:B.\mathsf{Res}(q,b)\to Z)\to Z,\\
+ \mathsf{Cons}_{\mathrm{dir}}
+   &:=\Pi q:D.\mathsf{Adm}(q)\to\mathsf{Acc}_{\bot}(q)\to\bot.
+\end{aligned}
+$$
+
+Given (BS), the proposed final term is
+$\lambda q\,a\,h.\,a\,\bot\,(\lambda b\,r.\mathsf{bs}\,q\,b\,r\,h)$.
+Explicit resources introduce admission by $\lambda Z\,k.k\,b\,r$.
+For $D:U_d$, $B:U_e$, $\mathsf{Res}(q,b):U_r$ and
+$\mathsf{Acc}_{\bot}(q):U_s$, the calculated formation ranks are
+$\max(e+2,r+2)$ for $\mathsf{Adm}$ and
+$\max(d+1,e+3,r+3,s+1)$ for $\mathsf{Cons}_{\mathrm{dir}}$.
+The actual builders and typing derivations remain to be constructed.
+
+Original-source certificate completeness is already external and checked.
+Standard resource and acceptance coverage, required above, must then support
+this internal sentence. Identifying it with the earlier finite-ordinal or a
+conventional consistency formula requires a separate **internal** comparison;
+agreement on every standard instance is not sufficient.
+
+This route uses neither $H_{<\omega}$ nor Elementary Arithmetic as a proof
+theory intermediary. Retain proof-local finite resources and the careful
+choice of consistency formulation from
+[Pakhomov's construction](https://arxiv.org/pdf/1907.00877v2), and rank
+compression, independent generation and continuation packaging from the
+supplied Zermelo revision. No unproved transfer theorem becomes an axiom.
+
+Weak local finite satisfiability in the combinatory development is probably
+highly relevant to the non-Gödelian question, but is not itself a proof
+that an incompleteness hypothesis fails. Investigate
+[Willard's stability framework](https://arxiv.org/pdf/1108.6330v8) and
+[deduction-system dependence](https://arxiv.org/pdf/1307.0150v2) against the
+exact represented domain, proof predicate and available proof-combination
+operations. This audit runs alongside M1--M5. No escape from an applicable
+incompleteness theorem is asserted.
+
+# Execution and evidence
+
+The next proof task is M1 followed by the application/conversion pilot M2,
+not an open-ended collection of further folds. Time-box that investigation;
+if it fails, retain the exact rank or preservation obstruction and reassess
+the candidate. The current evidence does not justify a completion date for
+all of (BS).
+
+Compile affected modules during development. At each coherent mathematical
+milestone, freeze the sources and run the existing fresh assumption,
+pristine-comparison, recursive-kernel and preservation checks. Do not repeat
+the full replay after every helper or prose edit, and do not weaken its
+gates. The two recent scoped audits took about 50 and 81 minutes; these are
+observed verification costs, not bounds on future proof-search time.
+
+The [README](README.md) retains the detailed module inventory and milestone
+checklist; [EVIDENCE](EVIDENCE.md) records the checked proof boundary.
+This streamlined roadmap changes priorities and presentation, not the
+status or contents of the existing proofs.

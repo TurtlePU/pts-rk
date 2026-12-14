@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0SNativePrefixes.mm0";
+
+import "PTSOriginalWeakening.mm0";
+
+def mm0SGuardFrame (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat): wff =
+ $ mm0ACContext H /\ (ptsOriginalTyped H A0 TA /\ (ptsOriginalTyped H B0 TB /\ (ptsOriginalTyped H C0 TC /\ (ptsOriginalTyped H F0 TF /\ (ptsOriginalTyped H G0 TG /\ (ptsEquivalentAt (len H) TA (ptsU a) /\ (ptsEquivalentAt (len H) TB (ptsPi A0 (ptsU b)) /\ (ptsEquivalentAt (len H) TC (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (ptsEquivalentAt (len H) TF (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (ptsEquivalentAt (len H) TG (ptsPi A0 (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 A0 A1 /\ (ptsLifted 0 B0 B1 /\ (ptsLifted 0 B1 B2 /\ (ptsLifted 0 C0 C1 /\ (ptsLifted 0 C1 C2))))))))))))))) $;
+
+theorem mm0SGuardNativeInputs (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> mm0SNativeInputs H a b c A0 B0 B1 C0 C2 F0 G0 $;
+
+def mm0SCodeInputs (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat): wff =
+ $ mm0ACContext H /\ (mm0ACFormed H qa /\ (mm0ACFormed H qb /\ (mm0ACFormed H qc /\ (mm0ACFormed H qf /\ (mm0ACFormed H qg /\ (ptsEquivalentAt (len H) (mm0ACClassifier qa) (ptsU a) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qb) (ptsPi (mm0ACSubject qa) (ptsU b)) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qc) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qf) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qg) (ptsPi (mm0ACSubject qa) (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 (mm0ACSubject qa) A1 /\ (ptsLifted 0 (mm0ACSubject qb) B1 /\ (ptsLifted 0 B1 B2 /\ (ptsLifted 0 (mm0ACSubject qc) C1 /\ (ptsLifted 0 C1 C2))))))))))))))) $;
+
+theorem mm0SCodeNativeInputs (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0SNativeInputs H a b c (mm0ACSubject qa) (mm0ACSubject qb) B1 (mm0ACSubject qc) C2 (mm0ACSubject qf) (mm0ACSubject qg) $;

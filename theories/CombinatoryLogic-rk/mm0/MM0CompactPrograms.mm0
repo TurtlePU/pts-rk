@@ -1,0 +1,100 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0LiteralHilbert.mm0";
+
+def mm0Program_k0: nat = $ (ptsLam (ptsU 0) (ptsLam (ptsU 0) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1))))) $;
+
+def mm0Program_k0_type: nat = $ (ptsPi (ptsU 0) (ptsPi (ptsU 0) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3))))) $;
+
+def mm0Program_product0: nat = $ (ptsLam (ptsU 0) (ptsLam (ptsPi (ptsV 0) (ptsU 0)) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))))) $;
+
+def mm0Program_p0_type: nat = $ (ptsPi (ptsU 0) (ptsPi (ptsPi (ptsV 0) (ptsU 0)) (ptsU 1))) $;
+
+def mm0Program_p4_code (a c: nat): nat = $ (ptsApp (ptsApp (ptsApp (mm0Program_k0 ) (ptsU 0)) (ptsU a)) (ptsU c)) $;
+
+def mm0Program_p5_code (a c: nat): nat = $ (ptsApp (ptsApp (mm0Program_product0 ) (ptsU a)) (mm0Program_p4_code a c)) $;
+
+def mm0Program_k10: nat = $ (ptsLam (ptsU 1) (ptsLam (ptsU 0) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1))))) $;
+
+def mm0Program_product01: nat = $ (ptsLam (ptsU 0) (ptsLam (ptsPi (ptsV 0) (ptsU 1)) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))))) $;
+
+theorem mm0Program_compact_k0:
+ $ (mm0Hilbert 1 (mm0Program_k0 ) (mm0Program_k0_type )) $;
+
+theorem mm0Program_compact_p0:
+ $ (mm0Hilbert 1 (mm0Program_product0 ) (mm0Program_p0_type )) $;
+
+theorem mm0Program_p4_apply1:
+ $ (mm0Hilbert 1 (ptsApp (mm0Program_k0 ) (ptsU 0)) (ptsPi (ptsU 0) (ptsPi (ptsU 0) (ptsPi (ptsV 1) (ptsU 0))))) $;
+
+theorem mm0Program_p4_apply2 (a: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (mm0Program_k0 ) (ptsU 0)) (ptsU a)) (ptsPi (ptsU 0) (ptsPi (ptsU a) (ptsU 0)))) $;
+
+theorem mm0Program_p4_apply3 (a c: nat):
+ $ (mm0Hilbert 1 (mm0Program_p4_code a c) (ptsPi (ptsU a) (ptsU 0))) $;
+
+theorem mm0Program_p4_reduces (a c: nat):
+ $ (mm0Red (mm0Program_p4_code a c) (ptsLam (ptsU a) (ptsU c))) $;
+
+theorem mm0Program_compact_P4 (a c: nat):
+ $ (mm0Hilbert 1 (ptsLam (ptsU a) (ptsU c)) (ptsPi (ptsU a) (ptsU 0))) $;
+
+theorem mm0Program_p5_apply1 (a: nat):
+ $ (mm0Hilbert 1 (ptsApp (mm0Program_product0 ) (ptsU a)) (ptsPi (ptsPi (ptsU a) (ptsU 0)) (ptsU 1))) $;
+
+theorem mm0Program_p5_apply2 (a c: nat):
+ $ (mm0Hilbert 1 (mm0Program_p5_code a c) (ptsU 1)) $;
+
+theorem mm0Program_p5_reduces (a c: nat):
+ $ (mm0Red (mm0Program_p5_code a c) (ptsPi (ptsU a) (ptsU c))) $;
+
+theorem mm0Program_compact_P5 (a c: nat):
+ $ (mm0Hilbert 1 (ptsPi (ptsU a) (ptsU c)) (ptsU 1)) $;
+
+theorem mm0Program_compact_k10:
+ $ (mm0Hilbert 1 (mm0Program_k10 ) (ptsPi (ptsU 1) (ptsPi (ptsU 0) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))))) $;
+
+theorem mm0Program_compact_p01:
+ $ (mm0Hilbert 1 (mm0Program_product01 ) (ptsPi (ptsU 0) (ptsPi (ptsPi (ptsV 0) (ptsU 1)) (ptsU 1)))) $;
+
+theorem mm0Program_k13_apply1:
+ $ (mm0Hilbert 1 (ptsApp (mm0Program_k0 ) (ptsU 1)) (ptsPi (ptsU 0) (ptsPi (ptsU 1) (ptsPi (ptsV 1) (ptsU 1))))) $;
+
+theorem mm0Program_k13_apply2 (a: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (mm0Program_k0 ) (ptsU 1)) (ptsU a)) (ptsPi (ptsU 1) (ptsPi (ptsU a) (ptsU 1)))) $;
+
+theorem mm0Program_k13_apply3 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (ptsApp (mm0Program_k0 ) (ptsU 1)) (ptsU a)) (ptsPi (ptsU b) (ptsU c))) (ptsPi (ptsU a) (ptsU 1))) $;
+
+theorem mm0Program_k13_reduces (a b c: nat):
+ $ (mm0Red (ptsApp (ptsApp (ptsApp (mm0Program_k0 ) (ptsU 1)) (ptsU a)) (ptsPi (ptsU b) (ptsU c))) (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c)))) $;
+
+theorem mm0Program_compact_K13 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c))) (ptsPi (ptsU a) (ptsU 1))) $;
+
+theorem mm0Program_k14_apply1 (b: nat):
+ $ (mm0Hilbert 1 (ptsApp (mm0Program_k10 ) (ptsPi (ptsU b) (ptsU 0))) (ptsPi (ptsU 0) (ptsPi (ptsPi (ptsU b) (ptsU 0)) (ptsPi (ptsV 1) (ptsPi (ptsU b) (ptsU 0)))))) $;
+
+theorem mm0Program_k14_apply2 (a b: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (mm0Program_k10 ) (ptsPi (ptsU b) (ptsU 0))) (ptsU a)) (ptsPi (ptsPi (ptsU b) (ptsU 0)) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU 0))))) $;
+
+theorem mm0Program_k14_apply3 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (ptsApp (mm0Program_k10 ) (ptsPi (ptsU b) (ptsU 0))) (ptsU a)) (ptsLam (ptsU b) (ptsU c))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU 0)))) $;
+
+theorem mm0Program_k14_reduces (a b c: nat):
+ $ (mm0Red (ptsApp (ptsApp (ptsApp (mm0Program_k10 ) (ptsPi (ptsU b) (ptsU 0))) (ptsU a)) (ptsLam (ptsU b) (ptsU c))) (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsU c)))) $;
+
+theorem mm0Program_compact_K14 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsLam (ptsU a) (ptsLam (ptsU b) (ptsU c))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU 0)))) $;
+
+theorem mm0Program_k12_apply1 (a: nat):
+ $ (mm0Hilbert 1 (ptsApp (mm0Program_product01 ) (ptsU a)) (ptsPi (ptsPi (ptsU a) (ptsU 1)) (ptsU 1))) $;
+
+theorem mm0Program_k12_apply2 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsApp (ptsApp (mm0Program_product01 ) (ptsU a)) (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c)))) (ptsU 1)) $;
+
+theorem mm0Program_k12_reduces (a b c: nat):
+ $ (mm0Red (ptsApp (ptsApp (mm0Program_product01 ) (ptsU a)) (ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c)))) (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU c)))) $;
+
+theorem mm0Program_compact_K12 (a b c: nat):
+ $ (mm0Hilbert 1 (ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU c))) (ptsU 1)) $;

@@ -1,0 +1,22 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeNativeGuards.mm0";
+
+def mm0ACWeakResult (G Z r s: nat): wff =
+ $ mm0ACFormed (Z : G) s /\
+   (ptsLifted 0 (mm0ACSubject r) (mm0ACSubject s) /\
+    ptsLifted 0 (mm0ACClassifier r) (mm0ACClassifier s)) $;
+
+def mm0ACWeakApplicationFrame (G Z z a b d e f x D E F X E1 E2: nat): wff =
+ $ mm0Contextual 1 G Z (ptsU z) /\
+   (mm0ACApplicationData G a b d e f x E1 /\
+   (mm0ACFourFormed (Z : G) D E F X /\
+   (ptsLifted 0 (mm0ACSubject d) (mm0ACSubject D) /\
+   (ptsLifted 0 (mm0ACSubject e) (mm0ACSubject E) /\
+   (ptsLifted 0 (mm0ACSubject f) (mm0ACSubject F) /\
+   (ptsLifted 0 (mm0ACSubject x) (mm0ACSubject X) /\
+    ptsLifted 0 (mm0ACSubject E) E2)))))) $;
+
+theorem mm0ACApplicationWeakens (G Z z a b d e f x D E F X E1 E2: nat):
+ $ mm0ACWeakApplicationFrame G Z z a b d e f x D E F X E1 E2 ->
+   mm0ACWeakResult G Z (mm0ACApplication a b d e f x) (mm0ACApplication a b D E F X) $;

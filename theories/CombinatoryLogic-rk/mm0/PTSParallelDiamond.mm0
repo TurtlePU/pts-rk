@@ -1,0 +1,40 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSDevelopCofinality.mm0";
+
+def ptsParallelJoinBody (N P Q: nat): wff = $ ptsParallel N Q /\ ptsParallel P Q $;
+
+def ptsParallelJoin (N P .Q: nat): wff = $ E. Q ptsParallelJoinBody N P Q $;
+
+theorem ptsParallelDiamond (n M N P: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsParallel M P -> ptsParallelJoin N P $;
+
+def ptsStripBody (N P Q: nat): wff = $ ptsParallel N Q /\ ptsPath P Q $;
+
+def ptsStripOutput (N P .Q: nat): wff = $ E. Q ptsStripBody N P Q $;
+
+def ptsStripAt (n M N P: nat): wff =
+ $ (ptsScoped n M /\ ptsParallel M P) -> ptsStripOutput N P $;
+
+def ptsStrip (M N .n .P: nat): wff = $ A. n A. P ptsStripAt n M N P $;
+
+theorem ptsStripReflexive (M: nat): $ ptsStrip M M $;
+
+theorem ptsStripParallel (M N: nat):
+ $ ptsParallel M N -> ptsStrip M N $;
+
+theorem ptsStripReduction (M N: nat): $ ptsReduces M N -> ptsStrip M N $;
+
+theorem ptsPathPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsScoped n N $;
+
+theorem ptsStripTrans (M K N: nat):
+ $ (ptsStrip M K /\ ptsStrip K N) -> ptsPath M K -> ptsStrip M N $;
+
+def ptsStripCodes (.j: nat): set = $ {j | ptsStrip (fst j) (snd j)} $;
+
+theorem ptsPathStripInvariant (M N: nat):
+ $ ptsPath M N -> ptsStrip M N $;
+
+theorem ptsPathParallelStrip (n M N P: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsParallel M P -> ptsStripOutput N P $;

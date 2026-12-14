@@ -1,0 +1,79 @@
+-- Actual variable-rule cases of original typing substitution.
+-- Context validity here is declaration scoping, not a stronger well-formedness
+-- premise. All lookup/lift/substitution certificates are arbitrary accepted ones.
+import "PTSLiftSubCancellation.mm1";
+import "MM0OriginalCatalogue.mm1";
+
+theorem originalZeroSubstitutionResult (G A X B N C: nat) (P: wff)
+ (arg: $ P -> ptsOriginalTyped G X A $)
+ (look: $ P -> ptsLookup (A : G) 0 B $)
+ (sm: $ P -> ptsSubstituted 0 X (ptsV 0) N $)
+ (sb: $ P -> ptsSubstituted 0 X B C $): $ P -> ptsOriginalTyped G N C $ =
+ '(mpbird (ptsOriginalTypedeqd eqidd (syl ptsSubVariableEqualExact sm)
+   (mpd sb @ mpd (syl (bi1i ptsLookupZeroExact) look) @
+    syl ptsLiftSubCancellation @ syl ptsOriginalClassifier arg)) arg);
+pub theorem ptsOriginalNewestSubstitution (G A X B N C: nat):
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) 0 B ->
+   ptsSubstituted 0 X (ptsV 0) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $ =
+ '(exp @ exp @ exp @ originalZeroSubstitutionResult
+   (syl anll anl) (syl anlr anl) anlr anr);
+
+theorem originalOlderSubstitutionResult (G A X i D B N C: nat) (P: wff)
+ (arg: $ P -> ptsOriginalTyped G X A $)
+ (look: $ P -> ptsLookup G i D $)
+ (lift: $ P -> ptsLifted 0 D B $)
+ (sm: $ P -> ptsSubstituted 0 X (ptsV (suc i)) N $)
+ (sb: $ P -> ptsSubstituted 0 X B C $): $ P -> ptsOriginalTyped G N C $ =
+ '(mpbird (ptsOriginalTypedeqd eqidd
+   (mpd sm @ a1i @ ptsSubVariableHighExact le01)
+   (mpd sb @ mpd lift @ syl ptsLiftSubCancellation @
+    syl anr @ mpd look @ syl ptsLookupScope @ syl ptsOriginalContext arg))
+   (sylc ptsOriginalVariableConstructor (syl ptsOriginalContext arg) look));
+theorem originalOlderSubstitutionLookup (G A X i D B N C: nat):
+ $ (ptsOriginalTyped G X A /\
+    (ptsSubstituted 0 X (ptsV (suc i)) N /\ ptsSubstituted 0 X B C)) ->
+   (ptsLookup G i D /\ ptsLifted 0 D B) -> ptsOriginalTyped G N C $ =
+ '(exp @ originalOlderSubstitutionResult anll anrl anrr
+   (syl anl anlr) (syl anr anlr));
+theorem originalOlderSubstitutionView (G A X i B N C: nat) {.D: nat}:
+ $ (ptsOriginalTyped G X A /\
+    (ptsSubstituted 0 X (ptsV (suc i)) N /\ ptsSubstituted 0 X B C)) ->
+   ptsLookupSuccView G i B -> ptsOriginalTyped G N C $ =
+ '(!! eexd D originalOlderSubstitutionLookup);
+pub theorem ptsOriginalOlderSubstitution (G A X i B N C: nat):
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) (suc i) B ->
+   ptsSubstituted 0 X (ptsV (suc i)) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $ =
+ '(exp @ exp @ exp @ sylc originalOlderSubstitutionView
+   (iand (syl anll anl) (iand anlr anr))
+   (syl (bi1i ptsLookupSuccExact) @ syl anlr anl));
+
+@_ def ptsVariableSubstitutionAt (G A X i B N C: nat): wff =
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) i B ->
+   ptsSubstituted 0 X (ptsV i) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $;
+theorem originalVariableSubstitutionZero (G A X i B N C: nat):
+ $ i = 0 -> ptsVariableSubstitutionAt G A X i B N C $ =
+ '(mpbird (ptsVariableSubstitutionAteqd eqidd eqidd eqidd id eqidd eqidd eqidd)
+   (a1i ptsOriginalNewestSubstitution));
+theorem originalVariableSubstitutionSucc (G A X i j B N C: nat):
+ $ i = suc j -> ptsVariableSubstitutionAt G A X i B N C $ =
+ '(mpbird (ptsVariableSubstitutionAteqd eqidd eqidd eqidd id eqidd eqidd eqidd)
+   (a1i ptsOriginalOlderSubstitution));
+pub theorem ptsOriginalVariableSubstitution (G A X i B N C: nat) {.j: nat}:
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) i B ->
+   ptsSubstituted 0 X (ptsV i) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $ =
+ '(cases originalVariableSubstitutionZero
+   (sylbi exsuc @ !! eex j originalVariableSubstitutionSucc));
+
+-- The universe branch is also genuine source substitution and needs only the
+-- actual target context; no sorting of all declarations is imposed.
+pub theorem ptsOriginalUniverseSubstitution (G i X M A: nat):
+ $ ptsContext G -> ptsSubstituted 0 X (ptsU i) M ->
+   ptsSubstituted 0 X (ptsU 0) A -> ptsOriginalTyped G M A $ =
+ '(exp @ exp @ mpbird
+   (ptsOriginalTypedeqd eqidd (syl (bi1i ptsSubUniverseExact) anlr)
+     (syl (bi1i ptsSubUniverseExact) anr))
+   (syl ptsOriginalUniverseTyped anll));

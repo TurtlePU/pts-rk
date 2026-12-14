@@ -1,0 +1,9 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualIdentityAbstraction.mm0";
+
+def ptsCancelCertificateFrame (n k X M L: nat): wff =
+ $ (ptsScoped n M /\ ptsLifted k M L) /\ (k <= n /\ ptsScoped n X) $;
+
+theorem ptsSubstituteLiftCertified (n k X M L: nat):
+ $ ptsScoped n M -> ptsScoped n X -> k <= n -> ptsLifted k M L -> ptsSubstituted k X L M $;

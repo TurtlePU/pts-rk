@@ -1,0 +1,38 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeBracketOutput.mm0";
+
+def mm0ACCompiled (G M A .c: nat): wff = $ E. c mm0ACCompilation G M A c $;
+
+theorem mm0ACCompiledWitness (G M A c: nat):
+ $ mm0ACCompilation G M A c -> mm0ACCompiled G M A $;
+
+theorem mm0ACCompilationConversion (G M A B c: nat):
+ $ mm0ACCompilation G M A c -> ptsEquivalentAt (len G) A B -> mm0ACCompilation G M B c $;
+
+theorem mm0ACCompiledConversion (G M A B: nat):
+ $ mm0ACCompiled G M A -> ptsEquivalentAt (len G) A B -> mm0ACCompiled G M B $;
+
+theorem mm0ACCompiledType (G A a: nat):
+ $ mm0ACCompiled G A (ptsU a) -> mm0ACTypeRepresentedAt G A a $;
+
+theorem mm0ACCompiledReflection (G M A: nat):
+ $ mm0ContextFormed 1 G -> mm0ACCompiled G M A -> mm0ACTypeRepresented G A -> mm0Contextual 1 G M A $;
+
+theorem mm0ACClosedCompiledReflection (M A: nat):
+ $ mm0ACCompiled 0 M A -> mm0ACTypeRepresented 0 A -> mm0Hilbert 1 M A $;
+
+theorem mm0ACUniverseCompilation (G i: nat):
+ $ mm0ACCompilation G (ptsU i) (ptsU 0) (mm0ACUniverse i) $;
+
+theorem mm0ACVariableCompilation (G i A: nat):
+ $ mm0ACContext G -> ptsLookup G i A -> mm0ACCompilation G (ptsV i) A (mm0ACVariable i A) $;
+
+def rtCompiledAt (G r T: nat): wff =
+ $ mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $;
+
+theorem rtUniverseCompiled (G r T: nat):
+ $ rtCohU r T -> rtCompiledAt G r T $;
+
+theorem rtVariableCompiled (G r T: nat):
+ $ rtCohV G r T -> rtCompiledAt G r T $;

@@ -1,0 +1,81 @@
+-- Product generation retaining the actual classifier conversion.
+import "PTSOriginalRootBeta.mm1";
+@_ def ptsProductGeneratedBody (G D E A a b: nat): wff =
+ $ (ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) E (ptsU b)) /\
+   ptsEquivalentAt (len G) (ptsU (max (suc a) b)) A $;
+@_ def ptsProductGeneratedTail (G D E A a .b: nat): wff = $ E. b ptsProductGeneratedBody G D E A a b $;
+@_ def ptsProductGenerated (G D E A .a: nat): wff = $ E. a ptsProductGeneratedTail G D E A a $;
+theorem productGeneratedWitness (G D E A a b: nat) {.r .s: nat}:
+ $ ptsProductGeneratedBody G D E A a b -> ptsProductGenerated G D E A $ =
+ '(syl (!! iexe r @ ptsProductGeneratedTaileqd eqidd eqidd eqidd eqidd id)
+    (!! iexe s @ ptsProductGeneratedBodyeqd eqidd eqidd eqidd eqidd eqidd id));
+pub theorem ptsOriginalProductGenerated (G D E a b: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsProductGenerated G D E (ptsU (max (suc a) b)) $ =
+ '(exp @ syl productGeneratedWitness @ iand id
+   (a1i @ ptsEquivalentAtRefl ptsScopeUniverseWitness));
+theorem productGeneratedConvertBody (G D E A T a b: nat):
+ $ ptsProductGeneratedBody G D E T a b -> ptsEquivalentAt (len G) T A -> ptsProductGenerated G D E A $ =
+ '(exp @ syl productGeneratedWitness @ iand anll (sylc ptsEquivalentAtTrans anlr anr));
+pub theorem ptsProductGeneratedConversion (G D E A T: nat) {.a .b: nat}:
+ $ ptsProductGenerated G D E T -> ptsEquivalentAt (len G) T A -> ptsProductGenerated G D E A $ =
+ '(!! eex a @ !! eex b productGeneratedConvertBody);
+@_ def ptsProductGenerationExact (G M A: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) -> ptsProductGenerated G (ptsFirst M) (ptsSecond M) A $;
+@_ def ptsProductGenerationCodes (.j: nat): set =
+ $ {j | ptsProductGenerationExact (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem exactProductMember (j: nat) {.r: nat}:
+ $ j e. ptsProductGenerationCodes <-> ptsProductGenerationExact (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsProductGenerationExacteqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem exactProductPair (G M A: nat):
+ $ ptsJudgment G M A e. ptsProductGenerationCodes <-> ptsProductGenerationExact G M A $ =
+ '(bitr exactProductMember @ ptsProductGenerationExacteq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem exactProductPrefix (G M A l: nat):
+ $ all ptsProductGenerationCodes l -> ptsJudgment G M A IN l -> ptsProductGenerationExact G M A $ =
+ '(syl6ib exactProductPair elall);
+theorem exactProductUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsProductGenerationExact G M A $ =
+ '(exp @ syl (absurd syntaxUNotPi) @ eqtrd (eqcomd anll) anr);
+theorem exactProductVariable (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsProductGenerationExact G M A $ =
+ '(exp @ syl (absurd syntaxVNotPi) @ eqtrd (eqcomd anll) anr);
+theorem exactProductAbstraction (G M A l: nat):
+ $ ptsOriginalAbstraction G M A l -> ptsProductGenerationExact G M A $ =
+ '(exp @ syl (absurd syntaxLamNotPi) @ eqtrd (eqcomd anll) anr);
+theorem exactProductApplication (G M A l: nat):
+ $ ptsOriginalApplication G M A l -> ptsProductGenerationExact G M A $ =
+ '(exp @ syl (absurd syntaxAppNotPi) @ eqtrd (eqcomd anll) anr);
+theorem exactProductRanks (G D E A l a b: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsPiRankBody G D E A l a b -> ptsProductGenerated G D E A $ =
+ '(exp @ mpbird (ptsProductGeneratedeqd eqidd eqidd eqidd anrl) @
+   sylc ptsOriginalProductGenerated
+    (sylc ptsOriginalAccept anl (syl anl anrr)) (sylc ptsOriginalAccept anl (syl anr anrr)));
+theorem exactProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ proofTrace ptsOriginalSteps l -> ptsPiPremises G D E A l -> ptsProductGenerated G D E A $ =
+ '(!! eexd a @ !! eexd b exactProductRanks);
+theorem exactProductProduct (G M A l: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsOriginalProduct G M A l -> ptsProductGenerationExact G M A $ =
+ '(exp @ a1d @ sylc exactProductPremises anl anrr);
+theorem exactProductConvert (G M A T: nat):
+ $ ptsProductGenerationExact G M T -> ptsEquivalentAt (len G) T A -> ptsProductGenerationExact G M A $ =
+ '(exp @ exp @ sylc ptsProductGeneratedConversion (mpd anr anll) anlr);
+theorem exactProductConversionBody (G M A l T a: nat):
+ $ all ptsProductGenerationCodes l -> ptsConvBody G M A l T a -> ptsProductGenerationExact G M A $ =
+ '(exp @ sylc exactProductConvert (sylc exactProductPrefix anl anrl) (syl anrr anr));
+theorem exactProductConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsProductGenerationCodes l -> ptsOriginalConversion G M A l -> ptsProductGenerationExact G M A $ =
+ '(!! eexd T @ !! eexd a exactProductConversionBody);
+theorem exactProductRules (G M A l: nat):
+ $ (proofTrace ptsOriginalSteps l /\ all ptsProductGenerationCodes l) -> ptsOriginalRules G M A l -> ptsProductGenerationExact G M A $ =
+ '(eord (a1i exactProductUniverse) @ eord (a1i exactProductVariable) @ eord (syl exactProductProduct anl) @
+   eord (a1i exactProductAbstraction) @ eord (a1i exactProductApplication) (syl exactProductConversion anr));
+theorem exactProductStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsProductGenerationCodes l -> (j, l) e. ptsOriginalSteps -> j e. ptsProductGenerationCodes $ =
+ '(exp @ exp @ sylibr exactProductMember @ sylc exactProductRules anl (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalProductGenerationExactInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsProductGenerationExact G M A $ =
+ '(sylib exactProductPair @ !! originalDerivablePrefixInduction j l exactProductStep);
+pub theorem ptsOriginalProductGenerationExact (G D E A: nat):
+ $ ptsOriginalTyped G (ptsPi D E) A -> ptsProductGenerated G D E A $ =
+ '(sylib (ptsProductGeneratedeq eqid ptsFirstPi ptsSecondPi eqid) @
+   mpd (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) ptsOriginalProductGenerationExactInvariant);

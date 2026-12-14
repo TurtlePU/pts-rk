@@ -1,5 +1,6 @@
 From Equations Require Import Equations.
-Require Import Setoid Morphisms.
+From Stdlib.Setoids Require Import Setoid.
+From Stdlib.Classes Require Import Morphisms.
 
 Create HintDb ar.
 Hint Extern 1 => symmetry : ar.

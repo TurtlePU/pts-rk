@@ -1,0 +1,25 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0TypedPrefixes.mm0";
+
+theorem mm0SortSOriginal (a b c d e k L R M T: nat):
+ $ mm0Stel a b c L -> mm0Prefix (suc (suc (suc k))) L R ->
+   mm0Form e R (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0SortSRowOriginal (M T: nat):
+ $ mm0AxSortS0 M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0ReferenceCatalogueOriginal (M T: nat):
+ $ mm0Ax M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CompactCatalogueOriginal (M T: nat):
+ $ mm0CompactAx M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CatalogueOriginal (c M T: nat):
+ $ mm0Catalogue c M T -> ptsOriginalTyped 0 M T $;
+
+theorem mm0CatalogueSubjectScoped (c M T: nat):
+ $ mm0Catalogue c M T -> ptsScoped 0 M $;
+
+theorem mm0CatalogueClassifierScoped (c M T: nat):
+ $ mm0Catalogue c M T -> ptsScoped 0 T $;

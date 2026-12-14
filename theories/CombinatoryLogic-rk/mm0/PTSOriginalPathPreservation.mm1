@@ -1,0 +1,32 @@
+-- Subject preservation along arbitrary accepted forward reduction paths.
+import "PTSOriginalPreservation.mm1";
+pub theorem ptsPreservesTypingReflexive (M: nat) {.G .A: nat}: $ ptsPreservesTyping M M $ =
+ '(!! ax_gen G @ !! ax_gen A anl);
+pub theorem ptsPreservesTypingTrans (M K N: nat) {.G .A: nat}:
+ $ ptsPreservesTyping M K -> ptsPreservesTyping K N -> ptsPreservesTyping M N $ =
+ '(exp @ !! iald G @ !! iald A @ exp @ preservationAt anlr
+   (preservationAt anll anrl anrr) anrr);
+theorem preservationEquality (M N: nat): $ M = N -> ptsPreservesTyping M N $ =
+ '(mpbid (ptsPreservesTypingeqd eqidd id) (a1i ptsPreservesTypingReflexive));
+theorem preservationPathTransBody (M K N l: nat):
+ $ all ptsPreservationCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPreservesTyping M N $ =
+ '(exp @ sylc ptsPreservesTypingTrans
+   (sylc preservationPrefix anl anrl) (sylc preservationPrefix anl anrr));
+theorem preservationPathTrans (M N l: nat) {.K: nat}:
+ $ all ptsPreservationCodes l -> ptsPathTransCase M N l -> ptsPreservesTyping M N $ =
+ '(!! eexd K preservationPathTransBody);
+theorem preservationPathRule (M N l: nat):
+ $ all ptsPreservationCodes l -> ptsPathRule M N l -> ptsPreservesTyping M N $ =
+ '(eord (a1i preservationEquality) @ eord (a1i ptsOriginalPreservationInvariant) preservationPathTrans);
+theorem preservationPathStep (j l: nat):
+ $ all ptsPreservationCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPreservationCodes $ =
+ '(syl6ibr preservationMember @ syl5bi pathRawStep preservationPathRule);
+pub theorem ptsOriginalPathPreservationInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPreservesTyping M N $ =
+ '(syl (bi1i preservationPairMember) @ !! proofDerivableInvariant j l preservationPathStep);
+pub theorem ptsOriginalPathPreservation (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsPath M N -> ptsOriginalTyped G N A $ =
+ '(exp @ exp @ preservationAt (syl ptsOriginalPathPreservationInvariant anr) anll anlr);
+pub theorem ptsOriginalClosedPathPreservation (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsPath M N -> ptsOriginalTyped 0 N A $ =
+ '(mpi ptsWellFormedEmpty ptsOriginalPathPreservation);

@@ -1,0 +1,62 @@
+-- Full arithmetic 55/52 typing-derivability equivalence.
+-- Arbitrary accepted form/prefix certificates are covered, not just generators.
+-- This is NOT the original-PTS/Hilbert typing completeness theorem.
+import "MM0RemovedSchemes.mm1";
+
+pub theorem mm0ReferenceAxCompact (M T: nat) {.a .b .d .e .L: nat}:
+ $ mm0Ax M T -> mm0Hilbert 1 M T $ = '(eori (syl mm0HCompactScheme @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (!! eex a @ !! eex d @ !! eex e mm0RemovedSortP1) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (!! eex a @ !! eex b @ !! eex d @ !! eex L (imp mm0RemovedSortK2p)) (eori (!! eex a @ !! eex b @ !! eex d @ !! eex L (imp mm0RemovedSortK2l)) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eori (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (syl mm0HCompactScheme @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ id)))))))))))))))));
+pub theorem mm0ReferenceCatalogueCompact (M A: nat):
+ $ mm0Catalogue 0 M A -> mm0Hilbert 1 M A $ =
+ '(syl mm0ReferenceAxCompact @ bi1i mm0CatalogueZeroExact);
+@_ def mm0CompactCodes (.j: nat): set = $ {j | mm0Hilbert 1 (fst j) (snd j)} $;
+theorem compactMember (j: nat) {.e: nat}:
+ $ j e. mm0CompactCodes <-> mm0Hilbert 1 (fst j) (snd j) $ =
+ '(!! elabe e @ mm0Hilberteqd eqidd fsteq sndeq);
+theorem compactPair (M A: nat):
+ $ (M, A) e. mm0CompactCodes <-> mm0Hilbert 1 M A $ =
+ '(bitr compactMember (mm0Hilberteq eqid fstpr sndpr));
+theorem compactPrefix (M A l: nat):
+ $ all mm0CompactCodes l -> (M, A) IN l -> mm0Hilbert 1 M A $ =
+ '(syl6ib compactPair elall);
+theorem compactUniverse (M A: nat):
+ $ mm0HUniverse M A -> mm0Hilbert 1 M A $ =
+ '(mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0HUniverseConstructor));
+theorem compactApplicationBody (f x A l D B: nat):
+ $ all mm0CompactCodes l -> mm0HApplyBody f x A l D B -> mm0Hilbert 1 (ptsApp f x) A $ =
+ '(exp @ sylc (impd mm0HApplyConstructor)
+   (sylc compactPrefix anl anrl) @ iand
+   (sylc compactPrefix anl @ syl anrl anr) (syl anrr anr));
+theorem compactApplication (M A l: nat) {.D .B: nat}:
+ $ all mm0CompactCodes l -> mm0HApplication M A l -> mm0Hilbert 1 M A $ =
+ '(exp @ mpbird (mm0Hilberteqd eqidd anrl eqidd) @
+   sylc (!! eexd D @ !! eexd B compactApplicationBody) anl anrr);
+theorem compactConversionBody (M A l T C r: nat):
+ $ all mm0CompactCodes l -> mm0HConvertBody M A l T C r -> mm0Hilbert 1 M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   mpd (sylc compactPrefix anl @ syl anrl anr) @
+   syl mm0HConvertConstructor (sylc compactPrefix anl anrl));
+theorem compactConversion (M A l: nat) {.T .C .r: nat}:
+ $ all mm0CompactCodes l -> mm0HConvert0 M A l -> mm0Hilbert 1 M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r compactConversionBody);
+theorem compactSubject (M A l: nat) {.N: nat}:
+ $ all mm0CompactCodes l -> mm0HSubject0 M A l -> mm0Hilbert 1 M A $ =
+ '(!! eexd N @ exp @ sylc mm0HSubjectConstructor
+   (sylc compactPrefix anl anrl) anrr);
+theorem compactType (M A l: nat) {.B: nat}:
+ $ all mm0CompactCodes l -> mm0HType0 M A l -> mm0Hilbert 1 M A $ =
+ '(!! eexd B @ exp @ sylc mm0HTypeConstructor
+   (sylc compactPrefix anl anrl) anrr);
+theorem compactRule (M A l: nat):
+ $ all mm0CompactCodes l -> mm0HRule 0 M A l -> mm0Hilbert 1 M A $ =
+ '(eord (a1i compactUniverse) @
+   eord (a1i mm0ReferenceCatalogueCompact) @
+   eord compactApplication @ eord compactConversion @ eord compactSubject compactType);
+theorem compactStep (j l: nat):
+ $ all mm0CompactCodes l -> (j, l) e. mm0HSteps 0 -> j e. mm0CompactCodes $ =
+ '(syl6ibr compactMember @ syl5bi mm0HRawStep compactRule);
+pub theorem mm0ReferenceToCompact (M A: nat) {.j .l: nat}:
+ $ mm0Hilbert 0 M A -> mm0Hilbert 1 M A $ =
+ '(syl (bi1i compactPair) @ !! proofDerivableInvariant j l compactStep);
+pub theorem mm0ReferenceCompactExact (M A: nat):
+ $ mm0Hilbert 0 M A <-> mm0Hilbert 1 M A $ =
+ '(ibii mm0ReferenceToCompact mm0CompactToReference);

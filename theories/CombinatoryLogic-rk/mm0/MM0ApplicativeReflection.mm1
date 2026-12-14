@@ -1,0 +1,107 @@
+-- Structural Hilbert reflection of the independent four-child code certificates.
+-- This proves typing from validity; no typing result is stored in AC formation.
+import "MM0ApplicativeCodes.mm1";
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+do ((register-eqd 'mm0Contextual) 'mm0Contextualeqd);
+do ((register-eqd 'mm0ContextSorted) 'mm0ContextSortedeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+@_ def mm0ACNativeResult (G M A: nat): wff =
+ $ mm0Contextual 1 G M A /\ mm0ContextSorted 1 G A $;
+@_ def mm0ACResult (G r: nat): wff =
+ $ mm0ACNativeResult G (mm0ACSubject r) (mm0ACClassifier r) $;
+@_ def mm0ACSound (G r: nat): wff =
+ $ mm0ContextFormed 1 G -> mm0ACResult G r $;
+theorem acSortedClosed (G A: nat) {.r: nat}:
+ $ mm0HilbertSorted 1 A -> mm0ContextFormed 1 G -> mm0ContextSorted 1 G A $ =
+ '(!! eex r @ syl6 mm0ContextSortedWitness mm0ContextualClosedTransport);
+theorem acUniverseSound (G i: nat): $ mm0ACSound G (mm0ACUniverse i) $ =
+ '(mpbird (mm0ACNativeResulteqd eqidd (a1i mm0ACUniverseSubject) (a1i mm0ACUniverseClassifier)) @
+   iand mm0ContextualUniverseInContext (syl mm0ContextSortedWitness mm0ContextualUniverseInContext));
+theorem acAtomSound (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACSound G (mm0ACAtom M A) $ =
+ '(exp @ mpbird (mm0ACNativeResulteqd eqidd (a1i mm0ACAtomSubject) (a1i mm0ACAtomClassifier)) @
+   iand (mpd anr @ syl mm0ContextualClosedTransport @ syl mm0CompilerAxTyping anl)
+     (mpd anr @ syl acSortedClosed @ syl mm0CompilerAxSorted anl));
+theorem acVariableSound (G i A: nat):
+ $ ptsLookup G i A -> mm0ACSound G (mm0ACVariable i A) $ =
+ '(exp @ mpbird (mm0ACNativeResulteqd eqidd (a1i mm0ACVariableSubject) (a1i mm0ACVariableClassifier)) @
+   sylc mm0ContextualLookupTyped anr anl);
+@_ def mm0ACSoundCodes (.j: nat): set = $ {j | mm0ACSound (fst j) (snd j)} $;
+theorem acSoundMember (j: nat) {.q: nat}:
+ $ j e. mm0ACSoundCodes <-> mm0ACSound (fst j) (snd j) $ =
+ '(!! elabe q @ mm0ACSoundeqd fsteq sndeq);
+theorem acSoundPair (G r: nat):
+ $ (G, r) e. mm0ACSoundCodes <-> mm0ACSound G r $ =
+ '(bitr acSoundMember (mm0ACSoundeq fstpr sndpr));
+theorem acSoundPrefix (G r l: nat):
+ $ all mm0ACSoundCodes l -> (G, r) IN l -> mm0ACSound G r $ =
+ '(syl6ib acSoundPair elall);
+@_ def mm0ACSoundFrame (G r l a b d e f x E1: nat): wff =
+ $ (all mm0ACSoundCodes l /\ mm0ACApplicationBody G r l a b d e f x E1) /\
+   mm0ContextFormed 1 G $;
+theorem acSoundChildD (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 -> mm0Contextual 1 G (mm0ACSubject d) (mm0ACClassifier d) $ =
+ '(syl anl @ mpd anr @ sylc acSoundPrefix anll (syl (syl anl anr) anlr));
+theorem acSoundChildE (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 -> mm0Contextual 1 G (mm0ACSubject e) (mm0ACClassifier e) $ =
+ '(syl anl @ mpd anr @ sylc acSoundPrefix anll (syl (syl (syl anl anr) anr) anlr));
+theorem acSoundChildF (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 -> mm0Contextual 1 G (mm0ACSubject f) (mm0ACClassifier f) $ =
+ '(syl anl @ mpd anr @ sylc acSoundPrefix anll (syl (syl (syl (syl anl anr) anr) anr) anlr));
+theorem acSoundChildX (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 -> mm0Contextual 1 G (mm0ACSubject x) (mm0ACClassifier x) $ =
+ '(syl anl @ mpd anr @ sylc acSoundPrefix anll (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anlr));
+theorem acSoundApplicationNative (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 ->
+   mm0ACNativeResult G (ptsApp (mm0ACSubject f) (mm0ACSubject x))
+     (ptsApp (mm0ACSubject e) (mm0ACSubject x)) $ =
+ '(rsyl (syl mm0CoherentApplicationTyped @
+     iand (iand acSoundChildD (iand acSoundChildE (iand acSoundChildF acSoundChildX)))
+       (iand (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anlr) (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anlr))) @
+   iand anl (syl mm0ContextSortedWitness anr));
+theorem acSoundApplicationFrame (G r l a b d e f x E1: nat):
+ $ mm0ACSoundFrame G r l a b d e f x E1 -> mm0ACResult G r $ =
+ '(mpbird (mm0ACNativeResulteqd eqidd
+   (eqtrd (mm0ACSubjecteqd (syl anl anlr)) (a1i mm0ACApplicationSubject))
+   (eqtrd (mm0ACClassifiereqd (syl anl anlr)) (a1i mm0ACApplicationClassifier)))
+   acSoundApplicationNative);
+theorem acSoundApplicationBody (G r l a b d e f x E1: nat):
+ $ all mm0ACSoundCodes l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACSound G r $ =
+ '(exp @ exp acSoundApplicationFrame);
+theorem acSoundUniverseRule (G r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACSound G r $ =
+ '(!! eex i @ mpbird (mm0ACSoundeqd eqidd id) (a1i acUniverseSound));
+theorem acSoundAtomRule (G r: nat) {.M .A: nat}:
+ $ mm0ACAtomCase r -> mm0ACSound G r $ =
+ '(!! eex M @ !! eex A @ mpbird (mm0ACSoundeqd eqidd anl) (syl acAtomSound anr));
+theorem acSoundVariableRule (G r: nat) {.i .A: nat}:
+ $ mm0ACVariableCase G r -> mm0ACSound G r $ =
+ '(!! eex i @ !! eex A @ mpbird (mm0ACSoundeqd eqidd anl) (syl acVariableSound anr));
+theorem acSoundApplicationRule (G r l: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ all mm0ACSoundCodes l -> mm0ACApplicationCase G r l -> mm0ACSound G r $ =
+ '(!! eexd a @ !! eexd b @ !! eexd d @ !! eexd e @ !! eexd f @ !! eexd x @ !! eexd E1 acSoundApplicationBody);
+theorem acSoundRule (G r l: nat):
+ $ all mm0ACSoundCodes l -> mm0ACRule G r l -> mm0ACSound G r $ =
+ '(eord (a1i acSoundUniverseRule) @ eord (a1i acSoundAtomRule) @
+   eord (a1i acSoundVariableRule) acSoundApplicationRule);
+theorem acRawStep (j l: nat) {.q: nat}:
+ $ (j, l) e. mm0ACSteps <-> mm0ACRule (fst j) (snd j) l $ =
+ '(bitr (!! elabe q @ mm0ACRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (mm0ACRuleeq (fsteq fstpr) (sndeq fstpr) sndpr));
+theorem acSoundStep (j l: nat):
+ $ all mm0ACSoundCodes l -> (j, l) e. mm0ACSteps -> j e. mm0ACSoundCodes $ =
+ '(syl6ibr acSoundMember @ syl5bi acRawStep acSoundRule);
+pub theorem mm0ApplicativeHilbertReflection (G r: nat) {.j .l: nat}:
+ $ mm0ACFormed G r -> mm0ACSound G r $ =
+ '(syl (bi1i acSoundPair) @ !! proofDerivableInvariant j l acSoundStep);
+pub theorem mm0ApplicativeHilbertTyping (G r: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G ->
+   mm0Contextual 1 G (mm0ACSubject r) (mm0ACClassifier r) $ =
+ '(syl6 anl mm0ApplicativeHilbertReflection);
+pub theorem mm0ApplicativeClassifierSorting (G r: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G -> mm0ContextSorted 1 G (mm0ACClassifier r) $ =
+ '(syl6 anr mm0ApplicativeHilbertReflection);
+pub theorem mm0ApplicativeClosedHilbert (r: nat):
+ $ mm0ACFormed 0 r -> mm0Hilbert 1 (mm0ACSubject r) (mm0ACClassifier r) $ =
+ '(syl mm0ContextualToLiteral @ mpd (a1i mm0ContextFormedEmpty) mm0ApplicativeHilbertTyping);

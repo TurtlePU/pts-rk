@@ -1,0 +1,140 @@
+--- before/docs/direct-r-handoff/STATE.md
++++ docs/direct-r-handoff/STATE.md
+@@ -1,4 +1,25 @@
+ # Live proof-development state — 2026-11-15
++
++## 15 November 2026 — normal-type structural transport accepted
++
++Step 2 remains active and unfinished. Four modules now construct renaming,
++weakening, sort classifiers and selected-variable transport through arbitrary
++binder depth for the auxiliary normal-type data. [Construction and next gate](verification/combinatory-goal5-normal-type-preservation-2026-11-15/CONSTRUCTION.md).
++
++Fresh acceptance: 29 explicit / 117 closed reports, 40 sources / 41 objects,
++recursive VM checking and exact fresh-pristine assumptions. All completions
++retrieved; all 2,578 earlier proofs and Git HEAD/index/staged bytes preserved;
++four additions give 2,582. No active checker at this checkpoint, no commit/push.
++[Evidence](verification/combinatory-goal5-normal-type-preservation-2026-11-15/CHECKS.md).
++
++Next resolve substitution success, not merely result equality: the new
++application's normal-type computation must succeed even when its own domain
++grade exceeds the current replacement grade. Existing conditional algebra
++cannot supply that fact. Test bounded forward preservation of weak readback
++before revising the auxiliary representation. Exact next inspection:
++`sed -n '20,85p' theories/self_consistency/NormalizedTypeJudgments.v`.
++Source coverage, strong admission, original-source bounds and actual EA
++bounded-soundness/cut deductions remain open. Continue to the step-2 endpoint.
+ 
+ ## 15 November 2026 — normal-form algebra and auxiliary typing views accepted
+ 
+--- before/docs/direct-r-handoff/DECISIONS.md
++++ docs/direct-r-handoff/DECISIONS.md
+@@ -1,4 +1,14 @@
+ # Decisions and proof-engineering history
++
++## 2026-11-15 — isolate substitution success from conditional algebra
++
++Auxiliary renaming, weakening and classifier extraction now pass. A precise
++remaining gate is success of the recomputed application result type under
++substitution. Its domain grade need not be below the replacement grade;
++conditional naturality is insufficient. Test bounded forward readback
++preservation before changing the auxiliary typing representation. Do not
++replace original strong acceptance by weak script success or assume source
++coverage. [Construction](verification/combinatory-goal5-normal-type-preservation-2026-11-15/CONSTRUCTION.md).
+ 
+ ## 2026-11-15 — separate algebraic readbacks from strong admission
+ 
+--- before/docs/direct-r-handoff/BUILD.md
++++ docs/direct-r-handoff/BUILD.md
+@@ -1,4 +1,21 @@
+ # Build, logs, and recovery
++
++## 15 November 2026 — normal-type structural transport
++
++[Fresh acceptance](verification/combinatory-goal5-normal-type-preservation-2026-11-15/CHECKS.md): 29 explicit / 117 closed reports,
++40 sources / 41 objects. Compilation 13.836906s; recursive VM check 11.453027s;
++pristine compilation 3.451156s; pristine VM check 6.264727s. All exits zero,
++all completions retrieved, exact fresh-pristine assumption match. This is
++focused dependency-closure acceptance, not complete repository CI.
++
++Thirteen warm checks: four passes, nine ordinary failures, no timeout.
++Source versions, commands, logs and raw completion receipts are retained.
++The delay between fresh compilation and kernel launch was reasoning time;
++completion and retrieval are recorded separately. All 2,578 prior proofs and
++Git staging are unchanged. Dune adds four modules and
++`normal-type-preservation-audit`. No PDF rebuild or commit/push. Work scripts:
++`_build/consistency-normal-type-preservation-20261115/`. No active check at this
++checkpoint; substitution, source coverage, bounds and EA remain open.
+ 
+ ## 15 November 2026 — normal-form algebra and auxiliary typing views
+ 
+--- before/theories/self_consistency/README.md
++++ theories/self_consistency/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Current plan
+ 
+-Updated on 15 November 2026 after normal-form-algebra acceptance.
++Updated on 15 November 2026 after normal-type structural-transport acceptance.
+ **Stage 1 is complete; stage 2 and goal 5 remain open.** The primary route is to derive
+ bounded soundness in elementary arithmetic, transfer that deduction to
+ first-order H, then interpret it in the original PTS. The native route remains
+@@ -126,8 +126,14 @@
+    readback scripts. [Auxiliary typing data](NormalizedTypeJudgments.v) and
+    [local grade views](NormalizedTypeViews.v) pass
+    [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-algebra-2026-11-15/CHECKS.md).
+-   They retain raw annotations, normal types and explicit classifiers. Next prove
+-   preservation and strong admission, construct every field from all sixteen
++   They retain raw annotations, normal types and explicit classifiers.
++   [Renaming and weakening](NormalizedTypeRenaming.v), and
++   [classifier extraction](NormalizedTypeClassifier.v), including selected
++   variables through enclosing binders, now pass
++   [fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-preservation-2026-11-15/CHECKS.md).
++   Next establish success of recomputed application result types under
++   substitution; success-conditional algebra alone does not do this.
++   Then prove preservation and strong admission, construct every field from all sixteen
+    source rules and bound the construction in L. Weaker readback success is not
+    original acceptance; source coverage and type normalization remain to prove.
+    These local results do not bound the whole computation. Retain the compiler's
+--- before/theories/self_consistency/EVIDENCE.md
++++ theories/self_consistency/EVIDENCE.md
+@@ -1,4 +1,15 @@
+ # Sources, theorem map and verification
++
++## 15 November: normal-type renaming and classifier extraction
++
++[Fresh acceptance](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-preservation-2026-11-15/CHECKS.md)
++covers `NormalFormRenaming`, `NormalizedTypeStructure`, `NormalizedTypeRenaming`
++and `NormalizedTypeClassifier`: 29 explicit / 117 closed reports, 40 sources /
++41 objects, recursive VM checking and exact fresh-pristine assumptions.
++All 2,578 preceding proofs and Git staging are preserved. These construct
++renaming, weakening and actual classifiers through every enclosing binder.
++Substitution success, original-source coverage, bounds and EA deductions
++remain open. [Precise next gate](../../docs/direct-r-handoff/verification/combinatory-goal5-normal-type-preservation-2026-11-15/CONSTRUCTION.md).
+ 
+ ## 15 November: normal-form algebra and auxiliary typing views
+ 
+--- before/theories/self_consistency/dune
++++ theories/self_consistency/dune
+@@ -142,6 +142,10 @@
+    NormalFormAlgebra
+    NormalizedTypeJudgments
+    NormalizedTypeViews
++   NormalFormRenaming
++   NormalizedTypeStructure
++   NormalizedTypeRenaming
++   NormalizedTypeClassifier
+    PositiveNormalizationSerialization
+    PositiveNormalizationSourceInterface
+    PositiveNormalizationPartialSoundness
+@@ -766,3 +770,11 @@
+ (alias
+  (name audit)
+  (deps (alias normal-type-algebra-audit)))
++
++(alias
++ (name normal-type-preservation-audit)
++ (deps NormalFormRenaming.vo NormalizedTypeStructure.vo NormalizedTypeRenaming.vo NormalizedTypeClassifier.vo))
++
++(alias
++ (name audit)
++ (deps (alias normal-type-preservation-audit)))

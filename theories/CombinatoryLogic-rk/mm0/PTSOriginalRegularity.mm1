@@ -1,0 +1,102 @@
+-- Correctness of types in independently generated WF contexts, and closed.
+-- No WF condition is inserted into the original six-rule typing judgment.
+import "PTSOriginalWellFormed.mm1";
+pub theorem ptsOriginalSortedProduct (G D E: nat) {.a .b: nat}:
+ $ ptsOriginalSorted G D -> ptsOriginalSorted (D : G) E -> ptsOriginalSorted G (ptsPi D E) $ =
+ '(!! eex a @ !! eexd b @ syl6 ptsOriginalSortedWitness ptsOriginalProductConstructor);
+pub theorem ptsOriginalSortedProductBody (G D E: nat) {.r .a .b: nat}:
+ $ ptsOriginalSorted G (ptsPi D E) -> ptsOriginalSorted (D : G) E $ =
+ '(!! eex r @ syl (!! eex a @ !! eex b @ syl ptsOriginalSortedWitness anr) ptsOriginalProductGeneration);
+pub theorem ptsOriginalSortedSubstitute (G X D E V: nat) {.b: nat}:
+ $ ptsOriginalTyped G X D -> ptsOriginalSorted (D : G) E -> ptsSubstituted 0 X E V ->
+   ptsOriginalSorted G V $ =
+ '(!! eexd b @ exp @ exp @ syl ptsOriginalSortedWitness @
+   mpd (a1i ptsSubUniverse) @ mpd anr @ sylc ptsOriginalSubstitution anll anlr);
+@_ def ptsOriginalRegular (G A: nat): wff =
+ $ ptsWellFormed G -> ptsOriginalSorted G A $;
+@_ def ptsRegularJudgments (.j: nat): set =
+ $ {j | ptsOriginalRegular (ptsContextOf j) (ptsTypeOf j)} $;
+theorem regularJudgmentMember (j: nat) {.e: nat}:
+ $ j e. ptsRegularJudgments <-> ptsOriginalRegular (ptsContextOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsOriginalRegulareqd ptsContextOfeq ptsTypeOfeq);
+theorem regularJudgmentConcrete (G M A: nat):
+ $ ptsJudgment G M A e. ptsRegularJudgments <-> ptsOriginalRegular G A $ =
+ '(bitr regularJudgmentMember @ ptsOriginalRegulareq ptsContextProjection ptsTypeProjection);
+theorem regularJudgmentPrefix (G M A l: nat):
+ $ all ptsRegularJudgments l -> ptsJudgment G M A IN l -> ptsOriginalRegular G A $ =
+ '(syl6ib regularJudgmentConcrete elall);
+theorem regularUniverse (G i: nat): $ ptsOriginalRegular G (ptsU i) $ =
+ '(syl ptsOriginalSortedWitness @ syl ptsOriginalUniverseTyped ptsWellFormedContext);
+theorem regularVariable (G i A: nat):
+ $ ptsLookup G i A -> ptsOriginalRegular G A $ = '(com12 ptsWellFormedLookup);
+theorem regularAbstraction (G D B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalRegular (D : G) B -> ptsOriginalRegular G (ptsPi D B) $ =
+ '(exp @ exp @ sylc ptsOriginalSortedProduct (syl ptsOriginalSortedWitness anll)
+   (mpd (sylc ptsWellFormedExtendTyped anr anll) anlr));
+theorem regularApplication (G x D B A: nat):
+ $ ptsOriginalRegular G (ptsPi D B) -> ptsOriginalTyped G x D -> ptsSubstituted 0 x B A -> ptsOriginalRegular G A $ =
+ '(exp @ exp @ exp @ mpd anlr @ sylc ptsOriginalSortedSubstitute (syl anlr anl)
+   (syl ptsOriginalSortedProductBody @ mpd anr @ syl anll anl));
+theorem regularConversion (G A a: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsOriginalRegular G A $ =
+ '(a1d ptsOriginalSortedWitness);
+-- Each branch uses the actual earlier source trace as well as its invariant.
+@_ def ptsRegularPrefix (l: nat): wff =
+ $ proofTrace ptsOriginalSteps l /\ all ptsRegularJudgments l $;
+theorem regularUniverseRule (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsOriginalRegular G A $ =
+ '(mpbird (ptsOriginalRegulareqd eqidd anr) (a1i regularUniverse));
+theorem regularVariableRule (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsOriginalRegular G A $ = '(syl regularVariable anr);
+theorem regularProductRanks (G D E A l a b: nat):
+ $ ptsPiRankBody G D E A l a b -> ptsOriginalRegular G A $ =
+ '(mpbird (ptsOriginalRegulareqd eqidd anl) (a1i regularUniverse));
+theorem regularProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ ptsPiPremises G D E A l -> ptsOriginalRegular G A $ =
+ '(!! eex a @ !! eex b regularProductRanks);
+theorem regularProductRule (G M A l: nat):
+ $ ptsOriginalProduct G M A l -> ptsOriginalRegular G A $ = '(syl regularProductPremises anr);
+theorem regularAbstractionRank (G D t B l a: nat):
+ $ ptsRegularPrefix l -> ptsLamRankBody G D t B l a -> ptsOriginalRegular G (ptsPi D B) $ =
+ '(exp @ sylc regularAbstraction
+   (sylc ptsOriginalAccept anll anrl) (sylc regularJudgmentPrefix anlr anrr));
+theorem regularAbstractionPremises (G D t B l: nat) {.a: nat}:
+ $ ptsRegularPrefix l -> ptsLamPremises G D t B l -> ptsOriginalRegular G (ptsPi D B) $ =
+ '(!! eexd a regularAbstractionRank);
+theorem regularAbstractionRule (G M A l: nat):
+ $ ptsRegularPrefix l -> ptsOriginalAbstraction G M A l -> ptsOriginalRegular G A $ =
+ '(exp @ mpbird (ptsOriginalRegulareqd eqidd
+   (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc regularAbstractionPremises anl (syl anrr anrr));
+theorem regularApplicationBody (G f x A l D B: nat):
+ $ ptsRegularPrefix l -> ptsAppBody G f x A l D B -> ptsOriginalRegular G A $ =
+ '(exp @ mpd (syl anr anrr) @ sylc regularApplication
+   (sylc regularJudgmentPrefix anlr anrl) (sylc ptsOriginalAccept anll (syl anl anrr)));
+theorem regularApplicationPremises (G f x A l: nat) {.D .B: nat}:
+ $ ptsRegularPrefix l -> ptsAppPremises G f x A l -> ptsOriginalRegular G A $ =
+ '(!! eexd D @ !! eexd B regularApplicationBody);
+theorem regularApplicationRule (G M A l: nat):
+ $ ptsRegularPrefix l -> ptsOriginalApplication G M A l -> ptsOriginalRegular G A $ =
+ '(syl5 anr regularApplicationPremises);
+theorem regularConversionBody (G M A l T a: nat):
+ $ ptsRegularPrefix l -> ptsConvBody G M A l T a -> ptsOriginalRegular G A $ =
+ '(exp @ syl regularConversion @ sylc ptsOriginalAccept anll (syl anl anrr));
+theorem regularConversionRule (G M A l: nat) {.T .a: nat}:
+ $ ptsRegularPrefix l -> ptsOriginalConversion G M A l -> ptsOriginalRegular G A $ =
+ '(!! eexd T @ !! eexd a regularConversionBody);
+theorem regularOriginalRules (G M A l: nat):
+ $ ptsRegularPrefix l -> ptsOriginalRules G M A l -> ptsOriginalRegular G A $ =
+ '(eord (a1i regularUniverseRule) @ eord (a1i regularVariableRule) @
+   eord (a1i regularProductRule) @ eord regularAbstractionRule @
+   eord regularApplicationRule regularConversionRule);
+theorem regularOriginalStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsRegularJudgments l ->
+   (j, l) e. ptsOriginalSteps -> j e. ptsRegularJudgments $ =
+ '(exp @ exp @ sylibr regularJudgmentMember @ sylc regularOriginalRules anl
+   (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalRegularity (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsOriginalSorted G A $ =
+ '(sylib regularJudgmentConcrete @ !! originalDerivablePrefixInduction j l regularOriginalStep);
+pub theorem ptsOriginalClosedRegularity (M A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsOriginalSorted 0 A $ =
+ '(mpd (a1i ptsWellFormedEmpty) ptsOriginalRegularity);

@@ -1,0 +1,264 @@
+-- Finite literal S-family head table. Every head is an existing catalogue row.
+-- The generator only proposes arithmetic proof terms; strict MM0 checks them.
+import "MM0CompactCorrespondence.mm1";
+
+@_ def mm0SType0 (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType0Type (a b c: nat): nat = $ (ptsU (max (suc 0) (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+pub theorem mm0SType0Axiom (a b c: nat):
+ $ mm0Ax (mm0SType0 a b c) (mm0SType0Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid) eqid) eqid));
+
+pub theorem mm0SType0Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType0 a b c) (mm0SType0Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType0Axiom);
+
+@_ def mm0SType1 (a b c: nat): nat = $ (ptsLam (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType1Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+pub theorem mm0SType1Axiom (a b c: nat):
+ $ mm0Ax (mm0SType1 a b c) (mm0SType1Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid) eqid)));
+
+pub theorem mm0SType1Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType1 a b c) (mm0SType1Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType1Axiom);
+
+@_ def mm0SType2 (a b c: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType2Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+pub theorem mm0SType2Axiom (a b c: nat):
+ $ mm0Ax (mm0SType2 a b c) (mm0SType2Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid))));
+
+pub theorem mm0SType2Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType2 a b c) (mm0SType2Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType2Axiom);
+
+@_ def mm0SType3 (a b c: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType3Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+pub theorem mm0SType3Axiom (a b c: nat):
+ $ mm0Ax (mm0SType3 a b c) (mm0SType3Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid)))));
+
+pub theorem mm0SType3Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType3 a b c) (mm0SType3Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType3Axiom);
+
+@_ def mm0SType4 (a b c: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsLam (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType4Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+pub theorem mm0SType4Axiom (a b c: nat):
+ $ mm0Ax (mm0SType4 a b c) (mm0SType4Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid))))));
+
+pub theorem mm0SType4Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType4 a b c) (mm0SType4Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType4Axiom);
+
+@_ def mm0SType5 (a b c: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsLam (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsLam (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))))) $;
+@_ def mm0SType5Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU (max (suc a) c))))))) $;
+pub theorem mm0SType5Axiom (a b c: nat):
+ $ mm0Ax (mm0SType5 a b c) (mm0SType5Type a b c) $ =
+ '(mm0AxTypeS eqid (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid)))))));
+
+pub theorem mm0SType5Hilbert (a b c: nat):
+ $ mm0Hilbert 1 (mm0SType5 a b c) (mm0SType5Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SType5Axiom);
+
+@_ def mm0SSort1E0 (a q: nat): nat = $ (ptsPi (ptsU a) (ptsU q)) $;
+@_ def mm0SSort1E0Type (: nat): nat = $ (ptsU (max (suc 0) 0)) $;
+pub theorem mm0SSort1E0Axiom (a q: nat):
+ $ mm0Ax (mm0SSort1E0 a q) (mm0SSort1E0Type ) $ =
+ '(mm0AxSortP1 (mm0FormPiConstructor mm0FormEmptyConstructor eqid));
+
+pub theorem mm0SSort1E0Hilbert (a q: nat):
+ $ mm0Hilbert 1 (mm0SSort1E0 a q) (mm0SSort1E0Type ) $ =
+ '(mm0ReferenceAxCompact mm0SSort1E0Axiom);
+
+@_ def mm0SSort1E1 (a q: nat): nat = $ (ptsLam (ptsU a) (ptsU q)) $;
+@_ def mm0SSort1E1Type (a: nat): nat = $ (ptsPi (ptsU a) (ptsU 0)) $;
+pub theorem mm0SSort1E1Axiom (a q: nat):
+ $ mm0Ax (mm0SSort1E1 a q) (mm0SSort1E1Type a) $ =
+ '(mm0AxSortP1 (mm0FormLamConstructor mm0FormEmptyConstructor));
+
+pub theorem mm0SSort1E1Hilbert (a q: nat):
+ $ mm0Hilbert 1 (mm0SSort1E1 a q) (mm0SSort1E1Type a) $ =
+ '(mm0ReferenceAxCompact mm0SSort1E1Axiom);
+
+@_ def mm0SSort2E0 (a b q: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU q))) $;
+@_ def mm0SSort2E0Type (a: nat): nat = $ (ptsU (max (suc 0) (max (suc (suc a)) 0))) $;
+pub theorem mm0SSort2E0Axiom (a b q: nat):
+ $ mm0Ax (mm0SSort2E0 a b q) (mm0SSort2E0Type a) $ =
+ '(mm0AxSortP2 (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid));
+
+pub theorem mm0SSort2E0Hilbert (a b q: nat):
+ $ mm0Hilbert 1 (mm0SSort2E0 a b q) (mm0SSort2E0Type a) $ =
+ '(mm0ReferenceAxCompact mm0SSort2E0Axiom);
+
+@_ def mm0SSort2E1 (a b q: nat): nat = $ (ptsLam (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU q))) $;
+@_ def mm0SSort2E1Type (a: nat): nat = $ (ptsPi (ptsU a) (ptsU (max (suc (suc a)) 0))) $;
+pub theorem mm0SSort2E1Axiom (a b q: nat):
+ $ mm0Ax (mm0SSort2E1 a b q) (mm0SSort2E1Type a) $ =
+ '(mm0AxSortP2 (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid)));
+
+pub theorem mm0SSort2E1Hilbert (a b q: nat):
+ $ mm0Hilbert 1 (mm0SSort2E1 a b q) (mm0SSort2E1Type a) $ =
+ '(mm0ReferenceAxCompact mm0SSort2E1Axiom);
+
+@_ def mm0SSort2E2 (a b q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsU q))) $;
+@_ def mm0SSort2E2Type (a b: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU 0))) $;
+pub theorem mm0SSort2E2Axiom (a b q: nat):
+ $ mm0Ax (mm0SSort2E2 a b q) (mm0SSort2E2Type a b) $ =
+ '(mm0AxSortP2 (mm0FormLamConstructor (mm0FormLamConstructor mm0FormEmptyConstructor)));
+
+pub theorem mm0SSort2E2Hilbert (a b q: nat):
+ $ mm0Hilbert 1 (mm0SSort2E2 a b q) (mm0SSort2E2Type a b) $ =
+ '(mm0ReferenceAxCompact mm0SSort2E2Axiom);
+
+@_ def mm0SSort3E0 (a b c q: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU q)))) $;
+@_ def mm0SSort3E0Type (a b: nat): nat = $ (ptsU (max (suc 0) (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+pub theorem mm0SSort3E0Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort3E0 a b c q) (mm0SSort3E0Type a b) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid));
+
+pub theorem mm0SSort3E0Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort3E0 a b c q) (mm0SSort3E0Type a b) $ =
+ '(mm0ReferenceAxCompact mm0SSort3E0Axiom);
+
+@_ def mm0SSort3E1 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU q)))) $;
+@_ def mm0SSort3E1Type (a b: nat): nat = $ (ptsPi (ptsU a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+pub theorem mm0SSort3E1Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort3E1 a b c q) (mm0SSort3E1Type a b) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid)));
+
+pub theorem mm0SSort3E1Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort3E1 a b c q) (mm0SSort3E1Type a b) $ =
+ '(mm0ReferenceAxCompact mm0SSort3E1Axiom);
+
+@_ def mm0SSort3E2 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU q)))) $;
+@_ def mm0SSort3E2Type (a b: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) 0)))) $;
+pub theorem mm0SSort3E2Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort3E2 a b c q) (mm0SSort3E2Type a b) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid))));
+
+pub theorem mm0SSort3E2Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort3E2 a b c q) (mm0SSort3E2Type a b) $ =
+ '(mm0ReferenceAxCompact mm0SSort3E2Axiom);
+
+@_ def mm0SSort3E3 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU q)))) $;
+@_ def mm0SSort3E3Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU 0)))) $;
+pub theorem mm0SSort3E3Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort3E3 a b c q) (mm0SSort3E3Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor mm0FormEmptyConstructor))));
+
+pub theorem mm0SSort3E3Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort3E3 a b c q) (mm0SSort3E3Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort3E3Axiom);
+
+@_ def mm0SSort4E0 (a b c q: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU q))))) $;
+@_ def mm0SSort4E0Type (a b c: nat): nat = $ (ptsU (max (suc 0) (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+pub theorem mm0SSort4E0Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort4E0 a b c q) (mm0SSort4E0Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))) (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid));
+
+pub theorem mm0SSort4E0Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort4E0 a b c q) (mm0SSort4E0Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort4E0Axiom);
+
+@_ def mm0SSort4E1 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU q))))) $;
+@_ def mm0SSort4E1Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+pub theorem mm0SSort4E1Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort4E1 a b c q) (mm0SSort4E1Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))) (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid)));
+
+pub theorem mm0SSort4E1Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort4E1 a b c q) (mm0SSort4E1Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort4E1Axiom);
+
+@_ def mm0SSort4E2 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU q))))) $;
+@_ def mm0SSort4E2Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+pub theorem mm0SSort4E2Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort4E2 a b c q) (mm0SSort4E2Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid))));
+
+pub theorem mm0SSort4E2Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort4E2 a b c q) (mm0SSort4E2Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort4E2Axiom);
+
+@_ def mm0SSort4E3 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU q))))) $;
+@_ def mm0SSort4E3Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+pub theorem mm0SSort4E3Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort4E3 a b c q) (mm0SSort4E3Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid)))));
+
+pub theorem mm0SSort4E3Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort4E3 a b c q) (mm0SSort4E3Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort4E3Axiom);
+
+@_ def mm0SSort4E4 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsLam (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU q))))) $;
+@_ def mm0SSort4E4Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU 0))))) $;
+pub theorem mm0SSort4E4Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort4E4 a b c q) (mm0SSort4E4Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor)))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor mm0FormEmptyConstructor)))));
+
+pub theorem mm0SSort4E4Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort4E4 a b c q) (mm0SSort4E4Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort4E4Axiom);
+
+@_ def mm0SSort5E0 (a b c q: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E0Type (a b c: nat): nat = $ (ptsU (max (suc 0) (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+pub theorem mm0SSort5E0Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E0 a b c q) (mm0SSort5E0Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid) eqid));
+
+pub theorem mm0SSort5E0Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E0 a b c q) (mm0SSort5E0Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E0Axiom);
+
+@_ def mm0SSort5E1 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E1Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+pub theorem mm0SSort5E1Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E1 a b c q) (mm0SSort5E1Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid) eqid)));
+
+pub theorem mm0SSort5E1Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E1 a b c q) (mm0SSort5E1Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E1Axiom);
+
+@_ def mm0SSort5E2 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E2Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+pub theorem mm0SSort5E2Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E2 a b c q) (mm0SSort5E2Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid) eqid))));
+
+pub theorem mm0SSort5E2Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E2 a b c q) (mm0SSort5E2Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E2Axiom);
+
+@_ def mm0SSort5E3 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E3Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+pub theorem mm0SSort5E3Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E3 a b c q) (mm0SSort5E3Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid) eqid)))));
+
+pub theorem mm0SSort5E3Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E3 a b c q) (mm0SSort5E3Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E3Axiom);
+
+@_ def mm0SSort5E4 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsLam (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E4Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) 0)))))) $;
+pub theorem mm0SSort5E4Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E4 a b c q) (mm0SSort5E4Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormPiConstructor mm0FormEmptyConstructor eqid))))));
+
+pub theorem mm0SSort5E4Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E4 a b c q) (mm0SSort5E4Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E4Axiom);
+
+@_ def mm0SSort5E5 (a b c q: nat): nat = $ (ptsLam (ptsU a) (ptsLam (ptsPi (ptsV 0) (ptsU b)) (ptsLam (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsLam (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsLam (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU q)))))) $;
+@_ def mm0SSort5E5Type (a b c: nat): nat = $ (ptsPi (ptsU a) (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU 0)))))) $;
+pub theorem mm0SSort5E5Axiom (a b c q: nat):
+ $ mm0Ax (mm0SSort5E5 a b c q) (mm0SSort5E5Type a b c) $ =
+ '(mm0AxSortS eqid (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor (mm0PrefixSuccConstructor mm0PrefixZeroConstructor))))) (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor (mm0FormLamConstructor mm0FormEmptyConstructor))))));
+
+pub theorem mm0SSort5E5Hilbert (a b c q: nat):
+ $ mm0Hilbert 1 (mm0SSort5E5 a b c q) (mm0SSort5E5Type a b c) $ =
+ '(mm0ReferenceAxCompact mm0SSort5E5Axiom);
+

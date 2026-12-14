@@ -1,0 +1,61 @@
+-- Construct the actual cached application classifier from its genuine metadata children.
+import "MM0ApplicativeConstantUniverse.mm1";
+do ((register-eqd 'mm0ACApplication) 'mm0ACApplicationeqd);
+do ((register-eqd 'mm0ACApplicationData) 'mm0ACApplicationDataeqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+@_ def mm0ACApplicationTypeCode (a b d e x: nat): nat =
+ $ mm0ACApplication a 0 d (mm0ACUniverseFamily a b d) e x $;
+@_ def mm0ACApplicationTypeInput (G a b d e f x E1: nat): wff =
+ $ mm0ContextFormed 1 G /\ mm0ACApplicationData G a b d e f x E1 $;
+theorem acTypeAppContext (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ContextFormed 1 G $ =
+ 'anl;
+theorem acTypeAppD (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACFormed G d $ =
+ '(syl anl anr);
+theorem acTypeAppE (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACFormed G e $ =
+ '(syl (syl anl anr) anr);
+theorem acTypeAppX (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACFormed G x $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acTypeAppDClass (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ =
+ '(syl (syl (syl (syl (syl (syl anl anl) anr) anr) anr) anr) anr);
+theorem acTypeAppEClass (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anl) anr) anr) anr) anr) anr);
+theorem acTypeAppXClass (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> ptsEquivalentAt (len G) (mm0ACClassifier x) (mm0ACSubject d) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anr anr) anr) anl) anr) anr) anr) anr) anr);
+theorem acTypeAppFamilyInput (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACUniverseFamilyInput G a d $ =
+ '(iand acTypeAppContext (iand acTypeAppD acTypeAppDClass));
+theorem acTypeAppCanonical (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 ->
+   mm0ACCanonicalInputs G a 0 d (mm0ACUniverseFamily a b d) e x (ptsU b) $ =
+ '(iand acTypeAppD @ iand (syl mm0ACUniverseFamilyFormed acTypeAppFamilyInput) @
+   iand acTypeAppE @ iand acTypeAppX @ iand acTypeAppDClass @
+   iand (syl mm0ACUniverseFamilyClassifierGuard acTypeAppFamilyInput) @
+   iand acTypeAppEClass @ iand acTypeAppXClass (syl mm0ACUniverseFamilySubjectGuard acTypeAppFamilyInput));
+pub theorem mm0ACApplicationTypeFormed (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 -> mm0ACFormed G (mm0ACApplicationTypeCode a b d e x) $ =
+ '(syl mm0ACCanonicalApplication acTypeAppCanonical);
+pub theorem mm0ACApplicationTypeSubject (a b d e f x: nat):
+ $ mm0ACSubject (mm0ACApplicationTypeCode a b d e x) = mm0ACClassifier (mm0ACApplication a b d e f x) $ =
+ '(eqtr mm0ACApplicationSubject @ eqcom mm0ACApplicationClassifier);
+theorem acTypeAppClassifierForward (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 ->
+   mm0Red (mm0ACClassifier (mm0ACApplicationTypeCode a b d e x)) (ptsU b) $ =
+ '(mpbird (mm0Redeqd (a1i mm0ACApplicationClassifier) eqidd) @
+   syl mm0ACUniverseFamilyApplied acTypeAppFamilyInput);
+pub theorem mm0ACApplicationTypeRepresents (G a b d e f x E1: nat):
+ $ mm0ACApplicationTypeInput G a b d e f x E1 ->
+   mm0ACTypeRepresentation G (mm0ACClassifier (mm0ACApplication a b d e f x)) b (mm0ACApplicationTypeCode a b d e x) $ =
+ '(iand mm0ACApplicationTypeFormed @ iand
+   (a1i @ mpbi (ptsPatheq eqid mm0ACApplicationTypeSubject) ptsPathRefl)
+   (sylc mm0RedOriginalEquality
+    (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping mm0ACApplicationTypeFormed acTypeAppContext)
+    acTypeAppClassifierForward));

@@ -1,0 +1,99 @@
+-- Constructor cases of original typing uniqueness on independent WF contexts.
+import "PTSProductConversion.mm1";
+@_ def ptsTypeUniqueAt (G M A B: nat): wff =
+ $ (ptsWellFormed G /\ ptsOriginalTyped G M B) -> ptsEquivalentAt (len G) A B $;
+@_ def ptsTypeUnique (G M A .B: nat): wff = $ A. B ptsTypeUniqueAt G M A B $;
+theorem typeUniqueUse (G M A B: nat) {.r: nat}:
+ $ ptsTypeUnique G M A -> ptsTypeUniqueAt G M A B $ =
+ '(!! eale r @ ptsTypeUniqueAteqd eqidd eqidd eqidd id);
+theorem typeUniqueAt (G M A B: nat) (P: wff)
+ (ih: $ P -> ptsTypeUnique G M A $) (wf: $ P -> ptsWellFormed G $)
+ (tm: $ P -> ptsOriginalTyped G M B $): $ P -> ptsEquivalentAt (len G) A B $ =
+ '(mpd (iand wf tm) @ syl typeUniqueUse ih);
+pub theorem ptsTypeUniqueUniverse (G i: nat) {.B: nat}:
+ $ ptsTypeUnique G (ptsU i) (ptsU 0) $ =
+ '(!! ax_gen B @ syl ptsOriginalUniverseGeneration anr);
+pub theorem ptsTypeUniqueVariable (G i A: nat) {.B: nat}:
+ $ ptsLookup G i A -> ptsTypeUnique G (ptsV i) A $ =
+ '(!! iald B @ exp @ sylc ptsOriginalVariableClassifier anl anrr);
+pub theorem ptsTypeUniqueConversion (G M T A: nat) {.B: nat}:
+ $ ptsTypeUnique G M T -> ptsEquivalentAt (len G) T A -> ptsTypeUnique G M A $ =
+ '(exp @ !! iald B @ exp @ sylc ptsEquivalentAtTrans (syl ptsEquivalentAtSym anlr)
+   (typeUniqueAt anll anrl anrr));
+theorem uniqueProductAt (G D E a b A c d: nat) (P: wff)
+ (ud: $ P -> ptsTypeUnique G D (ptsU a) $)
+ (ue: $ P -> ptsTypeUnique (D : G) E (ptsU b) $)
+ (td: $ P -> ptsOriginalTyped G D (ptsU a) $)
+ (wf: $ P -> ptsWellFormed G $)
+ (gen: $ P -> ptsProductGeneratedBody G D E A c d $):
+ $ P -> ptsEquivalentAt (len G) (ptsU (max (suc a) b)) A $ =
+ '(mpbird (ptsEquivalentAteqd eqidd
+   (ptsUeqd @ maxeqd
+    (suceqd @ syl ptsUniverseConversionInjective @ typeUniqueAt ud wf (syl anll gen))
+    (syl ptsUniverseConversionInjective @ typeUniqueAt ue
+      (sylc ptsWellFormedExtendTyped wf td) (syl anlr gen))) eqidd) (syl anr gen));
+@_ def ptsUniqueProductFrame (G D E a b: nat): wff =
+ $ (ptsTypeUnique G D (ptsU a) /\ ptsTypeUnique (D : G) E (ptsU b)) /\
+   (ptsOriginalTyped G D (ptsU a) /\ ptsWellFormed G) $;
+theorem uniqueProductGenerated (G D E a b A c d: nat):
+ $ ptsUniqueProductFrame G D E a b -> ptsProductGeneratedBody G D E A c d ->
+   ptsEquivalentAt (len G) (ptsU (max (suc a) b)) A $ =
+ '(exp @ uniqueProductAt (syl anll anl) (syl anlr anl) (syl anrl anl) (syl anrr anl) anr);
+theorem uniqueProductOutput (G D E a b A: nat) {.c .d: nat}:
+ $ ptsUniqueProductFrame G D E a b -> ptsProductGenerated G D E A ->
+   ptsEquivalentAt (len G) (ptsU (max (suc a) b)) A $ =
+ '(!! eexd c @ !! eexd d uniqueProductGenerated);
+pub theorem ptsTypeUniqueProduct (G D E a b: nat) {.A: nat}:
+ $ ptsTypeUnique G D (ptsU a) -> ptsTypeUnique (D : G) E (ptsU b) ->
+   ptsOriginalTyped G D (ptsU a) -> ptsTypeUnique G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ exp @ !! iald A @ exp @ sylc uniqueProductOutput
+   (iand anll (iand anlr anrl)) (syl ptsOriginalProductGenerationExact anrr));
+theorem uniqueAbstractionAt (G D t B A C: nat) (P: wff)
+ (ut: $ P -> ptsTypeUnique (D : G) t B $)
+ (sd: $ P -> ptsOriginalSorted G D $) (wf: $ P -> ptsWellFormed G $)
+ (gen: $ P -> ptsLamGeneratedBody G D t A C $):
+ $ P -> ptsEquivalentAt (len G) (ptsPi D B) A $ =
+ '(sylc ptsEquivalentAtTrans
+   (sylc ptsProductFamilyConversion (syl ptsOriginalSortedScope sd)
+     (sylib (ptsEquivalentAteq lenS eqid eqid) @ typeUniqueAt ut
+      (sylc ptsWellFormedExtend wf sd) (syl anrl gen))) (syl anrr gen));
+@_ def ptsUniqueAbstractionFrame (G D t B: nat): wff =
+ $ ptsTypeUnique (D : G) t B /\ (ptsOriginalSorted G D /\ ptsWellFormed G) $;
+theorem uniqueAbstractionGenerated (G D t B A C: nat):
+ $ ptsUniqueAbstractionFrame G D t B -> ptsLamGeneratedBody G D t A C ->
+   ptsEquivalentAt (len G) (ptsPi D B) A $ =
+ '(exp @ uniqueAbstractionAt anll (syl anrl anl) (syl anrr anl) anr);
+theorem uniqueAbstractionOutput (G D t B A: nat) {.C: nat}:
+ $ ptsUniqueAbstractionFrame G D t B -> ptsLamGenerated G D t A ->
+   ptsEquivalentAt (len G) (ptsPi D B) A $ =
+ '(!! eexd C uniqueAbstractionGenerated);
+pub theorem ptsTypeUniqueAbstraction (G D t B: nat) {.A: nat}:
+ $ ptsTypeUnique (D : G) t B -> ptsOriginalSorted G D -> ptsTypeUnique G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ !! iald A @ exp @ sylc uniqueAbstractionOutput
+   (iand anll (iand anlr anrl)) (syl ptsOriginalAbstractionGeneration anrr));
+theorem uniqueApplicationAt (G f x D B A T E C R: nat) (P: wff)
+ (uf: $ P -> ptsTypeUnique G f (ptsPi D B) $)
+ (tx: $ P -> ptsOriginalTyped G x D $) (sub: $ P -> ptsSubstituted 0 x B A $)
+ (wf: $ P -> ptsWellFormed G $)
+ (gen: $ P -> ptsAppGeneratedBody G f x T E C R $):
+ $ P -> ptsEquivalentAt (len G) A T $ =
+ '(sylc ptsEquivalentAtTrans
+   (mpd (syl anrl gen) @ mpd sub @ mpd (a1i le01) @
+    sylc ptsScopedConversionPreservedBySubstitution
+     (syl anr @ syl ptsProductConversionInjective @ typeUniqueAt uf wf (syl anll gen))
+     (syl ptsOriginalSubject tx)) (syl anrr gen));
+@_ def ptsUniqueApplicationFrame (G f x D B A: nat): wff =
+ $ (ptsTypeUnique G f (ptsPi D B) /\ ptsOriginalTyped G x D) /\
+   (ptsSubstituted 0 x B A /\ ptsWellFormed G) $;
+theorem uniqueApplicationGenerated (G f x D B A T E C R: nat):
+ $ ptsUniqueApplicationFrame G f x D B A -> ptsAppGeneratedBody G f x T E C R ->
+   ptsEquivalentAt (len G) A T $ =
+ '(exp @ uniqueApplicationAt (syl anll anl) (syl anlr anl) (syl anrl anl) (syl anrr anl) anr);
+theorem uniqueApplicationOutput (G f x D B A T: nat) {.E .C .R: nat}:
+ $ ptsUniqueApplicationFrame G f x D B A -> ptsAppGenerated G f x T -> ptsEquivalentAt (len G) A T $ =
+ '(!! eexd E @ !! eexd C @ !! eexd R uniqueApplicationGenerated);
+pub theorem ptsTypeUniqueApplication (G f x D B A: nat) {.T: nat}:
+ $ ptsTypeUnique G f (ptsPi D B) -> ptsOriginalTyped G x D -> ptsSubstituted 0 x B A ->
+   ptsTypeUnique G (ptsApp f x) A $ =
+ '(exp @ exp @ !! iald T @ exp @ sylc uniqueApplicationOutput
+   (iand anll (iand anlr anrl)) (syl ptsOriginalApplicationGeneration anrr));

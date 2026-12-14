@@ -1,0 +1,1 @@
+The execute04 worker recorded exit 0 at 03:45:43.300222 UTC. Its result was read after context recovery, but the original tool-session identifier and receipt were not retained. The unchanged module was checked again as execute05, with a separate exact retrieval receipt; acceptance uses execute05. No missing receipt is reconstructed or attributed to compiler delay.

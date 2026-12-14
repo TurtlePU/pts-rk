@@ -1,0 +1,89 @@
+-- Original typing is unique up to scoped beta conversion on WF contexts.
+-- Induction is on the actual original six-rule trace, not a checker surrogate.
+import "PTSOriginalUniqueCases.mm1";
+@_ def ptsTypeUniqueCodes (.j: nat): set =
+ $ {j | ptsTypeUnique (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem typeUniqueMember (j: nat) {.r: nat}:
+ $ j e. ptsTypeUniqueCodes <-> ptsTypeUnique (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsTypeUniqueeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem typeUniquePair (G M A: nat):
+ $ ptsJudgment G M A e. ptsTypeUniqueCodes <-> ptsTypeUnique G M A $ =
+ '(bitr typeUniqueMember @ ptsTypeUniqueeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem typeUniquePrefix (G M A l: nat):
+ $ all ptsTypeUniqueCodes l -> ptsJudgment G M A IN l -> ptsTypeUnique G M A $ =
+ '(syl6ib typeUniquePair elall);
+@_ def ptsTypeUniquePrefix (l: nat): wff =
+ $ proofTrace ptsOriginalSteps l /\ all ptsTypeUniqueCodes l $;
+theorem typeUniqueUniverseRule (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsTypeUnique G M A $ =
+ '(mpbird (ptsTypeUniqueeqd eqidd anl anr) (a1i ptsTypeUniqueUniverse));
+theorem typeUniqueVariableRule (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsTypeUnique G M A $ =
+ '(mpbird (ptsTypeUniqueeqd eqidd anl eqidd) @ syl ptsTypeUniqueVariable anr);
+theorem typeUniqueProductRanks (G D E A l a b: nat):
+ $ ptsTypeUniquePrefix l -> ptsPiRankBody G D E A l a b -> ptsTypeUnique G (ptsPi D E) A $ =
+ '(exp @ mpbird (ptsTypeUniqueeqd eqidd eqidd anrl) @
+   mpd (sylc ptsOriginalAccept anll (syl anl anrr)) @
+   sylc ptsTypeUniqueProduct
+     (sylc typeUniquePrefix anlr (syl anl anrr))
+     (sylc typeUniquePrefix anlr (syl anr anrr)));
+theorem typeUniqueProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ ptsTypeUniquePrefix l -> ptsPiPremises G D E A l -> ptsTypeUnique G (ptsPi D E) A $ =
+ '(!! eexd a @ !! eexd b typeUniqueProductRanks);
+theorem typeUniqueProductRule (G M A l: nat):
+ $ ptsTypeUniquePrefix l -> ptsOriginalProduct G M A l -> ptsTypeUnique G M A $ =
+ '(exp @ mpbird (ptsTypeUniqueeqd eqidd anrl eqidd) @
+   sylc typeUniqueProductPremises anl anrr);
+theorem typeUniqueAbstractionRank (G D t B l a: nat):
+ $ ptsTypeUniquePrefix l -> ptsLamRankBody G D t B l a -> ptsTypeUnique G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ sylc ptsTypeUniqueAbstraction
+   (sylc typeUniquePrefix anlr anrr)
+   (syl ptsOriginalSortedWitness @ sylc ptsOriginalAccept anll anrl));
+theorem typeUniqueAbstractionPremises (G D t B l: nat) {.a: nat}:
+ $ ptsTypeUniquePrefix l -> ptsLamPremises G D t B l -> ptsTypeUnique G (ptsLam D t) (ptsPi D B) $ =
+ '(!! eexd a typeUniqueAbstractionRank);
+theorem typeUniqueAbstractionRule (G M A l: nat):
+ $ ptsTypeUniquePrefix l -> ptsOriginalAbstraction G M A l -> ptsTypeUnique G M A $ =
+ '(exp @ mpbird (ptsTypeUniqueeqd eqidd anrl
+   (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc typeUniqueAbstractionPremises anl (syl anrr anrr));
+theorem typeUniqueApplicationBody (G f x A l D B: nat):
+ $ ptsTypeUniquePrefix l -> ptsAppBody G f x A l D B -> ptsTypeUnique G (ptsApp f x) A $ =
+ '(exp @ mpd (syl anr anrr) @ sylc ptsTypeUniqueApplication
+   (sylc typeUniquePrefix anlr anrl)
+   (sylc ptsOriginalAccept anll (syl anl anrr)));
+theorem typeUniqueApplicationPremises (G f x A l: nat) {.D .B: nat}:
+ $ ptsTypeUniquePrefix l -> ptsAppPremises G f x A l -> ptsTypeUnique G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B typeUniqueApplicationBody);
+theorem typeUniqueApplicationRule (G M A l: nat):
+ $ ptsTypeUniquePrefix l -> ptsOriginalApplication G M A l -> ptsTypeUnique G M A $ =
+ '(exp @ mpbird (ptsTypeUniqueeqd eqidd anrl eqidd) @ sylc typeUniqueApplicationPremises anl anrr);
+theorem typeUniqueConversionBody (G M A l T a: nat):
+ $ ptsTypeUniquePrefix l -> ptsConvBody G M A l T a -> ptsTypeUnique G M A $ =
+ '(exp @ sylc ptsTypeUniqueConversion
+   (sylc typeUniquePrefix anlr anrl) (syl anr anrr));
+theorem typeUniqueConversionRule (G M A l: nat) {.T .a: nat}:
+ $ ptsTypeUniquePrefix l -> ptsOriginalConversion G M A l -> ptsTypeUnique G M A $ =
+ '(!! eexd T @ !! eexd a typeUniqueConversionBody);
+theorem typeUniqueRules (G M A l: nat):
+ $ ptsTypeUniquePrefix l -> ptsOriginalRules G M A l -> ptsTypeUnique G M A $ =
+ '(eord (a1i typeUniqueUniverseRule) @ eord (a1i typeUniqueVariableRule) @
+   eord typeUniqueProductRule @ eord typeUniqueAbstractionRule @
+   eord typeUniqueApplicationRule typeUniqueConversionRule);
+theorem typeUniqueStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsTypeUniqueCodes l ->
+   (j, l) e. ptsOriginalSteps -> j e. ptsTypeUniqueCodes $ =
+ '(exp @ exp @ sylibr typeUniqueMember @ sylc typeUniqueRules anl
+   (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalUniquenessInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsTypeUnique G M A $ =
+ '(sylib typeUniquePair @ !! originalDerivablePrefixInduction j l typeUniqueStep);
+pub theorem ptsOriginalTypingUnique (G M A B: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsOriginalTyped G M B -> ptsEquivalentAt (len G) A B $ =
+ '(exp @ exp @ typeUniqueAt (syl ptsOriginalUniquenessInvariant anll) anlr anr);
+pub theorem ptsOriginalClosedTypingUnique (M A B: nat):
+ $ ptsOriginalTyped 0 M A -> ptsOriginalTyped 0 M B -> ptsEquivalentAt 0 A B $ =
+ '(syl6ib (ptsEquivalentAteq len0 eqid eqid) @ mpi ptsWellFormedEmpty ptsOriginalTypingUnique);
+pub theorem ptsOriginalSortUnique (G M a b: nat):
+ $ ptsOriginalTyped G M (ptsU a) -> ptsWellFormed G -> ptsOriginalTyped G M (ptsU b) -> a = b $ =
+ '(exp @ exp @ syl ptsUniverseConversionInjective @ mpd anr @ sylc ptsOriginalTypingUnique anll anlr);

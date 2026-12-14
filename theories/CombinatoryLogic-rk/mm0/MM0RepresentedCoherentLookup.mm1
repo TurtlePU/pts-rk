@@ -1,0 +1,65 @@
+-- Every represented lookup in a coherent context returns a supported type.
+-- Combine this with exact arbitrary original-lookup reconstruction.
+import "MM0RepresentedCoherentContexts.mm1";
+import "MM0RepresentedContextLookupComplete.mm1";
+do ((register-eqd 'rtCoherentContext) 'rtCoherentContexteqd);
+do ((register-eqd 'rtSorted) 'rtSortedeqd);
+do ((register-eqd 'rtCtxRaw) 'rtCtxRaweqd);
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtCtxLookup) 'rtCtxLookupeqd);
+@_ def rtCCLookupValid (H r: nat): wff = $ rtCoherentContext H -> rtSorted (rtCtxRaw H) r $;
+@_ def rtCCLookupCodes (.j: nat): set =
+ $ {j | rtCCLookupValid (ptsContextOf j) (ptsTypeOf j)} $;
+theorem rtCCLookupMember (j: nat) {.k: nat}:
+ $ j e. rtCCLookupCodes <-> rtCCLookupValid (ptsContextOf j) (ptsTypeOf j) $ =
+ '(!! elabe k @ rtCCLookupValideqd ptsContextOfeq ptsTypeOfeq);
+theorem rtCCLookupJudgment (H i r: nat):
+ $ ptsJudgment H i r e. rtCCLookupCodes <-> rtCCLookupValid H r $ =
+ '(bitr rtCCLookupMember @ rtCCLookupValideq ptsContextProjection ptsTypeProjection);
+theorem rtCCLookupPrefix (H i r l: nat):
+ $ all rtCCLookupCodes l -> ptsJudgment H i r IN l -> rtCCLookupValid H r $ =
+ '(syl6ib rtCCLookupJudgment elall);
+theorem rtCCLookupZero (H i r: nat):
+ $ rtCtxLookupZeroCase H i r -> rtCCLookupValid H r $ =
+ '(exp @ mpd (syl anr anlr) @ sylc rtSortedLift
+   (sylc rtCoherentContextDeclaration anr anll)
+   (sylc rtCoherentContextWeak anr anll));
+theorem rtCCLookupSuccBody (H i r l s: nat):
+ $ (all rtCCLookupCodes l /\ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H)) ->
+   (ptsJudgment (rtCtxTail H) i s IN l /\ rtLifted 0 s r) -> rtCCLookupValid H r $ =
+ '(exp @ exp @ mpd (syl anrr anl) @ sylc rtSortedLift
+   (mpd (sylc rtCoherentContextParent anr (syl anlr anl)) @
+     sylc rtCCLookupPrefix (syl anll anl) (syl anrl anl))
+   (sylc rtCoherentContextWeak anr (syl anlr anl)));
+theorem rtCCLookupSuccTail (H i r l: nat) {.s: nat}:
+ $ (all rtCCLookupCodes l /\ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H)) ->
+   rtCtxLookupTail H i r l -> rtCCLookupValid H r $ =
+ '(!! eexd s rtCCLookupSuccBody);
+theorem rtCCLookupSucc (H i r l: nat):
+ $ all rtCCLookupCodes l -> rtCtxLookupSuccCase H i r l -> rtCCLookupValid H r $ =
+ '(exp @ mpd (syl anr anrr) @ syl rtCCLookupSuccTail @ iand anl anrl);
+theorem rtCCLookupRule (H i r l: nat):
+ $ all rtCCLookupCodes l -> rtCtxLookupRule H i r l -> rtCCLookupValid H r $ =
+ '(eord (a1i rtCCLookupZero) rtCCLookupSucc);
+theorem rtCCLookupStep (j l: nat):
+ $ all rtCCLookupCodes l -> (j, l) e. rtCtxLookupSteps -> j e. rtCCLookupCodes $ =
+ '(syl6ibr rtCCLookupMember @ syl5bi
+   (bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq2 fstsnd) fstsnd) rtCtxLookupStep)
+   rtCCLookupRule);
+pub theorem rtCoherentContextLookup (H i r: nat) {.j .l: nat}:
+ $ rtCtxLookup H i r -> rtCoherentContext H -> rtSorted (rtCtxRaw H) r $ =
+ '(syl (bi1i rtCCLookupJudgment) @ !! proofDerivableInvariant j l rtCCLookupStep);
+@_ def rtCoherentLookupResult (H i A r: nat): wff =
+ $ rtSorted (rtCtxRaw H) r /\ (rtCtxLookup H i r /\ rtRaw r = A) $;
+@_ def rtCoherentLookupOutput (H i A .r: nat): wff = $ E. r rtCoherentLookupResult H i A r $;
+theorem rtCCLookupOutputWitness (H i A r: nat) {.s: nat}:
+ $ rtCoherentLookupResult H i A r -> rtCoherentLookupOutput H i A $ =
+ '(!! iexe s @ rtCoherentLookupResulteqd eqidd eqidd eqidd id);
+theorem rtCCLookupReconstructed (H i A r: nat):
+ $ rtCoherentContext H -> rtCtxLookupResult H i A r -> rtCoherentLookupOutput H i A $ =
+ '(exp @ syl rtCCLookupOutputWitness @ iand
+   (sylc rtCoherentContextLookup (syl anl anrr) anl) anrr);
+pub theorem rtOriginalLookupCoherent (H i A: nat) {.r: nat}:
+ $ rtCoherentContext H -> ptsLookup (rtCtxRaw H) i A -> rtCoherentLookupOutput H i A $ =
+ '(exp @ mpd (sylc rtCtxLookupReconstruct (syl rtCoherentContextFormed anl) anr)
+   (!! eexd r @ syl rtCCLookupReconstructed anl));

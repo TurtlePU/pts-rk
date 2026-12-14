@@ -1,0 +1,1213 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0SFamilyPrefixes.mm0";
+
+def mm0SCoreDomain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SCoreBody0 (b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsPi (ptsV 4) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))))))) $;
+
+theorem mm0SCoreClassShape0 (a b c: nat):
+ $ (mm0SCoreClass0 a b c) = ptsPi (mm0SCoreDomain0 a) (mm0SCoreBody0 b c) $;
+
+theorem mm0SCoreFamilyShape0 (a b c: nat):
+ $ (mm0SType1Normal0 a b c) = ptsLam (mm0SCoreDomain0 a) (mm0SCoreBody0 b c) $;
+
+theorem mm0SCoreFamily0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SType1At0 a b c) (ptsPi (mm0SCoreDomain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+
+theorem mm0SCoreFamily0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType1At0 a b c) (ptsLam (mm0SCoreDomain0 a) (mm0SCoreBody0 b c)) $;
+
+theorem mm0SCoreFamily0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType1At0 a b c) (ptsLam (mm0SCoreDomain0 a) (mm0SCoreBody0 b c)) $;
+
+theorem mm0SCoreFamily0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SCoreDomain0 a) $;
+
+def mm0SCoreDomain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SCoreBody1 (c A1 A2 A3 A4: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A3 (ptsApp (ptsV 3) (ptsV 0))) (ptsPi A4 (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))))) $;
+
+theorem mm0SCoreClassShape1 (b c A0 A1 A2 A3 A4: nat):
+ $ (mm0SCoreClass1 b c A0 A1 A2 A3 A4) = ptsPi (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4) $;
+
+theorem mm0SCoreFamilyShape1 (b c A0 A1 A2 A3 A4: nat):
+ $ (mm0SType2Normal1 b c A0 A1 A2 A3 A4) = ptsLam (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4) $;
+
+theorem mm0SCoreFamily1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SType2At1 a b c A0) (ptsPi (mm0SCoreDomain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SCoreFamily1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType2At1 a b c A0) (ptsLam (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4)) $;
+
+theorem mm0SCoreFamily1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType2At1 a b c A0) (ptsLam (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4)) $;
+
+theorem mm0SCoreFamily1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SCoreDomain1 b A0) $;
+
+def mm0SCoreDomain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SCoreBody2 (A1 A2 A3 B2 B3: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A2 (ptsApp B3 (ptsV 0))) (ptsPi A3 (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))))) $;
+
+theorem mm0SCoreClassShape2 (c A0 A1 A2 A3 B1 B2 B3: nat):
+ $ (mm0SCoreClass2 c A0 A1 A2 A3 B1 B2 B3) = ptsPi (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3) $;
+
+theorem mm0SCoreFamilyShape2 (c A0 A1 A2 A3 B1 B2 B3: nat):
+ $ (mm0SType3Normal2 c A0 A1 A2 A3 B1 B2 B3) = ptsLam (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3) $;
+
+theorem mm0SCoreFamily2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SType3At2 a b c A0 B0) (ptsPi (mm0SCoreDomain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) $;
+
+theorem mm0SCoreFamily2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At2 a b c A0 B0) (ptsLam (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3)) $;
+
+theorem mm0SCoreFamily2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At2 a b c A0 B0) (ptsLam (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3)) $;
+
+theorem mm0SCoreFamily2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SCoreDomain2 c A0 B1) $;
+
+def mm0SCoreDomain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SCoreBody3 (A1 A2 B2 C3: nat): nat = $ (ptsPi (ptsPi A1 (ptsApp B2 (ptsV 0))) (ptsPi A2 (ptsApp (ptsApp C3 (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))))) $;
+
+theorem mm0SCoreClassShape3 (A0 A1 A2 B1 B2 C2 C3: nat):
+ $ (mm0SCoreClass3 A0 A1 A2 B1 B2 C2 C3) = ptsPi (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3) $;
+
+theorem mm0SCoreFamilyShape3 (A0 A1 A2 B1 B2 C2 C3: nat):
+ $ (mm0SType4Normal3 A0 A1 A2 B1 B2 C2 C3) = ptsLam (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3) $;
+
+theorem mm0SCoreFamily3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SType4At3 a b c A0 B0 C0) (ptsPi (mm0SCoreDomain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) (max (suc a) c)))) $;
+
+theorem mm0SCoreFamily3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At3 a b c A0 B0 C0) (ptsLam (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3)) $;
+
+theorem mm0SCoreFamily3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At3 a b c A0 B0 C0) (ptsLam (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3)) $;
+
+theorem mm0SCoreFamily3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SCoreDomain3 A0 B1 C2) $;
+
+def mm0SCoreDomain4 (A0 B1: nat): nat = $ (ptsPi A0 (ptsApp B1 (ptsV 0))) $;
+
+def mm0SCoreBody4 (A1 C2: nat): nat = $ (ptsPi A1 (ptsApp (ptsApp C2 (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))) $;
+
+theorem mm0SCoreClassShape4 (A0 A1 B1 C2: nat):
+ $ (mm0SCoreClass4 A0 A1 B1 C2) = ptsPi (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2) $;
+
+theorem mm0SCoreFamilyShape4 (A0 A1 B1 C2: nat):
+ $ (mm0SType5Normal4 A0 A1 B1 C2) = ptsLam (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2) $;
+
+theorem mm0SCoreFamily4Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SType5At4 a b c A0 B0 C0 F0) (ptsPi (mm0SCoreDomain4 A0 B1) (ptsU (max (suc a) c))) $;
+
+theorem mm0SCoreFamily4Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At4 a b c A0 B0 C0 F0) (ptsLam (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2)) $;
+
+theorem mm0SCoreFamily4Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At4 a b c A0 B0 C0 F0) (ptsLam (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2)) $;
+
+theorem mm0SCoreFamily4Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H G0 (mm0SCoreDomain4 A0 B1) $;
+
+def mm0SType1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SType1Body0 (a b c: nat): nat = $ (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SType1ClassShape0 (a b c: nat):
+ $ (mm0SType1Class0 a b c) = ptsPi (mm0SType1Domain0 a) (mm0SType1Body0 a b c) $;
+
+theorem mm0SType1FamilyShape0 (a b c: nat):
+ $ (mm0SSort1E1Normal0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) = ptsLam (mm0SType1Domain0 a) (mm0SType1Body0 a b c) $;
+
+theorem mm0SType1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsPi (mm0SType1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SType1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsLam (mm0SType1Domain0 a) (mm0SType1Body0 a b c)) $;
+
+theorem mm0SType1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsLam (mm0SType1Domain0 a) (mm0SType1Body0 a b c)) $;
+
+theorem mm0SType1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SType1Domain0 a) $;
+
+def mm0SType2Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SType2Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SType2ClassShape0 (a b c: nat):
+ $ (mm0SType2Class0 a b c) = ptsPi (mm0SType2Domain0 a) (mm0SType2Body0 a b c) $;
+
+theorem mm0SType2FamilyShape0 (a b c: nat):
+ $ (mm0SSort2E1Normal0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) = ptsLam (mm0SType2Domain0 a) (mm0SType2Body0 a b c) $;
+
+theorem mm0SType2Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsPi (mm0SType2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SType2Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsLam (mm0SType2Domain0 a) (mm0SType2Body0 a b c)) $;
+
+theorem mm0SType2Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsLam (mm0SType2Domain0 a) (mm0SType2Body0 a b c)) $;
+
+theorem mm0SType2Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SType2Domain0 a) $;
+
+def mm0SType2Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SType2Body1 (a b c: nat): nat = $ (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) $;
+
+theorem mm0SType2ClassShape1 (a b c A0: nat):
+ $ (mm0SType2Class1 a b c A0) = ptsPi (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c) $;
+
+theorem mm0SType2FamilyShape1 (a b c A0: nat):
+ $ (mm0SSort2E2Normal1 b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) = ptsLam (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c) $;
+
+theorem mm0SType2Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsPi (mm0SType2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SType2Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsLam (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c)) $;
+
+theorem mm0SType2Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsLam (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c)) $;
+
+theorem mm0SType2Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SType2Domain1 b A0) $;
+
+def mm0SType3Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SType3Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SType3ClassShape0 (a b c: nat):
+ $ (mm0SType3Class0 a b c) = ptsPi (mm0SType3Domain0 a) (mm0SType3Body0 a b c) $;
+
+theorem mm0SType3FamilyShape0 (a b c: nat):
+ $ (mm0SSort3E1Normal0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) = ptsLam (mm0SType3Domain0 a) (mm0SType3Body0 a b c) $;
+
+theorem mm0SType3Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsPi (mm0SType3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SType3Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsLam (mm0SType3Domain0 a) (mm0SType3Body0 a b c)) $;
+
+theorem mm0SType3Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsLam (mm0SType3Domain0 a) (mm0SType3Body0 a b c)) $;
+
+theorem mm0SType3Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SType3Domain0 a) $;
+
+def mm0SType3Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SType3Body1 (a b c A1: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) $;
+
+theorem mm0SType3ClassShape1 (a b c A0 A1: nat):
+ $ (mm0SType3Class1 a b c A0 A1) = ptsPi (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1) $;
+
+theorem mm0SType3FamilyShape1 (a b c A0 A1: nat):
+ $ (mm0SSort3E2Normal1 b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 A1) = ptsLam (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1) $;
+
+theorem mm0SType3Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsPi (mm0SType3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SType3Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsLam (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1)) $;
+
+theorem mm0SType3Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsLam (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1)) $;
+
+theorem mm0SType3Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SType3Domain1 b A0) $;
+
+def mm0SType3Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SType3Body2 (a b c: nat): nat = $ (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) $;
+
+theorem mm0SType3ClassShape2 (a b c A0 B1: nat):
+ $ (mm0SType3Class2 a b c A0 B1) = ptsPi (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c) $;
+
+theorem mm0SType3FamilyShape2 (a b c A0 B1: nat):
+ $ (mm0SSort3E3Normal2 c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B1) = ptsLam (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c) $;
+
+theorem mm0SType3Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsPi (mm0SType3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SType3Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsLam (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c)) $;
+
+theorem mm0SType3Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsLam (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c)) $;
+
+theorem mm0SType3Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SType3Domain2 c A0 B1) $;
+
+def mm0SType4Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SType4Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SType4ClassShape0 (a b c: nat):
+ $ (mm0SType4Class0 a b c) = ptsPi (mm0SType4Domain0 a) (mm0SType4Body0 a b c) $;
+
+theorem mm0SType4FamilyShape0 (a b c: nat):
+ $ (mm0SSort4E1Normal0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) = ptsLam (mm0SType4Domain0 a) (mm0SType4Body0 a b c) $;
+
+theorem mm0SType4Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsPi (mm0SType4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SType4Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsLam (mm0SType4Domain0 a) (mm0SType4Body0 a b c)) $;
+
+theorem mm0SType4Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsLam (mm0SType4Domain0 a) (mm0SType4Body0 a b c)) $;
+
+theorem mm0SType4Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SType4Domain0 a) $;
+
+def mm0SType4Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SType4Body1 (a b c A1 A2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) (max (suc a) c))))) $;
+
+theorem mm0SType4ClassShape1 (a b c A0 A1 A2: nat):
+ $ (mm0SType4Class1 a b c A0 A1 A2) = ptsPi (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2) $;
+
+theorem mm0SType4FamilyShape1 (a b c A0 A1 A2: nat):
+ $ (mm0SSort4E2Normal1 b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 A1 A2) = ptsLam (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2) $;
+
+theorem mm0SType4Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsPi (mm0SType4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SType4Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsLam (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2)) $;
+
+theorem mm0SType4Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsLam (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2)) $;
+
+theorem mm0SType4Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SType4Domain1 b A0) $;
+
+def mm0SType4Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SType4Body2 (a b c A1 B2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) (max (suc a) c)))) $;
+
+theorem mm0SType4ClassShape2 (a b c A0 A1 B1 B2: nat):
+ $ (mm0SType4Class2 a b c A0 A1 B1 B2) = ptsPi (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2) $;
+
+theorem mm0SType4FamilyShape2 (a b c A0 A1 B1 B2: nat):
+ $ (mm0SSort4E3Normal2 c (max (suc (max (suc a) b)) (max (suc a) c)) A0 A1 B1 B2) = ptsLam (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2) $;
+
+theorem mm0SType4Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsPi (mm0SType4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SType4Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsLam (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2)) $;
+
+theorem mm0SType4Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsLam (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2)) $;
+
+theorem mm0SType4Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SType4Domain2 c A0 B1) $;
+
+def mm0SType4Domain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SType4Body3 (a b c: nat): nat = $ (ptsU (max (suc (max (suc a) b)) (max (suc a) c))) $;
+
+theorem mm0SType4ClassShape3 (a b c A0 B1 C2: nat):
+ $ (mm0SType4Class3 a b c A0 B1 C2) = ptsPi (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c) $;
+
+theorem mm0SType4FamilyShape3 (a b c A0 B1 C2: nat):
+ $ (mm0SSort4E4Normal3 (max (suc (max (suc a) b)) (max (suc a) c)) A0 B1 C2) = ptsLam (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c) $;
+
+theorem mm0SType4Family3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsPi (mm0SType4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SType4Family3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsLam (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c)) $;
+
+theorem mm0SType4Family3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsLam (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c)) $;
+
+theorem mm0SType4Family3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SType4Domain3 A0 B1 C2) $;
+
+def mm0SType5Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SType5Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU (max (suc a) c)))))) $;
+
+theorem mm0SType5ClassShape0 (a b c: nat):
+ $ (mm0SType5Class0 a b c) = ptsPi (mm0SType5Domain0 a) (mm0SType5Body0 a b c) $;
+
+theorem mm0SType5FamilyShape0 (a b c: nat):
+ $ (mm0SSort5E1Normal0 a b c (max (suc a) c)) = ptsLam (mm0SType5Domain0 a) (mm0SType5Body0 a b c) $;
+
+theorem mm0SType5Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsPi (mm0SType5Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+
+theorem mm0SType5Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsLam (mm0SType5Domain0 a) (mm0SType5Body0 a b c)) $;
+
+theorem mm0SType5Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsLam (mm0SType5Domain0 a) (mm0SType5Body0 a b c)) $;
+
+theorem mm0SType5Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SType5Domain0 a) $;
+
+def mm0SType5Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SType5Body1 (a c A1 A2 A3: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A3 (ptsApp (ptsV 3) (ptsV 0))) (ptsU (max (suc a) c))))) $;
+
+theorem mm0SType5ClassShape1 (a b c A0 A1 A2 A3: nat):
+ $ (mm0SType5Class1 a b c A0 A1 A2 A3) = ptsPi (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3) $;
+
+theorem mm0SType5FamilyShape1 (a b c A0 A1 A2 A3: nat):
+ $ (mm0SSort5E2Normal1 b c (max (suc a) c) A0 A1 A2 A3) = ptsLam (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3) $;
+
+theorem mm0SType5Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsPi (mm0SType5Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SType5Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsLam (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3)) $;
+
+theorem mm0SType5Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsLam (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3)) $;
+
+theorem mm0SType5Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SType5Domain1 b A0) $;
+
+def mm0SType5Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SType5Body2 (a c A1 A2 B2 B3: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A2 (ptsApp B3 (ptsV 0))) (ptsU (max (suc a) c)))) $;
+
+theorem mm0SType5ClassShape2 (a c A0 A1 A2 B1 B2 B3: nat):
+ $ (mm0SType5Class2 a c A0 A1 A2 B1 B2 B3) = ptsPi (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3) $;
+
+theorem mm0SType5FamilyShape2 (a c A0 A1 A2 B1 B2 B3: nat):
+ $ (mm0SSort5E3Normal2 c (max (suc a) c) A0 A1 A2 B1 B2 B3) = ptsLam (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3) $;
+
+theorem mm0SType5Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsPi (mm0SType5Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SType5Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsLam (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3)) $;
+
+theorem mm0SType5Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsLam (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3)) $;
+
+theorem mm0SType5Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SType5Domain2 c A0 B1) $;
+
+def mm0SType5Domain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SType5Body3 (a c A1 B2: nat): nat = $ (ptsPi (ptsPi A1 (ptsApp B2 (ptsV 0))) (ptsU (max (suc a) c))) $;
+
+theorem mm0SType5ClassShape3 (a c A0 A1 B1 B2 C2: nat):
+ $ (mm0SType5Class3 a c A0 A1 B1 B2 C2) = ptsPi (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2) $;
+
+theorem mm0SType5FamilyShape3 (a c A0 A1 B1 B2 C2: nat):
+ $ (mm0SSort5E4Normal3 (max (suc a) c) A0 A1 B1 B2 C2) = ptsLam (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2) $;
+
+theorem mm0SType5Family3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsPi (mm0SType5Domain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SType5Family3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsLam (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2)) $;
+
+theorem mm0SType5Family3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsLam (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2)) $;
+
+theorem mm0SType5Family3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SType5Domain3 A0 B1 C2) $;
+
+def mm0SType5Domain4 (A0 B1: nat): nat = $ (ptsPi A0 (ptsApp B1 (ptsV 0))) $;
+
+def mm0SType5Body4 (a c: nat): nat = $ (ptsU (max (suc a) c)) $;
+
+theorem mm0SType5ClassShape4 (a c A0 B1: nat):
+ $ (mm0SType5Class4 a c A0 B1) = ptsPi (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c) $;
+
+theorem mm0SType5FamilyShape4 (a c A0 B1: nat):
+ $ (mm0SSort5E5Normal4 (max (suc a) c) A0 B1) = ptsLam (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c) $;
+
+theorem mm0SType5Family4Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsPi (mm0SType5Domain4 A0 B1) (ptsU 0)) $;
+
+theorem mm0SType5Family4Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsLam (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c)) $;
+
+theorem mm0SType5Family4Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsLam (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c)) $;
+
+theorem mm0SType5Family4Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H G0 (mm0SType5Domain4 A0 B1) $;
+
+def mm0SSort1E1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort1E1Body0: nat = $ (ptsU 0) $;
+
+theorem mm0SSort1E1ClassShape0 (a: nat):
+ $ (mm0SSort1E1Class0 a) = ptsPi (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0) $;
+
+theorem mm0SSort1E1FamilyShape0 (a: nat):
+ $ (mm0SSort1E1Normal0 a 0) = ptsLam (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0) $;
+
+theorem mm0SSort1E1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a 0) (ptsPi (mm0SSort1E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort1E1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a 0) (ptsLam (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0)) $;
+
+theorem mm0SSort1E1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a 0) (ptsLam (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0)) $;
+
+theorem mm0SSort1E1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort1E1Domain0 a) $;
+
+def mm0SSort2E1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort2E1Body0 (a: nat): nat = $ (ptsU (max (suc (suc a)) 0)) $;
+
+theorem mm0SSort2E1ClassShape0 (a: nat):
+ $ (mm0SSort2E1Class0 a) = ptsPi (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a) $;
+
+theorem mm0SSort2E1FamilyShape0 (a: nat):
+ $ (mm0SSort1E1Normal0 a (max (suc (suc a)) 0)) = ptsLam (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a) $;
+
+theorem mm0SSort2E1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsPi (mm0SSort2E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort2E1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsLam (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a)) $;
+
+theorem mm0SSort2E1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsLam (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a)) $;
+
+theorem mm0SSort2E1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort2E1Domain0 a) $;
+
+def mm0SSort2E2Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort2E2Body0 (b: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU 0)) $;
+
+theorem mm0SSort2E2ClassShape0 (a b: nat):
+ $ (mm0SSort2E2Class0 a b) = ptsPi (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b) $;
+
+theorem mm0SSort2E2FamilyShape0 (a b: nat):
+ $ (mm0SSort2E1Normal0 a b 0) = ptsLam (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b) $;
+
+theorem mm0SSort2E2Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E1At0 a b 0) (ptsPi (mm0SSort2E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort2E2Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b 0) (ptsLam (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b)) $;
+
+theorem mm0SSort2E2Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b 0) (ptsLam (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b)) $;
+
+theorem mm0SSort2E2Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort2E2Domain0 a) $;
+
+def mm0SSort2E2Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort2E2Body1: nat = $ (ptsU 0) $;
+
+theorem mm0SSort2E2ClassShape1 (b A0: nat):
+ $ (mm0SSort2E2Class1 b A0) = ptsPi (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1) $;
+
+theorem mm0SSort2E2FamilyShape1 (b A0: nat):
+ $ (mm0SSort2E2Normal1 b 0 A0) = ptsLam (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1) $;
+
+theorem mm0SSort2E2Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E2At1 a b 0 A0) (ptsPi (mm0SSort2E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort2E2Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b 0 A0) (ptsLam (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1)) $;
+
+theorem mm0SSort2E2Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b 0 A0) (ptsLam (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1)) $;
+
+theorem mm0SSort2E2Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort2E2Domain1 b A0) $;
+
+def mm0SSort3E1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort3E1Body0 (a b: nat): nat = $ (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort3E1ClassShape0 (a b: nat):
+ $ (mm0SSort3E1Class0 a b) = ptsPi (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b) $;
+
+theorem mm0SSort3E1FamilyShape0 (a b: nat):
+ $ (mm0SSort1E1Normal0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) = ptsLam (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b) $;
+
+theorem mm0SSort3E1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsPi (mm0SSort3E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort3E1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsLam (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b)) $;
+
+theorem mm0SSort3E1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsLam (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b)) $;
+
+theorem mm0SSort3E1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort3E1Domain0 a) $;
+
+def mm0SSort3E2Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort3E2Body0 (a b: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort3E2ClassShape0 (a b: nat):
+ $ (mm0SSort3E2Class0 a b) = ptsPi (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b) $;
+
+theorem mm0SSort3E2FamilyShape0 (a b: nat):
+ $ (mm0SSort2E1Normal0 a b (max (suc (max (suc a) (suc b))) 0)) = ptsLam (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b) $;
+
+theorem mm0SSort3E2Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsPi (mm0SSort3E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort3E2Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsLam (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b)) $;
+
+theorem mm0SSort3E2Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsLam (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b)) $;
+
+theorem mm0SSort3E2Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort3E2Domain0 a) $;
+
+def mm0SSort3E2Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort3E2Body1 (a b: nat): nat = $ (ptsU (max (suc (max (suc a) (suc b))) 0)) $;
+
+theorem mm0SSort3E2ClassShape1 (a b A0: nat):
+ $ (mm0SSort3E2Class1 a b A0) = ptsPi (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b) $;
+
+theorem mm0SSort3E2FamilyShape1 (a b A0: nat):
+ $ (mm0SSort2E2Normal1 b (max (suc (max (suc a) (suc b))) 0) A0) = ptsLam (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b) $;
+
+theorem mm0SSort3E2Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsPi (mm0SSort3E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort3E2Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsLam (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b)) $;
+
+theorem mm0SSort3E2Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsLam (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b)) $;
+
+theorem mm0SSort3E2Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort3E2Domain1 b A0) $;
+
+def mm0SSort3E3Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort3E3Body0 (b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU 0))) $;
+
+theorem mm0SSort3E3ClassShape0 (a b c: nat):
+ $ (mm0SSort3E3Class0 a b c) = ptsPi (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c) $;
+
+theorem mm0SSort3E3FamilyShape0 (a b c: nat):
+ $ (mm0SSort3E1Normal0 a b c 0) = ptsLam (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c) $;
+
+theorem mm0SSort3E3Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E1At0 a b c 0) (ptsPi (mm0SSort3E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort3E3Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c 0) (ptsLam (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c)) $;
+
+theorem mm0SSort3E3Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c 0) (ptsLam (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c)) $;
+
+theorem mm0SSort3E3Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort3E3Domain0 a) $;
+
+def mm0SSort3E3Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort3E3Body1 (c A1: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU 0)) $;
+
+theorem mm0SSort3E3ClassShape1 (b c A0 A1: nat):
+ $ (mm0SSort3E3Class1 b c A0 A1) = ptsPi (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1) $;
+
+theorem mm0SSort3E3FamilyShape1 (b c A0 A1: nat):
+ $ (mm0SSort3E2Normal1 b c 0 A0 A1) = ptsLam (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1) $;
+
+theorem mm0SSort3E3Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E2At1 a b c 0 A0) (ptsPi (mm0SSort3E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort3E3Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c 0 A0) (ptsLam (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1)) $;
+
+theorem mm0SSort3E3Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c 0 A0) (ptsLam (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1)) $;
+
+theorem mm0SSort3E3Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort3E3Domain1 b A0) $;
+
+def mm0SSort3E3Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort3E3Body2: nat = $ (ptsU 0) $;
+
+theorem mm0SSort3E3ClassShape2 (c A0 B1: nat):
+ $ (mm0SSort3E3Class2 c A0 B1) = ptsPi (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2) $;
+
+theorem mm0SSort3E3FamilyShape2 (c A0 B1: nat):
+ $ (mm0SSort3E3Normal2 c 0 A0 B1) = ptsLam (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2) $;
+
+theorem mm0SSort3E3Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort3E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort3E3Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2)) $;
+
+theorem mm0SSort3E3Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2)) $;
+
+theorem mm0SSort3E3Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort3E3Domain2 c A0 B1) $;
+
+def mm0SSort4E1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort4E1Body0 (a b c: nat): nat = $ (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort4E1ClassShape0 (a b c: nat):
+ $ (mm0SSort4E1Class0 a b c) = ptsPi (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c) $;
+
+theorem mm0SSort4E1FamilyShape0 (a b c: nat):
+ $ (mm0SSort1E1Normal0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) = ptsLam (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c) $;
+
+theorem mm0SSort4E1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsPi (mm0SSort4E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort4E1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsLam (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c)) $;
+
+theorem mm0SSort4E1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsLam (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c)) $;
+
+theorem mm0SSort4E1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort4E1Domain0 a) $;
+
+def mm0SSort4E2Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort4E2Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort4E2ClassShape0 (a b c: nat):
+ $ (mm0SSort4E2Class0 a b c) = ptsPi (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c) $;
+
+theorem mm0SSort4E2FamilyShape0 (a b c: nat):
+ $ (mm0SSort2E1Normal0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) = ptsLam (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c) $;
+
+theorem mm0SSort4E2Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsPi (mm0SSort4E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort4E2Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsLam (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c)) $;
+
+theorem mm0SSort4E2Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsLam (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c)) $;
+
+theorem mm0SSort4E2Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort4E2Domain0 a) $;
+
+def mm0SSort4E2Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort4E2Body1 (a b c: nat): nat = $ (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort4E2ClassShape1 (a b c A0: nat):
+ $ (mm0SSort4E2Class1 a b c A0) = ptsPi (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c) $;
+
+theorem mm0SSort4E2FamilyShape1 (a b c A0: nat):
+ $ (mm0SSort2E2Normal1 b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) = ptsLam (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c) $;
+
+theorem mm0SSort4E2Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsPi (mm0SSort4E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort4E2Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsLam (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c)) $;
+
+theorem mm0SSort4E2Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsLam (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c)) $;
+
+theorem mm0SSort4E2Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort4E2Domain1 b A0) $;
+
+def mm0SSort4E3Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort4E3Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort4E3ClassShape0 (a b c: nat):
+ $ (mm0SSort4E3Class0 a b c) = ptsPi (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c) $;
+
+theorem mm0SSort4E3FamilyShape0 (a b c: nat):
+ $ (mm0SSort3E1Normal0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) = ptsLam (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c) $;
+
+theorem mm0SSort4E3Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsPi (mm0SSort4E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort4E3Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsLam (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c)) $;
+
+theorem mm0SSort4E3Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsLam (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c)) $;
+
+theorem mm0SSort4E3Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort4E3Domain0 a) $;
+
+def mm0SSort4E3Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort4E3Body1 (a b c A1: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort4E3ClassShape1 (a b c A0 A1: nat):
+ $ (mm0SSort4E3Class1 a b c A0 A1) = ptsPi (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1) $;
+
+theorem mm0SSort4E3FamilyShape1 (a b c A0 A1: nat):
+ $ (mm0SSort3E2Normal1 b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 A1) = ptsLam (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1) $;
+
+theorem mm0SSort4E3Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsPi (mm0SSort4E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort4E3Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsLam (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1)) $;
+
+theorem mm0SSort4E3Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsLam (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1)) $;
+
+theorem mm0SSort4E3Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort4E3Domain1 b A0) $;
+
+def mm0SSort4E3Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort4E3Body2 (a b c: nat): nat = $ (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0)) $;
+
+theorem mm0SSort4E3ClassShape2 (a b c A0 B1: nat):
+ $ (mm0SSort4E3Class2 a b c A0 B1) = ptsPi (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c) $;
+
+theorem mm0SSort4E3FamilyShape2 (a b c A0 B1: nat):
+ $ (mm0SSort3E3Normal2 c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B1) = ptsLam (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c) $;
+
+theorem mm0SSort4E3Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsPi (mm0SSort4E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort4E3Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsLam (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c)) $;
+
+theorem mm0SSort4E3Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsLam (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c)) $;
+
+theorem mm0SSort4E3Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort4E3Domain2 c A0 B1) $;
+
+def mm0SSort4E4Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort4E4Body0 (b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU 0)))) $;
+
+theorem mm0SSort4E4ClassShape0 (a b c: nat):
+ $ (mm0SSort4E4Class0 a b c) = ptsPi (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c) $;
+
+theorem mm0SSort4E4FamilyShape0 (a b c: nat):
+ $ (mm0SSort4E1Normal0 a b c 0) = ptsLam (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c) $;
+
+theorem mm0SSort4E4Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E1At0 a b c 0) (ptsPi (mm0SSort4E4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SSort4E4Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c 0) (ptsLam (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c)) $;
+
+theorem mm0SSort4E4Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c 0) (ptsLam (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c)) $;
+
+theorem mm0SSort4E4Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort4E4Domain0 a) $;
+
+def mm0SSort4E4Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort4E4Body1 (c A1 A2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU 0))) $;
+
+theorem mm0SSort4E4ClassShape1 (b c A0 A1 A2: nat):
+ $ (mm0SSort4E4Class1 b c A0 A1 A2) = ptsPi (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2) $;
+
+theorem mm0SSort4E4FamilyShape1 (b c A0 A1 A2: nat):
+ $ (mm0SSort4E2Normal1 b c 0 A0 A1 A2) = ptsLam (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2) $;
+
+theorem mm0SSort4E4Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E2At1 a b c 0 A0) (ptsPi (mm0SSort4E4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort4E4Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c 0 A0) (ptsLam (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2)) $;
+
+theorem mm0SSort4E4Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c 0 A0) (ptsLam (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2)) $;
+
+theorem mm0SSort4E4Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort4E4Domain1 b A0) $;
+
+def mm0SSort4E4Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort4E4Body2 (A1 B2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU 0)) $;
+
+theorem mm0SSort4E4ClassShape2 (c A0 A1 B1 B2: nat):
+ $ (mm0SSort4E4Class2 c A0 A1 B1 B2) = ptsPi (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2) $;
+
+theorem mm0SSort4E4FamilyShape2 (c A0 A1 B1 B2: nat):
+ $ (mm0SSort4E3Normal2 c 0 A0 A1 B1 B2) = ptsLam (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2) $;
+
+theorem mm0SSort4E4Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort4E4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort4E4Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2)) $;
+
+theorem mm0SSort4E4Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2)) $;
+
+theorem mm0SSort4E4Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort4E4Domain2 c A0 B1) $;
+
+def mm0SSort4E4Domain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SSort4E4Body3: nat = $ (ptsU 0) $;
+
+theorem mm0SSort4E4ClassShape3 (A0 B1 C2: nat):
+ $ (mm0SSort4E4Class3 A0 B1 C2) = ptsPi (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3) $;
+
+theorem mm0SSort4E4FamilyShape3 (A0 B1 C2: nat):
+ $ (mm0SSort4E4Normal3 0 A0 B1 C2) = ptsLam (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3) $;
+
+theorem mm0SSort4E4Family3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsPi (mm0SSort4E4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SSort4E4Family3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3)) $;
+
+theorem mm0SSort4E4Family3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3)) $;
+
+theorem mm0SSort4E4Family3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SSort4E4Domain3 A0 B1 C2) $;
+
+def mm0SSort5E1Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort5E1Body0 (a b c: nat): nat = $ (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E1ClassShape0 (a b c: nat):
+ $ (mm0SSort5E1Class0 a b c) = ptsPi (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c) $;
+
+theorem mm0SSort5E1FamilyShape0 (a b c: nat):
+ $ (mm0SSort1E1Normal0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) = ptsLam (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c) $;
+
+theorem mm0SSort5E1Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsPi (mm0SSort5E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort5E1Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsLam (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c)) $;
+
+theorem mm0SSort5E1Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsLam (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c)) $;
+
+theorem mm0SSort5E1Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort5E1Domain0 a) $;
+
+def mm0SSort5E2Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort5E2Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E2ClassShape0 (a b c: nat):
+ $ (mm0SSort5E2Class0 a b c) = ptsPi (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c) $;
+
+theorem mm0SSort5E2FamilyShape0 (a b c: nat):
+ $ (mm0SSort2E1Normal0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) = ptsLam (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c) $;
+
+theorem mm0SSort5E2Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsPi (mm0SSort5E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort5E2Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsLam (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c)) $;
+
+theorem mm0SSort5E2Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsLam (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c)) $;
+
+theorem mm0SSort5E2Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort5E2Domain0 a) $;
+
+def mm0SSort5E2Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort5E2Body1 (a b c: nat): nat = $ (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SSort5E2ClassShape1 (a b c A0: nat):
+ $ (mm0SSort5E2Class1 a b c A0) = ptsPi (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c) $;
+
+theorem mm0SSort5E2FamilyShape1 (a b c A0: nat):
+ $ (mm0SSort2E2Normal1 b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) = ptsLam (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c) $;
+
+theorem mm0SSort5E2Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsPi (mm0SSort5E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort5E2Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsLam (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c)) $;
+
+theorem mm0SSort5E2Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsLam (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c)) $;
+
+theorem mm0SSort5E2Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort5E2Domain1 b A0) $;
+
+def mm0SSort5E3Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort5E3Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E3ClassShape0 (a b c: nat):
+ $ (mm0SSort5E3Class0 a b c) = ptsPi (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c) $;
+
+theorem mm0SSort5E3FamilyShape0 (a b c: nat):
+ $ (mm0SSort3E1Normal0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) = ptsLam (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c) $;
+
+theorem mm0SSort5E3Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsPi (mm0SSort5E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort5E3Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsLam (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c)) $;
+
+theorem mm0SSort5E3Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsLam (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c)) $;
+
+theorem mm0SSort5E3Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort5E3Domain0 a) $;
+
+def mm0SSort5E3Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort5E3Body1 (a b c A1: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SSort5E3ClassShape1 (a b c A0 A1: nat):
+ $ (mm0SSort5E3Class1 a b c A0 A1) = ptsPi (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1) $;
+
+theorem mm0SSort5E3FamilyShape1 (a b c A0 A1: nat):
+ $ (mm0SSort3E2Normal1 b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 A1) = ptsLam (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1) $;
+
+theorem mm0SSort5E3Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsPi (mm0SSort5E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort5E3Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsLam (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1)) $;
+
+theorem mm0SSort5E3Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsLam (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1)) $;
+
+theorem mm0SSort5E3Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort5E3Domain1 b A0) $;
+
+def mm0SSort5E3Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort5E3Body2 (a b c: nat): nat = $ (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SSort5E3ClassShape2 (a b c A0 B1: nat):
+ $ (mm0SSort5E3Class2 a b c A0 B1) = ptsPi (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c) $;
+
+theorem mm0SSort5E3FamilyShape2 (a b c A0 B1: nat):
+ $ (mm0SSort3E3Normal2 c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B1) = ptsLam (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c) $;
+
+theorem mm0SSort5E3Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsPi (mm0SSort5E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort5E3Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsLam (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c)) $;
+
+theorem mm0SSort5E3Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsLam (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c)) $;
+
+theorem mm0SSort5E3Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort5E3Domain2 c A0 B1) $;
+
+def mm0SSort5E4Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort5E4Body0 (a b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E4ClassShape0 (a b c: nat):
+ $ (mm0SSort5E4Class0 a b c) = ptsPi (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c) $;
+
+theorem mm0SSort5E4FamilyShape0 (a b c: nat):
+ $ (mm0SSort4E1Normal0 a b c (max (suc (max (suc a) b)) 0)) = ptsLam (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c) $;
+
+theorem mm0SSort5E4Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsPi (mm0SSort5E4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SSort5E4Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsLam (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c)) $;
+
+theorem mm0SSort5E4Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsLam (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c)) $;
+
+theorem mm0SSort5E4Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort5E4Domain0 a) $;
+
+def mm0SSort5E4Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort5E4Body1 (a b c A1 A2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SSort5E4ClassShape1 (a b c A0 A1 A2: nat):
+ $ (mm0SSort5E4Class1 a b c A0 A1 A2) = ptsPi (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2) $;
+
+theorem mm0SSort5E4FamilyShape1 (a b c A0 A1 A2: nat):
+ $ (mm0SSort4E2Normal1 b c (max (suc (max (suc a) b)) 0) A0 A1 A2) = ptsLam (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2) $;
+
+theorem mm0SSort5E4Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsPi (mm0SSort5E4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort5E4Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsLam (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2)) $;
+
+theorem mm0SSort5E4Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsLam (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2)) $;
+
+theorem mm0SSort5E4Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort5E4Domain1 b A0) $;
+
+def mm0SSort5E4Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort5E4Body2 (a b A1 B2: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SSort5E4ClassShape2 (a b c A0 A1 B1 B2: nat):
+ $ (mm0SSort5E4Class2 a b c A0 A1 B1 B2) = ptsPi (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2) $;
+
+theorem mm0SSort5E4FamilyShape2 (a b c A0 A1 B1 B2: nat):
+ $ (mm0SSort4E3Normal2 c (max (suc (max (suc a) b)) 0) A0 A1 B1 B2) = ptsLam (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2) $;
+
+theorem mm0SSort5E4Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsPi (mm0SSort5E4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort5E4Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsLam (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2)) $;
+
+theorem mm0SSort5E4Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsLam (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2)) $;
+
+theorem mm0SSort5E4Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort5E4Domain2 c A0 B1) $;
+
+def mm0SSort5E4Domain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SSort5E4Body3 (a b: nat): nat = $ (ptsU (max (suc (max (suc a) b)) 0)) $;
+
+theorem mm0SSort5E4ClassShape3 (a b A0 B1 C2: nat):
+ $ (mm0SSort5E4Class3 a b A0 B1 C2) = ptsPi (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b) $;
+
+theorem mm0SSort5E4FamilyShape3 (a b A0 B1 C2: nat):
+ $ (mm0SSort4E4Normal3 (max (suc (max (suc a) b)) 0) A0 B1 C2) = ptsLam (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b) $;
+
+theorem mm0SSort5E4Family3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsPi (mm0SSort5E4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SSort5E4Family3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsLam (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b)) $;
+
+theorem mm0SSort5E4Family3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsLam (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b)) $;
+
+theorem mm0SSort5E4Family3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SSort5E4Domain3 A0 B1 C2) $;
+
+def mm0SSort5E5Domain0 (a: nat): nat = $ (ptsU a) $;
+
+def mm0SSort5E5Body0 (b c: nat): nat = $ (ptsPi (ptsPi (ptsV 0) (ptsU b)) (ptsPi (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU 0))))) $;
+
+theorem mm0SSort5E5ClassShape0 (a b c: nat):
+ $ (mm0SSort5E5Class0 a b c) = ptsPi (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c) $;
+
+theorem mm0SSort5E5FamilyShape0 (a b c: nat):
+ $ (mm0SSort5E1Normal0 a b c 0) = ptsLam (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c) $;
+
+theorem mm0SSort5E5Family0Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E1At0 a b c 0) (ptsPi (mm0SSort5E5Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+
+theorem mm0SSort5E5Family0Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At0 a b c 0) (ptsLam (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c)) $;
+
+theorem mm0SSort5E5Family0Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At0 a b c 0) (ptsLam (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c)) $;
+
+theorem mm0SSort5E5Family0Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H A0 (mm0SSort5E5Domain0 a) $;
+
+def mm0SSort5E5Domain1 (b A0: nat): nat = $ (ptsPi A0 (ptsU b)) $;
+
+def mm0SSort5E5Body1 (c A1 A2 A3: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsPi (ptsPi A2 (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A3 (ptsApp (ptsV 3) (ptsV 0))) (ptsU 0)))) $;
+
+theorem mm0SSort5E5ClassShape1 (b c A0 A1 A2 A3: nat):
+ $ (mm0SSort5E5Class1 b c A0 A1 A2 A3) = ptsPi (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3) $;
+
+theorem mm0SSort5E5FamilyShape1 (b c A0 A1 A2 A3: nat):
+ $ (mm0SSort5E2Normal1 b c 0 A0 A1 A2 A3) = ptsLam (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3) $;
+
+theorem mm0SSort5E5Family1Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E2At1 a b c 0 A0) (ptsPi (mm0SSort5E5Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E5Family1Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At1 a b c 0 A0) (ptsLam (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3)) $;
+
+theorem mm0SSort5E5Family1Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At1 a b c 0 A0) (ptsLam (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3)) $;
+
+theorem mm0SSort5E5Family1Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H B0 (mm0SSort5E5Domain1 b A0) $;
+
+def mm0SSort5E5Domain2 (c A0 B1: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $;
+
+def mm0SSort5E5Body2 (A1 A2 B2 B3: nat): nat = $ (ptsPi (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsPi (ptsPi A2 (ptsApp B3 (ptsV 0))) (ptsU 0))) $;
+
+theorem mm0SSort5E5ClassShape2 (c A0 A1 A2 B1 B2 B3: nat):
+ $ (mm0SSort5E5Class2 c A0 A1 A2 B1 B2 B3) = ptsPi (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3) $;
+
+theorem mm0SSort5E5FamilyShape2 (c A0 A1 A2 B1 B2 B3: nat):
+ $ (mm0SSort5E3Normal2 c 0 A0 A1 A2 B1 B2 B3) = ptsLam (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3) $;
+
+theorem mm0SSort5E5Family2Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort5E5Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SSort5E5Family2Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3)) $;
+
+theorem mm0SSort5E5Family2Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3)) $;
+
+theorem mm0SSort5E5Family2Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H C0 (mm0SSort5E5Domain2 c A0 B1) $;
+
+def mm0SSort5E5Domain3 (A0 B1 C2: nat): nat = $ (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $;
+
+def mm0SSort5E5Body3 (A1 B2: nat): nat = $ (ptsPi (ptsPi A1 (ptsApp B2 (ptsV 0))) (ptsU 0)) $;
+
+theorem mm0SSort5E5ClassShape3 (A0 A1 B1 B2 C2: nat):
+ $ (mm0SSort5E5Class3 A0 A1 B1 B2 C2) = ptsPi (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2) $;
+
+theorem mm0SSort5E5FamilyShape3 (A0 A1 B1 B2 C2: nat):
+ $ (mm0SSort5E4Normal3 0 A0 A1 B1 B2 C2) = ptsLam (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2) $;
+
+theorem mm0SSort5E5Family3Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsPi (mm0SSort5E5Domain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SSort5E5Family3Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2)) $;
+
+theorem mm0SSort5E5Family3Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2)) $;
+
+theorem mm0SSort5E5Family3Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H F0 (mm0SSort5E5Domain3 A0 B1 C2) $;
+
+def mm0SSort5E5Domain4 (A0 B1: nat): nat = $ (ptsPi A0 (ptsApp B1 (ptsV 0))) $;
+
+def mm0SSort5E5Body4: nat = $ (ptsU 0) $;
+
+theorem mm0SSort5E5ClassShape4 (A0 B1: nat):
+ $ (mm0SSort5E5Class4 A0 B1) = ptsPi (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4) $;
+
+theorem mm0SSort5E5FamilyShape4 (A0 B1: nat):
+ $ (mm0SSort5E5Normal4 0 A0 B1) = ptsLam (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4) $;
+
+theorem mm0SSort5E5Family4Typed (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsPi (mm0SSort5E5Domain4 A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort5E5Family4Forward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsLam (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4)) $;
+
+theorem mm0SSort5E5Family4Path (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsLam (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4)) $;
+
+theorem mm0SSort5E5Family4Argument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SFamilyFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Contextual 1 H G0 (mm0SSort5E5Domain4 A0 B1) $;

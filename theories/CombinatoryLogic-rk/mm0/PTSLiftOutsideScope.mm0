@@ -1,0 +1,12 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualFormation.mm0";
+
+def ptsLiftOutsideCodes (.j: nat): set =
+ $ {j | ptsLifted (fst j) (snd j) (snd j)} $;
+
+theorem ptsLiftOutsideScope (n M: nat):
+ $ ptsScoped n M -> ptsLifted n M M $;
+
+theorem ptsClosedLiftIdentity (M: nat):
+ $ ptsScoped 0 M -> ptsLifted 0 M M $;

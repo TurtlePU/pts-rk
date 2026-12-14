@@ -1,0 +1,13 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualApplicationCodomain.mm0";
+
+def mm0ReducedApplicationInputs (c G f x A T B C R: nat): wff =
+ $ mm0Contextual c G f (ptsPi A B) /\
+   (mm0Contextual c G x T /\ (mm0Red A C /\
+    (mm0Red T C /\ ptsSubstituted 0 x B R))) $;
+
+theorem mm0ContextualApplyCommonReduct (c G f x A T B C R: nat):
+ $ mm0Contextual c G f (ptsPi A B) -> mm0Contextual c G x T ->
+   mm0Red A C -> mm0Red T C -> ptsSubstituted 0 x B R ->
+   mm0Contextual c G (ptsApp f x) R $;

@@ -1,0 +1,85 @@
+-- Forward-path confluence from the proved parallel diamond, without normalization.
+import "PTSParallelDiamond.mm1";
+@_ def ptsJoinBody (M N Q: nat): wff = $ ptsPath M Q /\ ptsPath N Q $;
+@_ def ptsJoin (M N .Q: nat): wff = $ E. Q ptsJoinBody M N Q $;
+theorem joinWitness (M N Q: nat) {.r: nat}:
+ $ ptsJoinBody M N Q -> ptsJoin M N $ =
+ '(!! iexe r @ ptsJoinBodyeqd eqidd eqidd id);
+pub theorem ptsJoinReflexive (M: nat): $ ptsJoin M M $ =
+ '(joinWitness @ iani ptsPathRefl ptsPathRefl);
+pub theorem ptsJoinForward (M N: nat): $ ptsPath M N -> ptsJoin M N $ =
+ '(syl joinWitness @ iand id (a1i ptsPathRefl));
+pub theorem ptsJoinSymmetric (M N: nat) {.Q: nat}: $ ptsJoin M N -> ptsJoin N M $ =
+ '(!! eex Q @ syl joinWitness @ iand anr anl);
+theorem joinExtendBody (M N P Q: nat):
+ $ ptsPath M N -> ptsJoinBody N P Q -> ptsJoin M P $ =
+ '(exp @ syl joinWitness @ iand (sylc ptsPathTrans anl anrl) anrr);
+pub theorem ptsJoinExtend (M N P: nat) {.Q: nat}:
+ $ ptsPath M N -> ptsJoin N P -> ptsJoin M P $ =
+ '(!! eexd Q joinExtendBody);
+@_ def ptsPathConfluentAt (n M N P: nat): wff =
+ $ (ptsScoped n M /\ ptsPath M P) -> ptsJoin N P $;
+@_ def ptsPathConfluent (M N .n .P: nat): wff = $ A. n A. P ptsPathConfluentAt n M N P $;
+theorem confluentUse (n M N P: nat) {.r .s: nat}:
+ $ ptsPathConfluent M N -> ptsPathConfluentAt n M N P $ =
+ '(syl (!! eale s @ ptsPathConfluentAteqd eqidd eqidd eqidd id)
+   (!! eale r @ !! aleqd s @ ptsPathConfluentAteqd id eqidd eqidd eqidd));
+theorem confluentAt (n M N P: nat) (G: wff)
+ (ih: $ G -> ptsPathConfluent M N $) (sm: $ G -> ptsScoped n M $)
+ (mp: $ G -> ptsPath M P $): $ G -> ptsJoin N P $ =
+ '(mpd (iand sm mp) @ syl confluentUse ih);
+pub theorem ptsPathConfluentReflexive (M: nat) {.n .P: nat}: $ ptsPathConfluent M M $ =
+ '(!! ax_gen n @ !! ax_gen P @ syl ptsJoinForward anr);
+theorem stripJoin (N P: nat) {.Q: nat}: $ ptsStripOutput N P -> ptsJoin N P $ =
+ '(!! eex Q @ syl joinWitness @ iand (syl ptsParallelToPath anl) anr);
+pub theorem ptsPathConfluentReduction (M N: nat) {.n .P: nat}:
+ $ ptsReduces M N -> ptsPathConfluent M N $ =
+ '(!! iald n @ !! iald P @ exp @ syl ptsJoinSymmetric @ syl stripJoin @
+   mpd (syl ptsParallelFromSingle anl) @ sylc ptsPathParallelStrip anrl anrr);
+theorem confluentPivot (n K N P Q: nat) (G: wff)
+ (ih: $ G -> ptsPathConfluent K N $) (sk: $ G -> ptsScoped n K $):
+ $ G -> ptsJoinBody K P Q -> ptsJoin N P $ =
+ '(exp @ syl ptsJoinSymmetric @ sylc ptsJoinExtend anrr @
+   syl ptsJoinSymmetric @ confluentAt (syl ih anl) (syl sk anl) anrl);
+theorem confluentTransAt (n M K N P: nat) (G: wff) {.Q: nat}
+ (ih1: $ G -> ptsPathConfluent M K $) (ih2: $ G -> ptsPathConfluent K N $)
+ (mk: $ G -> ptsPath M K $) (sm: $ G -> ptsScoped n M $)
+ (mp: $ G -> ptsPath M P $): $ G -> ptsJoin N P $ =
+ '(mpd (confluentAt ih1 sm mp) @ !! eexd Q @
+   confluentPivot ih2 (sylc ptsPathPreservesScope sm mk));
+pub theorem ptsPathConfluentTrans (M K N: nat) {.n .P: nat}:
+ $ (ptsPathConfluent M K /\ ptsPathConfluent K N) -> ptsPath M K -> ptsPathConfluent M N $ =
+ '(exp @ !! iald n @ !! iald P @ exp @
+   confluentTransAt (syl anll anl) (syl anlr anl) anlr anrl anrr);
+@_ def ptsPathConfluentCodes (.j: nat): set = $ {j | ptsPathConfluent (fst j) (snd j)} $;
+theorem confluentMember (j: nat) {.r: nat}:
+ $ j e. ptsPathConfluentCodes <-> ptsPathConfluent (fst j) (snd j) $ =
+ '(!! elabe r @ ptsPathConfluenteqd fsteq sndeq);
+theorem confluentPairMember (M N: nat):
+ $ (M, N) e. ptsPathConfluentCodes <-> ptsPathConfluent M N $ =
+ '(bitr confluentMember (ptsPathConfluenteq fstpr sndpr));
+theorem confluentPrefix (M N l: nat):
+ $ all ptsPathConfluentCodes l -> (M, N) IN l -> ptsPathConfluent M N $ =
+ '(syl6ib confluentPairMember elall);
+theorem confluentEquality (M N: nat): $ M = N -> ptsPathConfluent M N $ =
+ '(mpbid (ptsPathConfluenteqd eqidd id) (a1i ptsPathConfluentReflexive));
+theorem confluentRuleTransBody (M K N l: nat):
+ $ (proofTrace ptsPathSteps l /\ all ptsPathConfluentCodes l) ->
+   ((M, K) IN l /\ (K, N) IN l) -> ptsPathConfluent M N $ =
+ '(exp @ mpd (sylc ptsPathAccept anll anrl) @ syl ptsPathConfluentTrans @ iand
+   (sylc confluentPrefix anlr anrl) (sylc confluentPrefix anlr anrr));
+theorem confluentRuleTrans (M N l: nat) {.K: nat}:
+ $ (proofTrace ptsPathSteps l /\ all ptsPathConfluentCodes l) -> ptsPathTransCase M N l -> ptsPathConfluent M N $ =
+ '(!! eexd K confluentRuleTransBody);
+theorem confluentRule (M N l: nat):
+ $ (proofTrace ptsPathSteps l /\ all ptsPathConfluentCodes l) -> ptsPathRule M N l -> ptsPathConfluent M N $ =
+ '(eord (a1i confluentEquality) @ eord (a1i ptsPathConfluentReduction) confluentRuleTrans);
+theorem confluentStep (j l: nat):
+ $ proofTrace ptsPathSteps l -> all ptsPathConfluentCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPathConfluentCodes $ =
+ '(exp @ syl6ibr confluentMember @ syl5bi pathRawStep confluentRule);
+pub theorem ptsPathConfluenceInvariant (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPathConfluent M N $ =
+ '(syl (bi1i confluentPairMember) @ !! originalDerivablePrefixInduction j l confluentStep);
+pub theorem ptsPathConfluence (n M N P: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsPath M P -> ptsJoin N P $ =
+ '(exp @ exp @ confluentAt (syl ptsPathConfluenceInvariant anlr) anll anr);

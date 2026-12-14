@@ -1,0 +1,30 @@
+--- a/theories/self_consistency/NormalizedSourceReductBounds.v
++++ b/theories/self_consistency/NormalizedSourceReductBounds.v
+@@ -11,7 +11,7 @@
+   NormalizedGradeSupport NormalizedRawGradeSupport NormalizedSyntaxBounds NormalizedSourceProfile
+   NormalizedRedexAllowance NormalizedLeanMemory NormalizedLeanReadback NormalizedLeanBudgets
+   NormalizedScopeFields NormalizedAssemblyBounds NormalizedSyntaxAssembly NormalizedSourceAssembly NormalizedBinaryInitialization
+-  NormalizedRawFieldCompletion.
++  NormalizedRawFieldCompletion MemoryPruning.
+ Module NormalizedSourceReductBounds.
+ Import RankEstimate CertificateMass.CertificateMass
+   ExplicitProofChecker.ExplicitProofChecker ExplicitRuleCodes.ExplicitRuleCodes ExplicitSourceSize.ExplicitSourceSize
+@@ -34,11 +34,13 @@
+   typ_supported R P ->memory_nodes (typing_memory P)<=cap R h ->
+   Bounded (lean P) (cap R (h+R+17)).
+ Proof.
+-  intros HP HM;pose proof (supported_allowance _ _ _ _ P R HP) as HA.
+-  eapply bounded_normal;[apply memory_rounds_reduces|apply (lean_normal _ _ _ _ P R HA)|].
+-  eapply Nat.le_trans;[apply memory_rounds_nodes|].
+-  eapply Nat.le_trans with (m:=tower (S R) (2*cap R h+2));
+-    [apply tower_monotone;pose proof (lean_memory_bound _ _ _ _ P);lia|apply cap_readback].
++  intros HP HM v HV.
++  eapply Nat.le_trans.
++  - eapply MemoryPruning.MemoryPruning.descendant_bound;
++      [apply lean_pruned|exact (typing_memory_normal _ _ _ _ P R HP)|exact HV].
++  - eapply Nat.le_trans; [apply memory_rounds_nodes|].
++    eapply Nat.le_trans with (m:=tower (S R) (2*cap R h+2));
++      [apply tower_monotone;lia|apply cap_readback].
+ Qed.
+ 
+ Theorem complete_reduct_cap n (G:Ctx nat n) t T (P:typ G t T) R h u U (Q:typ G u U):

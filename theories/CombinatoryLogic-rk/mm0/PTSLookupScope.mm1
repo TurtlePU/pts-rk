@@ -1,0 +1,83 @@
+-- Arbitrary accepted lookup certificates preserve the ORIGINAL context scope.
+-- No well-formed-typing strengthening is used.
+import "PTSLookupInversion.mm1";
+
+@_ def ptsLookupScoped (G i A: nat): wff =
+ $ ptsContext G -> (i < len G /\ ptsScoped (len G) A) $;
+@_ def ptsLookupScopedCodes (.j: nat): set =
+ $ {j | ptsLookupScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem lookupScopedZeroContext (G D A: nat):
+ $ ptsContext (D : G) -> ptsLifted 0 D A ->
+   (0 < len (D : G) /\ ptsScoped (len (D : G)) A) $ =
+ '(exp @ iand (a1i @ mpbir (lteq2 lenS) lt01S)
+   (sylibr (ptsScopedeq lenS eqid) @ mpd anr @
+     syl ptsLiftPreservesScope @ syl anl @ syl (bi1i ptsContextCons) anl));
+pub theorem ptsLookupZeroScoped (G D A: nat):
+ $ ptsLifted 0 D A -> ptsLookupScoped (D : G) 0 A $ =
+ '(com12 lookupScopedZeroContext);
+theorem lookupScopedSuccContext (G D i B A: nat):
+ $ (ptsLookupScoped G i B /\ ptsLifted 0 B A) ->
+   ptsContext (D : G) ->
+   (suc i < len (D : G) /\ ptsScoped (len (D : G)) A) $ =
+ '(exp @ iand
+   (sylibr (lteq2 lenS) @ syl (bi1i ltsuc) @ syl anl @
+     mpd (syl anr @ syl (bi1i ptsContextCons) anr) anll)
+   (sylibr (ptsScopedeq lenS eqid) @ mpd anlr @ syl ptsLiftPreservesScope @
+     syl anr @ mpd (syl anr @ syl (bi1i ptsContextCons) anr) anll));
+pub theorem ptsLookupSuccScoped (G D i B A: nat):
+ $ ptsLookupScoped G i B -> ptsLifted 0 B A ->
+   ptsLookupScoped (D : G) (suc i) A $ =
+ '(exp lookupScopedSuccContext);
+
+theorem lookupScopedMember (j: nat) {.e: nat}:
+ $ j e. ptsLookupScopedCodes <->
+   ptsLookupScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsLookupScopedeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem lookupScopedJudgment (G i A: nat):
+ $ ptsJudgment G i A e. ptsLookupScopedCodes <-> ptsLookupScoped G i A $ =
+ '(bitr lookupScopedMember @ ptsLookupScopedeq
+   ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem lookupScopedFromPrefix (G i A l: nat):
+ $ all ptsLookupScopedCodes l -> ptsJudgment G i A IN l -> ptsLookupScoped G i A $ =
+ '(syl6ib lookupScopedJudgment elall);
+theorem lookupZeroScopedRule (G i A: nat):
+ $ ptsLookupZeroCase G i A -> ptsLookupScoped G i A $ =
+ '(mpbird (ptsLookupScopedeqd anl anrl eqidd) (syl ptsLookupZeroScoped anrr));
+theorem lookupSuccScopedWitness (G i A B l: nat):
+ $ all ptsLookupScopedCodes l ->
+   (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) ->
+   ptsLookupScoped (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(exp @ sylc ptsLookupSuccScoped (sylc lookupScopedFromPrefix anl anrl) anrr);
+theorem lookupSuccScopedTail (G i A l: nat) {.B: nat}:
+ $ all ptsLookupScopedCodes l -> ptsLookupTail G i A l ->
+   ptsLookupScoped (ptsHead G : ptsTail G) (suc (i - 1)) A $ =
+ '(!! eexd B lookupSuccScopedWitness);
+theorem lookupSuccScopedRule (G i A l: nat):
+ $ all ptsLookupScopedCodes l -> ptsLookupSuccCase G i A l -> ptsLookupScoped G i A $ =
+ '(exp @ mpbird (ptsLookupScopedeqd anrl (syl anl anrr) eqidd)
+   (sylc lookupSuccScopedTail anl (syl anr anrr)));
+theorem lookupScopedRule (G i A l: nat):
+ $ all ptsLookupScopedCodes l -> ptsLookupRule G i A l -> ptsLookupScoped G i A $ =
+ '(eord (a1i lookupZeroScopedRule) lookupSuccScopedRule);
+theorem lookupRawStep (j l: nat) {.e: nat}:
+ $ (j, l) e. ptsLookupSteps <->
+   ptsLookupRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (!! elabe e @ ptsLookupRuleeqd
+     (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq)
+     (ptsTypeOfeqd fsteq) sndeq)
+   (ptsLookupRuleeq (ptsContextOfeq fstpr) (ptsSubjectOfeq fstpr)
+     (ptsTypeOfeq fstpr) sndpr));
+theorem lookupScopedStep (j l: nat):
+ $ all ptsLookupScopedCodes l -> (j, l) e. ptsLookupSteps -> j e. ptsLookupScopedCodes $ =
+ '(syl6ibr lookupScopedMember @ syl5bi lookupRawStep lookupScopedRule);
+pub theorem ptsLookupScopedAccepted (G i A: nat) {.j .l: nat}:
+ $ ptsLookup G i A -> ptsLookupScoped G i A $ =
+ '(syl (bi1i lookupScopedJudgment) @ !! proofDerivableInvariant j l lookupScopedStep);
+pub theorem ptsLookupScope (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> i < len G /\ ptsScoped (len G) A $ =
+ '(com12 ptsLookupScopedAccepted);
+pub theorem ptsOriginalVariableConstructor (G i A: nat):
+ $ ptsContext G -> ptsLookup G i A -> ptsOriginalTyped G (ptsV i) A $ =
+ '(exp @ mpd anr @ syl ptsOriginalVariableTyped @ iand anl @ iand
+   (syl ptsScopeVariableWitness @ syl anl @ sylc ptsLookupScope anl anr)
+   (syl anr @ sylc ptsLookupScope anl anr));

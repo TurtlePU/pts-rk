@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeBracketApplication.mm0";
+
+def mm0ACBracketIn (G r H A: nat): wff =
+ $ G = (A : H) -> mm0ACBracketAt H A r $;
+
+def mm0ACBracketTotal (G r .H .A: nat): wff =
+ $ A. H A. A mm0ACBracketIn G r H A $;
+
+def mm0ACBracketWhole (G r: nat): wff =
+ $ mm0ACFormed G r /\ mm0ACBracketTotal G r $;
+
+theorem mm0ACBracketFor (G r H A: nat):
+ $ mm0ACBracketTotal G r -> mm0ACBracketIn G r H A $;
+
+def mm0ACBracketAppInput (G a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData G a b d e f x E1 /\ (mm0ACBracketTotal G d /\
+   (mm0ACBracketTotal G e /\ (mm0ACBracketTotal G f /\ mm0ACBracketTotal G x))) $;
+
+def mm0ACBracketWholeCodes (.j: nat): set = $ {j | mm0ACBracketWhole (fst j) (snd j)} $;
+
+theorem mm0ACBracketAll (G r: nat):
+ $ mm0ACFormed G r -> mm0ACBracketTotal G r $;
+
+theorem mm0ACBracket (G A r: nat):
+ $ mm0ACFormed (A : G) r -> mm0ACBracketAt G A r $;

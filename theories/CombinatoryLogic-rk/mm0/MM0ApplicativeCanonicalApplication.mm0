@@ -1,0 +1,22 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeIdentity.mm0";
+
+import "PTSConversionLifting.mm0";
+
+import "PTSLiftVariableRestore.mm0";
+
+theorem mm0ACApplicationFunctionConversion (n X F H: nat):
+ $ ptsScoped n X -> ptsEquivalentAt n F H ->
+   ptsEquivalentAt n (ptsApp F X) (ptsApp H X) $;
+
+def mm0ACCanonicalInputs (G a b d e f x B: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) /\ (ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi (mm0ACSubject d) B) /\ (ptsEquivalentAt (len G) (mm0ACClassifier x) (mm0ACSubject d) /\ (ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam (mm0ACSubject d) B))))))))) $;
+
+def mm0ACCanonicalLifted (G a b d e f x B E1 L: nat): wff =
+ $ mm0ACCanonicalInputs G a b d e f x B /\
+   (ptsLifted 0 (mm0ACSubject e) E1 /\ ptsLifted 0 (ptsLam (mm0ACSubject d) B) L) $;
+
+theorem mm0ACCanonicalApplication (G a b d e f x B: nat):
+ $ mm0ACCanonicalInputs G a b d e f x B ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $;

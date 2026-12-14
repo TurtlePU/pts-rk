@@ -1,0 +1,50 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeIdentity.mm0";
+
+def mm0ACKFamily (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) $;
+
+def mm0ACKFamilyType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsU (max 1 (max (suc a) (max (suc b) a)))) $;
+
+def mm0ACKFamilyCode (a b: nat): nat = $ mm0ACAtom (mm0ACKFamily a b) (mm0ACKFamilyType a b) $;
+
+def mm0ACKHeadCode (a b: nat): nat = $ mm0ACAtom (mm0OriginalK a b) (mm0OriginalKType a b) $;
+
+def mm0ACKFirst (a b d: nat): nat =
+ $ mm0ACApplication 0 (max 1 (max (suc a) (max (suc b) a))) (mm0ACUniverse a) (mm0ACKFamilyCode a b) (mm0ACKHeadCode a b) d $;
+
+theorem mm0ACKFamilyAxiom (a b: nat):
+ $ mm0Ax (mm0ACKFamily a b) (mm0ACKFamilyType a b) $;
+
+theorem mm0ACKHeadAxiom (a b: nat):
+ $ mm0Ax (mm0OriginalK a b) (mm0OriginalKType a b) $;
+
+theorem mm0ACKFamilyFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACKFamilyCode a b) $;
+
+theorem mm0ACKHeadFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACKHeadCode a b) $;
+
+theorem mm0ACKFamilyScoped (n a b: nat):
+ $ ptsScoped n (mm0ACKFamily a b) $;
+
+theorem mm0ACKFamilyLift (a b: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACKFamilyCode a b)) (mm0ACKFamily a b) $;
+
+theorem mm0ACKFirstGuards (G a b d: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACKFamily a b)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACKFamilyCode a b))
+    (mm0ACClassifier (mm0ACKHeadCode a b)) (mm0ACClassifier d) 0 (max 1 (max (suc a) (max (suc b) a))) $;
+
+theorem mm0ACKFirstFormed (G a b d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+    mm0ACFormed G (mm0ACKFirst a b d) $;
+
+theorem mm0ACKFirstSubject (a b d: nat):
+ $ mm0ACSubject (mm0ACKFirst a b d) = ptsApp (mm0OriginalK a b) (mm0ACSubject d) $;
+
+theorem mm0ACKFirstClassifier (a b d: nat):
+ $ mm0ACClassifier (mm0ACKFirst a b d) = ptsApp (mm0ACKFamily a b) (mm0ACSubject d) $;

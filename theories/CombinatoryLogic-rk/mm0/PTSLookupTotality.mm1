@@ -1,0 +1,69 @@
+-- Total original lookup over every intrinsically scoped context.
+import "PTSLookupFunction.mm1";
+
+@_ def ptsLookupOutput (G i .A: nat): wff = $ E. A ptsLookup G i A $;
+@_ def ptsLookupTotalAt (G i: nat): wff = $ i < len G -> ptsLookupOutput G i $;
+@_ def ptsLookupTotal (G .i: nat): wff = $ A. i ptsLookupTotalAt G i $;
+pub theorem ptsLookupOutputWitness (G i A: nat) {.r: nat}:
+ $ ptsLookup G i A -> ptsLookupOutput G i $ =
+ '(!! iexe r @ ptsLookupeqd eqidd eqidd id);
+theorem lookupTotalUse (G i: nat) {.r: nat}:
+ $ ptsLookupTotal G -> ptsLookupTotalAt G i $ =
+ '(!! eale r @ ptsLookupTotalAteqd eqidd id);
+theorem lookupZeroFromLiftOutput (G D: nat) {.A: nat}:
+ $ ptsLiftOutput 0 D -> ptsLookupOutput (D : G) 0 $ =
+ '(!! eex A @ syl ptsLookupOutputWitness ptsLookupZero);
+pub theorem ptsLookupZeroOutput (G D: nat):
+ $ ptsContext (D : G) -> ptsLookupOutput (D : G) 0 $ =
+ '(syl lookupZeroFromLiftOutput @ syl ptsScopedLiftOutput @
+   syl anl @ bi1i ptsContextCons);
+theorem lookupSuccWithLift (G D i C A: nat):
+ $ ptsLookup G i C -> ptsLifted 0 C A -> ptsLookupOutput (D : G) (suc i) $ =
+ '(syl6 ptsLookupOutputWitness ptsLookupSucc);
+theorem lookupSuccFromLiftOutput (G D i C: nat) {.A: nat}:
+ $ ptsLookup G i C -> ptsLiftOutput 0 C -> ptsLookupOutput (D : G) (suc i) $ =
+ '(!! eexd A lookupSuccWithLift);
+theorem lookupSuccFromPrevious (G D i C: nat):
+ $ ptsContext G -> ptsLookup G i C -> ptsLookupOutput (D : G) (suc i) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl anr @ sylc ptsLookupScope anl anr) @
+   syl lookupSuccFromLiftOutput anr);
+theorem lookupSuccFromOutput (G D i: nat) {.C: nat}:
+ $ ptsContext G -> ptsLookupOutput G i -> ptsLookupOutput (D : G) (suc i) $ =
+ '(!! eexd C lookupSuccFromPrevious);
+theorem lookupSuccTotal (G D i: nat):
+ $ ptsContext (D : G) /\ ptsLookupTotal G ->
+   i < len G -> ptsLookupOutput (D : G) (suc i) $ =
+ '(exp @ sylc lookupSuccFromOutput
+   (syl anr @ syl (bi1i ptsContextCons) anll)
+   (mpd anr @ syl lookupTotalUse anlr));
+theorem lookupTotalZeroCase (G D i: nat):
+ $ ptsContext (D : G) /\ ptsLookupTotal G ->
+   i = 0 -> ptsLookupTotalAt (D : G) i $ =
+ '(syl6 ax_1 @ exp @ mpbird (ptsLookupOutputeqd eqidd anr)
+   (syl ptsLookupZeroOutput anll));
+theorem lookupTotalSuccCase (G D i j: nat):
+ $ ptsContext (D : G) /\ ptsLookupTotal G ->
+   i = suc j -> ptsLookupTotalAt (D : G) i $ =
+ '(exp @ exp @ mpbird (ptsLookupOutputeqd eqidd anlr) @
+   mpd (syl (bi2i ltsuc) @ mpbid (lteq1d anlr) @
+     sylib (lteq2 lenS) anr) @ syl lookupSuccTotal anll);
+theorem lookupTotalNonzero (G D i: nat) {.j: nat}:
+ $ ptsContext (D : G) /\ ptsLookupTotal G ->
+   i != 0 -> ptsLookupTotalAt (D : G) i $ =
+ '(syl5bi (!! exsuc j) @ !! eexd j lookupTotalSuccCase);
+pub theorem ptsLookupTotalCons (G D: nat) {.i: nat}:
+ $ ptsContext (D : G) -> ptsLookupTotal G -> ptsLookupTotal (D : G) $ =
+ '(exp @ !! iald i @ casesd lookupTotalZeroCase lookupTotalNonzero);
+pub theorem ptsLookupTotalEmpty {.i: nat}: $ ptsLookupTotal 0 $ =
+ '(!! ax_gen i @ absurd @ mt (bi1i @ lteq2 len0) lt02);
+theorem lookupTotalContextStep (G D: nat):
+ $ (ptsContext G -> ptsLookupTotal G) ->
+   ptsContext (D : G) -> ptsLookupTotal (D : G) $ =
+ '(exp @ sylc ptsLookupTotalCons anr @
+   mpd (syl anr @ syl (bi1i ptsContextCons) anr) anl);
+pub theorem ptsScopedContextLookupTotal (G: nat) {.x .D .H: nat}:
+ $ ptsContext G -> ptsLookupTotal G $ =
+ (induct '(!! listind x D H) 'G '(a1i ptsLookupTotalEmpty) 'lookupTotalContextStep);
+pub theorem ptsScopedLookupOutput (G i: nat):
+ $ ptsContext G -> i < len G -> ptsLookupOutput G i $ =
+ '(syl lookupTotalUse ptsScopedContextLookupTotal);

@@ -1,0 +1,258 @@
+-- Original six-rule typing under concrete scoped insertion maps.
+-- Lookup maps are constructed by PTSWeakContexts; no typing preservation
+-- theorem or native decoder adequacy is assumed.
+import "PTSWeakContexts.mm1";
+
+@_ def ptsTypingLiftAt (G M A k H U V: nat): wff =
+ $ (ptsWeakContext k G H /\ (ptsLifted k M U /\ ptsLifted k A V)) ->
+   ptsOriginalTyped H U V $;
+@_ def ptsTypingLift (G M A .k .H .U .V: nat): wff =
+ $ A. k A. H A. U A. V ptsTypingLiftAt G M A k H U V $;
+@_ def ptsWeakTyping (G M A: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsTypingLift G M A $;
+theorem typingLiftUse (G M A k H U V: nat) {.r .s .t .v: nat}:
+ $ ptsTypingLift G M A -> ptsTypingLiftAt G M A k H U V $ =
+ '(syl (!! eale v @ ptsTypingLiftAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale t @ !! aleqd v @ ptsTypingLiftAteqd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale s @ !! aleqd t @ !! aleqd v @ ptsTypingLiftAteqd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale r @ !! aleqd s @ !! aleqd t @ !! aleqd v @ ptsTypingLiftAteqd eqidd eqidd eqidd id eqidd eqidd eqidd);
+theorem weakTypingAt (G M A k H U V: nat) (P: wff)
+ (ih: $ P -> ptsWeakTyping G M A $)
+ (ctx: $ P -> ptsWeakContext k G H $)
+ (lm: $ P -> ptsLifted k M U $) (la: $ P -> ptsLifted k A V $):
+ $ P -> ptsOriginalTyped H U V $ =
+ '(mpd (iand ctx (iand lm la)) @ syl typingLiftUse @ syl anr ih);
+theorem weakTypingSubject (G M A: nat):
+ $ ptsWeakTyping G M A -> ptsScoped (len G) M $ = '(syl anrl anl);
+theorem weakTypingClassifier (G M A: nat):
+ $ ptsWeakTyping G M A -> ptsScoped (len G) A $ = '(syl anrr anl);
+theorem weakPiFirst (k D E U: nat):
+ $ ptsLifted k (ptsPi D E) U -> ptsLifted k D (ptsFirst U) $ =
+ '(sylbi ptsLiftPiExact anrl);
+theorem weakPiSecond (k D E U: nat):
+ $ ptsLifted k (ptsPi D E) U -> ptsLifted (suc k) E (ptsSecond U) $ =
+ '(sylbi ptsLiftPiExact anrr);
+theorem weakPiShape (k D E U: nat):
+ $ ptsLifted k (ptsPi D E) U -> U = ptsPi (ptsFirst U) (ptsSecond U) $ =
+ '(sylbi ptsLiftPiExact anl);
+theorem weakLamFirst (k D t U: nat):
+ $ ptsLifted k (ptsLam D t) U -> ptsLifted k D (ptsFirst U) $ =
+ '(sylbi ptsLiftLamExact anrl);
+theorem weakLamSecond (k D t U: nat):
+ $ ptsLifted k (ptsLam D t) U -> ptsLifted (suc k) t (ptsSecond U) $ =
+ '(sylbi ptsLiftLamExact anrr);
+theorem weakLamShape (k D t U: nat):
+ $ ptsLifted k (ptsLam D t) U -> U = ptsLam (ptsFirst U) (ptsSecond U) $ =
+ '(sylbi ptsLiftLamExact anl);
+theorem weakAppFirst (k f x U: nat):
+ $ ptsLifted k (ptsApp f x) U -> ptsLifted k f (ptsFirst U) $ =
+ '(sylbi ptsLiftAppExact anrl);
+theorem weakAppSecond (k f x U: nat):
+ $ ptsLifted k (ptsApp f x) U -> ptsLifted k x (ptsSecond U) $ =
+ '(sylbi ptsLiftAppExact anrr);
+theorem weakAppShape (k f x U: nat):
+ $ ptsLifted k (ptsApp f x) U -> U = ptsApp (ptsFirst U) (ptsSecond U) $ =
+ '(sylbi ptsLiftAppExact anl);
+pub theorem ptsTypingLiftUniverse (G i: nat) {.k .H .U .V: nat}:
+ $ ptsTypingLift G (ptsU i) (ptsU 0) $ =
+ '(!! ax_gen k @ !! ax_gen H @ !! ax_gen U @ !! ax_gen V @
+   mpbird (ptsOriginalTypedeqd eqidd
+     (syl (bi1i ptsLiftUniverseExact) anrl)
+     (syl (bi1i ptsLiftUniverseExact) anrr)) @
+   syl ptsOriginalUniverseTyped @ syl anlr anl);
+pub theorem ptsTypingLiftVariable (G i A: nat) {.k .H .U .V: nat}:
+ $ ptsLookup G i A -> ptsTypingLift G (ptsV i) A $ =
+ '(!! iald k @ !! iald H @ !! iald U @ !! iald V @ exp @
+   mpd (syl anrl anr) @ mpd (syl anrr anr) @ mpd anl @
+   syl ptsWeakContextVariable anrl);
+pub theorem ptsTypingLiftProduct (G D E a b: nat) {.k .H .U .V: nat}:
+ $ ptsWeakTyping G D (ptsU a) -> ptsWeakTyping (D : G) E (ptsU b) ->
+   ptsTypingLift G (ptsPi D E) (ptsU (max (suc a) b)) $ =
+ '(exp @ !! iald k @ !! iald H @ !! iald U @ !! iald V @ exp @
+   mpbird (ptsOriginalTypedeqd eqidd (syl weakPiShape (syl (syl anl anr) anr))
+     (syl (bi1i ptsLiftUniverseExact) (syl (syl anr anr) anr))) @
+   sylc ptsOriginalProductConstructor
+     (weakTypingAt (syl anl anl) (syl anl anr) (syl weakPiFirst (syl (syl anl anr) anr)) (a1i ptsLiftUniverse))
+     (weakTypingAt (syl anr anl) (mpd (syl weakPiFirst (syl (syl anl anr) anr)) @ mpd (syl weakTypingSubject (syl anl anl)) @ syl ptsWeakContextExtend (syl anl anr)) (syl weakPiSecond (syl (syl anl anr) anr)) (a1i ptsLiftUniverse)));
+pub theorem ptsTypingLiftAbstraction (G D t B a: nat) {.k .H .U .V: nat}:
+ $ ptsWeakTyping G D (ptsU a) -> ptsWeakTyping (D : G) t B ->
+   ptsTypingLift G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ !! iald k @ !! iald H @ !! iald U @ !! iald V @ exp @
+   mpbird (ptsOriginalTypedeqd eqidd (syl weakLamShape (syl (syl anl anr) anr))
+     (eqtrd (syl weakPiShape (syl (syl anr anr) anr)) (ptsPieqd (eqcomd (mpd (syl weakPiFirst (syl (syl anr anr) anr)) @ mpd (syl weakLamFirst (syl (syl anl anr) anr)) @ syl ptsLiftFunctional @ syl weakTypingSubject (syl anl anl))) eqidd))) @
+   sylc ptsOriginalAbstractionConstructor
+     (weakTypingAt (syl anl anl) (syl anl anr) (syl weakLamFirst (syl (syl anl anr) anr)) (a1i ptsLiftUniverse))
+     (weakTypingAt (syl anr anl) (mpd (syl weakLamFirst (syl (syl anl anr) anr)) @ mpd (syl weakTypingSubject (syl anl anl)) @ syl ptsWeakContextExtend (syl anl anr)) (syl weakLamSecond (syl (syl anl anr) anr)) (syl weakPiSecond (syl (syl anr anr) anr))));
+-- Application constructs both lifted classifier pieces; none is supplied
+-- as a typing oracle or selected by a native decoding table.
+@_ def ptsWeakApplication (G f x D B A: nat): wff =
+ $ ptsWeakTyping G f (ptsPi D B) /\ (ptsWeakTyping G x D /\ ptsSubstituted 0 x B A) $;
+@_ def ptsWeakAppFrame (G f x D B A k H U V: nat): wff =
+ $ ptsWeakApplication G f x D B A /\
+   (ptsWeakContext k G H /\ (ptsLifted k (ptsApp f x) U /\ ptsLifted k A V)) $;
+theorem weakAppDomainScope (G f x D B A k H U V: nat):
+ $ ptsWeakAppFrame G f x D B A k H U V -> ptsScoped (len G) D $ =
+ '(syl (sylbi ptsScopedPiExact anl) @ syl weakTypingClassifier anll);
+theorem weakAppBodyScope (G f x D B A k H U V: nat):
+ $ ptsWeakAppFrame G f x D B A k H U V -> ptsScoped (suc (len G)) B $ =
+ '(syl (sylbi ptsScopedPiExact anr) @ syl weakTypingClassifier anll);
+theorem weakAppKnown (G f x D B A k H U V C E: nat) (P: wff)
+ (frame: $ P -> ptsWeakAppFrame G f x D B A k H U V $)
+ (ld: $ P -> ptsLifted k D C $) (lb: $ P -> ptsLifted (suc k) B E $):
+ $ P -> ptsOriginalTyped H U V $ =
+ '(mpbird (ptsOriginalTypedeqd eqidd
+    (syl weakAppShape @ syl anrl @ syl anr frame) eqidd) @
+   mpd
+     (mpd (syl weakAppSecond @ syl anrl @ syl anr frame) @ mpd lb @
+      mpd (syl anrr @ syl anr frame) @ mpd (syl anrr @ syl anl frame) @
+      mpd (a1i le01) @ mpd (a1i le01) @
+      mpd (syl weakTypingSubject @ syl anrl @ syl anl frame) @
+      syl ptsLiftSubstitutionComplete @ syl weakAppBodyScope frame) @
+   mpd (weakTypingAt (syl anrl @ syl anl frame) (syl anrl frame)
+      (syl weakAppSecond @ syl anrl @ syl anr frame) ld) @
+   syl ptsOriginalApplicationConstructor @
+   weakTypingAt (syl anll frame) (syl anrl frame)
+     (syl weakAppFirst @ syl anrl @ syl anr frame)
+     (sylc ptsLiftPiCertified ld lb));
+theorem weakAppTwoResults (G f x D B A k H U V C E: nat):
+ $ (ptsWeakAppFrame G f x D B A k H U V /\ ptsLiftScopedResult (len G) k D C) ->
+   ptsLiftScopedResult (suc (len G)) (suc k) B E -> ptsOriginalTyped H U V $ =
+ '(exp @ weakAppKnown anll (syl anr anlr) anrr);
+theorem weakAppOneResult (G f x D B A k H U V C: nat) {.E: nat}:
+ $ ptsWeakAppFrame G f x D B A k H U V -> ptsLiftScopedResult (len G) k D C ->
+   ptsOriginalTyped H U V $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput @ syl weakAppBodyScope anl) @
+   !! eexd E weakAppTwoResults);
+theorem weakAppComplete (G f x D B A k H U V: nat) {.C: nat}:
+ $ ptsWeakAppFrame G f x D B A k H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput weakAppDomainScope) @ !! eexd C weakAppOneResult);
+pub theorem ptsTypingLiftApplication (G f x D B A: nat) {.k .H .U .V: nat}:
+ $ ptsWeakTyping G f (ptsPi D B) -> ptsWeakTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingLift G (ptsApp f x) A $ =
+ '(exp @ exp @ !! iald k @ !! iald H @ !! iald U @ !! iald V @ exp @
+   syl weakAppComplete (iand (iand (syl anll anl) (iand (syl anlr anl) anlr)) anr));
+
+@_ def ptsWeakConversion (G M T A a: nat): wff =
+ $ ptsWeakTyping G M T /\ (ptsWeakTyping G A (ptsU a) /\ ptsEquivalentAt (len G) T A) $;
+@_ def ptsWeakConvFrame (G M T A a k H U V: nat): wff =
+ $ ptsWeakConversion G M T A a /\
+   (ptsWeakContext k G H /\ (ptsLifted k M U /\ ptsLifted k A V)) $;
+theorem weakConvKnown (G M T A a k H U V W: nat) (P: wff)
+ (frame: $ P -> ptsWeakConvFrame G M T A a k H U V $)
+ (lt: $ P -> ptsLifted k T W $):
+ $ P -> ptsOriginalTyped H U V $ =
+ '(mpd (mpbird (ptsEquivalentAteqd (syl anrl @ syl anrl frame) eqidd eqidd) @
+     mpd (syl anrr @ syl anr frame) @ mpd lt @
+     syl ptsScopedConversionPreservedByLift @ syl anrr @ syl anl frame) @
+   mpd (weakTypingAt (syl anrl @ syl anl frame) (syl anrl frame)
+      (syl anrr @ syl anr frame) (a1i ptsLiftUniverse)) @
+   syl ptsOriginalConversionConstructor @
+   weakTypingAt (syl anll frame) (syl anrl frame)
+     (syl anrl @ syl anr frame) lt);
+theorem weakConvResult (G M T A a k H U V W: nat):
+ $ ptsWeakConvFrame G M T A a k H U V -> ptsLiftScopedResult (len G) k T W ->
+   ptsOriginalTyped H U V $ =
+ '(exp @ weakConvKnown anl anrr);
+theorem weakConvComplete (G M T A a k H U V: nat) {.W: nat}:
+ $ ptsWeakConvFrame G M T A a k H U V -> ptsOriginalTyped H U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput @ syl weakTypingClassifier anll) @
+   !! eexd W weakConvResult);
+pub theorem ptsTypingLiftConversion (G M T A a: nat) {.k .H .U .V: nat}:
+ $ ptsWeakTyping G M T -> ptsWeakTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A ->
+   ptsTypingLift G M A $ =
+ '(exp @ exp @ !! iald k @ !! iald H @ !! iald U @ !! iald V @ exp @
+   syl weakConvComplete (iand (iand (syl anll anl) (iand (syl anlr anl) anlr)) anr));
+-- The actual finite source trace induction: all six independent original
+-- rules are handled, including dependent application and scoped conversion.
+@_ def ptsWeakJudgments (.j: nat): set =
+ $ {j | ptsWeakTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem weakJudgmentMember (j: nat) {.e: nat}:
+ $ j e. ptsWeakJudgments <-> ptsWeakTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe e @ ptsWeakTypingeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem weakJudgmentConcrete (G M A: nat):
+ $ ptsJudgment G M A e. ptsWeakJudgments <-> ptsWeakTyping G M A $ =
+ '(bitr weakJudgmentMember @ ptsWeakTypingeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem weakJudgmentPrefix (G M A l: nat):
+ $ all ptsWeakJudgments l -> ptsJudgment G M A IN l -> ptsWeakTyping G M A $ =
+ '(syl6ib weakJudgmentConcrete elall);
+theorem weakUniverseRule (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsTypingLift G M A $ =
+ '(mpbird (ptsTypingLifteqd eqidd anl anr) (a1i ptsTypingLiftUniverse));
+theorem weakVariableRule (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsTypingLift G M A $ =
+ '(mpbird (ptsTypingLifteqd eqidd anl eqidd) @ syl ptsTypingLiftVariable anr);
+theorem weakProductRanks (G D E A l a b: nat):
+ $ all ptsWeakJudgments l -> ptsPiRankBody G D E A l a b -> ptsTypingLift G (ptsPi D E) A $ =
+ '(exp @ mpbird (ptsTypingLifteqd eqidd eqidd anrl) @
+   sylc ptsTypingLiftProduct
+     (sylc weakJudgmentPrefix anl (syl anl anrr))
+     (sylc weakJudgmentPrefix anl (syl anr anrr)));
+theorem weakProductPremises (G D E A l: nat) {.a .b: nat}:
+ $ all ptsWeakJudgments l -> ptsPiPremises G D E A l -> ptsTypingLift G (ptsPi D E) A $ =
+ '(!! eexd a @ !! eexd b weakProductRanks);
+theorem weakProductRule (G M A l: nat):
+ $ all ptsWeakJudgments l -> ptsOriginalProduct G M A l -> ptsTypingLift G M A $ =
+ '(exp @ mpbird (ptsTypingLifteqd eqidd anrl eqidd) @
+   sylc weakProductPremises anl anrr);
+theorem weakAbstractionRank (G D t B l a: nat):
+ $ all ptsWeakJudgments l -> ptsLamRankBody G D t B l a ->
+   ptsTypingLift G (ptsLam D t) (ptsPi D B) $ =
+ '(exp @ sylc ptsTypingLiftAbstraction
+   (sylc weakJudgmentPrefix anl anrl) (sylc weakJudgmentPrefix anl anrr));
+theorem weakAbstractionPremises (G D t B l: nat) {.a: nat}:
+ $ all ptsWeakJudgments l -> ptsLamPremises G D t B l ->
+   ptsTypingLift G (ptsLam D t) (ptsPi D B) $ =
+ '(!! eexd a weakAbstractionRank);
+theorem weakAbstractionRule (G M A l: nat):
+ $ all ptsWeakJudgments l -> ptsOriginalAbstraction G M A l -> ptsTypingLift G M A $ =
+ '(exp @ mpbird (ptsTypingLifteqd eqidd anrl
+    (eqtrd (syl anl anrr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc weakAbstractionPremises anl (syl anrr anrr));
+theorem weakApplicationBody (G f x A l D B: nat):
+ $ all ptsWeakJudgments l -> ptsAppBody G f x A l D B -> ptsTypingLift G (ptsApp f x) A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingLiftApplication
+     (sylc weakJudgmentPrefix anl anrl)
+     (sylc weakJudgmentPrefix anl (syl anl anrr)));
+theorem weakApplicationPremises (G f x A l: nat) {.D .B: nat}:
+ $ all ptsWeakJudgments l -> ptsAppPremises G f x A l -> ptsTypingLift G (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B weakApplicationBody);
+theorem weakApplicationRule (G M A l: nat):
+ $ all ptsWeakJudgments l -> ptsOriginalApplication G M A l -> ptsTypingLift G M A $ =
+ '(exp @ mpbird (ptsTypingLifteqd eqidd anrl eqidd) @
+   sylc weakApplicationPremises anl anrr);
+theorem weakConversionBody (G M A l T a: nat):
+ $ all ptsWeakJudgments l -> ptsConvBody G M A l T a -> ptsTypingLift G M A $ =
+ '(exp @ mpd (syl anr anrr) @
+   sylc ptsTypingLiftConversion
+     (sylc weakJudgmentPrefix anl anrl)
+     (sylc weakJudgmentPrefix anl (syl anl anrr)));
+theorem weakConversionRule (G M A l: nat) {.T .a: nat}:
+ $ all ptsWeakJudgments l -> ptsOriginalConversion G M A l -> ptsTypingLift G M A $ =
+ '(!! eexd T @ !! eexd a weakConversionBody);
+theorem weakOriginalRules (G M A l: nat):
+ $ all ptsWeakJudgments l -> ptsOriginalRules G M A l -> ptsTypingLift G M A $ =
+ '(eord (a1i weakUniverseRule) @ eord (a1i weakVariableRule) @
+   eord weakProductRule @ eord weakAbstractionRule @
+   eord weakApplicationRule weakConversionRule);
+theorem weakOriginalStep (j l: nat):
+ $ all ptsWeakJudgments l -> (j, l) e. ptsOriginalSteps -> j e. ptsWeakJudgments $ =
+ '(exp @ sylibr weakJudgmentMember @ iand
+   (syl (sylbi originalRawStep anl) anr)
+   (sylc weakOriginalRules anl (syl (sylbi originalRawStep anr) anr)));
+pub theorem ptsOriginalWeakeningInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsWeakTyping G M A $ =
+ '(sylib weakJudgmentConcrete @ !! proofDerivableInvariant j l weakOriginalStep);
+pub theorem ptsOriginalWeakeningMap (G M A k H U V: nat):
+ $ ptsOriginalTyped G M A -> ptsWeakContext k G H ->
+   ptsLifted k M U -> ptsLifted k A V -> ptsOriginalTyped H U V $ =
+ '(exp @ exp @ exp @ weakTypingAt
+   (syl ptsOriginalWeakeningInvariant @ syl anll anl)
+   (syl anlr anl) anlr anr);
+pub theorem ptsOriginalWeakening (G M A D U V: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) D ->
+   ptsLifted 0 M U -> ptsLifted 0 A V -> ptsOriginalTyped (D : G) U V $ =
+ '(exp @ exp @ exp @ mpd anr @ mpd anlr @
+   mpd (sylc ptsWeakContextStart
+     (syl ptsOriginalContext @ syl anll anl) (syl anlr anl)) @
+   syl ptsOriginalWeakeningMap @ syl anll anl);

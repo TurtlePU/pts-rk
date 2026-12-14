@@ -1,0 +1,59 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSConversionLifting.mm0";
+
+def ptsWeakIndex (k i: nat): nat = $ if (i < k) i (suc i) $;
+
+theorem ptsWeakIndexLow (k i: nat): $ i < k -> ptsWeakIndex k i = i $;
+
+theorem ptsWeakIndexHigh (k i: nat): $ k <= i -> ptsWeakIndex k i = suc i $;
+
+theorem ptsWeakIndexZeroCut (i: nat): $ ptsWeakIndex 0 i = suc i $;
+
+theorem ptsWeakIndexNewest (k: nat): $ ptsWeakIndex (suc k) 0 = 0 $;
+
+theorem ptsWeakIndexSuccessor (k i: nat):
+ $ ptsWeakIndex (suc k) (suc i) = suc (ptsWeakIndex k i) $;
+
+theorem ptsLiftVariableIndex (k i: nat): $ ptsLifted k (ptsV i) (ptsV (ptsWeakIndex k i)) $;
+
+theorem ptsLiftVariableValue (k i U: nat):
+ $ ptsLifted k (ptsV i) U -> U = ptsV (ptsWeakIndex k i) $;
+
+def ptsWeakLookupAt (k G H i A B: nat): wff =
+ $ (ptsLookup G i A /\ ptsLifted k A B) -> ptsLookup H (ptsWeakIndex k i) B $;
+
+def ptsWeakLookup (k G H .i .A .B: nat): wff =
+ $ A. i A. A A. B ptsWeakLookupAt k G H i A B $;
+
+def ptsWeakContext (k G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\ (len H = suc (len G) /\ ptsWeakLookup k G H) $;
+
+theorem ptsWeakContextLookup (k G H i A B: nat):
+ $ ptsWeakContext k G H -> ptsLookup G i A -> ptsLifted k A B ->
+   ptsLookup H (ptsWeakIndex k i) B $;
+
+theorem ptsWeakContextVariable (k G H i A B U: nat):
+ $ ptsWeakContext k G H -> ptsLookup G i A -> ptsLifted k A B ->
+   ptsLifted k (ptsV i) U -> ptsOriginalTyped H U B $;
+
+theorem ptsWeakContextStart (G D: nat):
+ $ ptsContext G -> ptsScoped (len G) D -> ptsWeakContext 0 G (D : G) $;
+
+def ptsWeakDiamond (n A k T U B: nat): wff =
+ $ ptsScoped n A /\ (ptsLifted 0 A T /\ (ptsLifted (suc k) T U /\ ptsLifted k A B)) $;
+
+theorem ptsWeakBinderLookupLift (n A k T U B: nat):
+ $ ptsScoped n A -> ptsLifted 0 A T -> ptsLifted (suc k) T U -> ptsLifted k A B ->
+   ptsLifted 0 B U $;
+
+def ptsWeakExtension (k G H A B: nat): wff =
+ $ ptsWeakContext k G H /\ (ptsScoped (len G) A /\ ptsLifted k A B) $;
+
+def ptsWeakOlderFrame (k G H A B i D T U: nat): wff =
+ $ ptsWeakExtension k G H A B /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\ ptsLifted (suc k) T U) $;
+
+theorem ptsWeakContextExtend (k G H A B: nat):
+ $ ptsWeakContext k G H -> ptsScoped (len G) A -> ptsLifted k A B ->
+   ptsWeakContext (suc k) (A : G) (B : H) $;

@@ -1,0 +1,52 @@
+-- Actual newest-variable bracket closure at the ORIGINAL domain annotation.
+-- The domain is compiled by a forward path, not assumed literally equal.
+import "MM0CompilationContextProduct.mm1";
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'ptsPath) 'ptsPatheqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+@_ def mm0ACCompilation (G M A c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) M /\
+    ptsEquivalentAt (len G) (mm0ACClassifier c) A) $;
+@_ def mm0ACIdentityInput (G A a d A1: nat): wff =
+ $ (mm0ContextFormed 1 G /\ mm0ACTypeRepresentation G A a d) /\ ptsLifted 0 A A1 $;
+theorem acIdentityInputFormed (G A a d A1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> mm0ACFormed G (mm0ACIdentity a d) $ =
+ '(sylc mm0ACIdentityFormed (syl anl anlr) (syl anrr anlr));
+theorem acIdentityInputScope (G A a d A1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ACRepresentationSourceSorted anll anlr);
+theorem acIdentityOriginalSubject (G A a d A1 D1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   ptsPath (mm0ACSubject (mm0ACIdentity a d)) (ptsLam A (ptsV 0)) $ =
+ '(exp @ sylc ptsPathTrans (syl mm0RedToPath @ syl mm0ACIdentitySubjectBeta anr)
+    (syl ptsPathLamLeft @ syl anrl @ syl anr anll));
+theorem acIdentityOriginalClassifier (G A a d A1 D1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   ptsPath (mm0ACClassifier (mm0ACIdentity a d)) (ptsPi A A1) $ =
+ '(exp @ sylc ptsPathTrans (syl mm0RedToPath @ syl mm0ACIdentityClassifierBeta anr) @
+    sylc ptsPathPi (syl anrl @ syl anr anll)
+     (mpd anlr @ mpd anr @ mpd (syl acIdentityInputScope anl) @
+       syl ptsForwardPathPreservedByLift @ syl anrl @ syl anr anll));
+theorem acIdentityOriginalCompilation (G A a d A1 D1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0ACCompilation G (ptsLam A (ptsV 0)) (ptsPi A A1) (mm0ACIdentity a d) $ =
+ '(exp @ iand (syl acIdentityInputFormed anl) @
+   iand (sylc acIdentityOriginalSubject anl anr) @
+   sylc ptsPathOriginalEquality
+    (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping
+      (syl acIdentityInputFormed anl) (syl anll anl))
+    (sylc acIdentityOriginalClassifier anl anr));
+theorem acIdentityOriginalLiftResult (G A a d A1 D1: nat):
+ $ mm0ACIdentityInput G A a d A1 -> ptsLiftScopedResult (len G) 0 (mm0ACSubject d) D1 ->
+   mm0ACCompilation G (ptsLam A (ptsV 0)) (ptsPi A A1) (mm0ACIdentity a d) $ =
+ '(syl5 anr acIdentityOriginalCompilation);
+pub theorem mm0ACIdentityRepresents (G A a d A1: nat) {.D1: nat}:
+ $ mm0ACIdentityInput G A a d A1 ->
+   mm0ACCompilation G (ptsLam A (ptsV 0)) (ptsPi A A1) (mm0ACIdentity a d) $ =
+ '(mpd (syl ptsScopedLiftScopedOutput acIdentityInputScope) @
+   !! eexd D1 acIdentityOriginalLiftResult);

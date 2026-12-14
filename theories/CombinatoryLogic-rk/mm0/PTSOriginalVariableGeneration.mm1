@@ -1,0 +1,79 @@
+-- Variable generation through arbitrary original conversion chains.
+import "PTSOriginalUniverseGeneration.mm1";
+@_ def ptsVariableGeneratedBody (G i A D: nat): wff =
+ $ ptsLookup G i D /\ ptsEquivalentAt (len G) D A $;
+@_ def ptsVariableGenerated (G i A .D: nat): wff = $ E. D ptsVariableGeneratedBody G i A D $;
+theorem variableGeneratedWitness (G i A D: nat) {.r: nat}:
+ $ ptsVariableGeneratedBody G i A D -> ptsVariableGenerated G i A $ =
+ '(!! iexe r @ ptsVariableGeneratedBodyeqd eqidd eqidd eqidd id);
+@_ def ptsVariableGeneration (G M A: nat): wff =
+ $ M = ptsV (ptsFirst M) -> ptsVariableGenerated G (ptsFirst M) A $;
+@_ def ptsVariableGenerationCodes (.j: nat): set =
+ $ {j | ptsVariableGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem variableGenerationMember (j: nat) {.r: nat}:
+ $ j e. ptsVariableGenerationCodes <-> ptsVariableGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsVariableGenerationeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem variableGenerationPair (G M A: nat):
+ $ ptsJudgment G M A e. ptsVariableGenerationCodes <-> ptsVariableGeneration G M A $ =
+ '(bitr variableGenerationMember @ ptsVariableGenerationeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem variableGenerationPrefix (G M A l: nat):
+ $ all ptsVariableGenerationCodes l -> ptsJudgment G M A IN l -> ptsVariableGeneration G M A $ =
+ '(syl6ib variableGenerationPair elall);
+theorem variableGenerationUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsVariableGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotU) @ eqtrd (eqcomd anr) anll);
+theorem variableGenerationVariable (G M A: nat):
+ $ ptsJudgmentScoped G M A -> ptsOriginalVariable G M A -> ptsVariableGeneration G M A $ =
+ '(exp @ a1d @ syl variableGeneratedWitness @ iand anrr
+   (syl ptsEquivalentAtRefl @ syl anrr anl));
+theorem variableGenerationProduct (G M A l: nat):
+ $ ptsOriginalProduct G M A l -> ptsVariableGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotPi) @ eqtrd (eqcomd anr) anll);
+theorem variableGenerationAbstraction (G M A l: nat):
+ $ ptsOriginalAbstraction G M A l -> ptsVariableGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotLam) @ eqtrd (eqcomd anr) anll);
+theorem variableGenerationApplication (G M A l: nat):
+ $ ptsOriginalApplication G M A l -> ptsVariableGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotApp) @ eqtrd (eqcomd anr) anll);
+theorem variableGeneratedConvert (G i T A D: nat):
+ $ ptsVariableGeneratedBody G i T D -> ptsEquivalentAt (len G) T A -> ptsVariableGenerated G i A $ =
+ '(exp @ syl variableGeneratedWitness @ iand anll (sylc ptsEquivalentAtTrans anlr anr));
+theorem variableGeneratedConversion (G i T A: nat) {.D: nat}:
+ $ ptsVariableGenerated G i T -> ptsEquivalentAt (len G) T A -> ptsVariableGenerated G i A $ =
+ '(!! eex D variableGeneratedConvert);
+theorem variableGenerationConvert (G M T A: nat):
+ $ ptsVariableGeneration G M T -> ptsEquivalentAt (len G) T A -> ptsVariableGeneration G M A $ =
+ '(exp @ exp @ sylc variableGeneratedConversion (mpd anr anll) anlr);
+theorem variableGenerationConversionBody (G M A l T a: nat):
+ $ all ptsVariableGenerationCodes l -> ptsConvBody G M A l T a -> ptsVariableGeneration G M A $ =
+ '(exp @ sylc variableGenerationConvert (sylc variableGenerationPrefix anl anrl) (syl anrr anr));
+theorem variableGenerationConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsVariableGenerationCodes l -> ptsOriginalConversion G M A l -> ptsVariableGeneration G M A $ =
+ '(!! eexd T @ !! eexd a variableGenerationConversionBody);
+theorem variableGenerationRules (G M A l: nat):
+ $ (ptsJudgmentScoped G M A /\ all ptsVariableGenerationCodes l) ->
+   ptsOriginalRules G M A l -> ptsVariableGeneration G M A $ =
+ '(eord (a1i variableGenerationUniverse) @ eord (syl variableGenerationVariable anl) @
+   eord (a1i variableGenerationProduct) @ eord (a1i variableGenerationAbstraction) @
+   eord (a1i variableGenerationApplication) (syl variableGenerationConversion anr));
+theorem variableGenerationStep (j l: nat):
+ $ all ptsVariableGenerationCodes l -> (j, l) e. ptsOriginalSteps -> j e. ptsVariableGenerationCodes $ =
+ '(exp @ sylibr variableGenerationMember @ sylc variableGenerationRules
+   (iand (syl (sylbi originalRawStep anl) anr) anl) (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalVariableGenerationInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsVariableGeneration G M A $ =
+ '(sylib variableGenerationPair @ !! proofDerivableInvariant j l variableGenerationStep);
+pub theorem ptsOriginalVariableGeneration (G i A: nat):
+ $ ptsOriginalTyped G (ptsV i) A -> ptsVariableGenerated G i A $ =
+ '(sylib (ptsVariableGeneratedeq eqid ptsFirstV eqid) @
+   mpd (a1i @ eqcom @ ptsVeq ptsFirstV) ptsOriginalVariableGenerationInvariant);
+theorem variableGeneratedClassifier (G i A D C: nat):
+ $ (ptsContext G /\ ptsLookup G i D) -> ptsVariableGeneratedBody G i A C -> ptsEquivalentAt (len G) D A $ =
+ '(exp @ mpbird (ptsEquivalentAteqd eqidd (mpd anrl @ sylc ptsLookupFunctional anll anlr) eqidd) anrr);
+theorem variableGeneratedExact (G i A D: nat) {.C: nat}:
+ $ (ptsContext G /\ ptsLookup G i D) -> ptsVariableGenerated G i A -> ptsEquivalentAt (len G) D A $ =
+ '(!! eexd C variableGeneratedClassifier);
+pub theorem ptsOriginalVariableClassifier (G i A D: nat):
+ $ ptsLookup G i D -> ptsOriginalTyped G (ptsV i) A -> ptsEquivalentAt (len G) D A $ =
+ '(exp @ sylc variableGeneratedExact (iand (syl ptsOriginalContext anr) anl)
+   (syl ptsOriginalVariableGeneration anr));

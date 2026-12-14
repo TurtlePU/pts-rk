@@ -1,0 +1,1409 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0SFamilySelection.mm0";
+
+import "MM0ApplicativeContexts.mm0";
+
+def mm0SNativeInputs (H a b c A0 B0 B1 C0 C2 F0 G0: nat): wff =
+ $ ptsOriginalTyped H A0 (ptsU a) /\ (ptsOriginalTyped H B0 (ptsPi A0 (ptsU b)) /\ (ptsOriginalTyped H C0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (ptsOriginalTyped H F0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (ptsOriginalTyped H G0 (ptsPi A0 (ptsApp B1 (ptsV 0))))))) $;
+
+def mm0SNativeFrame (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat): wff =
+ $ mm0ACContext H /\ (mm0SNativeInputs H a b c A0 B0 B1 C0 C2 F0 G0 /\ mm0SOperationFrame (len H) A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6) $;
+
+theorem mm0SCoreNativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt0 a b c) (mm0SCoreClass0 a b c) $;
+
+theorem mm0SCoreNativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt0 a b c) (mm0SCoreNormal0 a b c) $;
+
+theorem mm0SCoreNativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt0 a b c) (mm0SCoreNormal0 a b c) $;
+
+theorem mm0SCoreNativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt1 a b c A0) (mm0SCoreClass1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SCoreNativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt1 a b c A0) (mm0SCoreNormal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SCoreNativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt1 a b c A0) (mm0SCoreNormal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SCoreNativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt2 a b c A0 B0) (mm0SCoreClass2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SCoreNativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt2 a b c A0 B0) (mm0SCoreNormal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SCoreNativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt2 a b c A0 B0) (mm0SCoreNormal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SCoreNativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt3 a b c A0 B0 C0) (mm0SCoreClass3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SCoreNativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt3 a b c A0 B0 C0) (mm0SCoreNormal3 A0 A1 A2 B1 B2 C2) $;
+
+theorem mm0SCoreNativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt3 a b c A0 B0 C0) (mm0SCoreNormal3 A0 A1 A2 B1 B2 C2) $;
+
+theorem mm0SCoreNativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt4 a b c A0 B0 C0 F0) (mm0SCoreClass4 A0 A1 B1 C2) $;
+
+theorem mm0SCoreNativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt4 a b c A0 B0 C0 F0) (mm0SCoreNormal4 A0 A1 B1 F2) $;
+
+theorem mm0SCoreNativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt4 a b c A0 B0 C0 F0) (mm0SCoreNormal4 A0 A1 B1 F2) $;
+
+theorem mm0SCoreNativeTyped5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SCoreAt5 a b c A0 B0 C0 F0 G0) (mm0SCoreClass5 A0 C1 G1) $;
+
+theorem mm0SCoreNativeForward5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SCoreAt5 a b c A0 B0 C0 F0 G0) (mm0SCoreNormal5 A0 F1 G1) $;
+
+theorem mm0SCoreNativePath5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SCoreAt5 a b c A0 B0 C0 F0 G0) (mm0SCoreNormal5 A0 F1 G1) $;
+
+theorem mm0SType0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType0At0 a b c) (mm0SType0Class0 a b c) $;
+
+theorem mm0SType0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType0At0 a b c) (mm0SType0Normal0 a b c) $;
+
+theorem mm0SType0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType0At0 a b c) (mm0SType0Normal0 a b c) $;
+
+theorem mm0SType1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType1At0 a b c) (mm0SType1Class0 a b c) $;
+
+theorem mm0SType1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType1At0 a b c) (mm0SType1Normal0 a b c) $;
+
+theorem mm0SType1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType1At0 a b c) (mm0SType1Normal0 a b c) $;
+
+theorem mm0SType1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType1At1 a b c A0) (mm0SType1Class1 a b c) $;
+
+theorem mm0SType1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType1At1 a b c A0) (mm0SType1Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType1At1 a b c A0) (mm0SType1Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType2NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType2At0 a b c) (mm0SType2Class0 a b c) $;
+
+theorem mm0SType2NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType2At0 a b c) (mm0SType2Normal0 a b c) $;
+
+theorem mm0SType2NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType2At0 a b c) (mm0SType2Normal0 a b c) $;
+
+theorem mm0SType2NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType2At1 a b c A0) (mm0SType2Class1 a b c A0) $;
+
+theorem mm0SType2NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType2At1 a b c A0) (mm0SType2Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType2NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType2At1 a b c A0) (mm0SType2Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType2NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType2At2 a b c A0 B0) (mm0SType2Class2 a b c) $;
+
+theorem mm0SType2NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType2At2 a b c A0 B0) (mm0SType2Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType2NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType2At2 a b c A0 B0) (mm0SType2Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType3NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType3At0 a b c) (mm0SType3Class0 a b c) $;
+
+theorem mm0SType3NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At0 a b c) (mm0SType3Normal0 a b c) $;
+
+theorem mm0SType3NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At0 a b c) (mm0SType3Normal0 a b c) $;
+
+theorem mm0SType3NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType3At1 a b c A0) (mm0SType3Class1 a b c A0 A1) $;
+
+theorem mm0SType3NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At1 a b c A0) (mm0SType3Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType3NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At1 a b c A0) (mm0SType3Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType3NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType3At2 a b c A0 B0) (mm0SType3Class2 a b c A0 B1) $;
+
+theorem mm0SType3NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At2 a b c A0 B0) (mm0SType3Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType3NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At2 a b c A0 B0) (mm0SType3Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType3NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType3At3 a b c A0 B0 C0) (mm0SType3Class3 a b c) $;
+
+theorem mm0SType3NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At3 a b c A0 B0 C0) (mm0SType3Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType3NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At3 a b c A0 B0 C0) (mm0SType3Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType4NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At0 a b c) (mm0SType4Class0 a b c) $;
+
+theorem mm0SType4NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At0 a b c) (mm0SType4Normal0 a b c) $;
+
+theorem mm0SType4NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At0 a b c) (mm0SType4Normal0 a b c) $;
+
+theorem mm0SType4NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At1 a b c A0) (mm0SType4Class1 a b c A0 A1 A2) $;
+
+theorem mm0SType4NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At1 a b c A0) (mm0SType4Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType4NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At1 a b c A0) (mm0SType4Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType4NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At2 a b c A0 B0) (mm0SType4Class2 a b c A0 A1 B1 B2) $;
+
+theorem mm0SType4NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At2 a b c A0 B0) (mm0SType4Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType4NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At2 a b c A0 B0) (mm0SType4Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType4NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At3 a b c A0 B0 C0) (mm0SType4Class3 a b c A0 B1 C2) $;
+
+theorem mm0SType4NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At3 a b c A0 B0 C0) (mm0SType4Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType4NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At3 a b c A0 B0 C0) (mm0SType4Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType4NativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At4 a b c A0 B0 C0 F0) (mm0SType4Class4 a b c) $;
+
+theorem mm0SType4NativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At4 a b c A0 B0 C0 F0) (mm0SType4Normal4 A0 A1 B1 C2) $;
+
+theorem mm0SType4NativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At4 a b c A0 B0 C0 F0) (mm0SType4Normal4 A0 A1 B1 C2) $;
+
+theorem mm0SType5NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At0 a b c) (mm0SType5Class0 a b c) $;
+
+theorem mm0SType5NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At0 a b c) (mm0SType5Normal0 a b c) $;
+
+theorem mm0SType5NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At0 a b c) (mm0SType5Normal0 a b c) $;
+
+theorem mm0SType5NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At1 a b c A0) (mm0SType5Class1 a b c A0 A1 A2 A3) $;
+
+theorem mm0SType5NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At1 a b c A0) (mm0SType5Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType5NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At1 a b c A0) (mm0SType5Normal1 b c A0 A1 A2 A3 A4) $;
+
+theorem mm0SType5NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At2 a b c A0 B0) (mm0SType5Class2 a c A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SType5NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At2 a b c A0 B0) (mm0SType5Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType5NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At2 a b c A0 B0) (mm0SType5Normal2 c A0 A1 A2 A3 B1 B2 B3) $;
+
+theorem mm0SType5NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At3 a b c A0 B0 C0) (mm0SType5Class3 a c A0 A1 B1 B2 C2) $;
+
+theorem mm0SType5NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At3 a b c A0 B0 C0) (mm0SType5Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType5NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At3 a b c A0 B0 C0) (mm0SType5Normal3 A0 A1 A2 B1 B2 C2 C3) $;
+
+theorem mm0SType5NativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At4 a b c A0 B0 C0 F0) (mm0SType5Class4 a c A0 B1) $;
+
+theorem mm0SType5NativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At4 a b c A0 B0 C0 F0) (mm0SType5Normal4 A0 A1 B1 C2) $;
+
+theorem mm0SType5NativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At4 a b c A0 B0 C0 F0) (mm0SType5Normal4 A0 A1 B1 C2) $;
+
+theorem mm0SType5NativeTyped5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At5 a b c A0 B0 C0 F0 G0) (mm0SType5Class5 a c) $;
+
+theorem mm0SType5NativeForward5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At5 a b c A0 B0 C0 F0 G0) (mm0SType5Normal5 A0 C1 G1) $;
+
+theorem mm0SType5NativePath5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At5 a b c A0 B0 C0 F0 G0) (mm0SType5Normal5 A0 C1 G1) $;
+
+theorem mm0SSort1E0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E0At0 a q) (mm0SSort1E0Class0) $;
+
+theorem mm0SSort1E0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E0At0 a q) (mm0SSort1E0Normal0 a q) $;
+
+theorem mm0SSort1E0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E0At0 a q) (mm0SSort1E0Normal0 a q) $;
+
+theorem mm0SSort1E1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a q) (mm0SSort1E1Class0 a) $;
+
+theorem mm0SSort1E1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a q) (mm0SSort1E1Normal0 a q) $;
+
+theorem mm0SSort1E1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a q) (mm0SSort1E1Normal0 a q) $;
+
+theorem mm0SSort1E1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At1 a q A0) (mm0SSort1E1Class1) $;
+
+theorem mm0SSort1E1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At1 a q A0) (mm0SSort1E1Normal1 q) $;
+
+theorem mm0SSort1E1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At1 a q A0) (mm0SSort1E1Normal1 q) $;
+
+theorem mm0SSort2E0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E0At0 a b q) (mm0SSort2E0Class0 a) $;
+
+theorem mm0SSort2E0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E0At0 a b q) (mm0SSort2E0Normal0 a b q) $;
+
+theorem mm0SSort2E0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E0At0 a b q) (mm0SSort2E0Normal0 a b q) $;
+
+theorem mm0SSort2E1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b q) (mm0SSort2E1Class0 a) $;
+
+theorem mm0SSort2E1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b q) (mm0SSort2E1Normal0 a b q) $;
+
+theorem mm0SSort2E1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b q) (mm0SSort2E1Normal0 a b q) $;
+
+theorem mm0SSort2E1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At1 a b q A0) (mm0SSort2E1Class1 a) $;
+
+theorem mm0SSort2E1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At1 a b q A0) (mm0SSort2E1Normal1 b q A0) $;
+
+theorem mm0SSort2E1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At1 a b q A0) (mm0SSort2E1Normal1 b q A0) $;
+
+theorem mm0SSort2E2NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At0 a b q) (mm0SSort2E2Class0 a b) $;
+
+theorem mm0SSort2E2NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At0 a b q) (mm0SSort2E2Normal0 a b q) $;
+
+theorem mm0SSort2E2NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At0 a b q) (mm0SSort2E2Normal0 a b q) $;
+
+theorem mm0SSort2E2NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b q A0) (mm0SSort2E2Class1 b A0) $;
+
+theorem mm0SSort2E2NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b q A0) (mm0SSort2E2Normal1 b q A0) $;
+
+theorem mm0SSort2E2NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b q A0) (mm0SSort2E2Normal1 b q A0) $;
+
+theorem mm0SSort2E2NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At2 a b q A0 B0) (mm0SSort2E2Class2) $;
+
+theorem mm0SSort2E2NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At2 a b q A0 B0) (mm0SSort2E2Normal2 q) $;
+
+theorem mm0SSort2E2NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At2 a b q A0 B0) (mm0SSort2E2Normal2 q) $;
+
+theorem mm0SSort3E0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E0At0 a b c q) (mm0SSort3E0Class0 a b) $;
+
+theorem mm0SSort3E0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E0At0 a b c q) (mm0SSort3E0Normal0 a b c q) $;
+
+theorem mm0SSort3E0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E0At0 a b c q) (mm0SSort3E0Normal0 a b c q) $;
+
+theorem mm0SSort3E1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At0 a b c q) (mm0SSort3E1Class0 a b) $;
+
+theorem mm0SSort3E1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c q) (mm0SSort3E1Normal0 a b c q) $;
+
+theorem mm0SSort3E1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c q) (mm0SSort3E1Normal0 a b c q) $;
+
+theorem mm0SSort3E1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At1 a b c q A0) (mm0SSort3E1Class1 a b) $;
+
+theorem mm0SSort3E1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At1 a b c q A0) (mm0SSort3E1Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At1 a b c q A0) (mm0SSort3E1Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E2NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At0 a b c q) (mm0SSort3E2Class0 a b) $;
+
+theorem mm0SSort3E2NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At0 a b c q) (mm0SSort3E2Normal0 a b c q) $;
+
+theorem mm0SSort3E2NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At0 a b c q) (mm0SSort3E2Normal0 a b c q) $;
+
+theorem mm0SSort3E2NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At1 a b c q A0) (mm0SSort3E2Class1 a b A0) $;
+
+theorem mm0SSort3E2NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c q A0) (mm0SSort3E2Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E2NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c q A0) (mm0SSort3E2Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E2NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At2 a b c q A0 B0) (mm0SSort3E2Class2 a b) $;
+
+theorem mm0SSort3E2NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At2 a b c q A0 B0) (mm0SSort3E2Normal2 c q A0 B1) $;
+
+theorem mm0SSort3E2NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At2 a b c q A0 B0) (mm0SSort3E2Normal2 c q A0 B1) $;
+
+theorem mm0SSort3E3NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At0 a b c q) (mm0SSort3E3Class0 a b c) $;
+
+theorem mm0SSort3E3NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At0 a b c q) (mm0SSort3E3Normal0 a b c q) $;
+
+theorem mm0SSort3E3NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At0 a b c q) (mm0SSort3E3Normal0 a b c q) $;
+
+theorem mm0SSort3E3NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At1 a b c q A0) (mm0SSort3E3Class1 b c A0 A1) $;
+
+theorem mm0SSort3E3NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At1 a b c q A0) (mm0SSort3E3Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E3NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At1 a b c q A0) (mm0SSort3E3Normal1 b c q A0 A1) $;
+
+theorem mm0SSort3E3NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At2 a b c q A0 B0) (mm0SSort3E3Class2 c A0 B1) $;
+
+theorem mm0SSort3E3NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c q A0 B0) (mm0SSort3E3Normal2 c q A0 B1) $;
+
+theorem mm0SSort3E3NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c q A0 B0) (mm0SSort3E3Normal2 c q A0 B1) $;
+
+theorem mm0SSort3E3NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At3 a b c q A0 B0 C0) (mm0SSort3E3Class3) $;
+
+theorem mm0SSort3E3NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At3 a b c q A0 B0 C0) (mm0SSort3E3Normal3 q) $;
+
+theorem mm0SSort3E3NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At3 a b c q A0 B0 C0) (mm0SSort3E3Normal3 q) $;
+
+theorem mm0SSort4E0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E0At0 a b c q) (mm0SSort4E0Class0 a b c) $;
+
+theorem mm0SSort4E0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E0At0 a b c q) (mm0SSort4E0Normal0 a b c q) $;
+
+theorem mm0SSort4E0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E0At0 a b c q) (mm0SSort4E0Normal0 a b c q) $;
+
+theorem mm0SSort4E1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E1At0 a b c q) (mm0SSort4E1Class0 a b c) $;
+
+theorem mm0SSort4E1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c q) (mm0SSort4E1Normal0 a b c q) $;
+
+theorem mm0SSort4E1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c q) (mm0SSort4E1Normal0 a b c q) $;
+
+theorem mm0SSort4E1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E1At1 a b c q A0) (mm0SSort4E1Class1 a b c) $;
+
+theorem mm0SSort4E1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At1 a b c q A0) (mm0SSort4E1Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At1 a b c q A0) (mm0SSort4E1Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E2NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At0 a b c q) (mm0SSort4E2Class0 a b c) $;
+
+theorem mm0SSort4E2NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At0 a b c q) (mm0SSort4E2Normal0 a b c q) $;
+
+theorem mm0SSort4E2NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At0 a b c q) (mm0SSort4E2Normal0 a b c q) $;
+
+theorem mm0SSort4E2NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At1 a b c q A0) (mm0SSort4E2Class1 a b c A0) $;
+
+theorem mm0SSort4E2NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c q A0) (mm0SSort4E2Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E2NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c q A0) (mm0SSort4E2Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E2NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At2 a b c q A0 B0) (mm0SSort4E2Class2 a b c) $;
+
+theorem mm0SSort4E2NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At2 a b c q A0 B0) (mm0SSort4E2Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E2NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At2 a b c q A0 B0) (mm0SSort4E2Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E3NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At0 a b c q) (mm0SSort4E3Class0 a b c) $;
+
+theorem mm0SSort4E3NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At0 a b c q) (mm0SSort4E3Normal0 a b c q) $;
+
+theorem mm0SSort4E3NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At0 a b c q) (mm0SSort4E3Normal0 a b c q) $;
+
+theorem mm0SSort4E3NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At1 a b c q A0) (mm0SSort4E3Class1 a b c A0 A1) $;
+
+theorem mm0SSort4E3NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At1 a b c q A0) (mm0SSort4E3Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E3NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At1 a b c q A0) (mm0SSort4E3Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E3NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At2 a b c q A0 B0) (mm0SSort4E3Class2 a b c A0 B1) $;
+
+theorem mm0SSort4E3NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c q A0 B0) (mm0SSort4E3Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E3NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c q A0 B0) (mm0SSort4E3Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E3NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At3 a b c q A0 B0 C0) (mm0SSort4E3Class3 a b c) $;
+
+theorem mm0SSort4E3NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At3 a b c q A0 B0 C0) (mm0SSort4E3Normal3 q A0 B1 C2) $;
+
+theorem mm0SSort4E3NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At3 a b c q A0 B0 C0) (mm0SSort4E3Normal3 q A0 B1 C2) $;
+
+theorem mm0SSort4E4NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At0 a b c q) (mm0SSort4E4Class0 a b c) $;
+
+theorem mm0SSort4E4NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At0 a b c q) (mm0SSort4E4Normal0 a b c q) $;
+
+theorem mm0SSort4E4NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At0 a b c q) (mm0SSort4E4Normal0 a b c q) $;
+
+theorem mm0SSort4E4NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At1 a b c q A0) (mm0SSort4E4Class1 b c A0 A1 A2) $;
+
+theorem mm0SSort4E4NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At1 a b c q A0) (mm0SSort4E4Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E4NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At1 a b c q A0) (mm0SSort4E4Normal1 b c q A0 A1 A2) $;
+
+theorem mm0SSort4E4NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At2 a b c q A0 B0) (mm0SSort4E4Class2 c A0 A1 B1 B2) $;
+
+theorem mm0SSort4E4NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At2 a b c q A0 B0) (mm0SSort4E4Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E4NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At2 a b c q A0 B0) (mm0SSort4E4Normal2 c q A0 A1 B1 B2) $;
+
+theorem mm0SSort4E4NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At3 a b c q A0 B0 C0) (mm0SSort4E4Class3 A0 B1 C2) $;
+
+theorem mm0SSort4E4NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c q A0 B0 C0) (mm0SSort4E4Normal3 q A0 B1 C2) $;
+
+theorem mm0SSort4E4NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c q A0 B0 C0) (mm0SSort4E4Normal3 q A0 B1 C2) $;
+
+theorem mm0SSort4E4NativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At4 a b c q A0 B0 C0 F0) (mm0SSort4E4Class4) $;
+
+theorem mm0SSort4E4NativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At4 a b c q A0 B0 C0 F0) (mm0SSort4E4Normal4 q) $;
+
+theorem mm0SSort4E4NativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At4 a b c q A0 B0 C0 F0) (mm0SSort4E4Normal4 q) $;
+
+theorem mm0SSort5E0NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E0At0 a b c q) (mm0SSort5E0Class0 a b c) $;
+
+theorem mm0SSort5E0NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E0At0 a b c q) (mm0SSort5E0Normal0 a b c q) $;
+
+theorem mm0SSort5E0NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E0At0 a b c q) (mm0SSort5E0Normal0 a b c q) $;
+
+theorem mm0SSort5E1NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E1At0 a b c q) (mm0SSort5E1Class0 a b c) $;
+
+theorem mm0SSort5E1NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At0 a b c q) (mm0SSort5E1Normal0 a b c q) $;
+
+theorem mm0SSort5E1NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At0 a b c q) (mm0SSort5E1Normal0 a b c q) $;
+
+theorem mm0SSort5E1NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E1At1 a b c q A0) (mm0SSort5E1Class1 a b c) $;
+
+theorem mm0SSort5E1NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At1 a b c q A0) (mm0SSort5E1Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E1NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At1 a b c q A0) (mm0SSort5E1Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E2NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E2At0 a b c q) (mm0SSort5E2Class0 a b c) $;
+
+theorem mm0SSort5E2NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At0 a b c q) (mm0SSort5E2Normal0 a b c q) $;
+
+theorem mm0SSort5E2NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At0 a b c q) (mm0SSort5E2Normal0 a b c q) $;
+
+theorem mm0SSort5E2NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E2At1 a b c q A0) (mm0SSort5E2Class1 a b c A0) $;
+
+theorem mm0SSort5E2NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At1 a b c q A0) (mm0SSort5E2Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E2NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At1 a b c q A0) (mm0SSort5E2Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E2NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E2At2 a b c q A0 B0) (mm0SSort5E2Class2 a b c) $;
+
+theorem mm0SSort5E2NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At2 a b c q A0 B0) (mm0SSort5E2Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E2NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At2 a b c q A0 B0) (mm0SSort5E2Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E3NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At0 a b c q) (mm0SSort5E3Class0 a b c) $;
+
+theorem mm0SSort5E3NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At0 a b c q) (mm0SSort5E3Normal0 a b c q) $;
+
+theorem mm0SSort5E3NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At0 a b c q) (mm0SSort5E3Normal0 a b c q) $;
+
+theorem mm0SSort5E3NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At1 a b c q A0) (mm0SSort5E3Class1 a b c A0 A1) $;
+
+theorem mm0SSort5E3NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At1 a b c q A0) (mm0SSort5E3Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E3NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At1 a b c q A0) (mm0SSort5E3Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E3NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At2 a b c q A0 B0) (mm0SSort5E3Class2 a b c A0 B1) $;
+
+theorem mm0SSort5E3NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At2 a b c q A0 B0) (mm0SSort5E3Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E3NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At2 a b c q A0 B0) (mm0SSort5E3Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E3NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At3 a b c q A0 B0 C0) (mm0SSort5E3Class3 a b c) $;
+
+theorem mm0SSort5E3NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At3 a b c q A0 B0 C0) (mm0SSort5E3Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E3NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At3 a b c q A0 B0 C0) (mm0SSort5E3Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E4NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At0 a b c q) (mm0SSort5E4Class0 a b c) $;
+
+theorem mm0SSort5E4NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At0 a b c q) (mm0SSort5E4Normal0 a b c q) $;
+
+theorem mm0SSort5E4NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At0 a b c q) (mm0SSort5E4Normal0 a b c q) $;
+
+theorem mm0SSort5E4NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At1 a b c q A0) (mm0SSort5E4Class1 a b c A0 A1 A2) $;
+
+theorem mm0SSort5E4NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At1 a b c q A0) (mm0SSort5E4Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E4NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At1 a b c q A0) (mm0SSort5E4Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E4NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At2 a b c q A0 B0) (mm0SSort5E4Class2 a b c A0 A1 B1 B2) $;
+
+theorem mm0SSort5E4NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At2 a b c q A0 B0) (mm0SSort5E4Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E4NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At2 a b c q A0 B0) (mm0SSort5E4Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E4NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At3 a b c q A0 B0 C0) (mm0SSort5E4Class3 a b A0 B1 C2) $;
+
+theorem mm0SSort5E4NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At3 a b c q A0 B0 C0) (mm0SSort5E4Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E4NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At3 a b c q A0 B0 C0) (mm0SSort5E4Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E4NativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At4 a b c q A0 B0 C0 F0) (mm0SSort5E4Class4 a b) $;
+
+theorem mm0SSort5E4NativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At4 a b c q A0 B0 C0 F0) (mm0SSort5E4Normal4 q A0 B1) $;
+
+theorem mm0SSort5E4NativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At4 a b c q A0 B0 C0 F0) (mm0SSort5E4Normal4 q A0 B1) $;
+
+theorem mm0SSort5E5NativeTyped0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At0 a b c q) (mm0SSort5E5Class0 a b c) $;
+
+theorem mm0SSort5E5NativeForward0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At0 a b c q) (mm0SSort5E5Normal0 a b c q) $;
+
+theorem mm0SSort5E5NativePath0 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At0 a b c q) (mm0SSort5E5Normal0 a b c q) $;
+
+theorem mm0SSort5E5NativeTyped1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At1 a b c q A0) (mm0SSort5E5Class1 b c A0 A1 A2 A3) $;
+
+theorem mm0SSort5E5NativeForward1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At1 a b c q A0) (mm0SSort5E5Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E5NativePath1 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At1 a b c q A0) (mm0SSort5E5Normal1 b c q A0 A1 A2 A3) $;
+
+theorem mm0SSort5E5NativeTyped2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At2 a b c q A0 B0) (mm0SSort5E5Class2 c A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E5NativeForward2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At2 a b c q A0 B0) (mm0SSort5E5Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E5NativePath2 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At2 a b c q A0 B0) (mm0SSort5E5Normal2 c q A0 A1 A2 B1 B2 B3) $;
+
+theorem mm0SSort5E5NativeTyped3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At3 a b c q A0 B0 C0) (mm0SSort5E5Class3 A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E5NativeForward3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At3 a b c q A0 B0 C0) (mm0SSort5E5Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E5NativePath3 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At3 a b c q A0 B0 C0) (mm0SSort5E5Normal3 q A0 A1 B1 B2 C2) $;
+
+theorem mm0SSort5E5NativeTyped4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At4 a b c q A0 B0 C0 F0) (mm0SSort5E5Class4 A0 B1) $;
+
+theorem mm0SSort5E5NativeForward4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At4 a b c q A0 B0 C0 F0) (mm0SSort5E5Normal4 q A0 B1) $;
+
+theorem mm0SSort5E5NativePath4 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At4 a b c q A0 B0 C0 F0) (mm0SSort5E5Normal4 q A0 B1) $;
+
+theorem mm0SSort5E5NativeTyped5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At5 a b c q A0 B0 C0 F0 G0) (mm0SSort5E5Class5) $;
+
+theorem mm0SSort5E5NativeForward5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At5 a b c q A0 B0 C0 F0 G0) (mm0SSort5E5Normal5 q) $;
+
+theorem mm0SSort5E5NativePath5 (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 q: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At5 a b c q A0 B0 C0 F0 G0) (mm0SSort5E5Normal5 q) $;
+
+theorem mm0SCoreFamily0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType1At0 a b c) (ptsPi (mm0SCoreDomain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))))) $;
+
+theorem mm0SCoreFamily0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType1At0 a b c) (ptsLam (mm0SCoreDomain0 a) (mm0SCoreBody0 b c)) $;
+
+theorem mm0SCoreFamily0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType1At0 a b c) (ptsLam (mm0SCoreDomain0 a) (mm0SCoreBody0 b c)) $;
+
+theorem mm0SCoreFamily0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SCoreDomain0 a) $;
+
+theorem mm0SCoreFamily1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType2At1 a b c A0) (ptsPi (mm0SCoreDomain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) $;
+
+theorem mm0SCoreFamily1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType2At1 a b c A0) (ptsLam (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4)) $;
+
+theorem mm0SCoreFamily1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType2At1 a b c A0) (ptsLam (mm0SCoreDomain1 b A0) (mm0SCoreBody1 c A1 A2 A3 A4)) $;
+
+theorem mm0SCoreFamily1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SCoreDomain1 b A0) $;
+
+theorem mm0SCoreFamily2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType3At2 a b c A0 B0) (ptsPi (mm0SCoreDomain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) $;
+
+theorem mm0SCoreFamily2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType3At2 a b c A0 B0) (ptsLam (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3)) $;
+
+theorem mm0SCoreFamily2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType3At2 a b c A0 B0) (ptsLam (mm0SCoreDomain2 c A0 B1) (mm0SCoreBody2 A1 A2 A3 B2 B3)) $;
+
+theorem mm0SCoreFamily2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SCoreDomain2 c A0 B1) $;
+
+theorem mm0SCoreFamily3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType4At3 a b c A0 B0 C0) (ptsPi (mm0SCoreDomain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) (max (suc a) c)))) $;
+
+theorem mm0SCoreFamily3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType4At3 a b c A0 B0 C0) (ptsLam (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3)) $;
+
+theorem mm0SCoreFamily3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType4At3 a b c A0 B0 C0) (ptsLam (mm0SCoreDomain3 A0 B1 C2) (mm0SCoreBody3 A1 A2 B2 C3)) $;
+
+theorem mm0SCoreFamily3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SCoreDomain3 A0 B1 C2) $;
+
+theorem mm0SCoreFamily4NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SType5At4 a b c A0 B0 C0 F0) (ptsPi (mm0SCoreDomain4 A0 B1) (ptsU (max (suc a) c))) $;
+
+theorem mm0SCoreFamily4NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SType5At4 a b c A0 B0 C0 F0) (ptsLam (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2)) $;
+
+theorem mm0SCoreFamily4NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SType5At4 a b c A0 B0 C0 F0) (ptsLam (mm0SCoreDomain4 A0 B1) (mm0SCoreBody4 A1 C2)) $;
+
+theorem mm0SCoreFamily4NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H G0 (mm0SCoreDomain4 A0 B1) $;
+
+theorem mm0SType1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsPi (mm0SType1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SType1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsLam (mm0SType1Domain0 a) (mm0SType1Body0 a b c)) $;
+
+theorem mm0SType1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))))) (ptsLam (mm0SType1Domain0 a) (mm0SType1Body0 a b c)) $;
+
+theorem mm0SType1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SType1Domain0 a) $;
+
+theorem mm0SType2Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsPi (mm0SType2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SType2Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsLam (mm0SType2Domain0 a) (mm0SType2Body0 a b c)) $;
+
+theorem mm0SType2Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))))) (ptsLam (mm0SType2Domain0 a) (mm0SType2Body0 a b c)) $;
+
+theorem mm0SType2Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SType2Domain0 a) $;
+
+theorem mm0SType2Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsPi (mm0SType2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SType2Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsLam (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c)) $;
+
+theorem mm0SType2Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) A0) (ptsLam (mm0SType2Domain1 b A0) (mm0SType2Body1 a b c)) $;
+
+theorem mm0SType2Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SType2Domain1 b A0) $;
+
+theorem mm0SType3Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsPi (mm0SType3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SType3Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsLam (mm0SType3Domain0 a) (mm0SType3Body0 a b c)) $;
+
+theorem mm0SType3Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c)))) (ptsLam (mm0SType3Domain0 a) (mm0SType3Body0 a b c)) $;
+
+theorem mm0SType3Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SType3Domain0 a) $;
+
+theorem mm0SType3Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsPi (mm0SType3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SType3Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsLam (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1)) $;
+
+theorem mm0SType3Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0) (ptsLam (mm0SType3Domain1 b A0) (mm0SType3Body1 a b c A1)) $;
+
+theorem mm0SType3Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SType3Domain1 b A0) $;
+
+theorem mm0SType3Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsPi (mm0SType3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SType3Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsLam (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c)) $;
+
+theorem mm0SType3Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) (max (suc a) c))) A0 B0) (ptsLam (mm0SType3Domain2 c A0 B1) (mm0SType3Body2 a b c)) $;
+
+theorem mm0SType3Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SType3Domain2 c A0 B1) $;
+
+theorem mm0SType4Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsPi (mm0SType4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SType4Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsLam (mm0SType4Domain0 a) (mm0SType4Body0 a b c)) $;
+
+theorem mm0SType4Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) (max (suc a) c))) (ptsLam (mm0SType4Domain0 a) (mm0SType4Body0 a b c)) $;
+
+theorem mm0SType4Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SType4Domain0 a) $;
+
+theorem mm0SType4Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsPi (mm0SType4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SType4Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsLam (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2)) $;
+
+theorem mm0SType4Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0) (ptsLam (mm0SType4Domain1 b A0) (mm0SType4Body1 a b c A1 A2)) $;
+
+theorem mm0SType4Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SType4Domain1 b A0) $;
+
+theorem mm0SType4Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsPi (mm0SType4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SType4Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsLam (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2)) $;
+
+theorem mm0SType4Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0) (ptsLam (mm0SType4Domain2 c A0 B1) (mm0SType4Body2 a b c A1 B2)) $;
+
+theorem mm0SType4Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SType4Domain2 c A0 B1) $;
+
+theorem mm0SType4Family3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsPi (mm0SType4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SType4Family3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsLam (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c)) $;
+
+theorem mm0SType4Family3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) (max (suc a) c)) A0 B0 C0) (ptsLam (mm0SType4Domain3 A0 B1 C2) (mm0SType4Body3 a b c)) $;
+
+theorem mm0SType4Family3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SType4Domain3 A0 B1 C2) $;
+
+theorem mm0SType5Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsPi (mm0SType5Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+
+theorem mm0SType5Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsLam (mm0SType5Domain0 a) (mm0SType5Body0 a b c)) $;
+
+theorem mm0SType5Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At0 a b c (max (suc a) c)) (ptsLam (mm0SType5Domain0 a) (mm0SType5Body0 a b c)) $;
+
+theorem mm0SType5Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SType5Domain0 a) $;
+
+theorem mm0SType5Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsPi (mm0SType5Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SType5Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsLam (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3)) $;
+
+theorem mm0SType5Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At1 a b c (max (suc a) c) A0) (ptsLam (mm0SType5Domain1 b A0) (mm0SType5Body1 a c A1 A2 A3)) $;
+
+theorem mm0SType5Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SType5Domain1 b A0) $;
+
+theorem mm0SType5Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsPi (mm0SType5Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SType5Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsLam (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3)) $;
+
+theorem mm0SType5Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At2 a b c (max (suc a) c) A0 B0) (ptsLam (mm0SType5Domain2 c A0 B1) (mm0SType5Body2 a c A1 A2 B2 B3)) $;
+
+theorem mm0SType5Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SType5Domain2 c A0 B1) $;
+
+theorem mm0SType5Family3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsPi (mm0SType5Domain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SType5Family3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsLam (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2)) $;
+
+theorem mm0SType5Family3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At3 a b c (max (suc a) c) A0 B0 C0) (ptsLam (mm0SType5Domain3 A0 B1 C2) (mm0SType5Body3 a c A1 B2)) $;
+
+theorem mm0SType5Family3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SType5Domain3 A0 B1 C2) $;
+
+theorem mm0SType5Family4NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsPi (mm0SType5Domain4 A0 B1) (ptsU 0)) $;
+
+theorem mm0SType5Family4NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsLam (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c)) $;
+
+theorem mm0SType5Family4NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At4 a b c (max (suc a) c) A0 B0 C0 F0) (ptsLam (mm0SType5Domain4 A0 B1) (mm0SType5Body4 a c)) $;
+
+theorem mm0SType5Family4NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H G0 (mm0SType5Domain4 A0 B1) $;
+
+theorem mm0SSort1E1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a 0) (ptsPi (mm0SSort1E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort1E1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a 0) (ptsLam (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0)) $;
+
+theorem mm0SSort1E1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a 0) (ptsLam (mm0SSort1E1Domain0 a) (mm0SSort1E1Body0)) $;
+
+theorem mm0SSort1E1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort1E1Domain0 a) $;
+
+theorem mm0SSort2E1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsPi (mm0SSort2E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort2E1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsLam (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a)) $;
+
+theorem mm0SSort2E1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) 0)) (ptsLam (mm0SSort2E1Domain0 a) (mm0SSort2E1Body0 a)) $;
+
+theorem mm0SSort2E1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort2E1Domain0 a) $;
+
+theorem mm0SSort2E2Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b 0) (ptsPi (mm0SSort2E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort2E2Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b 0) (ptsLam (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b)) $;
+
+theorem mm0SSort2E2Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b 0) (ptsLam (mm0SSort2E2Domain0 a) (mm0SSort2E2Body0 b)) $;
+
+theorem mm0SSort2E2Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort2E2Domain0 a) $;
+
+theorem mm0SSort2E2Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b 0 A0) (ptsPi (mm0SSort2E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort2E2Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b 0 A0) (ptsLam (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1)) $;
+
+theorem mm0SSort2E2Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b 0 A0) (ptsLam (mm0SSort2E2Domain1 b A0) (mm0SSort2E2Body1)) $;
+
+theorem mm0SSort2E2Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort2E2Domain1 b A0) $;
+
+theorem mm0SSort3E1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsPi (mm0SSort3E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort3E1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsLam (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b)) $;
+
+theorem mm0SSort3E1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0))) (ptsLam (mm0SSort3E1Domain0 a) (mm0SSort3E1Body0 a b)) $;
+
+theorem mm0SSort3E1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort3E1Domain0 a) $;
+
+theorem mm0SSort3E2Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsPi (mm0SSort3E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort3E2Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsLam (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b)) $;
+
+theorem mm0SSort3E2Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) 0)) (ptsLam (mm0SSort3E2Domain0 a) (mm0SSort3E2Body0 a b)) $;
+
+theorem mm0SSort3E2Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort3E2Domain0 a) $;
+
+theorem mm0SSort3E2Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsPi (mm0SSort3E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort3E2Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsLam (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b)) $;
+
+theorem mm0SSort3E2Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) 0) A0) (ptsLam (mm0SSort3E2Domain1 b A0) (mm0SSort3E2Body1 a b)) $;
+
+theorem mm0SSort3E2Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort3E2Domain1 b A0) $;
+
+theorem mm0SSort3E3Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At0 a b c 0) (ptsPi (mm0SSort3E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort3E3Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c 0) (ptsLam (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c)) $;
+
+theorem mm0SSort3E3Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c 0) (ptsLam (mm0SSort3E3Domain0 a) (mm0SSort3E3Body0 b c)) $;
+
+theorem mm0SSort3E3Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort3E3Domain0 a) $;
+
+theorem mm0SSort3E3Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At1 a b c 0 A0) (ptsPi (mm0SSort3E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort3E3Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c 0 A0) (ptsLam (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1)) $;
+
+theorem mm0SSort3E3Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c 0 A0) (ptsLam (mm0SSort3E3Domain1 b A0) (mm0SSort3E3Body1 c A1)) $;
+
+theorem mm0SSort3E3Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort3E3Domain1 b A0) $;
+
+theorem mm0SSort3E3Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort3E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort3E3Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2)) $;
+
+theorem mm0SSort3E3Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort3E3Domain2 c A0 B1) (mm0SSort3E3Body2)) $;
+
+theorem mm0SSort3E3Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort3E3Domain2 c A0 B1) $;
+
+theorem mm0SSort4E1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsPi (mm0SSort4E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort4E1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsLam (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c)) $;
+
+theorem mm0SSort4E1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) (ptsLam (mm0SSort4E1Domain0 a) (mm0SSort4E1Body0 a b c)) $;
+
+theorem mm0SSort4E1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort4E1Domain0 a) $;
+
+theorem mm0SSort4E2Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsPi (mm0SSort4E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort4E2Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsLam (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c)) $;
+
+theorem mm0SSort4E2Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))) (ptsLam (mm0SSort4E2Domain0 a) (mm0SSort4E2Body0 a b c)) $;
+
+theorem mm0SSort4E2Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort4E2Domain0 a) $;
+
+theorem mm0SSort4E2Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsPi (mm0SSort4E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort4E2Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsLam (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c)) $;
+
+theorem mm0SSort4E2Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)) A0) (ptsLam (mm0SSort4E2Domain1 b A0) (mm0SSort4E2Body1 a b c)) $;
+
+theorem mm0SSort4E2Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort4E2Domain1 b A0) $;
+
+theorem mm0SSort4E3Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsPi (mm0SSort4E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort4E3Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsLam (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c)) $;
+
+theorem mm0SSort4E3Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) 0)) (ptsLam (mm0SSort4E3Domain0 a) (mm0SSort4E3Body0 a b c)) $;
+
+theorem mm0SSort4E3Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort4E3Domain0 a) $;
+
+theorem mm0SSort4E3Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsPi (mm0SSort4E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort4E3Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsLam (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1)) $;
+
+theorem mm0SSort4E3Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0) (ptsLam (mm0SSort4E3Domain1 b A0) (mm0SSort4E3Body1 a b c A1)) $;
+
+theorem mm0SSort4E3Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort4E3Domain1 b A0) $;
+
+theorem mm0SSort4E3Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsPi (mm0SSort4E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort4E3Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsLam (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c)) $;
+
+theorem mm0SSort4E3Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) 0) A0 B0) (ptsLam (mm0SSort4E3Domain2 c A0 B1) (mm0SSort4E3Body2 a b c)) $;
+
+theorem mm0SSort4E3Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort4E3Domain2 c A0 B1) $;
+
+theorem mm0SSort4E4Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E1At0 a b c 0) (ptsPi (mm0SSort4E4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SSort4E4Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c 0) (ptsLam (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c)) $;
+
+theorem mm0SSort4E4Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c 0) (ptsLam (mm0SSort4E4Domain0 a) (mm0SSort4E4Body0 b c)) $;
+
+theorem mm0SSort4E4Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort4E4Domain0 a) $;
+
+theorem mm0SSort4E4Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At1 a b c 0 A0) (ptsPi (mm0SSort4E4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort4E4Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c 0 A0) (ptsLam (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2)) $;
+
+theorem mm0SSort4E4Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c 0 A0) (ptsLam (mm0SSort4E4Domain1 b A0) (mm0SSort4E4Body1 c A1 A2)) $;
+
+theorem mm0SSort4E4Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort4E4Domain1 b A0) $;
+
+theorem mm0SSort4E4Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort4E4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort4E4Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2)) $;
+
+theorem mm0SSort4E4Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort4E4Domain2 c A0 B1) (mm0SSort4E4Body2 A1 B2)) $;
+
+theorem mm0SSort4E4Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort4E4Domain2 c A0 B1) $;
+
+theorem mm0SSort4E4Family3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsPi (mm0SSort4E4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SSort4E4Family3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3)) $;
+
+theorem mm0SSort4E4Family3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort4E4Domain3 A0 B1 C2) (mm0SSort4E4Body3)) $;
+
+theorem mm0SSort4E4Family3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SSort4E4Domain3 A0 B1 C2) $;
+
+theorem mm0SSort5E1Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsPi (mm0SSort5E1Domain0 a) (ptsU 0)) $;
+
+theorem mm0SSort5E1Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsLam (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c)) $;
+
+theorem mm0SSort5E1Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort1E1At0 a (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) (ptsLam (mm0SSort5E1Domain0 a) (mm0SSort5E1Body0 a b c)) $;
+
+theorem mm0SSort5E1Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort5E1Domain0 a) $;
+
+theorem mm0SSort5E2Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsPi (mm0SSort5E2Domain0 a) (ptsU (max (suc (suc a)) 0))) $;
+
+theorem mm0SSort5E2Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsLam (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c)) $;
+
+theorem mm0SSort5E2Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E1At0 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) (ptsLam (mm0SSort5E2Domain0 a) (mm0SSort5E2Body0 a b c)) $;
+
+theorem mm0SSort5E2Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort5E2Domain0 a) $;
+
+theorem mm0SSort5E2Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsPi (mm0SSort5E2Domain1 b A0) (ptsU 0)) $;
+
+theorem mm0SSort5E2Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsLam (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c)) $;
+
+theorem mm0SSort5E2Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort2E2At1 a b (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) A0) (ptsLam (mm0SSort5E2Domain1 b A0) (mm0SSort5E2Body1 a b c)) $;
+
+theorem mm0SSort5E2Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort5E2Domain1 b A0) $;
+
+theorem mm0SSort5E3Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsPi (mm0SSort5E3Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) 0)))) $;
+
+theorem mm0SSort5E3Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsLam (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c)) $;
+
+theorem mm0SSort5E3Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E1At0 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))) (ptsLam (mm0SSort5E3Domain0 a) (mm0SSort5E3Body0 a b c)) $;
+
+theorem mm0SSort5E3Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort5E3Domain0 a) $;
+
+theorem mm0SSort5E3Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsPi (mm0SSort5E3Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) 0))) $;
+
+theorem mm0SSort5E3Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsLam (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1)) $;
+
+theorem mm0SSort5E3Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E2At1 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0) (ptsLam (mm0SSort5E3Domain1 b A0) (mm0SSort5E3Body1 a b c A1)) $;
+
+theorem mm0SSort5E3Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort5E3Domain1 b A0) $;
+
+theorem mm0SSort5E3Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsPi (mm0SSort5E3Domain2 c A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort5E3Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsLam (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c)) $;
+
+theorem mm0SSort5E3Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort3E3At2 a b c (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)) A0 B0) (ptsLam (mm0SSort5E3Domain2 c A0 B1) (mm0SSort5E3Body2 a b c)) $;
+
+theorem mm0SSort5E3Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort5E3Domain2 c A0 B1) $;
+
+theorem mm0SSort5E4Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsPi (mm0SSort5E4Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0))))) $;
+
+theorem mm0SSort5E4Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsLam (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c)) $;
+
+theorem mm0SSort5E4Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E1At0 a b c (max (suc (max (suc a) b)) 0)) (ptsLam (mm0SSort5E4Domain0 a) (mm0SSort5E4Body0 a b c)) $;
+
+theorem mm0SSort5E4Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort5E4Domain0 a) $;
+
+theorem mm0SSort5E4Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsPi (mm0SSort5E4Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) 0)))) $;
+
+theorem mm0SSort5E4Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsLam (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2)) $;
+
+theorem mm0SSort5E4Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E2At1 a b c (max (suc (max (suc a) b)) 0) A0) (ptsLam (mm0SSort5E4Domain1 b A0) (mm0SSort5E4Body1 a b c A1 A2)) $;
+
+theorem mm0SSort5E4Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort5E4Domain1 b A0) $;
+
+theorem mm0SSort5E4Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsPi (mm0SSort5E4Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) 0))) $;
+
+theorem mm0SSort5E4Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsLam (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2)) $;
+
+theorem mm0SSort5E4Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E3At2 a b c (max (suc (max (suc a) b)) 0) A0 B0) (ptsLam (mm0SSort5E4Domain2 c A0 B1) (mm0SSort5E4Body2 a b A1 B2)) $;
+
+theorem mm0SSort5E4Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort5E4Domain2 c A0 B1) $;
+
+theorem mm0SSort5E4Family3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsPi (mm0SSort5E4Domain3 A0 B1 C2) (ptsU 0)) $;
+
+theorem mm0SSort5E4Family3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsLam (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b)) $;
+
+theorem mm0SSort5E4Family3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort4E4At3 a b c (max (suc (max (suc a) b)) 0) A0 B0 C0) (ptsLam (mm0SSort5E4Domain3 A0 B1 C2) (mm0SSort5E4Body3 a b)) $;
+
+theorem mm0SSort5E4Family3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SSort5E4Domain3 A0 B1 C2) $;
+
+theorem mm0SSort5E5Family0NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E1At0 a b c 0) (ptsPi (mm0SSort5E5Domain0 a) (ptsU (max (suc (suc a)) (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))))) $;
+
+theorem mm0SSort5E5Family0NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E1At0 a b c 0) (ptsLam (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c)) $;
+
+theorem mm0SSort5E5Family0NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E1At0 a b c 0) (ptsLam (mm0SSort5E5Domain0 a) (mm0SSort5E5Body0 b c)) $;
+
+theorem mm0SSort5E5Family0NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H A0 (mm0SSort5E5Domain0 a) $;
+
+theorem mm0SSort5E5Family1NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E2At1 a b c 0 A0) (ptsPi (mm0SSort5E5Domain1 b A0) (ptsU (max (suc (max (suc a) (suc b))) (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0))))) $;
+
+theorem mm0SSort5E5Family1NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E2At1 a b c 0 A0) (ptsLam (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3)) $;
+
+theorem mm0SSort5E5Family1NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E2At1 a b c 0 A0) (ptsLam (mm0SSort5E5Domain1 b A0) (mm0SSort5E5Body1 c A1 A2 A3)) $;
+
+theorem mm0SSort5E5Family1NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H B0 (mm0SSort5E5Domain1 b A0) $;
+
+theorem mm0SSort5E5Family2NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E3At2 a b c 0 A0 B0) (ptsPi (mm0SSort5E5Domain2 c A0 B1) (ptsU (max (suc (max (max (suc a) (suc b)) c)) (max (suc (max (suc a) b)) 0)))) $;
+
+theorem mm0SSort5E5Family2NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3)) $;
+
+theorem mm0SSort5E5Family2NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E3At2 a b c 0 A0 B0) (ptsLam (mm0SSort5E5Domain2 c A0 B1) (mm0SSort5E5Body2 A1 A2 B2 B3)) $;
+
+theorem mm0SSort5E5Family2NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H C0 (mm0SSort5E5Domain2 c A0 B1) $;
+
+theorem mm0SSort5E5Family3NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsPi (mm0SSort5E5Domain3 A0 B1 C2) (ptsU (max (suc (max (suc a) b)) 0))) $;
+
+theorem mm0SSort5E5Family3NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2)) $;
+
+theorem mm0SSort5E5Family3NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E4At3 a b c 0 A0 B0 C0) (ptsLam (mm0SSort5E5Domain3 A0 B1 C2) (mm0SSort5E5Body3 A1 B2)) $;
+
+theorem mm0SSort5E5Family3NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H F0 (mm0SSort5E5Domain3 A0 B1 C2) $;
+
+theorem mm0SSort5E5Family4NativeTyped (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsPi (mm0SSort5E5Domain4 A0 B1) (ptsU 0)) $;
+
+theorem mm0SSort5E5Family4NativeForward (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> mm0Red (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsLam (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4)) $;
+
+theorem mm0SSort5E5Family4NativePath (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsPath (mm0SSort5E5At4 a b c 0 A0 B0 C0 F0) (ptsLam (mm0SSort5E5Domain4 A0 B1) (mm0SSort5E5Body4)) $;
+
+theorem mm0SSort5E5Family4NativeArgument (H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6: nat):
+ $ mm0SNativeFrame H a b c A0 A1 A2 A3 A4 A5 A6 B0 B1 B2 B3 B4 B5 B6 C0 C1 C2 C3 C4 C5 C6 F0 F1 F2 F3 F4 F5 F6 G0 G1 G2 G3 G4 G5 G6 -> ptsOriginalTyped H G0 (mm0SSort5E5Domain4 A0 B1) $;

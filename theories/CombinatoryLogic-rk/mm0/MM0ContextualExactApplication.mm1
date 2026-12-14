@@ -1,0 +1,157 @@
+-- Literal application abstraction, with the exact source classifiers.
+-- Five proper H+ abstractions are inputs, not a general deduction premise.
+import "PTSDoubleLambdaBeta.mm1";
+
+@_ def mm0ExactAppState0 (H a b c A B C f x R: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A B) /\ (ptsSubstituted 0 x C R))))) $;
+
+@_ def mm0ExactAppState1 (H a b c A B C f x R B1: nat): wff =
+ $ mm0ExactAppState0 H a b c A B C f x R /\ ptsLifted 0 (ptsLam A B) B1 $;
+
+@_ def mm0ExactAppState2 (H a b c A B C f x R B1 C1: nat): wff =
+ $ mm0ExactAppState1 H a b c A B C f x R B1 /\ ptsLifted 0 (ptsLam A (ptsLam B C)) C1 $;
+
+@_ def mm0ExactAppState3 (H a b c A B C f x R B1 C1 C2: nat): wff =
+ $ mm0ExactAppState2 H a b c A B C f x R B1 C1 /\ ptsLifted 0 C1 C2 $;
+
+@_ def mm0ExactAppState4 (H a b c A B C f x R B1 C1 C2 F1: nat): wff =
+ $ mm0ExactAppState3 H a b c A B C f x R B1 C1 C2 /\ ptsLifted 0 (ptsLam A f) F1 $;
+
+@_ def mm0ExactAppState5 (H a b c A B C f x R B1 C1 C2 F1 G1: nat): wff =
+ $ mm0ExactAppState4 H a b c A B C f x R B1 C1 C2 F1 /\ ptsLifted 0 (ptsLam A x) G1 $;
+
+theorem exactAppInput0 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H A (ptsU a) $ =
+ '(syl (syl (syl (syl (syl anl anl) anl) anl) anl) anl);
+
+theorem exactAppInput1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anl) anl) anl) anl) anl);
+
+theorem exactAppInput2 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anl) anl) anl) anl) anl);
+
+theorem exactAppInput3 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anl) anl) anl) anl) anl);
+
+theorem exactAppInput4 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A x) (ptsPi A B) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anl) anl) anl) anl) anl);
+
+theorem exactAppInput5 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsSubstituted 0 x C R $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anl) anl) anl) anl) anl);
+
+theorem exactAppShiftB1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsLifted 0 (ptsLam A B) B1 $ =
+ '(syl (syl (syl (syl anr anl) anl) anl) anl);
+
+theorem exactAppShiftC1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsLifted 0 (ptsLam A (ptsLam B C)) C1 $ =
+ '(syl (syl (syl anr anl) anl) anl);
+
+theorem exactAppShiftC2 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl anr anl) anl);
+
+theorem exactAppShiftF1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsLifted 0 (ptsLam A f) F1 $ =
+ '(syl anr anl);
+
+theorem exactAppShiftG1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsLifted 0 (ptsLam A x) G1 $ =
+ 'anr;
+
+theorem exactAppScopeB1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsScoped (len H) (ptsLam A B) $ =
+ '(syl mm0ContextualSubjectScoped exactAppInput1);
+
+theorem exactAppBetaB1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Red (ptsApp B1 (ptsV 0)) B $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) exactAppScopeB1) exactAppShiftB1);
+
+theorem exactAppScopeC1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsScoped (len H) (ptsLam A (ptsLam B C)) $ =
+ '(syl mm0ContextualSubjectScoped exactAppInput2);
+
+theorem exactAppBetaC1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Red (ptsApp C1 (ptsV 0)) (ptsLam B C) $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) exactAppScopeC1) exactAppShiftC1);
+
+theorem exactAppScopeF1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsScoped (len H) (ptsLam A f) $ =
+ '(syl mm0ContextualSubjectScoped exactAppInput3);
+
+theorem exactAppBetaF1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Red (ptsApp F1 (ptsV 0)) f $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) exactAppScopeF1) exactAppShiftF1);
+
+theorem exactAppScopeG1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> ptsScoped (len H) (ptsLam A x) $ =
+ '(syl mm0ContextualSubjectScoped exactAppInput4);
+
+theorem exactAppBetaG1 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Red (ptsApp G1 (ptsV 0)) x $ =
+ '(sylc ptsShiftedLambdaBeta (syl anr @ syl (bi1i ptsScopedLamExact) exactAppScopeG1) exactAppShiftG1);
+
+theorem exactAppDoubleBeta (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Red (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)) C $ =
+ '(mpd exactAppShiftC2 @ sylc ptsDoubleShiftedLambdaBeta exactAppScopeC1 exactAppShiftC1);
+
+theorem exactAppAssembled (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp (ptsApp F1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(mpd exactAppShiftG1 (mpd exactAppShiftF1 (mpd exactAppShiftC2 (mpd exactAppShiftC1 (mpd exactAppShiftB1 (mpd (sylc mm0RedPi (a1i mm0RedRefl) exactAppBetaB1) (mpd (sylc mm0RedPi (a1i mm0RedRefl) (sylc mm0RedPi exactAppBetaB1 exactAppDoubleBeta)) (mpd (sylc mm0RedPi (a1i mm0RedRefl) (sylc mm0RedPi exactAppBetaB1 (a1i mm0RedRefl))) (mpd exactAppInput4 (mpd exactAppInput3 (mpd exactAppInput2 (sylc mm0ContextualReducedSubstitutionAssembly exactAppInput0 exactAppInput1))))))))))));
+
+theorem exactAppTermReduced (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A (ptsApp (ptsApp C1 (ptsV 0)) (ptsApp G1 (ptsV 0)))) $ =
+ '(sylc mm0ContextSubjectConstructor exactAppAssembled (sylc mm0RedLam (a1i mm0RedRefl) (sylc mm0RedApp exactAppBetaF1 exactAppBetaG1)));
+
+theorem exactAppFinish5 (H a b c A B C f x R B1 C1 C2 F1 G1: nat):
+ $ mm0ExactAppState5 H a b c A B C f x R B1 C1 C2 F1 G1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(sylc mm0ContextTypeConstructor exactAppTermReduced (sylc mm0RedPi (a1i mm0RedRefl) (sylc mm0RedTrans (sylc mm0RedApp exactAppBetaC1 exactAppBetaG1) (syl mm0RedBeta exactAppInput5))));
+
+theorem exactAppFinish4 (H a b c A B C f x R B1 C1 C2 F1: nat) {.G1: nat}:
+ $ mm0ExactAppState4 H a b c A B C f x R B1 C1 C2 F1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl (syl anl anr) anr) anr) anr)) anl) anl) anl) anl)) @ !! eexd G1 @ exp exactAppFinish5);
+
+theorem exactAppFinish3 (H a b c A B C f x R B1 C1 C2: nat) {.F1: nat}:
+ $ mm0ExactAppState3 H a b c A B C f x R B1 C1 C2 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl (syl (syl (syl mm0ContextualSubjectScoped (syl (syl (syl anl anr) anr) anr)) anl) anl) anl)) @ !! eexd F1 @ exp exactAppFinish4);
+
+theorem exactAppFinish2 (H a b c A B C f x R B1 C1: nat) {.C2: nat}:
+ $ mm0ExactAppState2 H a b c A B C f x R B1 C1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(mpd (syl ptsScopedLiftOutput (sylc ptsLiftPreservesScope (syl (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl) anl) anr)) @ !! eexd C2 @ exp exactAppFinish3);
+
+theorem exactAppFinish1 (H a b c A B C f x R B1: nat) {.C1: nat}:
+ $ mm0ExactAppState1 H a b c A B C f x R B1 -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl (syl mm0ContextualSubjectScoped (syl (syl anl anr) anr)) anl)) @ !! eexd C1 @ exp exactAppFinish2);
+
+theorem exactAppFinish0 (H a b c A B C f x R: nat) {.B1: nat}:
+ $ mm0ExactAppState0 H a b c A B C f x R -> mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(mpd (syl ptsScopedLiftOutput (syl mm0ContextualSubjectScoped (syl anl anr))) @ !! eexd B1 @ exp exactAppFinish1);
+
+pub theorem mm0ContextualExactApplicationAbstraction (H a b c A B C f x R: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) -> mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A B) -> ptsSubstituted 0 x C R ->
+   mm0Contextual 1 H (ptsLam A (ptsApp f x)) (ptsPi A R) $ =
+ '(exp (exp (exp (exp (exp (syl exactAppFinish0 (iand (syl (syl (syl (syl (syl id anl) anl) anl) anl) anl) (iand (syl (syl (syl (syl anr anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))))))))));
+
+-- The actual substituted classifier is also constructed from source scope.
+@_ def mm0ExactApplicationTyping (H a b c A B C f x: nat): wff =
+ $ mm0Contextual 1 H A (ptsU a) /\ (mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) /\ (mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) /\ (mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) /\ (mm0Contextual 1 H (ptsLam A x) (ptsPi A B))))) $;
+theorem exactAppOutputAt (H a b c A B C f x R: nat):
+ $ mm0ExactApplicationTyping H a b c A B C f x -> ptsSubScopedResult (suc (len H)) 0 x C R -> mm0AbstractApplicationOutput H A C f x $ =
+ '(exp @ syl appCodomainOutputWitness @ iand anrr @ syl exactAppFinish0
+   (iand (syl anl anl) (iand (syl (syl anl anr) anl) (iand (syl (syl (syl anl anr) anr) anl) (iand (syl (syl (syl (syl anl anr) anr) anr) anl) (iand (syl (syl (syl (syl (syl id anr) anr) anr) anr) anl) anrr))))));
+theorem exactAppOutput (H a b c A B C f x: nat) {.R: nat}:
+ $ mm0ExactApplicationTyping H a b c A B C f x -> mm0AbstractApplicationOutput H A C f x $ =
+ '(mpd
+   (mpd (syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped (syl (syl (syl (syl id anr) anr) anr) anr)) @
+     sylc ptsScopedSubScopedOutput
+      (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped (syl (syl anl anr) anr))
+      (a1i le01))
+   (!! eexd R exactAppOutputAt));
+pub theorem mm0ContextualExactApplicationOutput (H a b c A B C f x: nat):
+ $ mm0Contextual 1 H A (ptsU a) -> mm0Contextual 1 H (ptsLam A B) (ptsPi A (ptsU b)) -> mm0Contextual 1 H (ptsLam A (ptsLam B C)) (ptsPi A (ptsPi B (ptsU c))) -> mm0Contextual 1 H (ptsLam A f) (ptsPi A (ptsPi B C)) -> mm0Contextual 1 H (ptsLam A x) (ptsPi A B) -> mm0AbstractApplicationOutput H A C f x $ =
+ '(exp (exp (exp (exp (syl exactAppOutput (iand (syl (syl (syl (syl id anl) anl) anl) anl) (iand (syl (syl (syl anr anl) anl) anl) (iand (syl (syl anr anl) anl) (iand (syl anr anl) anr)))))))));

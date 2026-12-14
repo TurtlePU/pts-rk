@@ -1,0 +1,155 @@
+-- Generated explicit original six-rule derivations for the literal S telescope.
+-- The untrusted generator only builds constructor proof trees; MM0 independently
+-- checks every syntax operation and typing node at all numerical ranks.
+import "MM0OriginalNonSCatalogue.mm1";
+
+theorem originalMaxAssociate (a b c: nat):
+ $ max a (max b c) = max (max a b) c $ =
+ '(leasym
+   (mpbir maxle @ iani (letr lemax1 lemax1) @
+     mpbir maxle @ iani (letr lemax2 lemax1) lemax2)
+   (mpbir maxle @ iani
+     (mpbir maxle @ iani lemax1 (letr lemax1 lemax2))
+     (letr lemax2 lemax2)));
+theorem originalSNode1 (a: nat):
+ $ ptsOriginalTyped 0 (ptsU a) (ptsU 0) $ =
+ '(ptsOriginalUniverseTyped ptsContextEmpty);
+theorem originalSNode2 (a: nat):
+ $ ptsOriginalTyped ((ptsU a) : 0) (ptsV 0) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode1) (ptsLookupZero ptsLiftUniverse));
+theorem originalSNode3 (a b: nat):
+ $ ptsOriginalTyped ((ptsV 0) : ((ptsU a) : 0)) (ptsU b) (ptsU 0) $ =
+ '(ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalSNode2));
+theorem originalSNode4 (a b: nat):
+ $ ptsOriginalTyped ((ptsU a) : 0) (ptsPi (ptsV 0) (ptsU b)) (ptsU (suc a)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (eqtr (maxeq (suceq eqid) eqid) mm0NumericMAXZ))) @ ptsOriginalProductConstructor originalSNode2 originalSNode3);
+theorem originalSNode5 (a b: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)) (ptsV 1) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode4) (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse));
+theorem originalSNode6 (a b: nat):
+ $ ptsOriginalTyped ((ptsV 1) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsV 1) (ptsPi (ptsV 2) (ptsU b)) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode5) (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)));
+theorem originalSNode7 (a b: nat):
+ $ ptsOriginalTyped ((ptsV 1) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsV 0) (ptsV 2) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode5) (ptsLookupZero (ptsLiftHigh mm0NumericLE0)));
+theorem originalSNode8 (a b: nat):
+ $ ptsOriginalTyped ((ptsV 1) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) $ =
+ '(ptsOriginalApplicationConstructor originalSNode6 originalSNode7 ptsSubUniverse);
+theorem originalSNode9 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 1) (ptsV 0)) : ((ptsV 1) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsU c) (ptsU 0) $ =
+ '(ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalSNode8));
+theorem originalSNode10 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 1) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c)) (ptsU (suc b)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (eqtr (maxeq (suceq eqid) eqid) mm0NumericMAXZ))) @ ptsOriginalProductConstructor originalSNode8 originalSNode9);
+theorem originalSNode11 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)) (ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) (ptsU (max (suc a) (suc b))) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (maxeq (suceq eqid) (suceq eqid)))) @ ptsOriginalProductConstructor originalSNode5 originalSNode10);
+theorem originalSNode12 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsV 2) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode11) (ptsLookupSucc (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse));
+theorem originalSNode13 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsV 2) (ptsPi (ptsV 3) (ptsU b)) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode12) (ptsLookupSucc (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)));
+theorem originalSNode14 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsV 0) (ptsV 3) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode12) (ptsLookupZero (ptsLiftHigh mm0NumericLE0)));
+theorem originalSNode15 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsApp (ptsV 2) (ptsV 0)) (ptsU b) $ =
+ '(ptsOriginalApplicationConstructor originalSNode13 originalSNode14 ptsSubUniverse);
+theorem originalSNode16 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 2) (ptsV 0)) : ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 2) (ptsPi (ptsV 4) (ptsPi (ptsApp (ptsV 4) (ptsV 0)) (ptsU c))) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode15) (ptsLookupSucc (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))));
+theorem originalSNode17 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 2) (ptsV 0)) : ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 1) (ptsV 4) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode15) (ptsLookupSucc (ptsLookupZero (ptsLiftHigh mm0NumericLE0)) (ptsLiftHigh mm0NumericLE0)));
+theorem originalSNode18 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 2) (ptsV 0)) : ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsApp (ptsV 2) (ptsV 1)) (ptsPi (ptsApp (ptsV 3) (ptsV 1)) (ptsU c)) $ =
+ '(ptsOriginalApplicationConstructor originalSNode16 originalSNode17 (ptsSubPiCertified (ptsSubAppCertified (ptsSubHigh mm0NumericLE0) ptsSubZero) (ptsLiftHigh mm0NumericLE0) ptsSubUniverse));
+theorem originalSNode19 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 2) (ptsV 0)) : ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 0) (ptsApp (ptsV 3) (ptsV 1)) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode15) (ptsLookupZero (ptsLiftAppCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftHigh mm0NumericLE0))));
+theorem originalSNode20 (a b c: nat):
+ $ ptsOriginalTyped ((ptsApp (ptsV 2) (ptsV 0)) : ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)) (ptsU c) $ =
+ '(ptsOriginalApplicationConstructor originalSNode18 originalSNode19 ptsSubUniverse);
+theorem originalSNode21 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 2) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0))) (ptsU (max (suc b) c)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (maxeq (suceq eqid) eqid))) @ ptsOriginalProductConstructor originalSNode15 originalSNode20);
+theorem originalSNode22 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))) (ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) (ptsU (max (max (suc a) (suc b)) c)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (eqtr (maxeq (suceq eqid) (maxeq (suceq eqid) eqid)) (eqtr originalMaxAssociate (maxeq (maxeq (suceq eqid) (suceq eqid)) eqid))))) @ ptsOriginalProductConstructor originalSNode12 originalSNode21);
+theorem originalSNode23 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsV 3) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode22) (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse));
+theorem originalSNode24 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 3) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 3) (ptsPi (ptsV 4) (ptsU b)) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode23) (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) ptsLiftUniverse)));
+theorem originalSNode25 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 3) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 0) (ptsV 4) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode23) (ptsLookupZero (ptsLiftHigh mm0NumericLE0)));
+theorem originalSNode26 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 3) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsApp (ptsV 3) (ptsV 0)) (ptsU b) $ =
+ '(ptsOriginalApplicationConstructor originalSNode24 originalSNode25 ptsSubUniverse);
+theorem originalSNode27 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))) (ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq (maxeq (suceq eqid) eqid))) @ ptsOriginalProductConstructor originalSNode23 originalSNode26);
+theorem originalSNode28 (a b c: nat):
+ $ ptsOriginalTyped ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0))))) (ptsV 4) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode27) (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse));
+theorem originalSNode29 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsV 2) (ptsPi (ptsV 5) (ptsPi (ptsApp (ptsV 5) (ptsV 0)) (ptsApp (ptsApp (ptsV 5) (ptsV 1)) (ptsV 0)))) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode28) (ptsLookupSucc (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) (ptsLiftAppCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES (mm0NumericLES mm0NumericLE0))) (ptsLiftLow (mm0NumericLTS mm0NumericLT0))) (ptsLiftLow mm0NumericLT0))))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) (ptsLiftAppCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES (mm0NumericLES mm0NumericLE0))) (ptsLiftLow (mm0NumericLTS mm0NumericLT0))) (ptsLiftLow mm0NumericLT0))))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) (ptsLiftAppCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES (mm0NumericLES mm0NumericLE0))) (ptsLiftLow (mm0NumericLTS mm0NumericLT0))) (ptsLiftLow mm0NumericLT0))))));
+theorem originalSNode30 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsV 0) (ptsV 5) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode28) (ptsLookupZero (ptsLiftHigh mm0NumericLE0)));
+theorem originalSNode31 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsApp (ptsV 2) (ptsV 0)) (ptsPi (ptsApp (ptsV 4) (ptsV 0)) (ptsApp (ptsApp (ptsV 4) (ptsV 1)) (ptsV 0))) $ =
+ '(ptsOriginalApplicationConstructor originalSNode29 originalSNode30 (ptsSubPiCertified (ptsSubAppCertified (ptsSubHigh mm0NumericLE0) ptsSubZero) (ptsLiftHigh mm0NumericLE0) (ptsSubAppCertified (ptsSubAppCertified (ptsSubHigh (mm0NumericLES mm0NumericLE0)) ptsSubZero) (ptsSubLow mm0NumericLT0))));
+theorem originalSNode32 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsV 1) (ptsPi (ptsV 5) (ptsApp (ptsV 5) (ptsV 0))) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode28) (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)))));
+theorem originalSNode33 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsApp (ptsV 1) (ptsV 0)) (ptsApp (ptsV 4) (ptsV 0)) $ =
+ '(ptsOriginalApplicationConstructor originalSNode32 originalSNode30 (ptsSubAppCertified (ptsSubHigh mm0NumericLE0) ptsSubZero));
+theorem originalSNode34 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) $ =
+ '(ptsOriginalApplicationConstructor originalSNode31 originalSNode33 (ptsSubAppCertified (ptsSubAppCertified (ptsSubHigh mm0NumericLE0) (ptsSubHigh mm0NumericLE0)) ptsSubZero));
+theorem originalSNode35 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsV 3) (ptsPi (ptsV 5) (ptsPi (ptsApp (ptsV 5) (ptsV 0)) (ptsU c))) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalSNode28) (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))) (ptsLiftPiCertified (ptsLiftHigh mm0NumericLE0) (ptsLiftPiCertified (ptsLiftAppCertified (ptsLiftHigh (mm0NumericLES mm0NumericLE0)) (ptsLiftLow mm0NumericLT0)) ptsLiftUniverse))));
+theorem originalSNode36 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsApp (ptsV 3) (ptsV 0)) (ptsPi (ptsApp (ptsV 4) (ptsV 0)) (ptsU c)) $ =
+ '(ptsOriginalApplicationConstructor originalSNode35 originalSNode30 (ptsSubPiCertified (ptsSubAppCertified (ptsSubHigh mm0NumericLE0) ptsSubZero) (ptsLiftHigh mm0NumericLE0) ptsSubUniverse));
+theorem originalSNode37 (a b c: nat):
+ $ ptsOriginalTyped ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) $ =
+ '(ptsOriginalApplicationConstructor originalSNode36 originalSNode33 ptsSubUniverse);
+@_ def mm0SEnd (a b c: nat): nat = $ ((ptsV 4) : ((ptsPi (ptsV 3) (ptsApp (ptsV 3) (ptsV 0))) : ((ptsPi (ptsV 2) (ptsPi (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsApp (ptsV 2) (ptsV 1)) (ptsV 0)))) : ((ptsPi (ptsV 1) (ptsPi (ptsApp (ptsV 1) (ptsV 0)) (ptsU c))) : ((ptsPi (ptsV 0) (ptsU b)) : ((ptsU a) : 0)))))) $;
+@_ def mm0SCanonicalTel (a b c: nat): nat = $ mm0TS a b c (max (suc a) (suc b)) (max (max (suc a) (suc b)) c) (max (suc a) b) $;
+pub theorem mm0TypedSCanonical (a b c: nat):
+ $ mm0TypedTel 0 (mm0SCanonicalTel a b c) (mm0SEnd a b c) $ =
+ '(mm0TypedTelConsConstructor originalSNode1 (mm0TypedTelConsConstructor originalSNode4 (mm0TypedTelConsConstructor originalSNode11 (mm0TypedTelConsConstructor originalSNode22 (mm0TypedTelConsConstructor originalSNode27 (mm0TypedTelConsConstructor originalSNode28 (mm0TypedTelEmpty (ptsOriginalSortedExtension originalSNode28))))))));
+pub theorem mm0OriginalSBody (a b c: nat):
+ $ ptsOriginalTyped (mm0SEnd a b c) (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) $ = 'originalSNode34;
+pub theorem mm0OriginalSType (a b c: nat):
+ $ ptsOriginalTyped (mm0SEnd a b c) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) $ = 'originalSNode37;
+pub theorem mm0TypedStel (a b c L: nat):
+ $ mm0Stel a b c L -> mm0TypedTel 0 L (mm0SEnd a b c) $ =
+ '(mpbird (mm0TypedTeleqd eqidd id eqidd) (a1i mm0TypedSCanonical));
+pub theorem mm0CoreSOriginal (a b c L M T: nat):
+ $ mm0Stel a b c L ->
+   mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))
+     (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T ->
+   ptsOriginalTyped 0 M T $ =
+ '(exp @ mpd (a1i mm0OriginalSBody) @
+   mpd (syl mm0TypedStel anl) @ syl mm0FormOriginalTyping anr);
+pub theorem mm0TypeSOriginal (a b c e L M T: nat):
+ $ mm0Stel a b c L ->
+   mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0)))
+     (ptsU c) M T -> ptsOriginalTyped 0 M T $ =
+ '(exp @ mpd (a1i mm0OriginalSType) @
+   mpd (syl mm0TypedStel anl) @ syl mm0FormOriginalTyping anr);
+pub theorem mm0CoreSRowOriginal (M T: nat) {.a .b .c .L: nat}:
+ $ mm0AxCoreS0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex c @ !! eex L @ imp mm0CoreSOriginal);
+pub theorem mm0TypeSRowOriginal (M T: nat) {.a .b .c .e .L: nat}:
+ $ mm0AxTypeS0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex c @ !! eex e @ !! eex L @ imp mm0TypeSOriginal);

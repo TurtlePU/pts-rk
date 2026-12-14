@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeClassifierLeaves.mm0";
+
+def ptsForwardLiftInput (n k M N U V: nat): wff =
+ $ ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V) $;
+
+def ptsForwardLiftAt (n k M N U V: nat): wff =
+ $ ptsForwardLiftInput n k M N U V -> ptsPath U V $;
+
+def ptsForwardLift (M N .n .k .U .V: nat): wff =
+ $ A. n A. k A. U A. V ptsForwardLiftAt n k M N U V $;
+
+def ptsForwardLiftWhole (M N: nat): wff =
+ $ ptsPath M N /\ ptsForwardLift M N $;
+
+def ptsForwardLiftFrame (n k M K N U V: nat): wff =
+ $ ptsForwardLiftWhole M K /\ (ptsForwardLiftWhole K N /\ ptsForwardLiftInput n k M N U V) $;
+
+def ptsForwardLiftCodes (.j: nat): set = $ {j | ptsForwardLiftWhole (fst j) (snd j)} $;
+
+theorem ptsForwardPathLift (M N: nat):
+ $ ptsPath M N -> ptsForwardLift M N $;
+
+theorem ptsForwardPathPreservedByLift (n k M N U V: nat):
+ $ ptsPath M N -> ptsScoped n M -> ptsLifted k M U -> ptsLifted k N V -> ptsPath U V $;

@@ -1,0 +1,202 @@
+-- Actual constant abstraction, retaining all annotations and dependent shifts.
+import "MM0ConstantOperations.mm1";
+@_ def mm0ConstantTyping (G A B M a b: nat): wff =
+ $ mm0Contextual 1 G A (ptsU a) /\
+   (mm0Contextual 1 G B (ptsU b) /\ mm0Contextual 1 G M B) $;
+@_ def mm0ConstantFrame (G A B M a b A1 A2 B1 B2 B3 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\
+   ((ptsLifted 0 A A1 /\ ptsLifted 0 A1 A2) /\
+    ((ptsLifted 0 B B1 /\ ptsLifted 0 B1 B2) /\
+     (ptsLifted 0 B2 B3 /\ ptsLifted 0 M M1))) $;
+theorem constantA (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G A (ptsU a) $ =
+ '(anll);
+theorem constantB (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G B (ptsU b) $ =
+ '(syl anrl anl);
+theorem constantM (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G M B $ =
+ '(syl anrr anl);
+theorem constantAL (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 A A1 $ =
+ '(syl anll anr);
+theorem constantA2 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 A1 A2 $ =
+ '(syl anlr anr);
+theorem constantBL (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 B B1 $ =
+ '(syl anll anrr);
+theorem constantB2 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 B1 B2 $ =
+ '(syl anlr anrr);
+theorem constantB3 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 B2 B3 $ =
+ '(syl anrl anrr);
+theorem constantML (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 0 M M1 $ =
+ '(syl anrr anrr);
+theorem constantScopeA (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (len G) A $ =
+ '(syl mm0ContextualSubjectScoped constantA);
+theorem constantScopeB (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (len G) B $ =
+ '(syl mm0ContextualSubjectScoped constantB);
+theorem constantScopeM (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (len G) M $ =
+ '(syl mm0ContextualSubjectScoped constantM);
+theorem constantScopeA1 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (suc (len G)) A1 $ =
+ '(sylc ptsLiftPreservesScope constantScopeA constantAL);
+theorem constantScopeA2 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (suc (suc (len G))) A2 $ =
+ '(sylc ptsLiftPreservesScope constantScopeA1 constantA2);
+theorem constantScopeB1 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (suc (len G)) B1 $ =
+ '(sylc ptsLiftPreservesScope constantScopeB constantBL);
+theorem constantScopeB2 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (suc (suc (len G))) B2 $ =
+ '(sylc ptsLiftPreservesScope constantScopeB1 constantB2);
+theorem constantScopeM1 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsScoped (suc (len G)) M1 $ =
+ '(sylc ptsLiftPreservesScope constantScopeM constantML);
+theorem constantBinderLift1 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 1 B1 B2 $ =
+ '(mpd constantB2 @ mpd constantBL @ sylc ptsLiftBinderReplacement constantScopeB constantBL);
+theorem constantBinderLift2 (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsLifted 2 B2 B3 $ =
+ '(mpd constantB3 @ mpd constantBinderLift1 @ sylc ptsLiftBinderReplacement constantScopeB1 constantB2);
+theorem constantCancelAB (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 0 A B1 B $ =
+ '(substituteLiftAt constantScopeB constantScopeA (a1i le01) constantBL);
+theorem constantCancelA2B (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 2 A2 B3 B2 $ =
+ '(substituteLiftAt constantScopeB2 constantScopeA2 (a1i @ mm0NumericLES @ mm0NumericLES mm0NumericLE0) constantBinderLift2);
+theorem constantCancelMA (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 0 M A1 A $ =
+ '(substituteLiftAt constantScopeA constantScopeM (a1i le01) constantAL);
+theorem constantCancelM1B (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 1 M1 B2 B1 $ =
+ '(substituteLiftAt constantScopeB1 constantScopeM1 (a1i @ mm0NumericLES mm0NumericLE0) constantBinderLift1);
+theorem constantFirstSub (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 0 B (ptsPi (ptsU a) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) (mm0KFirstType a B1 B3) $ =
+ '(mpd constantB3 @ sylc mm0KFirstTypeSub constantBL constantB2);
+theorem constantSecondSub (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 0 A (ptsPi B1 (ptsPi (ptsV 1) B3)) (mm0KSecondType A1 B B2) $ =
+ '(mpd constantCancelA2B @ mpd constantA2 @ sylc mm0KSecondTypeSub constantCancelAB constantAL);
+theorem constantThirdSub (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> ptsSubstituted 0 M (ptsPi A1 B2) (ptsPi A B1) $ =
+ '(mpd constantCancelM1B @ sylc mm0KThirdTypeSub constantCancelMA constantML);
+theorem constantFirstTyped (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G (ptsApp (mm0OriginalK b a) B) (mm0KFirstType a B1 B3) $ =
+ '(mpd constantFirstSub @ sylc mm0ContextApplyConstructor (syl mm0ContextualConstantAtom constantA) constantB);
+theorem constantSecondTyped (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G (ptsApp (ptsApp (mm0OriginalK b a) B) A) (mm0KSecondType A1 B B2) $ =
+ '(mpd constantSecondSub @ sylc mm0ContextApplyConstructor constantFirstTyped constantA);
+theorem constantThirdTyped (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G (ptsApp (ptsApp (ptsApp (mm0OriginalK b a) B) A) M) (ptsPi A B1) $ =
+ '(mpd constantThirdSub @ sylc mm0ContextApplyConstructor constantSecondTyped constantM);
+theorem constantFirstBeta (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Red (ptsApp (mm0OriginalK b a) B) (mm0KFirstTerm a B1) $ =
+ '(syl mm0RedBeta @ mpd constantB3 @ sylc mm0KFirstTermSub constantBL constantB2);
+theorem constantSecondBeta (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Red (ptsApp (mm0KFirstTerm a B1) A) (mm0KSecondTerm B A1) $ =
+ '(syl mm0RedBeta @ mpd constantA2 @ sylc mm0KSecondTermSub constantCancelAB constantAL);
+theorem constantThirdBeta (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Red (ptsApp (mm0KSecondTerm B A1) M) (ptsLam A M1) $ =
+ '(syl mm0RedBeta @ sylc mm0KThirdTermSub constantCancelMA constantML);
+theorem constantBeta (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Red (ptsApp (ptsApp (ptsApp (mm0OriginalK b a) B) A) M) (ptsLam A M1) $ =
+ '(sylc mm0RedTrans (sylc mm0RedApp (sylc mm0RedApp constantFirstBeta (a1i mm0RedRefl)) (a1i mm0RedRefl)) (sylc mm0RedTrans (sylc mm0RedApp constantSecondBeta (a1i mm0RedRefl)) constantThirdBeta));
+pub theorem mm0ContextualConstantFrame (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 -> mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(sylc mm0ContextSubjectConstructor constantThirdTyped constantBeta);
+
+-- Construct the auxiliary shifted codes, rather than requiring a supplied
+-- evaluation transcript or internal substitution certificates.
+@_ def mm0ConstantStart (G A B M a b A1 B1 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\
+   (ptsLifted 0 A A1 /\ (ptsLifted 0 B B1 /\ ptsLifted 0 M M1)) $;
+theorem constantStartA (G A B M a b A1 B1 M1: nat):
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsScoped (len G) A $ =
+ '(syl mm0ContextualSubjectScoped anll);
+theorem constantStartB (G A B M a b A1 B1 M1: nat):
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsScoped (len G) B $ =
+ '(syl mm0ContextualSubjectScoped @ syl anrl anl);
+theorem constantStartA1 (G A B M a b A1 B1 M1: nat):
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsScoped (suc (len G)) A1 $ =
+ '(sylc ptsLiftPreservesScope constantStartA anrl);
+theorem constantStartB1 (G A B M a b A1 B1 M1: nat):
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsScoped (suc (len G)) B1 $ =
+ '(sylc ptsLiftPreservesScope constantStartB (syl anl anrr));
+theorem constantFrameAt (G A B M a b A1 A2 B1 B2 B3 M1: nat) (P: wff)
+ (typing: $ P -> mm0ConstantTyping G A B M a b $)
+ (al: $ P -> ptsLifted 0 A A1 $) (al2: $ P -> ptsLifted 0 A1 A2 $)
+ (bl: $ P -> ptsLifted 0 B B1 $) (bl2: $ P -> ptsLifted 0 B1 B2 $)
+ (bl3: $ P -> ptsLifted 0 B2 B3 $) (ml: $ P -> ptsLifted 0 M M1 $):
+ $ P -> mm0ConstantFrame G A B M a b A1 A2 B1 B2 B3 M1 $ =
+ '(iand typing @ iand (iand al al2) @ iand (iand bl bl2) (iand bl3 ml));
+theorem constantAuxAt (G A B M a b A1 A2 B1 B2 B3 M1: nat):
+ $ mm0ConstantStart G A B M a b A1 B1 M1 ->
+   ptsLifted 0 A1 A2 -> ptsLifted 0 B1 B2 -> ptsLifted 0 B2 B3 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(exp @ exp @ exp @ syl mm0ContextualConstantFrame @ constantFrameAt
+   (syl anl @ syl anll anl) (syl anrl @ syl anll anl) (syl anlr anl)
+   (syl (syl anl anrr) @ syl anll anl) anlr anr
+   (syl (syl anr anrr) @ syl anll anl));
+theorem constantAuxB2 (G A B M a b A1 A2 B1 B2 M1: nat) {.B3: nat}:
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsLifted 0 A1 A2 -> ptsLifted 0 B1 B2 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(exp @ exp @ mpd
+   (syl ptsScopedLiftOutput @ sylc ptsLiftPreservesScope (syl constantStartB1 anll) anr)
+   (!! eexd B3 @ imp @ imp constantAuxAt));
+theorem constantAuxA2 (G A B M a b A1 A2 B1 M1: nat) {.B2: nat}:
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> ptsLifted 0 A1 A2 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl constantStartB1 anl)
+   (!! eexd B2 @ imp constantAuxB2));
+theorem constantFromStart (G A B M a b A1 B1 M1: nat) {.A2: nat}:
+ $ mm0ConstantStart G A B M a b A1 B1 M1 -> mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(mpd (syl ptsScopedLiftOutput constantStartA1) @ !! eexd A2 constantAuxA2);
+@_ def mm0ConstantReady (G A B M a b B1 M1: nat): wff =
+ $ mm0ConstantTyping G A B M a b /\ (ptsLifted 0 B B1 /\ ptsLifted 0 M M1) $;
+theorem constantReadyOutput (G A B M a b B1 M1 A1: nat):
+ $ mm0ConstantReady G A B M a b B1 M1 -> ptsLifted 0 A A1 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(exp @ syl constantFromStart @ iand anll (iand anr anlr));
+theorem constantFromReady (G A B M a b B1 M1: nat) {.A1: nat}:
+ $ mm0ConstantReady G A B M a b B1 M1 -> mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped anll) @
+   !! eexd A1 constantReadyOutput);
+pub theorem mm0ContextualConstantAbstraction (G A B M a b B1 M1: nat):
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G B (ptsU b) ->
+   mm0Contextual 1 G M B -> ptsLifted 0 B B1 -> ptsLifted 0 M M1 ->
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1) $ =
+ '(exp @ exp @ exp @ exp @ syl constantFromReady @ iand
+   (iand (syl anll @ syl anl anl) (iand (syl anlr @ syl anl anl) (syl anlr anl)))
+   (iand anlr anr));
+@_ def mm0ConstantAbstractBody (G A B M B1 M1: nat): wff =
+ $ ptsLifted 0 B B1 /\ (ptsLifted 0 M M1 /\
+   mm0Contextual 1 G (ptsLam A M1) (ptsPi A B1)) $;
+@_ def mm0ConstantAbstractTail (G A B M B1 .M1: nat): wff =
+ $ E. M1 mm0ConstantAbstractBody G A B M B1 M1 $;
+@_ def mm0ConstantAbstracted (G A B M .B1: nat): wff =
+ $ E. B1 mm0ConstantAbstractTail G A B M B1 $;
+theorem constantAbstractWitness (G A B M B1 M1: nat) {.R .S: nat}:
+ $ mm0ConstantAbstractBody G A B M B1 M1 -> mm0ConstantAbstracted G A B M $ =
+ '(syl (!! iexe R @ mm0ConstantAbstractTaileqd eqidd eqidd eqidd eqidd id) @
+   !! iexe S @ mm0ConstantAbstractBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+theorem constantAbstractOutputs (G A B M a b B1 M1: nat):
+ $ mm0ConstantTyping G A B M a b -> ptsLifted 0 B B1 -> ptsLifted 0 M M1 -> mm0ConstantAbstracted G A B M $ =
+ '(exp @ exp @ syl constantAbstractWitness @ iand anlr @ iand anr @
+   syl constantFromReady (iand anll (iand anlr anr)));
+theorem constantAbstractB1 (G A B M a b B1: nat) {.M1: nat}:
+ $ mm0ConstantTyping G A B M a b -> ptsLifted 0 B B1 -> mm0ConstantAbstracted G A B M $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped @ syl anrr anl)
+   (!! eexd M1 @ imp constantAbstractOutputs));
+pub theorem mm0ContextualConstantAbstracted (G A B M a b: nat) {.B1: nat}:
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G B (ptsU b) ->
+   mm0Contextual 1 G M B -> mm0ConstantAbstracted G A B M $ =
+ '(exp @ exp @ syl
+   (mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped anrl) @
+     !! eexd B1 constantAbstractB1)
+   (iand anll (iand anlr anr)));

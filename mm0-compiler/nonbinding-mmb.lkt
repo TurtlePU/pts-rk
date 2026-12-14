@@ -1,0 +1,245 @@
+@package pts-rk.mmzero.compiler
+title: Reading stripped nonbinding MMB declarations and proof commands
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Command streams and output words
+
+The statement and proof streams use variable-width little-endian operands.
+The normalized stream uses four bytes for every word. Cursor limits are
+exclusive. Reject the entire input on a malformed field or size overflow.
+
+@class NbReader(val input : ByteArray)
+  val output = ByteArray(1048576)
+  val syntax = IntArray(262144)
+  val ends = IntArray(257)
+  val saved = ArrayList<NbSaved>()
+  var out = 0
+  var used = 0
+  var pos = 0
+  var operand = 0
+  var sorts = 0
+  var terms = 0
+  var termTable = 0
+  var theoremTable = 0
+  var proofs = 0
+  var params = 0
+  var arguments = 0
+
+  def byte(at : Int32) = input[at].toInt() and 255
+  def word(at : Int32) = byte(at) or (byte(at+1) shl 8) or (byte(at+2) shl 16) or (byte(at+3) shl 24)
+  def write(at : Int32, value : Int32)
+    for (i in 0..3)
+      output.set(at+i,(value ushr (8*i)).toByte())
+
+  def emit(value : Int32)
+    require(out <= output.size - 4)
+    write(out,value)
+    out += 4
+
+  def cmd(limit : Int32) : Int32
+    require(pos < limit)
+    val tag = byte(pos)
+    val form = tag ushr 6
+    val width = if (form == 3) 4 else form
+    pos += 1
+    require(width <= limit - pos)
+    operand ≔ 0
+    for (i in 0..<width)
+      operand ≔ operand or (byte(pos+i) shl (8*i))
+    pos += width
+    require(operand >= 0)
+    return tag and 63
+
+  def sortOf(at : Int32) : Int32
+    val sort = byte(at+7)
+    require(word(at) == 0 && word(at+3) == 0 && sort < sorts)
+    return sort
+
+  def matchSort(sort : Int32, want : Int32)
+    require(if (want < 0) byte(40+sort) == 6 else sort == want)
+
+%compiled[Wasm]
+  The decoder checks each address against its stream boundary. It reads
+  the two operand bits before loading the operand.
+
+  %source[wat]{nonbinding-mmb.wat:1-53}
+
+## Unifying expressions
+
+@def NbReader.expression(want : Int32, depth : Int32) : Int32
+  require(depth <= 64 && used < syntax.size)
+  val op = cmd(proofs)
+  val id = operand
+  if (op == 0x32)
+    if (id < params)
+      matchSort(byte(arguments+8*id+7),want)
+      syntax.set(used,id)
+      used += 1
+      return 1
+    require(id - params < saved.size)
+    val item = saved[id-params]
+    require(item.complete() && item.words <= syntax.size-used && depth+item.height-1 <= 64)
+    matchSort(item.sort,want)
+    syntax.copyInto(syntax,used,item.start,item.start+item.words)
+    used += item.words
+    return item.height
+  require((op == 0x30 || op == 0x31) && id < terms)
+  val entry = termTable + 8*id
+  val sort = byte(entry+2)
+  matchSort(sort,want)
+  val begin = used
+  val slot = saved.size
+  if (op == 0x31) saved.add(NbSaved(begin,0,sort,0))
+  syntax.set(used,256+id)
+  used += 1
+  var height = 1
+  val descriptor = word(entry+4)
+  for (i in 0..<(word(entry) and 65535))
+    val child = expression(byte(descriptor+8*i+7),depth+1)
+    height ≔ maxOf(height,1+child)
+  if (op == 0x31) saved.set(slot,NbSaved(begin,used-begin,sort,height))
+  return height
+
+%compiled[Wasm]
+  A saved constructor reserves its heap slot before reading its children.
+  A completed slot records its prefix span, result sort and height.
+  References reuse those words and check the expanded depth at the use site.
+
+  %source[wat]{nonbinding-mmb.wat:54-116}
+
+## Reading a theorem body
+
+@def NbReader.statement(entry : Int32, kind : Int32, number : Int32, bodyEnd : Int32, firstData : Int32)
+  val bodyStart = pos
+  params ≔ word(entry)
+  arguments ≔ word(entry+4)
+  require(params in 0..255 && arguments in firstData..(proofs-8*params) && (arguments and 7) == 0)
+  emit(kind)
+  emit(params)
+  val hSlot = out
+  emit(0)
+  for (i in 0..<params)
+    emit(sortOf(arguments+8*i))
+  pos ≔ arguments+8*params
+  saved.clear()
+  used ≔ 0
+  var h = 0
+  ends.set(0,0)
+  while (true)
+    expression(-1,1)
+    ends.set(h+1,used)
+    require(pos < proofs)
+    if (byte(pos) == 0) break
+    require(h < 255 && cmd(proofs) == 0x36 && operand == 0)
+    h += 1
+  write(hSlot,h)
+  for (i in h downTo 0)
+    for (j in ends[i]..<ends[i+1])
+      emit(syntax[j])
+  pos ≔ bodyStart
+  val countSlot = out
+  emit(0)
+  var heap = params
+  var hyps = 0
+  while (pos < bodyEnd-1)
+    val op = cmd(bodyEnd-1)
+    val arg = operand
+    when (op)
+      0x10,0x11 -> require(arg < terms)
+      0x12 -> require(arg < heap)
+      0x14,0x15 -> require(arg < number)
+      0x16,0x1f -> require(arg == 0)
+      else -> throw IllegalArgumentException()
+    if (op == 0x16) hyps += 1
+    if (op == 0x11 || op == 0x15 || op == 0x16 || op == 0x1f) heap += 1
+    emit(op)
+    emit(arg)
+  require(pos == bodyEnd-1 && byte(pos) == 0 && hyps == h && out-countSlot > 4)
+  pos += 1
+  write(countSlot,(out-countSlot-4) ushr 3)
+
+%compiled[Wasm]
+  Each statement emits complete expressions in premise order, then its
+  conclusion and the original sequence of supported proof commands.
+  The linker checks the proof stack and the instantiated formulas.
+
+  %source[wat]{nonbinding-mmb.wat:117-217}
+
+## Validating the declaration tables
+
+@def NbReader.decode() : ByteArray
+  val end = input.size - 5
+  require(end >= 41 && word(0) == 0x42304d4d && byte(4) == 1 && (word(4) ushr 16) == 0)
+  sorts ≔ byte(5)
+  terms ≔ word(8)
+  val judgments = word(12)
+  termTable ≔ word(16)
+  theoremTable ≔ word(20)
+  proofs ≔ word(24)
+  require(word(28) == 0 && word(32) == 0 && word(36) == 0 && byte(end) == 0 && word(end+1) == 0)
+  require(sorts in 1..16 && terms in 0..255)
+  require(termTable in (40+sorts)..end && theoremTable in (termTable+8*terms)..end && proofs in theoremTable..end)
+  require(((termTable or theoremTable) and 7) == 0 && judgments in 0..((proofs-theoremTable) ushr 3))
+  val firstData = theoremTable+8*judgments
+  emit(0)
+  emit(sorts)
+  emit(terms)
+  pos ≔ proofs
+  for (i in 0..<sorts)
+    val flag = byte(40+i)
+    require(flag == 2 || flag == 6)
+    emit(flag)
+    val start = pos
+    require(cmd(end) == 4 && operand == pos-start)
+  for (i in 0..<terms)
+    val start = pos
+    require(cmd(end) == 5 && operand == pos-start)
+    val entry = termTable+8*i
+    val arity = word(entry) and 65535
+    val sort = byte(entry+2)
+    val descriptor = word(entry+4)
+    require(sort < sorts && byte(entry+3) == 0 && (descriptor and 7) == 0)
+    require(descriptor in (termTable+8*terms)..(theoremTable-8*(arity+1)))
+    emit(arity)
+    emit(sort)
+    for (j in 0..<arity)
+      emit(sortOf(descriptor+8*j))
+    require(sortOf(descriptor+8*arity) == sort)
+  for (i in 0..<judgments)
+    val start = pos
+    val kind = cmd(end)
+    val span = operand
+    require((kind == 2 || kind == 6 || kind == 14) && span > pos-start && span <= end-start)
+    statement(theoremTable+8*i,kind,i,start+span,firstData)
+  require(pos == end)
+  return output.copyOf(out)
+
+%compiled[Wasm]
+  The header and declaration streams constrain all table lookups.
+  An unsuccessful read returns zero bytes.
+
+  %source[wat]{nonbinding-mmb.wat:218-321}
+
+@class NbSaved(val start : Int32, val words : Int32, val sort : Int32, val height : Int32)
+  def complete() = words > 0
+
+@def readNonbindingMmb(input : ByteArray) : ByteArray
+  if (input.size !in 46..1048576) return ByteArray(0)
+  try
+    return NbReader(input).decode()
+  catch (bad : IllegalArgumentException)
+    return ByteArray(0)
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

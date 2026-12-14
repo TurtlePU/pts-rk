@@ -1,0 +1,88 @@
+-- Unconditional soundness of arbitrary literal 55/52 Hilbert certificates.
+-- The target is the independently generated ORIGINAL six-rule calculus.
+-- Subject/type reduction use the proved original preservation theorem.
+import "PTSOriginalPathPreservation.mm1";
+
+pub theorem mm0OriginalSubjectRule (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> mm0Red M N -> ptsOriginalTyped 0 N A $ =
+ '(syl5 mm0RedToPath ptsOriginalClosedPathPreservation);
+theorem originalReducedSortWitness (B A a: nat):
+ $ ptsOriginalTyped 0 B (ptsU a) -> mm0Red B A -> ptsOriginalSorted 0 A $ =
+ '(syl6 ptsOriginalSortedWitness mm0OriginalSubjectRule);
+theorem originalReducedSorted (B A: nat) {.a: nat}:
+ $ ptsOriginalSorted 0 B -> mm0Red B A -> ptsOriginalSorted 0 A $ =
+ '(!! eex a originalReducedSortWitness);
+pub theorem mm0OriginalTypeRule (M B A: nat):
+ $ ptsOriginalTyped 0 M B -> mm0Red B A -> ptsOriginalTyped 0 M A $ =
+ '(exp @ mpd (sylc mm0RedOriginalEquality (syl ptsOriginalClassifier anl) anr) @
+   sylc ptsOriginalConvertSorted anl
+   (sylc originalReducedSorted (syl ptsOriginalClosedRegularity anl) anr));
+@_ def mm0OriginalCodes (.j: nat): set = $ {j | ptsOriginalTyped 0 (fst j) (snd j)} $;
+theorem hilbertOriginalMember (j: nat) {.e: nat}:
+ $ j e. mm0OriginalCodes <-> ptsOriginalTyped 0 (fst j) (snd j) $ =
+ '(!! elabe e @ ptsOriginalTypedeqd eqidd fsteq sndeq);
+theorem hilbertOriginalPairMember (M A: nat):
+ $ (M, A) e. mm0OriginalCodes <-> ptsOriginalTyped 0 M A $ =
+ '(bitr hilbertOriginalMember (ptsOriginalTypedeq eqid fstpr sndpr));
+theorem hilbertOriginalPrefix (M A l: nat):
+ $ all mm0OriginalCodes l -> (M, A) IN l -> ptsOriginalTyped 0 M A $ =
+ '(syl6ib hilbertOriginalPairMember elall);
+theorem hilbertOriginalUniverse (M A: nat):
+ $ mm0HUniverse M A -> ptsOriginalTyped 0 M A $ =
+ '(mpbird (ptsOriginalTypedeqd eqidd anl anr) (a1i mm0OriginalUniverseRule));
+theorem hilbertOriginalApplyBody (f x A l D B: nat):
+ $ all mm0OriginalCodes l -> mm0HApplyBody f x A l D B -> ptsOriginalTyped 0 (ptsApp f x) A $ =
+ '(exp @ mpd (syl anrr anr) @ sylc mm0OriginalApplicationRule
+   (sylc hilbertOriginalPrefix anl anrl)
+   (sylc hilbertOriginalPrefix anl (syl anrl anr)));
+theorem hilbertOriginalApplyPremises (f x A l: nat) {.D .B: nat}:
+ $ all mm0OriginalCodes l -> mm0HApply0 f x A l -> ptsOriginalTyped 0 (ptsApp f x) A $ =
+ '(!! eexd D @ !! eexd B hilbertOriginalApplyBody);
+theorem hilbertOriginalApplication (M A l: nat):
+ $ all mm0OriginalCodes l -> mm0HApplication M A l -> ptsOriginalTyped 0 M A $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd anrl eqidd)
+   (sylc hilbertOriginalApplyPremises anl anrr));
+theorem hilbertOriginalConvertBody (M A l T C r: nat):
+ $ all mm0OriginalCodes l -> mm0HConvertBody M A l T C r -> ptsOriginalTyped 0 M A $ =
+ '(exp @ mpd (syl anrr anrr) @ mpd (syl anrl anrr) @
+   sylc mm0OriginalConversionRule (sylc hilbertOriginalPrefix anl anrl)
+    (sylc hilbertOriginalPrefix anl (syl anrl anr)));
+theorem hilbertOriginalConversion (M A l: nat) {.T .C .r: nat}:
+ $ all mm0OriginalCodes l -> mm0HConvert0 M A l -> ptsOriginalTyped 0 M A $ =
+ '(!! eexd T @ !! eexd C @ !! eexd r hilbertOriginalConvertBody);
+theorem hilbertOriginalSubjectBody (M A l N: nat):
+ $ all mm0OriginalCodes l -> mm0HSubjectBody M A l N -> ptsOriginalTyped 0 M A $ =
+ '(exp @ sylc mm0OriginalSubjectRule (sylc hilbertOriginalPrefix anl anrl) anrr);
+theorem hilbertOriginalSubject (M A l: nat) {.N: nat}:
+ $ all mm0OriginalCodes l -> mm0HSubject0 M A l -> ptsOriginalTyped 0 M A $ =
+ '(!! eexd N hilbertOriginalSubjectBody);
+theorem hilbertOriginalTypeBody (M A l B: nat):
+ $ all mm0OriginalCodes l -> mm0HTypeBody M A l B -> ptsOriginalTyped 0 M A $ =
+ '(exp @ sylc mm0OriginalTypeRule (sylc hilbertOriginalPrefix anl anrl) anrr);
+theorem hilbertOriginalType (M A l: nat) {.B: nat}:
+ $ all mm0OriginalCodes l -> mm0HType0 M A l -> ptsOriginalTyped 0 M A $ =
+ '(!! eexd B hilbertOriginalTypeBody);
+theorem hilbertOriginalRule (c M A l: nat):
+ $ all mm0OriginalCodes l -> mm0HRule c M A l -> ptsOriginalTyped 0 M A $ =
+ '(eord (a1i hilbertOriginalUniverse) @ eord (a1i mm0CatalogueOriginal) @
+   eord hilbertOriginalApplication @ eord hilbertOriginalConversion @
+   eord hilbertOriginalSubject hilbertOriginalType);
+theorem hilbertOriginalStep (c j l: nat):
+ $ all mm0OriginalCodes l -> (j, l) e. mm0HSteps c -> j e. mm0OriginalCodes $ =
+ '(syl6ibr hilbertOriginalMember @ syl5bi mm0HRawStep hilbertOriginalRule);
+pub theorem mm0HilbertOriginalSoundness (c M A: nat) {.j .l: nat}:
+ $ mm0Hilbert c M A -> ptsOriginalTyped 0 M A $ =
+ '(syl (bi1i hilbertOriginalPairMember) @ !! proofDerivableInvariant j l hilbertOriginalStep);
+pub theorem mm0ReferenceOriginalSoundness (M A: nat):
+ $ mm0Hilbert 0 M A -> ptsOriginalTyped 0 M A $ = 'mm0HilbertOriginalSoundness;
+pub theorem mm0CompactOriginalSoundness (M A: nat):
+ $ mm0Hilbert 1 M A -> ptsOriginalTyped 0 M A $ = 'mm0HilbertOriginalSoundness;
+pub theorem mm0HilbertSubjectScoped (c M A: nat):
+ $ mm0Hilbert c M A -> ptsScoped 0 M $ =
+ '(sylib (ptsScopedeq len0 eqid) @ syl ptsOriginalSubject mm0HilbertOriginalSoundness);
+pub theorem mm0HilbertClassifierScoped (c M A: nat):
+ $ mm0Hilbert c M A -> ptsScoped 0 A $ =
+ '(sylib (ptsScopedeq len0 eqid) @ syl ptsOriginalClassifier mm0HilbertOriginalSoundness);
+pub theorem mm0HilbertOriginallyRegular (c M A: nat):
+ $ mm0Hilbert c M A -> ptsOriginalSorted 0 A $ =
+ '(syl ptsOriginalClosedRegularity mm0HilbertOriginalSoundness);

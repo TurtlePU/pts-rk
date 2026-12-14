@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedLiftClosure.mm0";
+
+import "PTSLiftFunction.mm0";
+
+def rtLiftMatchingResult (n k r A s: nat): wff =
+ $ rtFormed (suc n) s /\ (rtLifted k r s /\ rtRaw s = A) $;
+
+def rtLiftMatchingOutput (n k r A .s: nat): wff =
+ $ E. s rtLiftMatchingResult n k r A s $;
+
+theorem rtLiftMatchingWitness (n k r A s: nat):
+ $ rtLiftMatchingResult n k r A s -> rtLiftMatchingOutput n k r A $;
+
+theorem rtLiftMatchOriginal (n k r A: nat):
+ $ rtFormed n r -> ptsLifted k (rtRaw r) A -> rtLiftMatchingOutput n k r A $;

@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSupport.mm0";
+
+def rtSubImage (k z i: nat): nat =
+ $ if (i < k) (rtV i) (if (i = k) z (rtV (i - 1))) $;
+
+theorem rtSubImageLow (k z i: nat): $ i < k -> rtSubImage k z i = rtV i $;
+
+theorem rtSubImageEqual (k z: nat): $ rtSubImage k z k = z $;
+
+theorem rtSubImageHigh (k z i: nat): $ k <= i -> rtSubImage k z (suc i) = rtV i $;
+
+theorem rtSubImageNewest (k z: nat): $ rtSubImage (suc k) z 0 = rtV 0 $;
+
+theorem rtSubImageCertified (k z i: nat):
+ $ rtSubstituted k z (rtV i) (rtSubImage k z i) $;
+
+theorem rtSubImageRaw (k z i: nat):
+ $ ptsSubstituted k (rtRaw z) (ptsV i) (rtRaw (rtSubImage k z i)) $;
+
+def rtImageLiftResult (k z y i: nat): wff =
+ $ rtLifted 0 (rtSubImage k z i) (rtSubImage (suc k) y (suc i)) $;
+
+theorem rtSubImageLift (k z y i: nat):
+ $ rtLifted 0 z y -> rtLifted 0 (rtSubImage k z i) (rtSubImage (suc k) y (suc i)) $;

@@ -1,0 +1,88 @@
+-- Constant abstraction with forward-represented domain and classifier codes.
+import "MM0ApplicativeClassifierTotal.mm1";
+do ((register-eqd 'mm0ACCompilation) 'mm0ACCompilationeqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+@_ def mm0ACKRepresentationInput (G D A M a b d e t: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACTypeRepresentation G D a d /\
+   (mm0ACTypeRepresentation G A b e /\ mm0ACCompilation G M D t)) $;
+theorem acKRepContext (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> mm0ContextFormed 1 G $ =
+ 'anl;
+theorem acKRepDForm (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> mm0ACFormed G d $ =
+ '(syl (syl anl anl) anr);
+theorem acKRepEForm (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> mm0ACFormed G e $ =
+ '(syl (syl (syl anl anl) anr) anr);
+theorem acKRepTForm (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> mm0ACFormed G t $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acKRepDPath (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsPath (mm0ACSubject d) D $ =
+ '(syl (syl (syl anl anr) anl) anr);
+theorem acKRepEPath (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsPath (mm0ACSubject e) A $ =
+ '(syl (syl (syl (syl anl anr) anl) anr) anr);
+theorem acKRepTPath (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsPath (mm0ACSubject t) M $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acKRepDClass (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ =
+ '(syl (syl (syl anr anr) anl) anr);
+theorem acKRepEClass (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsU b) $ =
+ '(syl (syl (syl (syl anr anr) anl) anr) anr);
+theorem acKRepTClass (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsEquivalentAt (len G) (mm0ACClassifier t) D $ =
+ '(syl (syl (syl (syl anr anr) anr) anr) anr);
+theorem acKRepDScope (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsScoped (len G) (mm0ACSubject d) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping acKRepDForm acKRepContext);
+theorem acKRepTScope (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> ptsScoped (len G) (mm0ACSubject t) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping acKRepTForm acKRepContext);
+theorem acKRepInputs (G D A M a b d e t: nat):
+ $ mm0ACKRepresentationInput G D A M a b d e t -> mm0ACKInputs G a b d e t $ =
+ '(iand acKRepContext @ iand acKRepDForm @ iand acKRepEForm @ iand acKRepTForm @
+   iand acKRepDClass @ iand acKRepEClass @ sylc ptsEquivalentAtTrans acKRepTClass
+    (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality acKRepDScope acKRepDPath));
+@_ def mm0ACKRepresentationLifted (G D A M a b d e t D1 M1: nat): wff =
+ $ mm0ACKRepresentationInput G D A M a b d e t /\ (ptsLifted 0 D D1 /\ ptsLifted 0 M M1) $;
+@_ def mm0ACKRepresentationChosen (G D A M a b d e t D1 M1 V W: nat): wff =
+ $ mm0ACKRepresentationLifted G D A M a b d e t D1 M1 /\
+   (ptsLifted 0 (mm0ACSubject d) V /\ ptsLifted 0 (mm0ACSubject t) W) $;
+theorem acKRepClassLiftPath (G D A M a b d e t D1 M1 V W: nat):
+ $ mm0ACKRepresentationChosen G D A M a b d e t D1 M1 V W -> ptsPath V D1 $ =
+ '(mpd (syl anl anlr) @ mpd anrl @ mpd (syl acKRepDScope anll) @ syl ptsForwardPathPreservedByLift (syl acKRepDPath anll));
+theorem acKRepSubjectLiftPath (G D A M a b d e t D1 M1 V W: nat):
+ $ mm0ACKRepresentationChosen G D A M a b d e t D1 M1 V W -> ptsPath W M1 $ =
+ '(mpd (syl anr anlr) @ mpd anrr @ mpd (syl acKRepTScope anll) @ syl ptsForwardPathPreservedByLift (syl acKRepTPath anll));
+theorem acKRepSubjectPath (G D A M a b d e t D1 M1 V W: nat):
+ $ mm0ACKRepresentationChosen G D A M a b d e t D1 M1 V W ->
+   ptsPath (mm0ACSubject (mm0ACKApply3 a b d e t)) (ptsLam A M1) $ =
+ '(sylc ptsPathTrans
+   (syl mm0RedToPath @ mpd anrr @ syl mm0ACKSubjectForward (syl acKRepInputs anll))
+   (sylc ptsPathLam (syl acKRepEPath anll) acKRepSubjectLiftPath));
+theorem acKRepClassPath (G D A M a b d e t D1 M1 V W: nat):
+ $ mm0ACKRepresentationChosen G D A M a b d e t D1 M1 V W ->
+   ptsPath (mm0ACClassifier (mm0ACKApply3 a b d e t)) (ptsPi A D1) $ =
+ '(sylc ptsPathTrans
+   (syl mm0RedToPath @ mpd anrl @ syl mm0ACKClassifierForward (syl acKRepInputs anll))
+   (sylc ptsPathPi (syl acKRepEPath anll) acKRepClassLiftPath));
+theorem acKRepChosenCompilation (G D A M a b d e t D1 M1 V W: nat):
+ $ mm0ACKRepresentationChosen G D A M a b d e t D1 M1 V W ->
+   mm0ACCompilation G (ptsLam A M1) (ptsPi A D1) (mm0ACKApply3 a b d e t) $ =
+ '(iand (syl mm0ACKFormed @ syl acKRepInputs anll) @ iand acKRepSubjectPath @
+   sylc ptsPathOriginalEquality
+    (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping
+     (syl mm0ACKFormed @ syl acKRepInputs anll) (syl acKRepContext anll)) acKRepClassPath);
+theorem acKRepChooseSubject (G D A M a b d e t D1 M1 V: nat) {.W: nat}:
+ $ (mm0ACKRepresentationLifted G D A M a b d e t D1 M1 /\ ptsLifted 0 (mm0ACSubject d) V) ->
+   mm0ACCompilation G (ptsLam A M1) (ptsPi A D1) (mm0ACKApply3 a b d e t) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl acKRepTScope anll) @ !! eexd W @ exp @
+   syl acKRepChosenCompilation (iand anll (iand anlr anr)));
+pub theorem mm0ACKRepresents (G D A M a b d e t D1 M1: nat) {.V: nat}:
+ $ mm0ACKRepresentationLifted G D A M a b d e t D1 M1 ->
+   mm0ACCompilation G (ptsLam A M1) (ptsPi A D1) (mm0ACKApply3 a b d e t) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl acKRepDScope anl) @ !! eexd V @ exp acKRepChooseSubject);

@@ -1,0 +1,45 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOperationTotality.mm0";
+
+def ptsLiftScopedResult (n k M N: nat): wff =
+ $ ptsScoped (suc n) N /\ ptsLifted k M N $;
+
+def ptsLiftScopedOutput (n k M .N: nat): wff =
+ $ E. N ptsLiftScopedResult n k M N $;
+
+def ptsLiftScopedTotal (n M .k: nat): wff =
+ $ A. k ptsLiftScopedOutput n k M $;
+
+def ptsLiftScopedCodes (.j: nat): set =
+ $ {j | ptsLiftScopedTotal (fst j) (snd j)} $;
+
+theorem ptsLiftScopedWitness (n k M N: nat):
+ $ ptsLiftScopedResult n k M N -> ptsLiftScopedOutput n k M $;
+
+theorem ptsLiftScopedTotalAt (n k M: nat):
+ $ ptsLiftScopedTotal n M -> ptsLiftScopedOutput n k M $;
+
+theorem ptsLiftUniverseScoped (n a: nat):
+ $ ptsLiftScopedTotal n (ptsU a) $;
+
+theorem ptsLiftVariableScoped (n i: nat):
+ $ i < n -> ptsLiftScopedTotal n (ptsV i) $;
+
+theorem ptsLiftPiScoped (n A B: nat):
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal (suc n) B ->
+   ptsLiftScopedTotal n (ptsPi A B) $;
+
+theorem ptsLiftLamScoped (n A B: nat):
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal (suc n) B ->
+   ptsLiftScopedTotal n (ptsLam A B) $;
+
+theorem ptsLiftAppScoped (n A B: nat):
+ $ ptsLiftScopedTotal n A -> ptsLiftScopedTotal n B ->
+   ptsLiftScopedTotal n (ptsApp A B) $;
+
+theorem ptsScopedLiftScopedTotal (n M: nat):
+ $ ptsScoped n M -> ptsLiftScopedTotal n M $;
+
+theorem ptsScopedLiftScopedOutput (n M k: nat):
+ $ ptsScoped n M -> ptsLiftScopedOutput n k M $;

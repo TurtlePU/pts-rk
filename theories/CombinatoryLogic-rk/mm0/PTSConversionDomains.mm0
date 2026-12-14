@@ -1,0 +1,11 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSScopedChurchRosser.mm0";
+
+theorem ptsProductDomainConversion (n D E B: nat):
+ $ ptsEquivalentAt n D E -> ptsScoped (suc n) B ->
+   ptsEquivalentAt n (ptsPi D B) (ptsPi E B) $;
+
+theorem ptsAbstractionDomainConversion (n D E B: nat):
+ $ ptsEquivalentAt n D E -> ptsScoped (suc n) B ->
+   ptsEquivalentAt n (ptsLam D B) (ptsLam E B) $;

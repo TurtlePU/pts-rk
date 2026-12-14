@@ -1,0 +1,29 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeFlexibleApplication.mm0";
+
+import "MM0ApplicativeTypeRepresentation.mm0";
+
+def mm0ACRealization (G M c: nat): wff = $ mm0ACFormed G c /\ mm0ACSubject c = M $;
+
+def mm0ACRealized (G M .c: nat): wff = $ E. c mm0ACRealization G M c $;
+
+theorem mm0ACRealizationWitness (G M c: nat):
+ $ mm0ACRealization G M c -> mm0ACRealized G M $;
+
+theorem mm0ACRealizationSelf (G c: nat):
+ $ mm0ACFormed G c -> mm0ACRealization G (mm0ACSubject c) c $;
+
+theorem mm0ACCompilerLeafRealized (G M T: nat):
+ $ mm0CompilerAx M T -> mm0ACRealized G M $;
+
+theorem mm0ACRealizationClassifier (G M c T: nat):
+ $ mm0ACRealization G M c -> mm0ContextFormed 1 G -> ptsOriginalTyped G M T ->
+   ptsEquivalentAt (len G) (mm0ACClassifier c) T $;
+
+def mm0ACRealizedApplicationFrame (G q b d e f x F E D B: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACFormed G x /\ (mm0ACRealization G F f /\ (mm0ACRealization G E e /\ (mm0ACTypeRepresentation G (mm0ACClassifier x) q d /\ (ptsOriginalTyped G F (ptsPi D B) /\ (ptsOriginalTyped G E (ptsPi D (ptsU b)) /\ (ptsOriginalTyped G (mm0ACSubject x) D /\ (mm0Red E (ptsLam D B))))))))) $;
+
+theorem mm0ACApplicationRealization (G q b d e f x F E D B: nat):
+ $ mm0ACRealizedApplicationFrame G q b d e f x F E D B ->
+   mm0ACRealization G (ptsApp F (mm0ACSubject x)) (mm0ACApplication q b d e f x) $;

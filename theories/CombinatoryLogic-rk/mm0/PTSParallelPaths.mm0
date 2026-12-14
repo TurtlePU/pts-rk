@@ -1,0 +1,38 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallel.mm0";
+
+theorem ptsParallelToPath (M N: nat):
+ $ ptsParallel M N -> ptsPath M N $;
+
+theorem ptsParallelRootBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsParallel (ptsApp (ptsLam A f) x) N $;
+
+def ptsParallelCodes (.j: nat): set = $ {j | ptsParallel (fst j) (snd j)} $;
+
+theorem ptsParallelPiLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsPi M B) (ptsPi N B) $;
+
+theorem ptsParallelPiRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsPi B M) (ptsPi B N) $;
+
+theorem ptsParallelLamLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsLam M B) (ptsLam N B) $;
+
+theorem ptsParallelLamRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsLam B M) (ptsLam B N) $;
+
+theorem ptsParallelAppLeft (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsApp M B) (ptsApp N B) $;
+
+theorem ptsParallelAppRight (B M N: nat):
+ $ ptsParallel M N -> ptsParallel (ptsApp B M) (ptsApp B N) $;
+
+theorem ptsParallelFromSingle (M N: nat):
+ $ ptsReduces M N -> ptsParallel M N $;
+
+theorem ptsParallelOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsEquivalentAt n M N $;
+
+theorem ptsParallelPreservesScope (n M N: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsScoped n N $;

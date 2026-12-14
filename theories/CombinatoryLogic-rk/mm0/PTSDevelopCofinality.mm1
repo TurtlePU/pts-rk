@@ -1,0 +1,186 @@
+-- Takahashi cofinality for the actual complete-development graph.
+import "PTSParallelApplication.mm1";
+@_ def ptsDevelopCofinalAt (n M T N: nat): wff =
+ $ (ptsScoped n M /\ ptsParallel M N) -> ptsParallel N T $;
+@_ def ptsDevelopCofinal (M T .n .N: nat): wff =
+ $ A. n A. N ptsDevelopCofinalAt n M T N $;
+theorem cofinalUse (n M T N: nat) {.r .s: nat}:
+ $ ptsDevelopCofinal M T -> ptsDevelopCofinalAt n M T N $ =
+ '(syl (!! eale s @ ptsDevelopCofinalAteqd eqidd eqidd eqidd id)
+   (!! eale r @ !! aleqd s @ ptsDevelopCofinalAteqd id eqidd eqidd eqidd));
+theorem cofinalAt (n M T N: nat) (P: wff)
+ (ih: $ P -> ptsDevelopCofinal M T $) (sm: $ P -> ptsScoped n M $)
+ (mn: $ P -> ptsParallel M N $): $ P -> ptsParallel N T $ =
+ '(mpd (iand sm mn) @ syl cofinalUse ih);
+pub theorem ptsDevelopUniverseCofinal (a: nat) {.n .N: nat}:
+ $ ptsDevelopCofinal (ptsU a) (ptsU a) $ =
+ '(!! ax_gen n @ !! ax_gen N @ syl parallelEquality @ eqcomd @ syl (bi1i ptsParallelUExact) anr);
+pub theorem ptsDevelopVariableCofinal (a: nat) {.n .N: nat}:
+ $ ptsDevelopCofinal (ptsV a) (ptsV a) $ =
+ '(!! ax_gen n @ !! ax_gen N @ syl parallelEquality @ eqcomd @ syl (bi1i ptsParallelVExact) anr);
+theorem cofinalPiAt (n A B C D N: nat) (P: wff)
+ (ia: $ P -> ptsDevelopCofinal A C $) (ib: $ P -> ptsDevelopCofinal B D $)
+ (sm: $ P -> ptsScoped n (ptsPi A B) $)
+ (mn: $ P -> ptsParallel (ptsPi A B) N $): $ P -> ptsParallel N (ptsPi C D) $ =
+ '(mpbird (ptsParalleleqd (syl anl @ syl ptsParallelPiInversion mn) eqidd) @
+   sylc ptsParallelPi
+    (cofinalAt ia (syl (sylbi ptsScopedPiExact anl) sm)
+      (syl anrl @ syl ptsParallelPiInversion mn))
+    (cofinalAt ib (syl (sylbi ptsScopedPiExact anr) sm)
+      (syl anrr @ syl ptsParallelPiInversion mn)));
+pub theorem ptsDevelopPiCofinal (A B C D: nat) {.n .N: nat}:
+ $ ptsDevelopCofinal A C -> ptsDevelopCofinal B D -> ptsDevelopCofinal (ptsPi A B) (ptsPi C D) $ =
+ '(exp @ !! iald n @ !! iald N @ exp @ cofinalPiAt anll anlr anrl anrr);
+theorem cofinalLamAt (n A B C D N: nat) (P: wff)
+ (ia: $ P -> ptsDevelopCofinal A C $) (ib: $ P -> ptsDevelopCofinal B D $)
+ (sm: $ P -> ptsScoped n (ptsLam A B) $)
+ (mn: $ P -> ptsParallel (ptsLam A B) N $): $ P -> ptsParallel N (ptsLam C D) $ =
+ '(mpbird (ptsParalleleqd (syl anl @ syl ptsParallelLamInversion mn) eqidd) @
+   sylc ptsParallelLam
+    (cofinalAt ia (syl (sylbi ptsScopedLamExact anl) sm)
+      (syl anrl @ syl ptsParallelLamInversion mn))
+    (cofinalAt ib (syl (sylbi ptsScopedLamExact anr) sm)
+      (syl anrr @ syl ptsParallelLamInversion mn)));
+pub theorem ptsDevelopLamCofinal (A B C D: nat) {.n .N: nat}:
+ $ ptsDevelopCofinal A C -> ptsDevelopCofinal B D -> ptsDevelopCofinal (ptsLam A B) (ptsLam C D) $ =
+ '(exp @ !! iald n @ !! iald N @ exp @ cofinalLamAt anll anlr anrl anrr);
+theorem cofinalAppAt (n f x g y N: nat) (P: wff)
+ (ih: $ P -> ptsDevelopCofinal f g $) (ix: $ P -> ptsDevelopCofinal x y $)
+ (nh: $ P -> f != ptsLam (ptsFirst f) (ptsSecond f) $)
+ (sm: $ P -> ptsScoped n (ptsApp f x) $)
+ (mn: $ P -> ptsParallel (ptsApp f x) N $): $ P -> ptsParallel N (ptsApp g y) $ =
+ '(mpbird (ptsParalleleqd (syl anl @ sylc ptsParallelAppNonBeta nh mn) eqidd) @
+   sylc ptsParallelApp
+    (cofinalAt ih (syl (sylbi ptsScopedAppExact anl) sm)
+      (syl anrl @ sylc ptsParallelAppNonBeta nh mn))
+    (cofinalAt ix (syl (sylbi ptsScopedAppExact anr) sm)
+      (syl anrr @ sylc ptsParallelAppNonBeta nh mn)));
+pub theorem ptsDevelopAppCofinal (f x g y: nat) {.n .N: nat}:
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) ->
+   f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsDevelopCofinal (ptsApp f x) (ptsApp g y) $ =
+ '(exp @ !! iald n @ !! iald N @ exp @
+   cofinalAppAt (syl anll anl) (syl anlr anl) anlr anrl anrr);
+
+@_ def ptsCofinalBetaData (n f x g y T: nat): wff =
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) /\
+   ((ptsScoped (suc n) f /\ ptsScoped n x) /\ ptsSubstituted 0 y g T) $;
+theorem cofinalBetaCongAt (n A f x g y T N: nat) (P: wff)
+ (ih: $ P -> ptsDevelopCofinal f g $) (ix: $ P -> ptsDevelopCofinal x y $)
+ (sf: $ P -> ptsScoped (suc n) f $) (sx: $ P -> ptsScoped n x $)
+ (st: $ P -> ptsSubstituted 0 y g T $)
+ (view: $ P -> ptsParallelAppView (ptsLam A f) x N $): $ P -> ptsParallel N T $ =
+ '(mpbird (ptsParalleleqd
+   (eqtrd (syl anl view) @ ptsAppeqd
+     (syl anl @ syl ptsParallelLamInversion @ syl anrl view) eqidd) eqidd) @
+   mpd st @ sylc ptsParallelBeta
+    (cofinalAt ih sf (syl anrr @ syl ptsParallelLamInversion @ syl anrl view))
+    (cofinalAt ix sx (syl anrr view)));
+theorem cofinalBetaCong (n A f x g y T N: nat):
+ $ ptsCofinalBetaData n f x g y T -> ptsParallelAppView (ptsLam A f) x N -> ptsParallel N T $ =
+ '(exp @ cofinalBetaCongAt (syl anll anl) (syl anlr anl)
+    (syl anll anlr) (syl anlr anlr) (syl anrr anl) anr);
+theorem cofinalBetaOtherAt (n A f x g y T N G Y: nat) (P: wff)
+ (ih: $ P -> ptsDevelopCofinal f g $) (ix: $ P -> ptsDevelopCofinal x y $)
+ (sf: $ P -> ptsScoped (suc n) f $) (sx: $ P -> ptsScoped n x $)
+ (st: $ P -> ptsSubstituted 0 y g T $)
+ (run: $ P -> ptsParallelBetaResult (ptsLam A f) x N G Y $): $ P -> ptsParallel N T $ =
+ '(mpd st @ mpd (syl anr run) @ mpd (a1i le01) @
+   mpd (cofinalAt ix sx (syl anlr run)) @
+   mpd (cofinalAt ih sf (sylib (ptsParalleleq ptsSecondLam eqid) @ syl anll run)) @
+   sylc ptsParallelPreservedBySubstitution
+    (sylc ptsParallelPreservesScope sf (sylib (ptsParalleleq ptsSecondLam eqid) @ syl anll run))
+    (sylc ptsParallelPreservesScope sx (syl anlr run)));
+theorem cofinalBetaOther (n A f x g y T N G Y: nat):
+ $ ptsCofinalBetaData n f x g y T -> ptsParallelBetaResult (ptsLam A f) x N G Y -> ptsParallel N T $ =
+ '(exp @ cofinalBetaOtherAt (syl anll anl) (syl anlr anl)
+    (syl anll anlr) (syl anlr anlr) (syl anrr anl) anr);
+theorem cofinalBetaOutputs (n A f x g y T N: nat) {.G .Y: nat}:
+ $ ptsCofinalBetaData n f x g y T -> ptsParallelBetaOutputs (ptsLam A f) x N -> ptsParallel N T $ =
+ '(!! eexd G @ !! eexd Y cofinalBetaOther);
+theorem cofinalBetaCases (n A f x g y T N: nat):
+ $ ptsCofinalBetaData n f x g y T -> ptsParallelAppCases (ptsLam A f) x N -> ptsParallel N T $ =
+ '(eord cofinalBetaCong (syl5 anr cofinalBetaOutputs));
+theorem cofinalBetaScopedAt (n A f x g y T N: nat) (P: wff)
+ (ih: $ P -> ptsDevelopCofinal f g $) (ix: $ P -> ptsDevelopCofinal x y $)
+ (sm: $ P -> ptsScoped n (ptsApp (ptsLam A f) x) $)
+ (st: $ P -> ptsSubstituted 0 y g T $)
+ (mn: $ P -> ptsParallel (ptsApp (ptsLam A f) x) N $): $ P -> ptsParallel N T $ =
+ '(sylc cofinalBetaCases
+   (iand (iand ih ix) @ iand (iand
+     (syl (sylbi ptsScopedLamExact anr) @ syl (sylbi ptsScopedAppExact anl) sm)
+     (syl (sylbi ptsScopedAppExact anr) sm)) st)
+   (syl ptsParallelAppInversion mn));
+pub theorem ptsDevelopBetaCofinal (A f x g y T: nat) {.n .N: nat}:
+ $ (ptsDevelopCofinal f g /\ ptsDevelopCofinal x y) ->
+   ptsSubstituted 0 y g T -> ptsDevelopCofinal (ptsApp (ptsLam A f) x) T $ =
+ '(exp @ !! iald n @ !! iald N @ exp @
+   cofinalBetaScopedAt (syl anll anl) (syl anlr anl) anrl anlr anrr);
+
+@_ def ptsDevelopCofinalCodes (.j: nat): set = $ {j | ptsDevelopCofinal (fst j) (snd j)} $;
+theorem cofinalMember (j: nat) {.r: nat}:
+ $ j e. ptsDevelopCofinalCodes <-> ptsDevelopCofinal (fst j) (snd j) $ =
+ '(!! elabe r @ ptsDevelopCofinaleqd fsteq sndeq);
+theorem cofinalPairMember (M T: nat):
+ $ (M, T) e. ptsDevelopCofinalCodes <-> ptsDevelopCofinal M T $ =
+ '(bitr cofinalMember (ptsDevelopCofinaleq fstpr sndpr));
+theorem cofinalPrefix (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> (M, T) IN l -> ptsDevelopCofinal M T $ =
+ '(syl6ib cofinalPairMember elall);
+theorem cofinalLeafUniverse (M: nat):
+ $ M = ptsU (ptsFirst M) -> ptsDevelopCofinal M M $ =
+ '(mpbird (ptsDevelopCofinaleqd id id) (a1i ptsDevelopUniverseCofinal));
+theorem cofinalLeafVariable (M: nat):
+ $ M = ptsV (ptsFirst M) -> ptsDevelopCofinal M M $ =
+ '(mpbird (ptsDevelopCofinaleqd id id) (a1i ptsDevelopVariableCofinal));
+theorem cofinalLeaf (M T: nat):
+ $ ptsDevelopLeaf M T -> ptsDevelopCofinal M T $ =
+ '(mpbid (ptsDevelopCofinaleqd eqidd anr)
+   (syl (eori cofinalLeafUniverse cofinalLeafVariable) anl));
+theorem cofinalPiRule (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> mm0RedPiCase M T l -> ptsDevelopCofinal M T $ =
+ '(exp @ mpbird (ptsDevelopCofinaleqd (syl anl anr) (syl (syl anl anr) anr)) @
+   sylc ptsDevelopPiCofinal (sylc cofinalPrefix anl (syl (syl (syl anl anr) anr) anr))
+     (sylc cofinalPrefix anl (syl (syl (syl anr anr) anr) anr)));
+theorem cofinalLamRule (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> mm0RedLamCase M T l -> ptsDevelopCofinal M T $ =
+ '(exp @ mpbird (ptsDevelopCofinaleqd (syl anl anr) (syl (syl anl anr) anr)) @
+   sylc ptsDevelopLamCofinal (sylc cofinalPrefix anl (syl (syl (syl anl anr) anr) anr))
+     (sylc cofinalPrefix anl (syl (syl (syl anr anr) anr) anr)));
+theorem cofinalAppRule (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> ptsDevelopAppCase M T l -> ptsDevelopCofinal M T $ =
+ '(exp @ mpbird (ptsDevelopCofinaleqd (syl (syl anl anl) anr) (syl (syl (syl anl anr) anl) anr)) @
+   mpd (syl anr anr) @ syl ptsDevelopAppCofinal @ iand
+     (sylc cofinalPrefix anl (syl (syl (syl (syl anl anr) anr) anl) anr)) (sylc cofinalPrefix anl (syl (syl (syl (syl anr anr) anr) anl) anr)));
+theorem cofinalBetaRuleBody (M T l g y: nat):
+ $ (all ptsDevelopCofinalCodes l /\
+    (M = ptsApp (ptsFirst M) (ptsSecond M) /\
+     ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)))) ->
+   ptsParallelBetaBody M T l g y -> ptsDevelopCofinal M T $ =
+ '(exp @ mpbird (ptsDevelopCofinaleqd
+   (eqtrd (syl (syl anl anr) anl) (ptsAppeqd (syl (syl anr anr) anl) eqidd)) eqidd) @
+   mpd (syl anr anr) @ syl ptsDevelopBetaCofinal @ iand
+     (sylc cofinalPrefix (syl anl anl) (syl (syl anl anl) anr))
+     (sylc cofinalPrefix (syl anl anl) (syl (syl anr anl) anr)));
+theorem cofinalBetaRulePremises (M T l: nat) {.g .y: nat}:
+ $ (all ptsDevelopCofinalCodes l /\
+    (M = ptsApp (ptsFirst M) (ptsSecond M) /\
+     ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)))) ->
+   ptsParallelBetaPremises M T l -> ptsDevelopCofinal M T $ =
+ '(!! eexd g @ !! eexd y cofinalBetaRuleBody);
+theorem cofinalBetaRule (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> ptsParallelBetaCase M T l -> ptsDevelopCofinal M T $ =
+ '(exp @ sylc cofinalBetaRulePremises
+   (iand anl @ iand anrl (syl anrl anr)) (syl anrr anr));
+theorem cofinalRule (M T l: nat):
+ $ all ptsDevelopCofinalCodes l -> ptsDevelopRule M T l -> ptsDevelopCofinal M T $ =
+ '(eord (a1i cofinalLeaf) @ eord cofinalPiRule @ eord cofinalLamRule @
+   eord cofinalAppRule cofinalBetaRule);
+theorem cofinalStep (j l: nat):
+ $ all ptsDevelopCofinalCodes l -> (j, l) e. ptsDevelopSteps -> j e. ptsDevelopCofinalCodes $ =
+ '(syl6ibr cofinalMember @ syl5bi developRawStep cofinalRule);
+pub theorem ptsDevelopmentCofinal (M T: nat) {.j .l: nat}:
+ $ ptsDevelop M T -> ptsDevelopCofinal M T $ =
+ '(syl (bi1i cofinalPairMember) @ !! proofDerivableInvariant j l cofinalStep);
+pub theorem ptsCompleteDevelopmentTriangle (n M T N: nat):
+ $ ptsDevelop M T -> ptsScoped n M -> ptsParallel M N -> ptsParallel N T $ =
+ '(exp @ exp @ cofinalAt (syl ptsDevelopmentCofinal anll) anlr anr);

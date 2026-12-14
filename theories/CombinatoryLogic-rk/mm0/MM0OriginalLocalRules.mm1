@@ -1,0 +1,22 @@
+-- Genuine local interpretation of universe/application/common-reduct conversion
+-- in the independent original six-rule calculus. Subject/type preservation is
+-- deliberately NOT an axiom or an input supplied to a global soundness wrapper.
+import "MM0OriginalCoreP.mm1";
+
+pub theorem mm0OriginalUniverseRule (i: nat):
+ $ ptsOriginalTyped 0 (ptsU i) (ptsU 0) $ = 'originalIDomain;
+pub theorem mm0OriginalApplicationRule (G f x A B T: nat):
+ $ ptsOriginalTyped G f (ptsPi A B) -> ptsOriginalTyped G x A ->
+   ptsSubstituted 0 x B T -> ptsOriginalTyped G (ptsApp f x) T $ =
+ 'ptsOriginalApplicationConstructor;
+theorem originalCommonEquality (G M A B C r: nat):
+ $ (ptsOriginalTyped G M A /\ ptsOriginalTyped G B (ptsU r)) ->
+   (mm0Red A C /\ mm0Red B C) -> ptsEquivalentAt (len G) A B $ =
+ '(syl mm0CommonReductConversion @ iand
+   (syl ptsOriginalClassifier anl) (syl ptsOriginalSubject anr));
+pub theorem mm0OriginalConversionRule (G M A B C r: nat):
+ $ ptsOriginalTyped G M A -> ptsOriginalTyped G B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> ptsOriginalTyped G M B $ =
+ '(exp @ expd @ exp @
+   mpd (sylc originalCommonEquality anl anr) @
+   mpd anlr @ syl ptsOriginalConversionConstructor anll);

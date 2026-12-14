@@ -1,0 +1,238 @@
+@package pts-rk.mmzero.compiler
+title: Reading the public MM0 nonbinding signature
+source: https://github.com/TurtlePU/pts-rk
+author:
+- Alexander Kuklev:
+    orcid: 0009-0004-1019-4205
+    email: a@kuklev.com
+    affiliation: Radboud Univ. Nijmegen, Department of Software Science
+- Pavel Sokolov:
+    orcid: 0009-0001-6922-2870
+    email: ppsokolov@hse.ru
+    affiliation: HSE University, Laboratory of Theoretical Computer Science
+- GPT6.2 Astra:
+    affiliation: OpenAI
+lualatex: paper/module-preamble.tex
+
+# Word stream and lexical conventions
+
+The input consists of independent declarations in three consecutive phases.
+The scanner shared with the projection reader accepts its ASCII identifiers,
+space and LF, and line comments outside math. The public file and selector
+together occupy at most 1 MiB. All output fields are unsigned little-endian
+32-bit words. Failure returns an empty result, including for errors after
+the selected theorem.
+
+```
+sort     ::= "strict" "provable"? "sort" name ";"
+term     ::= "term" name group* ":" sortName (">" sortName)* ";"
+judgment ::= ("axiom" | "theorem") name group* ":" formula (">" formula)* ";"
+group    ::= "(" name+ ":" sortName ")"
+```
+
+@class NonbindingWords()
+  var words = IntArray(64)
+  var count = 0
+
+  def put(value : Int32) : Boolean
+    if (count == 262144) return false
+    if (count == words.size)
+      set words = words.copyOf(2 * words.size)
+    words.set(count, value)
+    count += 1
+    return true
+
+  def bytes() : ByteArray
+    val result = ByteArray(4 * count)
+    for (i in 0..<count)
+      for (j in 0..3)
+        result.set(4 * i + j, (words[i] ushr (8 * j)).toByte())
+    return result
+
+%compiled[Wasm]
+  The standalone module keeps byte spans for names and writes records directly
+  into the fixed output region. It bounds every word write before storing it.
+  %source[wat]{nonbinding-signature.wat:1-96}
+
+# Sorts, term constructors and local groups
+
+The header holds the selected judgment ordinal, sort count and term count.
+Sorts contribute their MM0 flags in declaration order. A term contributes
+its arity, return sort and the sort of each argument. The groups precede
+the anonymous arguments in the arrow form of a term declaration. At most
+16 sorts, 255 terms, and 255 arguments per declaration are representable
+in this profile. All named groups are explicit and nonempty.
+
+@class NonbindingTerm(val id : Int32, val result : Int32, val args : IntArray)
+
+@class NonbindingReader(val scan : SignatureScanner, val selector : String)
+  val out = NonbindingWords()
+  val names = HashSet<String>()
+  val sorts = HashMap<String, Int32>()
+  val terms = HashMap<String, NonbindingTerm>()
+  val params = HashMap<String, Int32>()
+  val argSorts = ArrayList<Int32>()
+
+  def addSort(id : String) : Boolean
+    if (sorts.size == 16 || !scan.take(59)) return false
+    sorts.put(id, sorts.size)
+    return true
+
+  def groups() : Boolean
+    params.clear()
+    argSorts.clear()
+    while (scan.take(40))
+      val first = params.size
+      while (!scan.take(58))
+        val id = scan.identifier() ?: return false
+        if (params.size == 255 || params.put(id, params.size) != null) return false
+      if (first == params.size) return false
+      val sort = sorts[scan.identifier()] ?: return false
+      if (!scan.take(41)) return false
+      for (i in first..<params.size)
+        argSorts.add(sort)
+    return scan.take(58)
+
+  def term(id : String) : Boolean
+    if (terms.size == 255 || !groups()) return false
+    var next = sorts[scan.identifier()] ?: return false
+    while (scan.take(62))
+      if (argSorts.size == 255) return false
+      argSorts.add(next)
+      set next = sorts[scan.identifier()] ?: return false
+    if (!scan.take(59) || !out.put(argSorts.size) || !out.put(next)) return false
+    for (sort in argSorts)
+      if (!out.put(sort)) return false
+    terms.put(id, NonbindingTerm(terms.size, next, argSorts.toIntArray()))
+    return true
+
+%compiled[Wasm]
+  Wasm looks up sort and term names in declaration order. Term entries point to
+  the already written signatures; argument sorts stay available to the
+  expression reader. Local names are reset for every declaration.
+  %source[wat]{nonbinding-signature.wat:97-188}
+
+# Typed prefix expressions and judgments
+
+In a dollar-delimited math string a declared parameter emits its index.
+A constructor emits 256 plus its index, followed by its arguments. Each
+argument must have the declared sort. A premise or conclusion must have a
+provable sort. The root is at depth one, with a maximum depth of 64 nodes
+on a branch. Parameters take precedence over a constructor of the same name.
+
+MM0 parses a constructor argument at maximum precedence. A non-nullary
+application used as an argument therefore needs grouping, as in
+`$ imp A ( imp B C ) $`. Parentheses are separate math tokens in this
+profile, which declares no custom delimiters. Space, LF or a closing dollar
+terminates each math token. Grouping adds no nodes to the output.
+
+@def NonbindingReader.mathEnd() : Boolean
+  val c = scan.peek()
+  return c == 32 || c == 10 || c == 36
+
+@def NonbindingReader.expression(depth : Int32) : Int32
+  if (depth > 64) return -1
+  var groups = 0
+  while (scan.take(40, false))
+    if (!mathEnd()) return -1
+    groups += 1
+  val id = scan.identifier(false) ?: return -1
+  if (!mathEnd()) return -1
+  val local = params[id]
+  val result : Int32
+  if (local != null)
+    if (!out.put(local)) return -1
+    set result = argSorts[local]
+  else
+    val ctor = terms[id] ?: return -1
+    if (depth > 1 && groups == 0 && ctor.args.isNotEmpty()) return -1
+    if (!out.put(256 + ctor.id)) return -1
+    for (expected in ctor.args)
+      if (expression(depth + 1) != expected) return -1
+    set result = ctor.result
+  for (i in 0..<groups)
+    if (!scan.take(41, false) || !mathEnd()) return -1
+  return result
+
+%compiled[Wasm]
+  %source[wat]{nonbinding-signature.wat:189-234}
+
+@def NonbindingReader.judgment(kind : Int32) : Boolean
+  if (!groups() || !out.put(kind) || !out.put(argSorts.size)) return false
+  val hSlot = out.count
+  if (!out.put(0)) return false
+  for (sort in argSorts)
+    if (!out.put(sort)) return false
+  var h = 0
+  while (true)
+    if (!scan.take(36)) return false
+    val sort = expression(1)
+    if (sort < 0 || out.words[3 + sort] != 6 || !scan.take(36, false)) return false
+    if (!scan.take(62))
+      out.words.set(hSlot, h)
+      return scan.take(59)
+    if (h == 255) return false
+    h += 1
+
+%compiled[Wasm]
+  Recursive calls read from the same cursor and compare the actual sort returned
+  by the child with the constructor's required sort. The hypothesis count is
+  patched after the conclusion. Expressions keep their source order.
+  %source[wat]{nonbinding-signature.wat:235-256}
+
+# Public selection
+
+Axioms and theorems share one zero-based ordinal. The selector must name a
+theorem. The stream includes all judgments through end of file; the judgment
+record begins with kind (2 or 6), parameter count, hypothesis count and
+parameter sorts, followed by all premises and the conclusion. This profile
+requires distinct global declaration names and distinct local parameters.
+
+@def NonbindingReader.read() : ByteArray
+  for (i in 0..2)
+    out.put(0)
+  var judgments = 0
+  var selected = -1
+  scan.skip(true)
+  while (scan.position < scan.input.size)
+    val head = scan.identifier() ?: return ByteArray(0)
+    if (head == "strict")
+      if (terms.isNotEmpty() || judgments != 0) return ByteArray(0)
+      var keyword = scan.identifier()
+      val flags = if (keyword == "provable") 6 else 2
+      if (flags == 6)
+        set keyword = scan.identifier()
+      if (keyword != "sort") return ByteArray(0)
+      val id = scan.identifier() ?: return ByteArray(0)
+      if (!names.add(id) || !addSort(id) || !out.put(flags)) return ByteArray(0)
+    else
+      if (sorts.isEmpty()) return ByteArray(0)
+      val id = scan.identifier() ?: return ByteArray(0)
+      if (!names.add(id)) return ByteArray(0)
+      if (head == "term")
+        if (judgments != 0 || !term(id)) return ByteArray(0)
+      else
+        if (head != "axiom" && head != "theorem") return ByteArray(0)
+        val kind = if (head == "axiom") 2 else 6
+        if (!judgment(kind)) return ByteArray(0)
+        if (kind == 6 && id == selector)
+          set selected = judgments
+        judgments += 1
+    scan.skip(true)
+  if (selected < 0) return ByteArray(0)
+  out.words.set(0, selected)
+  out.words.set(1, sorts.size)
+  out.words.set(2, terms.size)
+  return out.bytes()
+
+@def readNonbindingSignature(input : ByteArray, name : ByteArray) : ByteArray
+  if (name.isEmpty() || input.size > 1048576 - name.size) return ByteArray(0)
+  return NonbindingReader(SignatureScanner(input), name.decodeToString()).read()
+
+%compiled[Wasm]
+  The host writes file and selector contiguously at zero and calls
+  `read(specLen,nameLen)`. A positive return gives the byte count at 1048576.
+  The output window is 1 MiB. Each call initializes the declaration tables.
+  %source[wat]{nonbinding-signature.wat:257-306}
+
+%printcompiledappendix{Appendix I: WebAssembly translation}

@@ -1,0 +1,114 @@
+-- Structural lifting traverses every represented metadata/runtime child.
+import "MM0RepresentedViews.mm1";
+@_ def rtLift (k r s: nat): nat = $ ptsJudgment k r s $;
+@_ def rtLiftU (r s: nat): wff = $ rtURule r /\ s = r $;
+@_ def rtLiftLo (k r s: nat): wff =
+ $ r = rtV (ptsFirst (rtRaw r)) /\ (ptsFirst (rtRaw r) < k /\ s = r) $;
+@_ def rtLiftHi (k r s: nat): wff =
+ $ r = rtV (ptsFirst (rtRaw r)) /\ (k <= ptsFirst (rtRaw r) /\ s = rtV (suc (ptsFirst (rtRaw r)))) $;
+@_ def rtLiftPi (k r s l: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (s = rtPi (rtA r) (rtB r) (rtD s) (rtE s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ rtLift (suc k) (rtE r) (rtE s) IN l)) $;
+@_ def rtLiftLam (k r s l: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (s = rtLam (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ (rtLift (suc k) (rtE r) (rtE s) IN l /\ rtLift (suc k) (rtF r) (rtF s) IN l))) $;
+@_ def rtLiftApp (k r s l: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (s = rtApp (rtA r) (rtB r) (rtD s) (rtE s) (rtF s) (rtX s) /\ (rtLift (k) (rtD r) (rtD s) IN l /\ (rtLift (suc k) (rtE r) (rtE s) IN l /\ (rtLift (k) (rtF r) (rtF s) IN l /\ rtLift (k) (rtX r) (rtX s) IN l)))) $;
+@_ def rtLiftRule (k r s l: nat): wff =
+ $ rtLiftU r s \/ (rtLiftLo k r s \/ (rtLiftHi k r s \/
+   (rtLiftPi k r s l \/ (rtLiftLam k r s l \/ rtLiftApp k r s l)))) $;
+@_ def rtLiftSteps (.j: nat): set =
+ $ {j | rtLiftRule (ptsContextOf (fst j)) (ptsSubjectOf (fst j)) (ptsTypeOf (fst j)) (snd j)} $;
+@_ def rtLifted (k r s: nat): wff = $ proofDerivable rtLiftSteps (rtLift k r s) $;
+pub theorem rtLiftStep (k r s l: nat) {.j: nat}:
+ $ (rtLift k r s, l) e. rtLiftSteps <-> rtLiftRule k r s l $ =
+ '(bitr (!! elabe j @ rtLiftRuleeqd (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq) (ptsTypeOfeqd fsteq) sndeq)
+   (rtLiftRuleeq (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+    (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+    (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem rtLiftUniverseRule (k i l: nat): $ rtLiftRule k (rtU i) (rtU i) l $ =
+ '(orl @ iani (eqcom @ rtUeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstU) eqid);
+pub theorem rtLiftLowRule (k i l: nat): $ i < k -> rtLiftRule k (rtV i) (rtV i) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) @ iand
+   (bi2i @ lteq1 @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) (a1i eqid));
+pub theorem rtLiftHighRule (k i l: nat): $ k <= i -> rtLiftRule k (rtV i) (rtV (suc i)) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV) @ iand
+   (bi2i @ leeq2 @ eqtr (ptsFirsteq rtRawNode) ptsFirstV)
+   (a1i @ eqcom @ rtVeq @ suceq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV));
+pub theorem rtLiftPiRule (k a b d e D E l: nat):
+ $ (rtLift (k) d D IN l /\ rtLift (suc k) e E IN l) -> rtLiftRule k (rtPi a b d e) (rtPi a b D E) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand (a1i @ eqcom @ rtPieq rtANode rtBNode rtDNode rtENode) @ iand
+   (a1i @ eqcom @ rtPieq rtANode rtBNode rtDNode rtENode)
+   (bi2i (aneq (lmemeq1 @ ptsJudgmenteq eqid rtDNode rtDNode) (lmemeq1 @ ptsJudgmenteq eqid rtENode rtENode))));
+pub theorem rtLiftLamRule (k a b d e f D E F l: nat):
+ $ (rtLift (k) d D IN l /\ (rtLift (suc k) e E IN l /\ rtLift (suc k) f F IN l)) -> rtLiftRule k (rtLam a b d e f) (rtLam a b D E F) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ iand (a1i @ eqcom @ rtLameq rtANode rtBNode rtDNode rtENode rtFNode) @ iand
+   (a1i @ eqcom @ rtLameq rtANode rtBNode rtDNode rtENode rtFNode)
+   (bi2i (aneq (lmemeq1 @ ptsJudgmenteq eqid rtDNode rtDNode) (aneq (lmemeq1 @ ptsJudgmenteq eqid rtENode rtENode) (lmemeq1 @ ptsJudgmenteq eqid rtFNode rtFNode)))));
+pub theorem rtLiftAppRule (k a b d e f x D E F X l: nat):
+ $ (rtLift (k) d D IN l /\ (rtLift (suc k) e E IN l /\ (rtLift (k) f F IN l /\ rtLift (k) x X IN l))) -> rtLiftRule k (rtApp a b d e f x) (rtApp a b D E F X) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ iand (a1i @ eqcom @ rtAppeq rtANode rtBNode rtDNode rtENode rtFNode rtXNode) @ iand
+   (a1i @ eqcom @ rtAppeq rtANode rtBNode rtDNode rtENode rtFNode rtXNode)
+   (bi2i (aneq (lmemeq1 @ ptsJudgmenteq eqid rtDNode rtDNode) (aneq (lmemeq1 @ ptsJudgmenteq eqid rtENode rtENode) (aneq (lmemeq1 @ ptsJudgmenteq eqid rtFNode rtFNode) (lmemeq1 @ ptsJudgmenteq eqid rtXNode rtXNode))))));
+pub theorem rtLiftExtend (k r s l: nat):
+ $ rtLiftRule k r s l -> proofTrace rtLiftSteps l -> proofTrace rtLiftSteps (rtLift k r s : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtLiftStep) anr);
+pub theorem rtLiftAccept (k r s l: nat) {.z: nat}:
+ $ proofTrace rtLiftSteps l -> rtLift k r s IN l -> rtLifted k r s $ =
+ '(exp @ !! iexe z @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtLiftUniverse (k i: nat): $ rtLifted k (rtU i) (rtU i) $ =
+ '(rtLiftAccept (rtLiftExtend rtLiftUniverseRule proofTrace0) lmemconsid);
+pub theorem rtLiftLow (k i: nat): $ i < k -> rtLifted k (rtV i) (rtV i) $ =
+ '(mpd (a1i lmemconsid) @ syl rtLiftAccept @
+   mpd (a1i proofTrace0) @ syl rtLiftExtend rtLiftLowRule);
+pub theorem rtLiftHigh (k i: nat): $ k <= i -> rtLifted k (rtV i) (rtV (suc i)) $ =
+ '(mpd (a1i lmemconsid) @ syl rtLiftAccept @
+   mpd (a1i proofTrace0) @ syl rtLiftExtend rtLiftHighRule);
+pub theorem rtLiftRuleMonotone (k t s l r: nat):
+ $ lmems l C_ lmems r -> rtLiftRule k t s l -> rtLiftRule k t s r $ =
+ '(orim2d @ orim2d @ orim2d @ orimd
+   (anim2d @ anim2d @ animd ssel ssel) @ orimd
+   (anim2d @ anim2d @ animd ssel @ animd ssel ssel)
+   (anim2d @ anim2d @ animd ssel @ animd ssel @ animd ssel ssel));
+theorem rtLiftRawStep (j l: nat):
+ $ (j, l) e. rtLiftSteps <-> rtLiftRule (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq2 fstsnd) fstsnd) rtLiftStep);
+theorem rtLiftStepAppend (j l r: nat):
+ $ (j, l) e. rtLiftSteps -> (j, l ++ r) e. rtLiftSteps $ =
+ '(sylibr rtLiftRawStep @ syl (rtLiftRuleMonotone rtAppendSubset) @ bi1i rtLiftRawStep);
+theorem rtLiftTraceAppendStep (a l r: nat):
+ $ (proofTrace rtLiftSteps l -> proofTrace rtLiftSteps r -> proofTrace rtLiftSteps (l ++ r)) ->
+   proofTrace rtLiftSteps (a : l) -> proofTrace rtLiftSteps r -> proofTrace rtLiftSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl rtLiftStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem rtLiftTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace rtLiftSteps l -> proofTrace rtLiftSteps r -> proofTrace rtLiftSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'rtLiftTraceAppendStep);
+
+theorem rtLiftPiTraces (k a b d e D E l0 l1: nat):
+ $ ((proofTrace rtLiftSteps l0 /\ rtLift (k) d D IN l0) /\ (proofTrace rtLiftSteps l1 /\ rtLift (suc k) e E IN l1)) -> rtLifted k (rtPi a b d e) (rtPi a b D E) $ =
+ '(mpd (a1i lmemconsid) @ syl rtLiftAccept @ sylc rtLiftExtend
+   (syl rtLiftPiRule (iand (syl scopeMemberAppend (syl anr (syl id anl))) (syl scopeMemberAppendRight (syl anr anr))))
+   (sylc rtLiftTraceAppend (syl anl (syl id anl)) (syl anl anr)));
+pub theorem rtLiftPiCertified (k a b d e D E: nat) {.l0 .l1: nat}:
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted k (rtPi a b d e) (rtPi a b D E) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp rtLiftPiTraces);
+
+theorem rtLiftLamTraces (k a b d e f D E F l0 l1 l2: nat):
+ $ (((proofTrace rtLiftSteps l0 /\ rtLift (k) d D IN l0) /\ (proofTrace rtLiftSteps l1 /\ rtLift (suc k) e E IN l1)) /\ (proofTrace rtLiftSteps l2 /\ rtLift (suc k) f F IN l2)) -> rtLifted k (rtLam a b d e f) (rtLam a b D E F) $ =
+ '(mpd (a1i lmemconsid) @ syl rtLiftAccept @ sylc rtLiftExtend
+   (syl rtLiftLamRule (iand (syl scopeMemberAppend (syl anr (syl (syl id anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl)))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))))
+   (sylc rtLiftTraceAppend (syl anl (syl (syl id anl) anl)) (sylc rtLiftTraceAppend (syl anl (syl anr anl)) (syl anl anr))));
+pub theorem rtLiftLamCertified (k a b d e f D E F: nat) {.l0 .l1 .l2: nat}:
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted (suc k) f F -> rtLifted k (rtLam a b d e f) (rtLam a b D E F) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp @ !! eexd l2 @ exp rtLiftLamTraces);
+
+theorem rtLiftAppTraces (k a b d e f x D E F X l0 l1 l2 l3: nat):
+ $ ((((proofTrace rtLiftSteps l0 /\ rtLift (k) d D IN l0) /\ (proofTrace rtLiftSteps l1 /\ rtLift (suc k) e E IN l1)) /\ (proofTrace rtLiftSteps l2 /\ rtLift (k) f F IN l2)) /\ (proofTrace rtLiftSteps l3 /\ rtLift (k) x X IN l3)) -> rtLifted k (rtApp a b d e f x) (rtApp a b D E F X) $ =
+ '(mpd (a1i lmemconsid) @ syl rtLiftAccept @ sylc rtLiftExtend
+   (syl rtLiftAppRule (iand (syl scopeMemberAppend (syl anr (syl (syl (syl id anl) anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl)))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl))))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))))))
+   (sylc rtLiftTraceAppend (syl anl (syl (syl (syl id anl) anl) anl)) (sylc rtLiftTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtLiftTraceAppend (syl anl (syl anr anl)) (syl anl anr)))));
+pub theorem rtLiftAppCertified (k a b d e f x D E F X: nat) {.l0 .l1 .l2 .l3: nat}:
+ $ rtLifted (k) d D -> rtLifted (suc k) e E -> rtLifted (k) f F -> rtLifted (k) x X -> rtLifted k (rtApp a b d e f x) (rtApp a b D E F X) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ !! eexd l3 @ exp rtLiftAppTraces);

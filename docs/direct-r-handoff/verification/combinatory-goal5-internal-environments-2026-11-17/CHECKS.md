@@ -1,0 +1,20 @@
+# Fresh verification: finite-environment shift functionality and totality
+
+**Step 2 remains open; continue until complete.**
+
+| Stage | Exit | Wall seconds | Process completion | Retrieved |
+| --- | ---: | ---: | --- | --- |
+| [fresh](acceptance/fresh.command.json) | 0 | 104.912118 | 2026-11-17T05:27:09.349161+00:00 | 2026-11-17 05:27:13 UTC |
+| [kernel](acceptance/kernel.command.json) | 0 | 14.847172 | 2026-11-17T05:27:38.438530+00:00 | 2026-11-17 05:27:47 UTC |
+| [pristine-build](acceptance/pristine-build.command.json) | 0 | 3.556833 | 2026-11-17T05:25:27.992459+00:00 | 2026-11-17 05:25:54 UTC |
+| [pristine-kernel](acceptance/pristine-kernel.command.json) | 0 | 6.651643 | 2026-11-17T05:26:14.032149+00:00 | 2026-11-17 05:27:13 UTC |
+
+74 explicit declarations / 581 closed reports, 249 sources / 250 objects. All four exact completions retrieved. Full recursive VM assumptions match freshly built pristine upstream: inherited dependent functional extensionality, predicative Set, no unsafe fixpoints, assumed positivity or type-in-type. All explicitly audited declarations are closed. Focused dependency-closure acceptance, not full repository CI.
+
+Complete environment Shift functionality and totality construct both witnesses, original output Scope and fixed original-input envelopes by actual bounded EA induction.
+
+Constructed typed environments, hereditary/raw typing preservation, worker/source coverage, measured raw-code history-plan selection, Bottom exclusion, bounded soundness and literal derives [] C^(2S) remain open. These operation and serialization theorems are not a consistency deduction.
+
+The [feedback index](feedback-index.json) retains exact commands, source versions, dependencies, failures and tool receipts. No theorem or required check was weakened. Process completion and retrieval are recorded separately.
+
+All 3,284 prior proof files and Git HEAD/index/staged bytes were preserved; 9 additions give 3,293. No note/PDF change, staging, commit or push. Continuation belongs in the separately pinned internal-environment-lookup draft workspace.

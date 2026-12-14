@@ -1,0 +1,84 @@
+-- Full original subject preservation by the actual seven-rule reduction trace.
+-- OriginalTyped stays unchanged.  WellFormed is independently generated.
+import "PTSOriginalPreservationApplications.mm1";
+
+pub theorem ptsPreservesRootBeta (D t x N: nat) {.G .A: nat}:
+ $ ptsSubstituted 0 x t N -> ptsPreservesTyping (ptsApp (ptsLam D t) x) N $ =
+ '(!! iald G @ !! iald A @ exp @ mpd anl @ sylc ptsOriginalRootBetaPreservation anrl anrr);
+@_ def ptsPreservationCodes (.j: nat): set = $ {j | ptsPreservesTyping (fst j) (snd j)} $;
+theorem preservationMember (j: nat) {.e: nat}:
+ $ j e. ptsPreservationCodes <-> ptsPreservesTyping (fst j) (snd j) $ =
+ '(!! elabe e @ ptsPreservesTypingeqd fsteq sndeq);
+theorem preservationPairMember (M N: nat):
+ $ (M, N) e. ptsPreservationCodes <-> ptsPreservesTyping M N $ =
+ '(bitr preservationMember (ptsPreservesTypingeq fstpr sndpr));
+theorem preservationPrefix (M N l: nat):
+ $ all ptsPreservationCodes l -> (M, N) IN l -> ptsPreservesTyping M N $ =
+ '(syl6ib preservationPairMember elall);
+theorem preservationBetaRule (M N: nat):
+ $ ptsBetaRoot M N -> ptsPreservesTyping M N $ =
+ '(mpbird (ptsPreservesTypingeqd
+     (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsPreservesRootBeta anrr));
+theorem preservationPiLeftRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReducePiLeft M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   sylc ptsPreservesProductLeft (sylc preservationPrefix anlr (syl anrr anrr))
+     (sylc ptsReductionAccept anll (syl anrr anrr)));
+theorem preservationPiRightRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReducePiRight M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsPreservesProductRight @ sylc preservationPrefix anlr (syl anrr anrr));
+theorem preservationLamLeftRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReduceLamLeft M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   sylc ptsPreservesAbstractionLeft (sylc preservationPrefix anlr (syl anrr anrr))
+     (sylc ptsReductionAccept anll (syl anrr anrr)));
+theorem preservationLamRightRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReduceLamRight M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsPreservesAbstractionRight @ sylc preservationPrefix anlr (syl anrr anrr));
+theorem preservationAppLeftRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReduceAppLeft M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsPreservesApplicationLeft @ sylc preservationPrefix anlr (syl anrr anrr));
+theorem preservationAppRightRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReduceAppRight M N l -> ptsPreservesTyping M N $ =
+ '(exp @ mpbird (ptsPreservesTypingeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc ptsPreservesApplicationRight (sylc preservationPrefix anlr (syl anrr anrr))
+     (sylc ptsReductionAccept anll (syl anrr anrr)));
+theorem preservationRule (M N l: nat):
+ $ (proofTrace ptsReductionSteps l /\ all ptsPreservationCodes l) ->
+   ptsReduceRule M N l -> ptsPreservesTyping M N $ =
+ '(eord (a1i preservationBetaRule) @
+   eord preservationPiLeftRule @ eord preservationPiRightRule @
+   eord preservationLamLeftRule @ eord preservationLamRightRule @
+   eord preservationAppLeftRule preservationAppRightRule);
+theorem preservationStep (j l: nat):
+ $ proofTrace ptsReductionSteps l -> all ptsPreservationCodes l ->
+   (j, l) e. ptsReductionSteps -> j e. ptsPreservationCodes $ =
+ '(exp @ syl6ibr preservationMember @ syl5bi reductionRawStep preservationRule);
+pub theorem ptsOriginalPreservationInvariant (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> ptsPreservesTyping M N $ =
+ '(syl (bi1i preservationPairMember) @ !! originalDerivablePrefixInduction j l preservationStep);
+pub theorem ptsOriginalSubjectReduction (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsReduces M N -> ptsOriginalTyped G N A $ =
+ '(exp @ exp @ preservationAt (syl ptsOriginalPreservationInvariant anr) anll anlr);
+pub theorem ptsOriginalScopedSubjectReduction (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsReducesAt (len G) M N -> ptsOriginalTyped G N A $ =
+ '(exp @ exp @ mpd (syl ptsScopedReductionRaw anr) @ sylc ptsOriginalSubjectReduction anll anlr);
+pub theorem ptsOriginalClosedSubjectReduction (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsReduces M N -> ptsOriginalTyped 0 N A $ =
+ '(mpi ptsWellFormedEmpty ptsOriginalSubjectReduction);

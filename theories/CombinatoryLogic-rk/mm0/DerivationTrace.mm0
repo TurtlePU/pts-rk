@@ -1,0 +1,39 @@
+-- Generic finite derivation traces; no project axioms.
+-- PTS/Hilbert syntax and the local rule interpretation are separate obligations.
+import "upstream/peano.mm0";
+def proofEdges (L: nat): nat;
+theorem proofEdges0: $ proofEdges 0 = 0 $;
+theorem proofEdgesS (a l: nat):
+  $ proofEdges (a : l) = (a, l) : proofEdges l $;
+def proofTrace (R: set) (l: nat): wff = $ all R (proofEdges l) $;
+theorem proofTrace0 (R: set): $ proofTrace R 0 $;
+theorem proofTraceS (R: set) (a l: nat):
+  $ proofTrace R (a : l) <-> a, l e. R /\ proofTrace R l $;
+theorem proofTraceInvariant (R P: set) (n: nat) {a l: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofTrace R n -> all P n $;
+theorem proofTraceMember (R P: set) (n b: nat) {a l: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofTrace R n -> b IN n -> b e. P $;
+theorem proofTraceMonotone (R S: set) (n: nat):
+  $ R C_ S -> proofTrace R n -> proofTrace S n $;
+theorem proofTraceMapS (F R: set) (a l: nat):
+  $ proofTrace R (map F (a : l)) <->
+    F @ a, map F l e. R /\ proofTrace R (map F l) $;
+theorem proofTraceMap (F R S: set) (n: nat) {a l: nat}
+  (step: $ proofTrace S (map F l) ->
+    a, l e. R -> F @ a, map F l e. S $):
+  $ proofTrace R n -> proofTrace S (map F n) $;
+def proofDerivable (R: set) (a .l: nat): wff =
+  $ E. l (proofTrace R l /\ a IN l) $;
+theorem proofDerivableInvariant (R P: set) (b: nat) {a l: nat}
+  (step: $ all P l -> a, l e. R -> a e. P $):
+  $ proofDerivable R b -> b e. P $;
+def proofImage (F S: set) (.b: nat): set =
+  $ {b | proofDerivable S (F @ b)} $;
+theorem elProofImage (F S: set) (b: nat):
+  $ b e. proofImage F S <-> proofDerivable S (F @ b) $;
+theorem proofDerivableInterpretation (F R S: set) (b: nat) {a l: nat}
+  (step: $ all (proofImage F S) l -> a, l e. R ->
+    proofDerivable S (F @ a) $):
+  $ proofDerivable R b -> proofDerivable S (F @ b) $;

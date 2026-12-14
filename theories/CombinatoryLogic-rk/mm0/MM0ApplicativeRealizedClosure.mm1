@@ -1,0 +1,88 @@
+-- Existential finite application construction from actual realized operands.
+-- Native template typing is used only to align already constructed codes.
+import "MM0ApplicativeRealizedApplication.mm1";
+import "MM0ApplicativeClassifierTotal.mm1";
+do ((register-eqd 'mm0ACRealization) 'mm0ACRealizationeqd);
+do ((register-eqd 'mm0ACRealized) 'mm0ACRealizedeqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0ACTypeRepresentation) 'mm0ACTypeRepresentationeqd);
+@_ def mm0ACPairedRealization (G M T c: nat): wff =
+ $ mm0ACRealization G M c /\ mm0ACClassifier c = T $;
+@_ def mm0ACPairedRealized (G M T .c: nat): wff = $ E. c mm0ACPairedRealization G M T c $;
+pub theorem mm0ACPairedRealizationWitness (G M T c: nat) {.d: nat}:
+ $ mm0ACPairedRealization G M T c -> mm0ACPairedRealized G M T $ =
+ '(!! iexe d @ mm0ACPairedRealizationeqd eqidd eqidd eqidd id);
+pub theorem mm0ACPairedRealizedSubject (G M T: nat) {.c: nat}:
+ $ mm0ACPairedRealized G M T -> mm0ACRealized G M $ =
+ '(!! eex c @ syl mm0ACRealizationWitness anl);
+@_ def mm0ACSpineGuards (G b F E X D B: nat): wff =
+ $ ptsOriginalTyped G F (ptsPi D B) /\ (ptsOriginalTyped G E (ptsPi D (ptsU b)) /\
+   (ptsOriginalTyped G X D /\ mm0Red E (ptsLam D B))) $;
+@_ def mm0ACSpineFrame (G q b d e f x F E X D B: nat): wff =
+ $ mm0ACContext G /\ (mm0ACSpineGuards G b F E X D B /\ (mm0ACRealization G F f /\ (mm0ACRealization G E e /\ (mm0ACRealization G X x /\ (mm0ACTypeRepresentation G (mm0ACClassifier x) q d))))) $;
+theorem acSPContext (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACContext G $ =
+ 'anl;
+theorem acSPGuards (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACSpineGuards G b F E X D B $ =
+ '(syl anl anr);
+theorem acSPFunction (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACRealization G F f $ =
+ '(syl (syl anl anr) anr);
+theorem acSPFamily (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACRealization G E e $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acSPArgument (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACRealization G X x $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acSPDomain (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B -> mm0ACTypeRepresentation G (mm0ACClassifier x) q d $ =
+ '(syl (syl (syl (syl (syl id anr) anr) anr) anr) anr);
+theorem acSPRealizedFrame (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B ->
+   mm0ACRealizedApplicationFrame G q b d e f x F E D B $ =
+ '(iand (syl mm0ACContextHilbert acSPContext) @ iand (syl anl acSPArgument) @
+   iand acSPFunction @ iand acSPFamily @ iand acSPDomain @ iand (syl anl acSPGuards) @
+   iand (syl anrl acSPGuards) @
+   iand (mpbird (ptsOriginalTypedeqd eqidd (syl anr acSPArgument) eqidd) (syl anrl @ syl anr acSPGuards))
+   (syl anrr @ syl anr acSPGuards));
+theorem acSPPaired (G q b d e f x F E X D B: nat):
+ $ mm0ACSpineFrame G q b d e f x F E X D B ->
+   mm0ACPairedRealization G (ptsApp F X) (ptsApp E X) (mm0ACApplication q b d e f x) $ =
+ '(iand
+   (mpbid (mm0ACRealizationeqd eqidd (ptsAppeqd eqidd (syl anr acSPArgument)) eqidd)
+    (syl mm0ACApplicationRealization acSPRealizedFrame))
+   (eqtrd (a1i mm0ACApplicationClassifier)
+    (ptsAppeqd (syl anr acSPFamily) (syl anr acSPArgument))));
+theorem acSPActual (G q b d e f x F E X D B: nat):
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealization G F f -> mm0ACRealization G E e -> mm0ACRealization G X x -> mm0ACTypeRepresentation G (mm0ACClassifier x) q d -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ exp @ exp @ exp @ syl mm0ACPairedRealizationWitness @ syl acSPPaired @
+   iand (syl (syl (syl anll anl) anl) anl) @ iand (syl (syl (syl anlr anl) anl) anl) @ iand (syl (syl anlr anl) anl) @ iand (syl anlr anl) @ iand anlr anr);
+theorem acSPAtRank (G q b e f x F E X D B: nat) {.d: nat}:
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealization G F f -> mm0ACRealization G E e -> mm0ACRealization G X x -> mm0ACTypeRepresentedAt G (mm0ACClassifier x) q -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ exp @ exp @ !! eexd d @ imp @ imp @ imp @ imp acSPActual);
+theorem acSPRepresented (G b e f x F E X D B: nat) {.q: nat}:
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealization G F f -> mm0ACRealization G E e -> mm0ACRealization G X x -> mm0ACTypeRepresented G (mm0ACClassifier x) -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ exp @ exp @ !! eexd q @ imp @ imp @ imp @ imp acSPAtRank);
+theorem acSPClassifierComplete (G b e f x F E X D B: nat):
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealization G F f -> mm0ACRealization G E e -> mm0ACRealization G X x -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ exp @ exp @
+   mpd (sylc mm0ACClassifierCode (syl anl anr) (syl anll anll)) @
+   imp @ imp @ imp @ imp acSPRepresented);
+theorem acSPFamilyExists (G b f x F E X D B: nat) {.e: nat}:
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealization G F f ->
+   mm0ACRealized G E -> mm0ACRealization G X x -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ !! eexd e @ imp @ imp acSPClassifierComplete);
+theorem acSPFunctionExists (G b x F E X D B: nat) {.f: nat}:
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealized G F ->
+   mm0ACRealized G E -> mm0ACRealization G X x -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ !! eexd f @ imp acSPFamilyExists);
+pub theorem mm0ACRealizedApplicationPair (G b F E X D B: nat) {.x: nat}:
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealized G F ->
+   mm0ACRealized G E -> mm0ACRealized G X -> mm0ACPairedRealized G (ptsApp F X) (ptsApp E X) $ =
+ '(exp @ exp @ exp @ !! eexd x @ imp @ imp @ imp acSPFunctionExists);
+pub theorem mm0ACRealizedApplicationExists (G b F E X D B: nat):
+ $ mm0ACContext G -> mm0ACSpineGuards G b F E X D B -> mm0ACRealized G F ->
+   mm0ACRealized G E -> mm0ACRealized G X -> mm0ACRealized G (ptsApp F X) $ =
+ '(exp @ exp @ exp @ exp @ syl mm0ACPairedRealizedSubject @ imp @ imp @ imp @ imp mm0ACRealizedApplicationPair);

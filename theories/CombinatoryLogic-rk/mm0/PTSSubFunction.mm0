@@ -1,0 +1,57 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSSubScope.mm0";
+
+def ptsSubUniqueAt (k X M N P: nat): wff =
+ $ (ptsSubstituted k X M N /\ ptsSubstituted k X M P) -> N = P $;
+
+def ptsSubUniqueOutputs (k X M .N .P: nat): wff =
+ $ A. N A. P ptsSubUniqueAt k X M N P $;
+
+def ptsSubUniqueCuts (X M .k: nat): wff = $ A. k ptsSubUniqueOutputs k X M $;
+
+def ptsSubUniqueFor (n X M: nat): wff = $ ptsScoped n X -> ptsSubUniqueCuts X M $;
+
+def ptsSubUnique (M .n .X: nat): wff = $ A. n A. X ptsSubUniqueFor n X M $;
+
+def ptsSubUniqueCodes (.j: nat): set = $ {j | ptsSubUnique (snd j)} $;
+
+theorem ptsSubUniqueAtUse (M n X k N P: nat):
+ $ ptsSubUnique M -> ptsScoped n X -> ptsSubUniqueAt k X M N P $;
+
+theorem ptsSubUniverseUnique (a: nat):
+ $ ptsSubUnique (ptsU a) $;
+
+def ptsSubLowView (k i N: nat): wff = $ i < k /\ N = ptsV i $;
+
+def ptsSubEqualView (k X i N: nat): wff = $ i = k /\ N = X $;
+
+def ptsSubHighView (k i N: nat): wff =
+ $ i = suc (ptsFirst N) /\ (N = ptsV (ptsFirst N) /\ k <= ptsFirst N) $;
+
+theorem ptsSubVariableUnique (i: nat):
+ $ ptsSubUnique (ptsV i) $;
+
+theorem ptsSubPiUnique (A B: nat):
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsPi A B) $;
+
+theorem ptsSubLamUnique (A B: nat):
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsLam A B) $;
+
+theorem ptsSubAppUnique (A B: nat):
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsApp A B) $;
+
+theorem ptsScopedSubUnique (m M: nat):
+ $ ptsScoped m M -> ptsSubUnique M $;
+
+theorem ptsSubFunctional (m n M X k N P: nat):
+ $ ptsScoped m M -> ptsScoped n X ->
+   ptsSubstituted k X M N -> ptsSubstituted k X M P -> N = P $;
+
+theorem ptsSubPreservesScope (n M k X N: nat):
+ $ ptsScoped (suc n) M -> k <= n -> ptsScoped n X ->
+   ptsSubstituted k X M N -> ptsScoped n N $;
+
+theorem ptsOriginalApplicationConstructor (G f x D B A: nat):
+ $ ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D ->
+   ptsSubstituted 0 x B A -> ptsOriginalTyped G (ptsApp f x) A $;

@@ -1,0 +1,89 @@
+(** Shared original-typed argument spine for the complete native assembler
+    and its validity consumers. This is checked once, with actual operations. *)
+From Stdlib Require Import Lists.List Bool.Bool.
+From PTSrk Require Import -(notations) Syntax.
+From PTSrk Require Import Context Typing Ranks DefEq AbstractRewriting.
+From Interpretation_of_R Require Import DirectRCommonCodes DirectRKernel DirectRStructural.
+From PTSrk.SelfConsistency Require Import StructuralCodes ResourceAnalysisTripleRealizationData ResourceAnalysisTripleNative NamedTemplates NamedBeta.
+Import ListNotations.
+Module ResourceAnalysisTripleRealizationSpine.
+Import CommonCodes Core Structural.
+Definition environment selected {n}(j:Fin n)(ann u:Term nat n) A B C R d1 d2 d3
+ G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3 :=
+ fold_left(fun e xv=>NamedTemplates.NamedTemplates.update e(fst xv)(snd xv))
+ (combine(map fst ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs)(ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.fields selected j ann u A B C R d1 d2 d3 G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3))
+ (NamedTemplates.NamedTemplates.names []).
+Ltac evaluate_result :=
+ cbn[ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs_from ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.one ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.three ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.empty_arrow ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.ftype ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.single ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.type_leaf
+ ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.diagonal_result_a ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.diagonal_result_b ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.diagonal_result_c ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.wrapped_diagonal_b ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.wrapped_middle
+ ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.input_residual ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.output_residual ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.variable_zero ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.variable_one ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.middle_body ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.raw_body
+ ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.proof_body ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.result_context ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.source_indices ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.target_indices
+ ResourceTripleResidual.ResourceTripleResidual.Input ResourceTripleResidual.ResourceTripleResidual.Output
+ ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.graph_at ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.subject ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.proof_code ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.residual ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.argument ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.yes ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.type_leaf ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.comparison_leaf
+ ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.diagonal_leaf ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.wrapped_diagonal_leaf ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.wrapped_comparison_leaf ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.middle_at
+ ResourceTripleContext.ResourceTripleContext.quote_context ResourceTripleContext.ResourceTripleContext.up_context
+ ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.result ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.zip ResourceComparisonArrowRealization.ResourceComparisonArrowRealization.result_term ResourceComparisonArrowRealization.ResourceComparisonArrowRealization.fixed_result_term
+ ResourceComparisonDiagonal.ResourceComparisonDiagonal.Result ResourceComparisonOperations.ResourceComparisonOperations.Compare
+ ResourceComparisonOperations.ResourceComparisonOperations.Down
+ ResourceComparisonArrow.ResourceComparisonArrow.wrapped_result ResourceComparisonArrow.ResourceComparisonArrow.fixed_result
+ ResourceComparisonOperations.ResourceComparisonOperations.Test ResourceComparisonOperations.ResourceComparisonOperations.And
+ ResourceAnalysisLiftConstructorRealization.ResourceAnalysisLiftConstructorRealization.AnalysisAt
+ ResourceAnalysisLiftConstructorRealization.ResourceAnalysisLiftConstructorRealization.GraphAt
+ ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.function_type ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.empty_arrow
+ ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.three ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.body_proof
+ ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.input_proof ResourceAnalysisTripleBeta.ResourceAnalysisTripleBeta.output_proof
+ ResourceTypingBeta.ResourceTypingBeta.one
+ ResourceAnalysisBinderBeta.ResourceAnalysisBinderBeta.body ResourceAnalysisBinderBeta.ResourceAnalysisBinderBeta.redex
+ ResourceAnalysisBinderBeta.ResourceAnalysisBinderBeta.contractum
+ encode_term fin_number ResourceContextOperationsNative.ResourceContextOperationsNative.Zero
+ ResourceContextOperationsNative.ResourceContextOperationsNative.Num ResourceContextOperationsNative.ResourceContextOperationsNative.Succ
+ ResourceComparisonRealization.ResourceComparisonRealization.ZipTerm ResourceComparisonRealization.ResourceComparisonRealization.TraceTerm ResourceCarrierBridge.ResourceCarrierBridge.Down ResourceCarrierBridge.ResourceCarrierBridge.down_at
+ ResourceComparisonOperations.ResourceComparisonOperations.Zip
+ ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.DiagonalTerm
+ ResourceComparisonDiagonalConstructors.ResourceComparisonDiagonalConstructors.DiagonalTerm];
+ ResourceAnalysisConstructorRealization.ResourceAnalysisConstructorRealization.evaluate_result.
+Ltac named_argument H := eapply NamedBeta.NamedBeta.named_spine_cons;[|exact H|];[evaluate_result|].
+Ltac named_quote := eapply NamedBeta.NamedBeta.named_spine_cons;[|apply BranchingCarrier.BranchingCarrier.quote_typed|];[evaluate_result|].
+Theorem spine_typed selected n(j:Fin n)(ann u:Term nat n)A B C R d1 d2 d3
+ G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3 :
+ Typed ε p1 InternalComparisonFolds.InternalComparisonFolds.expression -> Typed ε p2 InternalComparisonFolds.InternalComparisonFolds.expression -> Typed ε p3 InternalComparisonFolds.InternalComparisonFolds.expression ->
+ Typed ε h1(ResourceAnalysisConstructorRealization.ResourceAnalysisConstructorRealization.AnalysisAt selected(encode_term u)d1 G1 T1 p1) ->
+ Typed ε h2(ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.middle_at selected n u d2 G2 T2 p2) ->
+ Typed ε h3(ResourceAnalysisConstructorRealization.ResourceAnalysisConstructorRealization.AnalysisAt selected(encode_term u)d3 G3 T3 p3) ->
+ NamedBeta.NamedBeta.NamedSpine ε ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs(NamedTemplates.NamedTemplates.names [])
+ (ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.fields selected j ann u A B C R d1 d2 d3 G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3)
+ (environment selected j ann u A B C R d1 d2 d3 G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3).
+Proof.
+ intros H1 H2 H3 Hh1 Hh2 Hh3.
+ unfold environment,ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs,ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs_from,ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.fields;cbn[map combine fst List.app fold_left].
+ do 20 named_quote.
+ named_argument H1;named_argument H2;named_argument H3;do 3 named_quote.
+ named_argument(ResourceContextOperationRealization.ResourceContextOperationRealization.natural_witness_typed(fin_number j)).
+ named_argument(ResourceContextOperationRealization.ResourceContextOperationRealization.natural_witness_typed(S(fin_number j))).
+ named_argument(ResourceContextOperationRealization.ResourceContextOperationRealization.successor_witness_typed(fin_number j)).
+ named_argument(BranchingCarrier.BranchingCarrier.generation4_typed(encode_term ann));named_argument(BranchingCarrier.BranchingCarrier.generation4_typed R).
+ named_argument Hh1;named_argument Hh2;named_argument Hh3.
+ named_argument(ResourceTripleContext.ResourceTripleContext.bound_up_typed G2);named_argument(ResourceTripleContext.ResourceTripleContext.outer_up_typed G2).
+ named_argument(ResourceTripleContext.ResourceTripleContext.append23_typed G2 G3);named_argument(ResourceTripleContext.ResourceTripleContext.append1_23_typed G1 G2 G3).
+ named_argument(ResourceTripleContext.ResourceTripleContext.append12_typed G1 G2);named_argument(ResourceTripleContext.ResourceTripleContext.append12_3_typed G1 G2 G3).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed T1 A);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.result_typed T1 A);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.witness_typed T1 A).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed T2 B);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.result_typed T2 B);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.witness_typed T2 B).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed T3 C);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.result_typed T3 C);named_argument(ResourceComparisonRealization.ResourceComparisonRealization.witness_typed T3 C).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed A A);named_argument(ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.witness_typed A).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed B B);named_argument(ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.witness_typed B).
+ named_argument(ResourceComparisonRealization.ResourceComparisonRealization.zip_typed C C);named_argument(ResourceComparisonDiagonalRealization.ResourceComparisonDiagonalRealization.witness_typed C).
+ constructor.
+Qed.
+Definition graph_body (output:bool) := napps(NClosed(ResourceAnalysisNative.ResourceAnalysisNative.graph false))
+ (NVar 0::if output then ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.target_indices else ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.source_indices).
+Theorem graph_evaluation selected n(j:Fin n)(ann u:Term nat n)A B C R d1 d2 d3
+ G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3 output :
+ NamedTemplates.NamedTemplates.evaluate(graph_body output)(environment selected j ann u A B C R d1 d2 d3 G1 T1 p1 G2 T2 p2 G3 T3 p3 h1 h2 h3)=
+ Some(ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.graph_at selected j ann u A B C R d1 d2 d3 G1 T1 p1 G2 T2 p2 G3 T3 p3 output).
+Proof.
+ unfold graph_body,environment,ResourceAnalysisTripleRealizationData.ResourceAnalysisTripleRealizationData.fields;destruct output;
+ cbn[ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs ResourceAnalysisTripleNative.ResourceAnalysisTripleNative.inputs_from map fst combine fold_left];evaluate_result.
+Qed.
+End ResourceAnalysisTripleRealizationSpine.
+Print Assumptions ResourceAnalysisTripleRealizationSpine.spine_typed.
+Print Assumptions ResourceAnalysisTripleRealizationSpine.graph_evaluation.

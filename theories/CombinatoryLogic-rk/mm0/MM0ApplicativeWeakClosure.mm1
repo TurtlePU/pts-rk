@@ -1,0 +1,117 @@
+-- Arbitrary accepted code weakening, by induction on its independent trace.
+-- Output codes are constructed in all four cases; no default code is used.
+import "MM0ApplicativeWeakLeaves.mm1";
+theorem acWeakResultsOpened (G Z z a b d e f x D E F X E1 E2: nat) (P: wff)
+ (zt: $ P -> mm0Contextual 1 G Z (ptsU z) $) (dt: $ P -> mm0ACApplicationData G a b d e f x E1 $)
+ (rd: $ P -> mm0ACWeakResult G Z d D $)
+ (re: $ P -> mm0ACWeakResult G Z e E $)
+ (rf: $ P -> mm0ACWeakResult G Z f F $)
+ (rx: $ P -> mm0ACWeakResult G Z x X $)
+ (el: $ P -> ptsLifted 0 (mm0ACSubject E) E2 $):
+ $ P -> mm0ACWeakOutput G Z (mm0ACApplication a b d e f x) $ =
+ '(syl mm0ACWeakWitness @ syl mm0ACApplicationWeakens @
+   iand zt @ iand dt @
+   iand (iand (syl anl rd) @ iand (syl anl re) @ iand (syl anl rf) (syl anl rx)) @
+   iand (syl anrl rd) @ iand (syl anrl re) @ iand (syl anrl rf) @ iand (syl anrl rx) el);
+theorem acWeakResults (G Z z a b d e f x D E F X E1: nat) {.E2: nat} (P: wff)
+ (zt: $ P -> mm0Contextual 1 G Z (ptsU z) $) (dt: $ P -> mm0ACApplicationData G a b d e f x E1 $)
+ (rd: $ P -> mm0ACWeakResult G Z d D $)
+ (re: $ P -> mm0ACWeakResult G Z e E $)
+ (rf: $ P -> mm0ACWeakResult G Z f F $)
+ (rx: $ P -> mm0ACWeakResult G Z x X $)
+:
+ $ P -> mm0ACWeakOutput G Z (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped @
+     sylc mm0ApplicativeHilbertTyping (syl anl re)
+      (sylc mm0ContextFormedExtendTyped (syl mm0ContextualFormation zt) zt)) @
+   !! eexd E2 @ exp @ acWeakResultsOpened
+    (syl zt anl) (syl dt anl) (syl rd anl) (syl re anl) (syl rf anl) (syl rx anl) anr);
+theorem acWeakResultTuple (G Z z a b d e f x D E F X E1: nat):
+ $ (((((mm0Contextual 1 G Z (ptsU z) /\ mm0ACApplicationData G a b d e f x E1) /\ mm0ACWeakResult G Z d D) /\ mm0ACWeakResult G Z e E) /\ mm0ACWeakResult G Z f F) /\ mm0ACWeakResult G Z x X) -> mm0ACWeakOutput G Z (mm0ACApplication a b d e f x) $ =
+ '(acWeakResults (syl (syl (syl (syl (syl id anl) anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl (syl anr anl) anl) (syl anr anl) anr);
+theorem acWeakAppFromOutputs (G Z z a b d e f x E1: nat) {.D .E .F .X: nat}:
+ $ mm0Contextual 1 G Z (ptsU z) -> mm0ACApplicationData G a b d e f x E1 ->
+   mm0ACWeakOutput G Z d -> mm0ACWeakOutput G Z e ->
+   mm0ACWeakOutput G Z f -> mm0ACWeakOutput G Z x -> mm0ACWeakOutput G Z (mm0ACApplication a b d e f x) $ =
+ '(exp @ !! eexd D @ exp @ !! eexd E @ exp @ !! eexd F @ exp @ !! eexd X @ exp acWeakResultTuple);
+@_ def mm0ACWeakAppInput (G a b d e f x E1: nat): wff =
+ $ mm0ACApplicationData G a b d e f x E1 /\ (mm0ACWeakTotal G d /\ (mm0ACWeakTotal G e /\
+   (mm0ACWeakTotal G f /\ mm0ACWeakTotal G x))) $;
+theorem acWeakAppAt (G Z z a b d e f x E1: nat):
+ $ mm0ACWeakAppInput G a b d e f x E1 /\ mm0Contextual 1 G Z (ptsU z) ->
+   mm0ACWeakOutput G Z (mm0ACApplication a b d e f x) $ =
+ '(mpd (mpd anr @ syl mm0ACWeakFor @ syl (syl (syl (syl (syl id anr) anr) anr) anr) anl) @
+   mpd (mpd anr @ syl mm0ACWeakFor @ syl (syl (syl (syl anl anr) anr) anr) anl) @
+   mpd (mpd anr @ syl mm0ACWeakFor @ syl (syl (syl anl anr) anr) anl) @
+   mpd (mpd anr @ syl mm0ACWeakFor @ syl (syl anl anr) anl) @
+   sylc acWeakAppFromOutputs anr anll);
+pub theorem mm0ACApplicationWeakTotal (G a b d e f x E1: nat) {.Z .z: nat}:
+ $ mm0ACWeakAppInput G a b d e f x E1 -> mm0ACWeakTotal G (mm0ACApplication a b d e f x) $ =
+ '(!! iald Z @ !! iald z @ exp acWeakAppAt);
+theorem acDataFormed (G a b d e f x E1: nat):
+ $ mm0ACApplicationData G a b d e f x E1 -> mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(mpd (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) @ mpd (syl (syl (syl (syl anl anr) anr) anr) anr) @ mpd (syl (syl (syl anl anr) anr) anr) @ mpd (syl (syl anl anr) anr) @
+   sylc mm0ACApplicationConstructor anl (syl anl anr));
+@_ def mm0ACWholeCodes (.j: nat): set = $ {j | mm0ACWeakWhole (fst j) (snd j)} $;
+theorem acWholeMember (j: nat) {.v: nat}:
+ $ j e. mm0ACWholeCodes <-> mm0ACWeakWhole (fst j) (snd j) $ =
+ '(!! elabe v @ mm0ACWeakWholeeqd fsteq sndeq);
+theorem acWholePair (G r: nat):
+ $ (G, r) e. mm0ACWholeCodes <-> mm0ACWeakWhole G r $ =
+ '(bitr acWholeMember (mm0ACWeakWholeeq fstpr sndpr));
+theorem acWholePrefix (G r l: nat):
+ $ all mm0ACWholeCodes l -> (G, r) IN l -> mm0ACWeakWhole G r $ =
+ '(syl6ib acWholePair elall);
+theorem acWholeChildD (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACWeakWhole G d $ =
+ '(sylc acWholePrefix anl (syl (syl anl anr) anr));
+theorem acWholeChildE (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACWeakWhole G e $ =
+ '(sylc acWholePrefix anl (syl (syl (syl anl anr) anr) anr));
+theorem acWholeChildF (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACWeakWhole G f $ =
+ '(sylc acWholePrefix anl (syl (syl (syl (syl anl anr) anr) anr) anr));
+theorem acWholeChildX (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACWeakWhole G x $ =
+ '(sylc acWholePrefix anl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr));
+theorem acWholeApplicationData (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACApplicationData G a b d e f x E1 $ =
+ '(iand (syl anl acWholeChildD) @ iand (syl anl acWholeChildE) @
+   iand (syl anl acWholeChildF) @ iand (syl anl acWholeChildX) @
+   iand (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr));
+theorem acWholeApplicationInput (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l /\ mm0ACApplicationBody G r l a b d e f x E1 ->
+   mm0ACWeakAppInput G a b d e f x E1 $ =
+ '(iand acWholeApplicationData @ iand (syl anr acWholeChildD) @
+   iand (syl anr acWholeChildE) @ iand (syl anr acWholeChildF) (syl anr acWholeChildX));
+theorem acWholeApplicationBody (G r l a b d e f x E1: nat):
+ $ all mm0ACWholeCodes l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACWeakWhole G r $ =
+ '(exp @ mpbird (mm0ACWeakWholeeqd eqidd anrl) @
+   iand (syl acDataFormed acWholeApplicationData)
+    (syl mm0ACApplicationWeakTotal acWholeApplicationInput));
+theorem acWholeUniverseRule (G r: nat) {.i: nat}:
+ $ mm0ACUniverseCase r -> mm0ACWeakWhole G r $ =
+ '(!! eex i @ mpbird (mm0ACWeakWholeeqd eqidd id) (a1i mm0ACUniverseWhole));
+theorem acWholeAtomRule (G r: nat) {.M .A: nat}:
+ $ mm0ACAtomCase r -> mm0ACWeakWhole G r $ =
+ '(!! eex M @ !! eex A @ mpbird (mm0ACWeakWholeeqd eqidd anl) (syl mm0ACCompilerAtomWhole anr));
+theorem acWholeVariableRule (G r: nat) {.i .A: nat}:
+ $ mm0ACVariableCase G r -> mm0ACWeakWhole G r $ =
+ '(!! eex i @ !! eex A @ mpbird (mm0ACWeakWholeeqd eqidd anl) (syl mm0ACVariableWhole anr));
+theorem acWholeApplicationRule (G r l: nat) {.a .b .d .e .f .x .E1: nat}:
+ $ all mm0ACWholeCodes l -> mm0ACApplicationCase G r l -> mm0ACWeakWhole G r $ =
+ '(!! eexd a @ !! eexd b @ !! eexd d @ !! eexd e @ !! eexd f @ !! eexd x @ !! eexd E1 acWholeApplicationBody);
+theorem acWholeRule (G r l: nat):
+ $ all mm0ACWholeCodes l -> mm0ACRule G r l -> mm0ACWeakWhole G r $ =
+ '(eord (a1i acWholeUniverseRule) @ eord (a1i acWholeAtomRule) @
+   eord (a1i acWholeVariableRule) acWholeApplicationRule);
+theorem acWholeStep (j l: nat):
+ $ all mm0ACWholeCodes l -> (j, l) e. mm0ACSteps -> j e. mm0ACWholeCodes $ =
+ '(syl6ibr acWholeMember @ syl5bi acRawStep acWholeRule);
+pub theorem mm0ACWeakeningTotal (G r: nat) {.j .l: nat}:
+ $ mm0ACFormed G r -> mm0ACWeakTotal G r $ =
+ '(syl anr @ syl (bi1i acWholePair) @ !! proofDerivableInvariant j l acWholeStep);
+pub theorem mm0ACWeakeningOutput (G r Z z: nat):
+ $ mm0ACFormed G r -> mm0Contextual 1 G Z (ptsU z) -> mm0ACWeakOutput G Z r $ =
+ '(syl mm0ACWeakFor mm0ACWeakeningTotal);

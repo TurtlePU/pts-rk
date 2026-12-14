@@ -1,0 +1,273 @@
+-- Five cached typing guards suffice by explicit original Pi formation.
+-- No Hilbert regularity or expected-input typing premise is supplied.
+import "MM0SNativePrefixes.mm1";
+import "PTSOriginalWeakening.mm1";
+do ((register-eqd 'mm0ACContext) 'mm0ACContexteqd);
+do ((register-eqd 'mm0SOperationFrame) 'mm0SOperationFrameeqd);
+
+@_ def mm0SGuardFrame (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat): wff =
+ $ mm0ACContext H /\ (ptsOriginalTyped H A0 TA /\ (ptsOriginalTyped H B0 TB /\ (ptsOriginalTyped H C0 TC /\ (ptsOriginalTyped H F0 TF /\ (ptsOriginalTyped H G0 TG /\ (ptsEquivalentAt (len H) TA (ptsU a) /\ (ptsEquivalentAt (len H) TB (ptsPi A0 (ptsU b)) /\ (ptsEquivalentAt (len H) TC (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (ptsEquivalentAt (len H) TF (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (ptsEquivalentAt (len H) TG (ptsPi A0 (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 A0 A1 /\ (ptsLifted 0 B0 B1 /\ (ptsLifted 0 B1 B2 /\ (ptsLifted 0 C0 C1 /\ (ptsLifted 0 C1 C2))))))))))))))) $;
+
+theorem sgiContext (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> mm0ACContext H $ =
+ 'anl;
+
+theorem sgiRawA (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H A0 TA $ =
+ '(syl anl anr);
+
+theorem sgiRawB (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H B0 TB $ =
+ '(syl (syl anl anr) anr);
+
+theorem sgiRawC (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H C0 TC $ =
+ '(syl (syl (syl anl anr) anr) anr);
+
+theorem sgiRawF (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H F0 TF $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+
+theorem sgiRawG (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H G0 TG $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+
+theorem sgiGuardA (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsEquivalentAt (len H) TA (ptsU a) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+
+theorem sgiGuardB (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsEquivalentAt (len H) TB (ptsPi A0 (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiGuardC (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsEquivalentAt (len H) TC (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiGuardF (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsEquivalentAt (len H) TF (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiGuardG (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsEquivalentAt (len H) TG (ptsPi A0 (ptsApp B1 (ptsV 0))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiShiftA0 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 A0 A1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiShiftB0 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 B0 B1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiShiftB1 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 B1 B2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiShiftC0 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 C0 C1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiShiftC1 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sgiA (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H A0 (ptsU a) $ =
+ '(mpd sgiGuardA @ sylc ptsOriginalConversionConstructor sgiRawA (syl ptsOriginalUniverseTyped @ syl ptsOriginalContext sgiRawA));
+
+theorem sgiAContext (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsContext (A0 : H) $ =
+ '(syl ptsOriginalSortedExtension sgiA);
+
+theorem sgiAScope (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsScoped (len H) A0 $ =
+ '(syl ptsOriginalSubject sgiA);
+
+theorem sgiAVar (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped (A0 : H) (ptsV 0) A1 $ =
+ '(sylc ptsOriginalVariableConstructor sgiAContext (syl ptsLookupZero sgiShiftA0));
+
+theorem sgiBSort (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H (ptsPi A0 (ptsU b)) (ptsU (max (suc a) 0)) $ =
+ '(sylc ptsOriginalProductConstructor sgiA (syl ptsOriginalUniverseTyped sgiAContext));
+
+theorem sgiB (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H B0 (ptsPi A0 (ptsU b)) $ =
+ '(mpd sgiGuardB @ sylc ptsOriginalConversionConstructor sgiRawB sgiBSort);
+
+theorem sgiBWeak (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped (A0 : H) B1 (ptsPi A1 (ptsU b)) $ =
+ '(mpd (sylc ptsLiftPiCertified sgiShiftA0 (a1i ptsLiftUniverse)) @ mpd sgiShiftB0 @ sylc ptsOriginalWeakening sgiB sgiAScope);
+
+theorem sgiBx (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped (A0 : H) (ptsApp B1 (ptsV 0)) (ptsU b) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc ptsOriginalApplicationConstructor sgiBWeak sgiAVar);
+
+theorem sgiBxContext (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsContext ((ptsApp B1 (ptsV 0)) : A0 : H) $ =
+ '(syl ptsOriginalSortedExtension sgiBx);
+
+theorem sgiCSort (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) (ptsU (max (suc a) (max (suc b) 0))) $ =
+ '(sylc ptsOriginalProductConstructor sgiA (sylc ptsOriginalProductConstructor sgiBx (syl ptsOriginalUniverseTyped sgiBxContext)));
+
+theorem sgiC (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H C0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $ =
+ '(mpd sgiGuardC @ sylc ptsOriginalConversionConstructor sgiRawC sgiCSort);
+
+theorem sgiBinderB (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 1 B1 B2 $ =
+ '(mpd sgiShiftB1 @ mpd sgiShiftB0 @ sylc ptsLiftBinderReplacement (syl ptsOriginalSubject sgiB) sgiShiftB0);
+
+theorem sgiCWeak (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped (A0 : H) C1 (ptsPi A1 (ptsPi (ptsApp B2 (ptsV 0)) (ptsU c))) $ =
+ '(mpd (sylc ptsLiftPiCertified sgiShiftA0 (sylc ptsLiftPiCertified (sylc ptsLiftAppCertified sgiBinderB (a1i @ ptsLiftLow mm0NumericLT0)) (a1i ptsLiftUniverse))) @ mpd sgiShiftC0 @ sylc ptsOriginalWeakening sgiC sgiAScope);
+
+theorem sgiB1Scope (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsScoped (len (A0 : H)) B1 $ =
+ '(syl ptsOriginalSubject sgiBWeak);
+
+theorem sgiCancelB2 (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsSubstituted 0 (ptsV 0) B2 B1 $ =
+ '(substituteLiftAt sgiB1Scope (syl ptsOriginalSubject sgiAVar) (a1i mm0NumericLE0) sgiShiftB1);
+
+theorem sgiCSub (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsSubstituted 0 (ptsV 0) (ptsPi (ptsApp B2 (ptsV 0)) (ptsU c)) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c)) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified (sylc ptsSubAppCertified sgiCancelB2 (a1i ptsSubZero)) (a1i @ ptsLiftHigh mm0NumericLE0));
+
+theorem sgiCx (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped (A0 : H) (ptsApp C1 (ptsV 0)) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c)) $ =
+ '(mpd sgiCSub @ sylc ptsOriginalApplicationConstructor sgiCWeak sgiAVar);
+
+theorem sgiBxLift (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsLifted 0 (ptsApp B1 (ptsV 0)) (ptsApp B2 (ptsV 1)) $ =
+ '(sylc ptsLiftAppCertified sgiShiftB1 (a1i @ ptsLiftHigh mm0NumericLE0));
+
+theorem sgiCxWeak (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped ((ptsApp B1 (ptsV 0)) : A0 : H) (ptsApp C2 (ptsV 1)) (ptsPi (ptsApp B2 (ptsV 1)) (ptsU c)) $ =
+ '(mpd (sylc ptsLiftPiCertified sgiBxLift (a1i ptsLiftUniverse)) @ mpd (sylc ptsLiftAppCertified sgiShiftC1 (a1i @ ptsLiftHigh mm0NumericLE0)) @ sylc ptsOriginalWeakening sgiCx (syl ptsOriginalSubject sgiBx));
+
+theorem sgiBxVar (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped ((ptsApp B1 (ptsV 0)) : A0 : H) (ptsV 0) (ptsApp B2 (ptsV 1)) $ =
+ '(sylc ptsOriginalVariableConstructor sgiBxContext (syl ptsLookupZero sgiBxLift));
+
+theorem sgiCxy (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped ((ptsApp B1 (ptsV 0)) : A0 : H) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)) (ptsU c) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc ptsOriginalApplicationConstructor sgiCxWeak sgiBxVar);
+
+theorem sgiFSort (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) (ptsU (max (suc a) (max (suc b) c))) $ =
+ '(sylc ptsOriginalProductConstructor sgiA (sylc ptsOriginalProductConstructor sgiBx sgiCxy));
+
+theorem sgiF (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H F0 (ptsPi A0 (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $ =
+ '(mpd sgiGuardF @ sylc ptsOriginalConversionConstructor sgiRawF sgiFSort);
+
+theorem sgiGSort (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H (ptsPi A0 (ptsApp B1 (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(sylc ptsOriginalProductConstructor sgiA sgiBx);
+
+theorem sgiG (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> ptsOriginalTyped H G0 (ptsPi A0 (ptsApp B1 (ptsV 0))) $ =
+ '(mpd sgiGuardG @ sylc ptsOriginalConversionConstructor sgiRawG sgiGSort);
+
+pub theorem mm0SGuardNativeInputs (H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG: nat):
+ $ mm0SGuardFrame H a b c A0 A1 B0 B1 B2 C0 C1 C2 F0 G0 TA TB TC TF TG -> mm0SNativeInputs H a b c A0 B0 B1 C0 C2 F0 G0 $ =
+ '(iand sgiA (iand sgiB (iand sgiC (iand sgiF sgiG))));
+
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+
+@_ def mm0SCodeInputs (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat): wff =
+ $ mm0ACContext H /\ (mm0ACFormed H qa /\ (mm0ACFormed H qb /\ (mm0ACFormed H qc /\ (mm0ACFormed H qf /\ (mm0ACFormed H qg /\ (ptsEquivalentAt (len H) (mm0ACClassifier qa) (ptsU a) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qb) (ptsPi (mm0ACSubject qa) (ptsU b)) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qc) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qf) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) /\ (ptsEquivalentAt (len H) (mm0ACClassifier qg) (ptsPi (mm0ACSubject qa) (ptsApp B1 (ptsV 0))) /\ (ptsLifted 0 (mm0ACSubject qa) A1 /\ (ptsLifted 0 (mm0ACSubject qb) B1 /\ (ptsLifted 0 B1 B2 /\ (ptsLifted 0 (mm0ACSubject qc) C1 /\ (ptsLifted 0 C1 C2))))))))))))))) $;
+
+theorem sciField0 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACContext H $ =
+ 'anl;
+
+theorem sciField1 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACFormed H qa $ =
+ '(syl anl anr);
+
+theorem sciField2 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACFormed H qb $ =
+ '(syl (syl anl anr) anr);
+
+theorem sciField3 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACFormed H qc $ =
+ '(syl (syl (syl anl anr) anr) anr);
+
+theorem sciField4 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACFormed H qf $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+
+theorem sciField5 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0ACFormed H qg $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+
+theorem sciField6 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsEquivalentAt (len H) (mm0ACClassifier qa) (ptsU a) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+
+theorem sciField7 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsEquivalentAt (len H) (mm0ACClassifier qb) (ptsPi (mm0ACSubject qa) (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField8 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsEquivalentAt (len H) (mm0ACClassifier qc) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsU c))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField9 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsEquivalentAt (len H) (mm0ACClassifier qf) (ptsPi (mm0ACSubject qa) (ptsPi (ptsApp B1 (ptsV 0)) (ptsApp (ptsApp C2 (ptsV 1)) (ptsV 0)))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField10 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsEquivalentAt (len H) (mm0ACClassifier qg) (ptsPi (mm0ACSubject qa) (ptsApp B1 (ptsV 0))) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField11 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsLifted 0 (mm0ACSubject qa) A1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField12 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsLifted 0 (mm0ACSubject qb) B1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField13 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsLifted 0 B1 B2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField14 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsLifted 0 (mm0ACSubject qc) C1 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciField15 (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsLifted 0 C1 C2 $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr) anr);
+
+theorem sciTypedA (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsOriginalTyped H (mm0ACSubject qa) (mm0ACClassifier qa) $ =
+ '(syl mm0ContextualOriginalSoundness @ sylc mm0ApplicativeHilbertTyping sciField1 (syl mm0ACContextHilbert sciField0));
+
+theorem sciTypedB (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsOriginalTyped H (mm0ACSubject qb) (mm0ACClassifier qb) $ =
+ '(syl mm0ContextualOriginalSoundness @ sylc mm0ApplicativeHilbertTyping sciField2 (syl mm0ACContextHilbert sciField0));
+
+theorem sciTypedC (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsOriginalTyped H (mm0ACSubject qc) (mm0ACClassifier qc) $ =
+ '(syl mm0ContextualOriginalSoundness @ sylc mm0ApplicativeHilbertTyping sciField3 (syl mm0ACContextHilbert sciField0));
+
+theorem sciTypedF (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsOriginalTyped H (mm0ACSubject qf) (mm0ACClassifier qf) $ =
+ '(syl mm0ContextualOriginalSoundness @ sylc mm0ApplicativeHilbertTyping sciField4 (syl mm0ACContextHilbert sciField0));
+
+theorem sciTypedG (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> ptsOriginalTyped H (mm0ACSubject qg) (mm0ACClassifier qg) $ =
+ '(syl mm0ContextualOriginalSoundness @ sylc mm0ApplicativeHilbertTyping sciField5 (syl mm0ACContextHilbert sciField0));
+
+pub theorem mm0SCodeNativeInputs (H a b c qa qb qc qf qg A1 B1 B2 C1 C2: nat):
+ $ mm0SCodeInputs H a b c qa qb qc qf qg A1 B1 B2 C1 C2 -> mm0SNativeInputs H a b c (mm0ACSubject qa) (mm0ACSubject qb) B1 (mm0ACSubject qc) C2 (mm0ACSubject qf) (mm0ACSubject qg) $ =
+ '(syl mm0SGuardNativeInputs (iand sciField0 (iand sciTypedA (iand sciTypedB (iand sciTypedC (iand sciTypedF (iand sciTypedG (iand sciField6 (iand sciField7 (iand sciField8 (iand sciField9 (iand sciField10 (iand sciField11 (iand sciField12 (iand sciField13 (iand sciField14 sciField15))))))))))))))));

@@ -1,0 +1,57 @@
+"""Additional all-prior-proof release guard around the unchanged generic workflow.
+check is read-only. finalize/archive require parent authorization after proof stages.
+"""
+from pathlib import Path
+import argparse,datetime,hashlib,json,subprocess,sys
+ROOT=Path('/Users/akuklev/air/pts-rk')
+BASE=ROOT/'_build/resource-conditional-observation-20261107'
+GATE=ROOT/'docs/direct-r-handoff/verification/combinatory-goal5-conditional-observation-2026-11-07'
+RUNNER=BASE/'audit-runner';OUT=BASE/'audit'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+read=lambda p:json.loads(p.read_text())
+def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
+def dump(p,x):p.write_text(json.dumps(x,indent=2)+'\n')
+def preservation(require_candidate=False):
+ prior=read(BASE/'baseline/proofs.json');assert len(prior)==2329
+ current={str(p.relative_to(ROOT)):sha(p) for p in (ROOT/'theories').rglob('*') if p.is_file() and p.suffix in ('.v','.agda','.mm0','.mm1')}
+ assert all(current.get(p)==h for p,h in prior.items()),'prior proof removal/change'
+ candidates=read(RUNNER/'candidate-sources.json');extra=set(current)-set(prior)
+ assert extra<=set(candidates),('unexpected added proof',sorted(extra-set(candidates)))
+ assert all(current[p]==candidates[p] for p in extra),'promoted candidate hash differs'
+ assert extra in (set(),set(candidates)),'partial promotion'
+ if require_candidate:assert extra==set(candidates),'final source not promoted'
+ configs=read(BASE/'baseline/configs.json');plan=read(RUNNER/'registration-plan.json')
+ for rel,h in configs.items():
+  expected=plan['proposed_sha256'] if rel=='theories/self_consistency/dune' and extra else h
+  assert sha(ROOT/rel)==expected,('configuration drift',rel)
+ for rel in ('dune','dune-workspace'):assert not (ROOT/rel).exists(),'unexpected root Dune configuration'
+ baseline=read(BASE/'baseline/baseline.json')['git']
+ assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()==baseline['head']
+ assert sha(ROOT/'.git/index')==baseline['index_sha256']
+ assert hashlib.sha256(subprocess.check_output(['git','diff','--cached','--binary'],cwd=ROOT)).hexdigest()==baseline['staged_sha256']
+ return {'at':now(),'prior_proofs':len(prior),'prior_hash_drift':0,'unexpected_added_proofs':0,
+         'candidate_promoted':bool(extra),'candidate_hashes':{p:current[p] for p in sorted(extra)},'all_current_configs_and_git_preserved':True}
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','finalize','archive']);a=p.parse_args()
+reference=read(RUNNER/'configuration.json')['release_guard'];assert sha(Path(__file__))==reference['sha256']==sha(ROOT/reference['durable_snapshot'])
+check=preservation(a.action!='check')
+if a.action=='check':print(json.dumps(check,indent=2));raise SystemExit(0)
+assert OUT.exists()
+if a.action=='finalize':
+ assert not (OUT/'release-final.json').exists()
+ dump(OUT/'release-preservation.before.json',check)
+ command=[sys.executable,str(RUNNER/'final.py')]
+ result=subprocess.run(command,cwd=ROOT);assert result.returncode==0,'generic final verification failed'
+ after=preservation(True);dump(OUT/'release-preservation.after.json',after)
+ final=read(OUT/'final.json');assert final['accepted']
+ dump(OUT/'release-final.json',{'at':now(),'released':True,'generic_final_sha256':sha(OUT/'final.json'),
+  'release_guard_sha256':sha(Path(__file__)),'all2329_prior_proofs_unchanged':True,'no_unexpected_added_proofs':True,
+  'exact_promoted_candidate':True,'actual_generic_final_argv':command,'before':check,'after':after})
+ print('All-prior-proof release passed; generic final evidence unchanged.')
+else:
+ release=read(OUT/'release-final.json');assert release['released']
+ assert release['generic_final_sha256']==sha(OUT/'final.json')
+ assert release['release_guard_sha256']==sha(Path(__file__))
+ result=subprocess.run([sys.executable,str(RUNNER/'archive.py')],cwd=ROOT);assert result.returncode==0,'generic archive failed'
+ preservation(True)
+ archive=GATE/'acceptance';assert sha(archive/'release-final.json')==sha(OUT/'release-final.json')
+ print('Archive retains successful all-prior-proof release gate.')

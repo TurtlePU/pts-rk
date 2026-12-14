@@ -1,0 +1,38 @@
+-- Fieldwise supported children construct genuine coherent parent nodes.
+import "MM0RepresentedSupport.mm1";
+theorem rtSupportPiKnown (G a b d e D E: nat):
+ $ rtSupportBody G d (ptsU a) D -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtCoherent G (rtPi a b d e) (ptsU (max (suc a) b)) $ =
+ '(exp @ syl rtCoherentPi (iand (syl anl anl) (iand (syl anl anr) (iand (syl anr anl) (syl anr anr)))));
+theorem rtSupportPi1 (G a b d e E: nat) {.D: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtCoherent G (rtPi a b d e) (ptsU (max (suc a) b)) $ =
+ '(!! eex D rtSupportPiKnown);
+pub theorem rtSupportPi (G a b d e : nat) {.E: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtCoherent G (rtPi a b d e) (ptsU (max (suc a) b)) $ =
+ '(!! eexd E @ rtSupportPi1);
+theorem rtSupportLamKnown (G a b d e f D E F: nat):
+ $ rtSupportBody G d (ptsU a) D -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtSupportBody (rtRaw d : G) f (rtRaw e) F -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $ =
+ '(exp @ exp @ syl rtCoherentLam (iand (syl anl (syl anl anl)) (iand (syl anl (syl anr anl)) (iand (syl anl anr) (iand (syl anr (syl anl anl)) (iand (syl anr (syl anr anl)) (syl anr anr)))))));
+theorem rtSupportLam1 (G a b d e f E F: nat) {.D: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtSupportBody (rtRaw d : G) f (rtRaw e) F -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $ =
+ '(!! eex D rtSupportLamKnown);
+theorem rtSupportLam2 (G a b d e f F: nat) {.E: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupportBody (rtRaw d : G) f (rtRaw e) F -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $ =
+ '(!! eexd E @ rtSupportLam1);
+pub theorem rtSupportLam (G a b d e f : nat) {.F: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupported (rtRaw d : G) f (rtRaw e) -> rtCoherent G (rtLam a b d e f) (ptsPi (rtRaw d) (rtRaw e)) $ =
+ '(exp @ !! eexd F @ imp @ rtSupportLam2);
+theorem rtSupportAppKnown (G a b d e f x T D E F X: nat):
+ $ rtSupportBody G d (ptsU a) D -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtSupportBody G f (ptsPi (rtRaw d) (rtRaw e)) F -> rtSupportBody G x (rtRaw d) X -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $ =
+ '(exp @ exp @ exp @ exp @ syl rtCoherentApp (iand (syl anl (syl (syl (syl anl anl) anl) anl)) (iand (syl anl (syl (syl (syl anr anl) anl) anl)) (iand (syl anl (syl (syl anr anl) anl)) (iand (syl anl (syl anr anl)) (iand (syl anr (syl (syl (syl anl anl) anl) anl)) (iand (syl anr (syl (syl (syl anr anl) anl) anl)) (iand (syl anr (syl (syl anr anl) anl)) (iand (syl anr (syl anr anl)) anr)))))))));
+theorem rtSupportApp1 (G a b d e f x T E F X: nat) {.D: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupportBody (rtRaw d : G) e (ptsU b) E -> rtSupportBody G f (ptsPi (rtRaw d) (rtRaw e)) F -> rtSupportBody G x (rtRaw d) X -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $ =
+ '(!! eex D rtSupportAppKnown);
+theorem rtSupportApp2 (G a b d e f x T F X: nat) {.E: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupportBody G f (ptsPi (rtRaw d) (rtRaw e)) F -> rtSupportBody G x (rtRaw d) X -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $ =
+ '(!! eexd E @ rtSupportApp1);
+theorem rtSupportApp3 (G a b d e f x T X: nat) {.F: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupported G f (ptsPi (rtRaw d) (rtRaw e)) -> rtSupportBody G x (rtRaw d) X -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $ =
+ '(exp @ !! eexd F @ imp @ rtSupportApp2);
+pub theorem rtSupportApp (G a b d e f x T : nat) {.X: nat}:
+ $ rtSupported G d (ptsU a) -> rtSupported (rtRaw d : G) e (ptsU b) -> rtSupported G f (ptsPi (rtRaw d) (rtRaw e)) -> rtSupported G x (rtRaw d) -> ptsSubstituted 0 (rtRaw x) (rtRaw e) T -> rtCoherent G (rtApp a b d e f x) T $ =
+ '(exp @ exp @ !! eexd X @ imp @ imp @ rtSupportApp3);

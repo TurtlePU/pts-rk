@@ -1,0 +1,467 @@
+--- before/CombinatoryPTS-rk.tex
++++ after/CombinatoryPTS-rk.tex
+@@ -96,18 +96,15 @@
+ combinators after normalization through native binders does not yet meet
+ the direct binder-free algorithmic goal.
+ 
+-**Development order.** First fix the common interfaces, resource indices
+-and encoding contracts, then complete the natural-model and Hilbert/MM0
+-correspondences. Test closed definitional computation in a small dependent
+-normal-first prototype before consolidating the second source. Next derive
+-the bounded hierarchy, Church compilation and native extraction; use these
+-to internalize bounded soundness and indexed interpretation/CPS. Finally
+-address the separate all-budget consistency obligation. Each stage requires
+-safe Agda checking and the stated adequacy proofs, not only computational
+-examples. The detailed milestones and acceptance criteria are recorded in
+-[the second-paper plan](SECOND-PAPER-PLAN.md). The results below supply
+-components of these interfaces; the remaining correspondence and internal
+-realization obligations are stated separately.
++**Organization and status.** The natural-model, normal-first and bounded
++interfaces share the original typing/equality contract and explicit adequacy
++maps. The closed Hilbert/MM0 correspondence is established. Goal 5 has
++fixed-fragment internal reflection and external all-source resource bounds;
++one native proof covering the admitted domain remains open. The current
++construction and its remaining obligations are collected in
++Section <#sec-direct-consistency>. Indexed self-interpretation is a separate
++direction. The [second-paper plan](SECOND-PAPER-PLAN.md) records the full
++acceptance criteria and encoding contracts.
+ 
+ ## The calculus and its logical reading {#sec-calculus}
+ 
+@@ -1666,22 +1663,16 @@
+ specified sentence in the [consistency plan](../self_consistency/README.tex),
+ $\vdash c:J(\mathcal{NAT}(C))$, where $C$ says that the fixed predicate-only
+ checker accepts no contradiction certificate, including its trace witnesses.
+-The proposed transfer is
+-
+-$$
+-\mathsf{EA}\vdash C^{2\mathcal S}
+-\quad\Longrightarrow\quad
+-\mathsf H\vdash\mathcal{NAT}(C)
+-\quad\Longrightarrow\quad
+-\vdash c:J(\mathcal{NAT}(C)).
+-$$
+-
+-Here $\mathcal S$ is the superexponential cut; [9] supplies the predicate-only
+-transfer framework. Bounded checker soundness and the actual interpretation
+-$J$ must still be constructed. Finite Church programs and external results
+-at every fixed budget do not supply one internally quantified all-budget
+-proof. In particular, canonical-code equations alone do not provide dependent
+-case analysis for arbitrary Church inhabitants.
++The direct route below works over an independently specified resource domain
++$D$. A native proof of a differently interpreted sentence $K(C)$ still needs
++an internal comparison with this exact predicate and finite-ordinal domain.
++The alternative cut-transfer framework through elementary arithmetic and
++higher-order set theory is described in [9] and the consistency plan.
++
++Finite Church programs and external results at every fixed budget do not
++supply one internally quantified all-budget proof. Canonical-code equations
++alone also do not provide dependent case analysis for arbitrary Church
++inhabitants.
+ 
+ ## Guarded finite models and internal reflection {#sec-finite-horn}
+ 
+@@ -1951,272 +1942,140 @@
+ are supported, but not a budget-polymorphic source interpreter or a single
+ all-budget consistency proof.
+ 
+-A [direct code-validity experiment](../self_consistency/LOW-VALIDITY-PILOT.md)
+-keeps the raw carrier $C:U_2$ and Boolean validity at $U_1$. Constructor
+-generation at motive rank four has fibre rank six; explicit inhabited-type
+-padding gives a rank-seven eliminator for rank-three predicates. For a
+-restricted identity-redex grammar, actual terms transport the same validity
+-predicate in both directions and iterate by replacing driver leaves with a
+-seed. Rank-seven terms preserve validity, reconstruct output generation and
+-reuse it as a new driver, without eta conversion.
+-A separate carrier $C_1:U_3$, folding at $U_1$, now supports an actual
+-Boolean conjunction checker and a finite-state resource-type checker with
+-the same generation ranks. An independent resource checker retains ordered
+-occurrence contexts and checks two distinct derivations of the same argument.
+-For the free-head redex $(\lambda x.k\,x\,x)u$, its input and output have
+-exactly the same inferred context, type or rejection result. Erasure requires
+-no derivation of the discarded argument, even for a self-reducing term.
+-
+-Six independent analysis rules now have native Church encodings. Their shared
+-indices record the source, resource proof, context, candidate type and residual
+-program; a companion family analyses the repeated argument premises. The rules
+-contain actual context operations and comparison traces retaining both operands,
+-without assuming the result's acceptance or canonicality. An explicit carrier
+-map connects $C_1$ data to the existing comparison and numeral interfaces.
+-The graph fibres have rank twelve; a fixed consumer of full type rank thirteen
+-constructs $\mathsf{Can}_2(\mathsf{Eval}(e))$ from either graph. Boolean validity
+-itself stays at rank one.
+-
+-Every external candidate analysis has constructed native graph and residual
+-witnesses whose evaluation agrees with the resource checker, including false
+-answers. Raw-source coverage separately supplies scope and fixes the selected
+-constant to a quoted numeral. Structural or scope failure remains an external
+-alternative; this is not a native total parser or a no-junk theorem for arbitrary
+-graph inhabitants.
+-
+-For the fixed free-head erasure $(\lambda x.k)u\to k$, actual native terms of
+-full type rank twelve construct both endpoint graphs from raw generation and
+-numeral guards. Neither an analysis of $u$ nor an output graph is a premise.
+-Feeding these graphs to the consumer derives each endpoint's canonicality;
+-rank-nine terms transport the same low validity in both directions. Standard
+-quotation connects the endpoints to original annotated beta reduction.
+-Fixed duplication for a free variable $k$ now constructs both graphs at full
+-type rank thirteen from two independent analyses of the same $u$. A single
+-append witness supplies the ordered context laws. All four comparison programs
+-remain literal. Independent diagonal traversals yield generation, actual
+-self-comparison traces and their truth; no self-comparison answer is assumed.
+-The head-type check yields the two domain checks, completing low-validity
+-transport in both directions. Standard raw and diagonal realizations have
+-separate checked interfaces. These finite constructors do not invert arbitrary
+-graph inhabitants.
+-
+-Structural lifting now has an independent simultaneous traversal of the two
+-source/context endpoints, retaining the same proof, resource type and residual.
+-Its variable rule uses binary cutoff lifting; its lambda rule transforms the
+-annotation and body at their respective cutoffs. The graph fibres have rank
+-fourteen. Full-type-rank-fifteen consumers construct both endpoint analyses and
+-both source-generation witnesses, without an output graph or generation
+-premise. Standard coverage agrees with original annotated weakening at every
+-cutoff, including rejected candidates. Scope and structural failure retain
+-their separate external interfaces.
+-
+-The first binder substitution test is
+-
+-$$
+- (\lambda x.((k\,x)(\lambda y:x.x))x)u
+- \;\longrightarrow\;
+- ((k\,u)(\lambda y:u.\mathsf{shift}(u)))u.
+-$$
+-
+-Its three resource occurrences and fourth, annotation-only substitution site
+-are kept distinct. External endpoint analyses, fixed-spine inversion and exact
+-checker agreement are proved, including rejection and structural failure.
+-An independent rank-nine comparison wrapper constructs the middle lambda's
+-empty-arrow comparison and transports low validity in both directions; its
+-Boolean result retains the literal conjunctions. The complete native frame
+-has full type rank fifteen. It constructs both endpoint graphs from two child
+-analyses and the middle lifting driver, with genuine context-operation and
+-comparison witnesses. The same frame derives endpoint canonicality and both
+-low-validity maps; no endpoint graph, output generation or acceptance is an
+-admission premise. A shared standard argument package instantiates these actual
+-terms, retaining the literal residual programs and their exact evaluations.
+-
+-Checked external examples delimit general substitution. Function-head beta can
+-reverse free-resource blocks. A source analysis with false residual can lose
+-its target analysis; another rejected source becomes accepted at the same
+-context and result type. Hence rejection and literal context order are not
+-preserved unconditionally. The fixed function-head parser retains the expected
+-$F=[A]\Rightarrow B$; compatible child analyses give equality of residual
+-evaluations, not expression trees.
+-
+-General external occurrence substitution now has a total source-directed
+-certificate transformer, with explicit malformed, short-stream and
+-unused-stream outcomes. The worker consumes a separate supplied proof for each
+-occurrence, returns the exact ordered type/proof log and preserves an
+-arbitrary unused suffix. Typed cutoff bookkeeping handles nested binders
+-without traversing inserted proofs. For every accepted raw root-beta
+-certificate, its computed output is accepted at the same literal classifier
+-with an explicit context permutation. A second total driver threads these
+-exact outputs along supplied finite function-spine schedules, whose source
+-execution is independent of checking. Every finite weak-head path has such a
+-schedule; empty contexts stay empty. Original annotations are substituted
+-literally although the resource calculus does not analyse them. These are
+-external algorithms and correctness proofs, not native PTS programs or a
+-terminating normalization procedure.
+-
+-An enclosing binder exposes a stronger boundary. The original annotated step
+-$\lambda z.(\lambda x.x\,z)z\to\lambda z.z\,z$ has accepted resource
+-classifiers $[o,F]\Rightarrow o$ and $[F,o]\Rightarrow o$, where
+-$F=[o]\Rightarrow o$. No target certificate at any context has the source
+-classifier. Thus weak-head preservation does not extend to arbitrary
+-contextual beta with literal ordered classifiers. This is not a counterexample
+-to original-PTS typed normalization.
+-
+-Two reusable native operations provide the source bookkeeping. Annotated
+-substitution handles every original constructor and cutoff, using the current
+-replacement in annotations and its genuine shift under binders. Its $U_4$
+-motive gives fibres of rank fourteen and full recursive constructor and
+-consumer types of rank fifteen. Folds derive endpoint generation and rebuild
+-output. Standard witnesses agree with original `subst_at` and construct native
+-scope; output-index agreement and scope for arbitrary inhabitants are not
+-claimed. Independently, zero-cutoff lift chains derive current-depth Analysis
+-from independent base evidence, preserving the proof, classifier and literal
+-residual, including false residuals.
+-
+-A joint native Walk/Arguments graph combines certificate traversal with
+-semantic consumers. Constants, both variable cases, annotated lambdas and
+-applications thread the exact proof stream, ordered use log and untouched
+-suffix. Traversal is function-first, then left-to-right through argument
+-occurrences; inserted proofs remain opaque. Selected occurrences use
+-lift chains; lambda annotations and the empty argument case reuse source
+-substitution. Fields supply independent input evidence and numeric, context,
+-comparison and list-operation certificates. Neither endpoint Analysis nor
+-computed-output generation or Valid is assumed. Constructing shared classifiers and binder bound lists from accepted sources
+-remains open.
+-
+-The joint motive takes values in $U_5$, its fibres have rank eighteen, and
+-recursive constructors and complete consumer types have rank nineteen.
+-Opening the existing Analysis algebra lets endpoint folds construct both
+-analyses at the common classifier, with the literal contexts and residuals.
+-A second fold derives all three Boolean canonicality guards and the map
+-$$
+-  \operatorname{Valid}(n)\to\operatorname{Valid}(e)\to
+-  \operatorname{Valid}(e'),
+-$$
+-where $e,e'$ are the source and target residuals and $n$ conjoins the residuals
+-of the consumed independent replacements. Valid itself remains in $U_1$.
+-
+-These consumers require independent compatible input analyses. Uniform native worker
+-coverage, actual output/log/suffix extraction and scope remain open. Extracting
+-compatibility from raw source Analysis and unchanged low Valid, however,
+-cannot support beta re-entry at the same classifier. For
+-$(\lambda x:U_0.x)U_0$, assign the body variable resource classifier
+-$A=[]\Rightarrow o$. Raw source Analysis has classifier $A$ and a false
+-residual; the worker returns the constant certificate at $o$. In the open
+-context $h:\mathrm{Bottom}_0$, where $\mathrm{Bottom}_0=\Pi X:U_0.X$, that
+-residual's low Valid is inhabited, yet no native target Analysis at empty
+-context and classifier $A$ exists, for any residual. A native Analysis
+-separator would otherwise produce arbitrary $X:U_4$, which an external
+-original-PTS normalization and normal-form argument excludes.
+-
+-This is not a closed accepted counterexample; accepted-input substitution remains
+-proved. External raw Analysis now guarantees worker completion for an exact-length
+-replacement prefix, retaining the ordered use log and suffix; every analysed
+-root redex computes $\texttt{Rewritten}$, including false residuals. A separate sticky
+-failure status retains low Bottom while independent operations compute outputs;
+-it is not the target residual. The earlier mismatched example enters failure
+-from its actual source Valid and uses genuine selected subject/proof/log/suffix
+-projections; its operational inputs are closed.
+-
+-$\mathrm{Obs}_0$ retains the raw rules and guards with $U_0$ motives and
+-$U_{12}$ fibres. Analysis lowers by $\mathrm{Unit}_3$ padding at full type
+-$U_{13}$; low Bottom fills an opened algebra. Canonical Boolean abort has full
+-type $U_4$. This repairs only the output interface:
+-$\operatorname{Valid}(e)\to P$ lies in $U_2$, and $\mathrm{Obs}_0$ alone supplies
+-no target-residual $\operatorname{Can}_2$.
+-
+-Externally, a closed original $t:\mathrm{Bottom}_0$ makes the probe
+-$t\,X:X$ unable to finish under $X:U_0$, without invoking normalization.
+-The identity probe finishes at $X$ with classifier $U_0$.
+-
+-The actual certificate worker now supplies a quantitative bound on its accepted
+-auxiliary domain. Let $|d|$ count full certificate-tree nodes, and let
+-$\operatorname{mass}$ sum these sizes over a stream. Successful traversal satisfies
+-
+-$$
+-|\mathit{out}|+\operatorname{mass}(\mathit{rest})
+-\leq |d|+\operatorname{mass}(\mathit{stream});
+-$$
+-
+-every successful root or function-spine rewrite strictly decreases certificate
+-size. If $\operatorname{infer}_s(M,d)=\operatorname{Some}(G,A)$, the original
+-weak-head evaluator finishes with fuel $|d|$, retaining an accepted endpoint
+-certificate at $A$ and a permutation of $G$. Thus an accepted resource
+-certificate for the probe refutes $t:\mathrm{Bottom}_0$. This uses no original
+-normalization theorem; admission from original typing to this auxiliary
+-resource system and a native internal termination term remain open.
+-
+-A finite typed-equality certificate candidate now has a checked external
+-translation to the existing six-rule checker. Contextual beta steps carry
+-actual typings of both endpoints at one classifier; transitivity checks the
+-literal junction and classifier, and equality conversion carries a typed
+-equality between classifiers. Serialization over the existing finite alphabet
+-preserves acceptance for arbitrary raw inputs, including contradiction
+-certificates. This is a one-way external compiler. Comparison with the intended
+-dependent congruence rules, the arithmetic trace predicate and a native
+-translation remain open.
+-
+-The low-Good/coded-stack attempt remains blocked at dependent application:
+-for $C:U_3$, direct function membership with fibres in $U_s$ has rank
+-$\max(4,s+1)$. This limits that interface, not every stratified construction.
+-
+-A separate route now constructs finite positive normalization certificates
+-for every source certificate accepted by the original six-rule checker in a
+-well-formed context. Their Boolean verifier retains product fields, lambda
+-annotations and actual weak-head expansion targets; a finite-alphabet codec
+-checks supplied evidence after scope decoding. At stage $r$, substitution
+-uses application at $r$, while application at $r+1$ uses substitution at $r$.
+-The original product-rank rule justifies this order. A computed bound from
+-the literal product and context chooses a sufficient stage, including for
+-dependent application. Conversion reuses the unchanged subject certificate.
+-The producer returns actual accepted output; no normalization theorem or
+-successful-history premise supplies it.
+-
+-An accepted positive certificate makes the original weak-head evaluator
+-finish with fuel equal to its expansion-spine length. Source production and
+-the typed Bottom probe therefore refute accepted closed Bottom certificates
+-externally. The Boolean verifier is a relation on supplied finite evidence,
+-not a decision procedure for normalization of bare terms. The complete source producer and certificate evaluator remain external Rocq
+-constructions.
+-
+-Successful external worker returns preserve Boolean checking without typing
+-premises. The native beta-return component builds
+-$\mathrm{NExpand}(\mathrm{WBeta}(d_a,d_u),q)$ after lower-stage substitution,
+-constructs a checking trace at its actual output and transports child truth in $U_1$;
+-output validity is not assumed. Traces retain rejecting answers and derive
+-Boolean canonicality. The returned code has size $6+|d_a|+|d_u|+|q|$.
+-
+-Native histories now cover successful stage-zero substitution at every binder
+-cutoff and arbitrary certificate depth. They retain literal term/certificate
+-indices and derive source checking at true, the output checking trace and
+-original annotated substitution, including weak-head targets. Joint lifting keeps the
+-replacement certificate and Boolean answer unchanged. An independent
+-replacement trace and raw beta-square evidence are inputs; the output checking
+-trace and conditional low truth preservation are conclusions. Sharing one Boolean algebra packages both guards
+-and the truth implication in $U_4$, avoiding an extra rank. History fibres
+-have rank $U_{18}$; checking and operation folds use direct $U_4$ motives.
+-
+-External stage-zero histories record both outcomes; native realization covers
+-successful runs without internal admission. Failure need not mean false checking.
+-Returned certificate size is at most input size times replacement size; this
+-alone does not bound a history.
+-
+-Rank compression bounds accepted closed sources’ recorded resources and encoded histories by $T_{256(N+1)^3+18}(2)$
+-for original serialized size $N$.
+-An external memory calculus retains discarded syntax; typed descent, confluence
+-and strict growth bound original reductions and accepted positive certificates.
++### Direct internal consistency: the current route {#sec-direct-consistency}
++
++The earlier ordered-resource checker does not preserve literal classifiers
++under arbitrary contextual beta. For
++$\lambda z.(\lambda x.x\,z)z\to\lambda z.z\,z$, the accepted classifiers
++$[o,F]\Rightarrow o$ and $[F,o]\Rightarrow o$ differ, where
++$F=[o]\Rightarrow o$. Low validity alone does not repair same-classifier
++re-entry in arbitrary open contexts. These are boundaries of that auxiliary
++interface, not of original-PTS normalization.
++%proof{rocq-local:../self_consistency/ResourceSubstitutionBinderOrder.v}
++%proof{rocq-local:../self_consistency/ResourceSubstitutionReentryBoundary.v}
++The retained lifting, substitution and comparison constructions remain useful
++components; their experimental history is in the
++[route review](CONSISTENCY-ROUTES.md).
++
++The current route uses positive normalization certificates. A finite
++explicit-typed-equality certificate format already translates to the original
++six-rule checker. It records the typings of both equality endpoints and the
++literal classifier; serialization preserves acceptance on arbitrary raw
++inputs. Exact comparison with the intended full congruence presentation and
++arithmetic trace predicate remains separate.
++%proof{rocq-local:../self_consistency/TypedEqualityCertificates.v}
++%proof{rocq-local:../self_consistency/TypedEqualitySerialization.v}
++
++For every accepted original source certificate in a well-formed context,
++the external producer constructs an accepted positive certificate. Its
++verifier retains annotations, product fields and weak-head expansion targets.
++Substitution at stage $r$ uses application at $r$, while application at
++$r+1$ uses substitution at $r$; the original product-rank rule justifies the
++order. Accepted certificates yield weak-head completion, and the typed Bottom
++probe excludes closed contradiction certificates externally. This is a
++verifier of supplied evidence, not a normalization decider for bare terms.
++%proof{rocq-local:../self_consistency/PositiveNormalizationSourceInterface.v}
++
++Native stage-zero substitution histories cover every binder cutoff and
++certificate depth. Independent replacement checking and raw substitution
++squares are inputs; source/output checking and conditional low truth
++preservation are conclusions. A shared Boolean algebra keeps guards and
++truth implication in $U_4$, while history fibres have rank $U_{18}$.
++Standard realization covers successful external runs; internal history
++admission and the common all-stage methods remain open.
++%proof{rocq-local:../self_consistency/PositiveNormalizationSubstitutionValidity.v}
++
++### Quantitative resources and native execution
++
++Write $T_0(x)=x$ and $T_{h+1}(x)=2^{T_h(x)}$. For an accepted original closed
++source certificate of serialized size $N$, the actual compressed producer's
++recorded resources and encoded history are bounded by
++
++$$
++T_{256(N+1)^3+18}(2).
++$$
++
++An external memory calculus retains discarded syntax; typed descent,
++confluence and strict growth bound original reductions and accepted positive
++certificates. No output bound or final normalization theorem is a premise.
+ %proof{rocq-local:../self_consistency/PositiveNormalizationTypedSourceResources.v}
+-
+-Concrete native operation, checking and joint-lifting witnesses are constructed
+-from measured inputs and independent checking traces. Fixed methods, auxiliary
+-constants and request counts add constant tower height. Supplied-tower comparison
+-and finite exceptions are numerical syntax bounds, not bit-runtime bounds.
++Concrete native operation, checking and joint-lifting witnesses are built
++from measured inputs and independent checking traces. Fixed methods and
++auxiliary constants add a fixed tower-height offset. These are syntax-resource
++bounds, with a separate fixed allowance for small inputs.
+ %proof{rocq-local:../self_consistency/PositiveNormalizationSourceNativeResources.v}
+ 
+-Remaining: independent $D,K(C)$ closure/resource laws; common all-stage native
+-method typing/admission, context/classifier laws and terminal separation; exact
+-typed-equality predicate, proof-code and finite-ordinal domain comparison; the
+-closed consistency inhabitant and Hilbert/MM0 verification.
++The native resource domain retains an ambient tower. On the existing binary
++carrier $C:U_3$, let $\mathsf{Num}$ be the independent number guard,
++$\mathsf{Cap}(h,c)$ the literal zero/odd-code relation for $c=2h+1$, and
++$\mathsf{Le}(p,c)$ predicate transport along the independent successor graph.
++Define
++
++$$
++D(p)=\bigl(\Pi h,c,B:C.\,
++ \mathsf{Num}(p)\to\mathsf{Cap}(h,c)\to\mathsf{Le}(p,c)\to
++ \mathsf{Tower}(h,B)\to\mathsf{Void}\bigr)\to\mathsf{Void}.
++$$
++
++For guarded $q\le p$, restriction constructs $D(q)$ from $D(p)$ and passes
++exactly the same height, cap, endpoint and tower witness to its consumer.
++Order transitivity makes repeated restriction preserve this interface.
++No smaller native tower is extracted. Standard witnesses and the external
++comparison $T_{\lfloor p/2\rfloor}(2)\le B$ are proved; native arithmetic/domain
++comparison is still an obligation.
++%proof{rocq-local:../self_consistency/PositiveNormalizationNativeTowerSupply.v}
++%proof{rocq-local:../self_consistency/PositiveNormalizationTowerSupply.v}
++
++The tower graph's $U_8$ motive supports iteration on any $X:U_7$.
++Its power step composes an action with itself; its tower step uses the power
++child's action. For every standard tower witness, beta equality identifies
++the result with exactly $B$ iterations. A fixed finite allowance $F$ can be
++prepended, giving $B+F$ iterations and covering the numerical bound
++$\max(B,F)$.
++%proof{rocq-local:../self_consistency/PositiveNormalizationTowerIterationRealization.v}
++
++Generation fits this iterator by keeping the terminal observation fixed.
++For $R:U_6$ and an independent $P:C\to U_4$, use the continuation
++
++$$
++\mathsf K_{R,P}=\Pi x:C.\,\mathsf{Gen}(x)\to P(x)\to R:U_7,
++\qquad \mathsf{Gen}(x):U_6.
++$$
++
++A transition $\delta$ taking $x$ and its generation witness, together with
++one-step generation and $P$-preservation proofs, acts backwards on
++$\mathsf K_{R,P}$. Its endomorphism type has rank $U_8$. Iteration then passes
++both proofs through every intermediate configuration and applies the final
++continuation to the initial data. No intermediate existential state is needed,
++and the tower graph and domain are unchanged.
++%proof{rocq-local:../self_consistency/PositiveNormalizationNativeContinuation.v}
++Uniform beta laws retain the actual successive generation/validity witnesses
++and give the standard $B+F$ execution count.
++%proof{rocq-local:../self_consistency/PositiveNormalizationContinuationRealization.v}
++The existing binary-checker constructor instantiates both preservation laws:
++pairing with a generated valid code preserves generation and low validity,
++and its whole tower loop returns a code/validity observation. This verifies
++a reusable constructor case, not the complete source checker.
++%proof{rocq-local:../self_consistency/PositiveNormalizationContinuationPair.v}
++
++### Remaining proof obligations
++
++1. **Native operational soundness and admission.** Instantiate the continuation
++   interface with the actual all-stage checker and an independent invariant.
++   Derive its transition laws, including binder, lookup and comparison cases,
++   then native admission for arbitrary accepted original source certificates.
++   Connect the proved numerical bounds to that machine's actual resource use.
++2. **The restricted consistency sentence.** Complete literal $K(C)$,
++   context/classifier laws and terminal separation. Prove the domain closure
++   laws used by these terms; successor and arithmetic closure have not been
++   established and are not blanket prerequisites for the predicate-only route.
++3. **The specified target.** Compare the exact typed-equality proof predicate,
++   arithmetic trace codec and finite-ordinal domain, construct the closed
++   inhabitant of $J(\mathcal{NAT}(C))$, and verify its Hilbert/MM0 form.
++
++The quantitative bound, resource restriction and continuation iteration are
++proved components. Generic one-step preservation parameters and standard
++realization do not establish the remaining internal soundness theorem.
+ 
+ # Future work {#sec-future-work}
+ 

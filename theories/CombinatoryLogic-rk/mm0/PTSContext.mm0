@@ -1,0 +1,77 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSEquivalence.mm0";
+
+def ptsContextEntries (.e: nat): set =
+ $ {e | ptsScoped (len (snd e)) (fst e)} $;
+
+def ptsContext (G: nat): wff = $ all ptsContextEntries (proofEdges G) $;
+
+def ptsContextOf (j: nat): nat = $ fst j $;
+
+def ptsSubjectOf (j: nat): nat = $ fst (snd j) $;
+
+def ptsTypeOf (j: nat): nat = $ snd (snd j) $;
+
+theorem ptsContextProjection (G M A: nat):
+ $ ptsContextOf (ptsJudgment G M A) = G $;
+
+theorem ptsSubjectProjection (G M A: nat):
+ $ ptsSubjectOf (ptsJudgment G M A) = M $;
+
+theorem ptsTypeProjection (G M A: nat):
+ $ ptsTypeOf (ptsJudgment G M A) = A $;
+
+theorem ptsContextEntry (A G: nat):
+ $ (A, G) e. ptsContextEntries <-> ptsScoped (len G) A $;
+
+theorem ptsContextEmpty: $ ptsContext 0 $;
+
+theorem ptsContextCons (A G: nat):
+ $ ptsContext (A : G) <-> ptsScoped (len G) A /\ ptsContext G $;
+
+theorem ptsContextExtend (A G: nat):
+ $ ptsScoped (len G) A -> ptsContext G -> ptsContext (A : G) $;
+
+def ptsLookupZeroCase (G i A: nat): wff =
+ $ G = ptsHead G : ptsTail G /\ (i = 0 /\ ptsLifted 0 (ptsHead G) A) $;
+
+def ptsLookupTail (G i A l .B: nat): wff =
+ $ E. B (ptsJudgment (ptsTail G) (i - 1) B IN l /\ ptsLifted 0 B A) $;
+
+def ptsLookupSuccCase (G i A l: nat): wff =
+ $ G = ptsHead G : ptsTail G /\
+   (i = suc (i - 1) /\ ptsLookupTail G i A l) $;
+
+def ptsLookupRule (G i A l: nat): wff =
+ $ ptsLookupZeroCase G i A \/ ptsLookupSuccCase G i A l $;
+
+def ptsLookupSteps (.e: nat): set =
+ $ {e | ptsLookupRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+
+def ptsLookup (G i A: nat): wff =
+ $ proofDerivable ptsLookupSteps (ptsJudgment G i A) $;
+
+theorem ptsLookupZeroRule (G A B l: nat):
+ $ ptsLifted 0 A B -> ptsLookupRule (A : G) 0 B l $;
+
+theorem ptsLookupSuccRule (G A i B C l: nat):
+ $ ptsJudgment G i B IN l /\ ptsLifted 0 B C ->
+   ptsLookupRule (A : G) (suc i) C l $;
+
+theorem ptsLookupStep (G i A l: nat):
+ $ (ptsJudgment G i A, l) e. ptsLookupSteps <-> ptsLookupRule G i A l $;
+
+theorem ptsLookupExtend (G i A l: nat):
+ $ ptsLookupRule G i A l -> proofTrace ptsLookupSteps l ->
+   proofTrace ptsLookupSteps (ptsJudgment G i A : l) $;
+
+theorem ptsLookupAccept (G i A l: nat):
+ $ proofTrace ptsLookupSteps l -> ptsJudgment G i A IN l -> ptsLookup G i A $;
+
+theorem ptsLookupZero (G A B: nat):
+ $ ptsLifted 0 A B -> ptsLookup (A : G) 0 B $;
+
+theorem ptsLookupSucc (G A i B C: nat):
+ $ ptsLookup G i B -> ptsLifted 0 B C -> ptsLookup (A : G) (suc i) C $;

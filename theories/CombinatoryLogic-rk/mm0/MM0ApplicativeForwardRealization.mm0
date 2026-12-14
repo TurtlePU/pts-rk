@@ -1,0 +1,27 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeRealizedClosure.mm0";
+
+import "MM0ApplicativeSubjectScope.mm0";
+
+def mm0ACForwardRealization (G M T c: nat): wff =
+ $ mm0ACFormed G c /\ (ptsPath (mm0ACSubject c) M /\ ptsPath (mm0ACClassifier c) T) $;
+
+def mm0ACForwardRealized (G M T .c: nat): wff = $ E. c mm0ACForwardRealization G M T c $;
+
+theorem mm0ACForwardRealizationWitness (G M T c: nat):
+ $ mm0ACForwardRealization G M T c -> mm0ACForwardRealized G M T $;
+
+theorem mm0ACPairedForward (G M T N B c: nat):
+ $ mm0ACPairedRealization G M T c -> ptsPath M N -> ptsPath T B ->
+   mm0ACForwardRealization G N B c $;
+
+theorem mm0ACPairedForwardExists (G M T N B: nat):
+ $ mm0ACPairedRealized G M T -> ptsPath M N -> ptsPath T B ->
+   mm0ACForwardRealized G N B $;
+
+theorem mm0ACForwardCompilation (G M T c: nat):
+ $ mm0ACContext G -> mm0ACForwardRealization G M T c -> mm0ACCompilation G M T c $;
+
+theorem mm0ACRealizedScoped (G M: nat):
+ $ mm0ACRealized G M -> ptsScoped (len G) M $;

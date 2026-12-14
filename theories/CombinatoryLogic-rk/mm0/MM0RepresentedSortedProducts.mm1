@@ -1,0 +1,56 @@
+-- Exact product metadata from a represented tree and its local coherence.
+-- The target classifier may merely be beta-supported; no native typing needed.
+import "MM0RepresentedSorted.mm1";
+do ((register-eqd 'rtA) 'rtAeqd);
+do ((register-eqd 'rtB) 'rtBeqd);
+do ((register-eqd 'rtD) 'rtDeqd);
+do ((register-eqd 'rtE) 'rtEeqd);
+do ((register-eqd 'rtPi) 'rtPieqd);
+do ((register-eqd 'rtCoherent) 'rtCoherenteqd);
+@_ def rtSupportedPiView (G r A B: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   (rtRaw (rtD r) = A /\ (rtRaw (rtE r) = B /\
+   (rtSupported G (rtD r) (ptsU (rtA r)) /\
+    rtSupported (A : G) (rtE r) (ptsU (rtB r))))) $;
+theorem rtSPChildren (G r q: nat):
+ $ rtCohPiChildren G r q ->
+   (rtSupported G (rtD r) (ptsU (rtA r)) /\
+    rtSupported (rtRaw (rtD r) : G) (rtE r) (ptsU (rtB r))) $ =
+ '(iand (syl rtSupportWitness @ iand anll anrl)
+   (syl rtSupportWitness @ iand anlr anrr));
+theorem rtSPChildrenExist (G r: nat) {.q: nat}:
+ $ rtCohPiChildrenExist G r ->
+   (rtSupported G (rtD r) (ptsU (rtA r)) /\
+    rtSupported (rtRaw (rtD r) : G) (rtE r) (ptsU (rtB r))) $ =
+ '(!! eex q rtSPChildren);
+@_ def rtSPFrame (G r T A B: nat): wff =
+ $ rtCoherent G r T /\ rtRaw r = ptsPi A B $;
+theorem rtSPView (G r T A B: nat):
+ $ rtSPFrame G r T A B -> rtCohPiView G r T $ =
+ '(sylc rtCoherentRawPiView anl anr);
+theorem rtSPRawChildren (G r T A B: nat):
+ $ rtSPFrame G r T A B -> rtRaw (rtD r) = A /\ rtRaw (rtE r) = B $ =
+ '(sylc rtRawPiChildren (syl rtCoherenceFormed anl) anr);
+theorem rtSPSupportChildren (G r T A B: nat):
+ $ rtSPFrame G r T A B ->
+   (rtSupported G (rtD r) (ptsU (rtA r)) /\
+    rtSupported (rtRaw (rtD r) : G) (rtE r) (ptsU (rtB r))) $ =
+ '(syl rtSPChildrenExist @ syl anrr rtSPView);
+theorem rtSPResult (G r T A B: nat):
+ $ rtSPFrame G r T A B -> rtSupportedPiView G r A B $ =
+ '(iand (syl anl rtSPView) @ iand (syl anl rtSPRawChildren) @
+   iand (syl anr rtSPRawChildren) @ iand (syl anl rtSPSupportChildren)
+   (mpbid (rtSupportedeqd (conseq1d @ syl anl rtSPRawChildren) eqidd eqidd)
+     (syl anr rtSPSupportChildren)));
+pub theorem rtCoherentPiComponents (G r T A B: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $ =
+ '(exp rtSPResult);
+theorem rtSPBody (G r T C A B: nat):
+ $ rtSupportBody G r T C -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $ =
+ '(syl rtCoherentPiComponents anl);
+pub theorem rtSupportedPiComponents (G r T A B: nat) {.C: nat}:
+ $ rtSupported G r T -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $ =
+ '(!! eex C rtSPBody);
+pub theorem rtSortedPiComponents (G r A B: nat) {.a: nat}:
+ $ rtSorted G r -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $ =
+ '(!! eex a rtSupportedPiComponents);

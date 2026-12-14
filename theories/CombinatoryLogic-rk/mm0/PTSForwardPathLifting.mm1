@@ -1,0 +1,82 @@
+-- Forward reduction transport needed by actual compiled declaration lookup.
+-- The middle lift is constructed; no supplied path schedule or output oracle.
+import "MM0ApplicativeClassifierLeaves.mm1";
+@_ def ptsForwardLiftInput (n k M N U V: nat): wff =
+ $ ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V) $;
+@_ def ptsForwardLiftAt (n k M N U V: nat): wff =
+ $ ptsForwardLiftInput n k M N U V -> ptsPath U V $;
+@_ def ptsForwardLift (M N .n .k .U .V: nat): wff =
+ $ A. n A. k A. U A. V ptsForwardLiftAt n k M N U V $;
+@_ def ptsForwardLiftWhole (M N: nat): wff =
+ $ ptsPath M N /\ ptsForwardLift M N $;
+theorem forwardLiftUse (n k M N U V: nat) {.a .b .c .d: nat}:
+ $ ptsForwardLift M N -> ptsForwardLiftAt n k M N U V $ =
+ '(syl (!! eale d @ ptsForwardLiftAteqd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale c @ !! aleqd d @ ptsForwardLiftAteqd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale b @ !! aleqd c @ !! aleqd d @ ptsForwardLiftAteqd eqidd id eqidd eqidd eqidd eqidd) @
+   !! eale a @ !! aleqd b @ !! aleqd c @ !! aleqd d @ ptsForwardLiftAteqd id eqidd eqidd eqidd eqidd eqidd);
+theorem forwardLiftReflAt (n k M U V: nat):
+ $ ptsForwardLiftAt n k M M U V $ =
+ '(mpbid (ptsPatheqd eqidd @ mpd anrr @ mpd anrl @ syl ptsLiftFunctional anl)
+   (a1i ptsPathRefl));
+theorem forwardLiftRefl (M N: nat) {.n .k .U .V: nat}:
+ $ M = N -> ptsForwardLiftWhole M N $ =
+ '(iand (mpbid (ptsPatheqd eqidd id) (a1i ptsPathRefl)) @
+   mpbid (ptsForwardLifteqd eqidd id)
+    (a1i @ !! ax_gen n @ !! ax_gen k @ !! ax_gen U @ !! ax_gen V forwardLiftReflAt));
+theorem forwardLiftSingleAt (n k M N U V: nat):
+ $ ptsReduces M N -> ptsForwardLiftAt n k M N U V $ =
+ '(exp @ syl ptsPathReduction @ mpd (syl anr anrr) @ mpd (syl anl anrr) @
+   mpd anl @ syl ptsReductionPreservedByLift anrl);
+theorem forwardLiftSingle (M N: nat) {.n .k .U .V: nat}:
+ $ ptsReduces M N -> ptsForwardLiftWhole M N $ =
+ '(iand ptsPathReduction @ !! iald n @ !! iald k @ !! iald U @ !! iald V forwardLiftSingleAt);
+@_ def ptsForwardLiftFrame (n k M K N U V: nat): wff =
+ $ ptsForwardLiftWhole M K /\ (ptsForwardLiftWhole K N /\ ptsForwardLiftInput n k M N U V) $;
+theorem forwardLiftMiddleScoped (n k M K N U V: nat):
+ $ ptsForwardLiftFrame n k M K N U V -> ptsScoped n K $ =
+ '(syl anr @ syl ptsEquivalentAtScoped @ sylc ptsPathOriginalEquality (syl anl anrr) anll);
+theorem forwardLiftMiddle (n k M K N U W V: nat):
+ $ ptsForwardLiftFrame n k M K N U V -> ptsLifted k K W -> ptsPath U V $ =
+ '(exp @ sylc ptsPathTrans
+   (mpd (iand (syl anl @ syl anrr anl) @ iand (syl anl @ syl anr @ syl anrr anl) anr) @
+     syl forwardLiftUse @ syl anlr anl)
+   (mpd (iand (syl forwardLiftMiddleScoped anl) @ iand anr (syl anr @ syl anr @ syl anrr anl)) @
+     syl forwardLiftUse @ syl anr @ syl anrl anl));
+theorem forwardLiftMiddleResult (n k M K N U W V: nat):
+ $ ptsForwardLiftFrame n k M K N U V -> ptsLiftScopedResult n k K W -> ptsPath U V $ =
+ '(syl5 anr forwardLiftMiddle);
+theorem forwardLiftComposeAt (n k M K N U V: nat) {.W: nat}:
+ $ ptsForwardLiftWhole M K /\ ptsForwardLiftWhole K N -> ptsForwardLiftAt n k M N U V $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput @ syl forwardLiftMiddleScoped @ iand anll (iand anlr anr)) @
+   syl (!! eexd W forwardLiftMiddleResult) (iand anll (iand anlr anr)));
+theorem forwardLiftCompose (M K N: nat) {.n .k .U .V: nat}:
+ $ ptsForwardLiftWhole M K -> ptsForwardLiftWhole K N -> ptsForwardLiftWhole M N $ =
+ '(exp @ iand (sylc ptsPathTrans anll anrl) @
+   !! iald n @ !! iald k @ !! iald U @ !! iald V forwardLiftComposeAt);
+@_ def ptsForwardLiftCodes (.j: nat): set = $ {j | ptsForwardLiftWhole (fst j) (snd j)} $;
+theorem forwardLiftMember (j: nat) {.e: nat}:
+ $ j e. ptsForwardLiftCodes <-> ptsForwardLiftWhole (fst j) (snd j) $ =
+ '(!! elabe e @ ptsForwardLiftWholeeqd fsteq sndeq);
+theorem forwardLiftPair (M N: nat):
+ $ (M, N) e. ptsForwardLiftCodes <-> ptsForwardLiftWhole M N $ =
+ '(bitr forwardLiftMember @ ptsForwardLiftWholeeq fstpr sndpr);
+theorem forwardLiftPrefix (M N l: nat):
+ $ all ptsForwardLiftCodes l -> (M, N) IN l -> ptsForwardLiftWhole M N $ =
+ '(syl6ib forwardLiftPair elall);
+theorem forwardLiftTrans (M K N l: nat):
+ $ all ptsForwardLiftCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsForwardLiftWhole M N $ =
+ '(exp @ sylc forwardLiftCompose (sylc forwardLiftPrefix anl anrl) (sylc forwardLiftPrefix anl anrr));
+theorem forwardLiftRule (M N l: nat) {.K: nat}:
+ $ all ptsForwardLiftCodes l -> ptsPathRule M N l -> ptsForwardLiftWhole M N $ =
+ '(eord (a1i forwardLiftRefl) @ eord (a1i forwardLiftSingle) (!! eexd K forwardLiftTrans));
+theorem forwardLiftStep (j l: nat):
+ $ all ptsForwardLiftCodes l -> (j, l) e. ptsPathSteps -> j e. ptsForwardLiftCodes $ =
+ '(syl6ibr forwardLiftMember @ syl5bi pathRawStep forwardLiftRule);
+pub theorem ptsForwardPathLift (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsForwardLift M N $ =
+ '(syl anr @ syl (bi1i forwardLiftPair) @ !! proofDerivableInvariant j l forwardLiftStep);
+pub theorem ptsForwardPathPreservedByLift (n k M N U V: nat):
+ $ ptsPath M N -> ptsScoped n M -> ptsLifted k M U -> ptsLifted k N V -> ptsPath U V $ =
+ '(exp @ exp @ exp @ mpd (iand (syl anr anll) @ iand anlr anr) @
+   syl forwardLiftUse @ syl ptsForwardPathLift @ syl anl anll);

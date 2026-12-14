@@ -1,0 +1,48 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSConversionSubstitution.mm0";
+
+def ptsSubLiftInverseFrame (n j X M A C Y B: nat): wff =
+ $ ((ptsScoped (suc n) M /\ ptsScoped n X) /\ j <= n) /\
+   (ptsSubstituted j X M A /\
+    (ptsLifted 0 M C /\ (ptsLifted 0 X Y /\ ptsSubstituted (suc j) Y C B))) $;
+
+theorem ptsSubstitutionLiftedBinderInverse (n j X M A C Y B: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> j <= n -> ptsSubstituted j X M A ->
+   ptsLifted 0 M C -> ptsLifted 0 X Y -> ptsSubstituted (suc j) Y C B -> ptsLifted 0 A B $;
+
+def ptsSubLookupAt (k X G H i A U V: nat): wff =
+ $ (ptsLookup G i A /\ (ptsSubstituted k X (ptsV i) U /\ ptsSubstituted k X A V)) ->
+   ptsOriginalTyped H U V $;
+
+def ptsSubLookup (k X G H .i .A .U .V: nat): wff =
+ $ A. i A. A A. U A. V ptsSubLookupAt k X G H i A U V $;
+
+def ptsSubContext (k X G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\
+   (len G = suc (len H) /\ (ptsScoped (len H) X /\ (k <= len H /\ ptsSubLookup k X G H))) $;
+
+theorem ptsSubContextVariable (k X G H i A U V: nat):
+ $ ptsSubContext k X G H -> ptsLookup G i A -> ptsSubstituted k X (ptsV i) U ->
+   ptsSubstituted k X A V -> ptsOriginalTyped H U V $;
+
+theorem ptsSubContextStart (H X D: nat):
+ $ ptsOriginalTyped H X D -> ptsSubContext 0 X (D : H) H $;
+
+theorem ptsSubContextInputScope (k X G H M: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) M -> ptsScoped (suc (len H)) M $;
+
+theorem ptsSubContextOutputScope (k X G H M N: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) M -> ptsSubstituted k X M N -> ptsScoped (len H) N $;
+
+def ptsSubExtension (k X G H A B X0: nat): wff =
+ $ ptsSubContext k X G H /\ ((ptsScoped (len G) A /\ ptsSubstituted k X A B) /\ ptsLifted 0 X X0) $;
+
+def ptsSubOlderFrame (k X G H A B X0 i D T U V: nat): wff =
+ $ ptsSubExtension k X G H A B X0 /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\
+    (ptsSubstituted (suc k) X0 (ptsV (suc i)) U /\ ptsSubstituted (suc k) X0 T V)) $;
+
+theorem ptsSubContextExtend (k X G H A B X0: nat):
+ $ ptsSubContext k X G H -> ptsScoped (len G) A -> ptsSubstituted k X A B -> ptsLifted 0 X X0 ->
+   ptsSubContext (suc k) X0 (A : G) (B : H) $;

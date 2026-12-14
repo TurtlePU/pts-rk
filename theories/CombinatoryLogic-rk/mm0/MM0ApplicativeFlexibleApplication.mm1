@@ -1,0 +1,69 @@
+-- Actual application with a beta-equivalent represented domain.
+-- The domain metadata is an independently available code, not a finite
+-- domain-prefix macro and not a native/H typing-oracle constructor.
+import "MM0ApplicativeCanonicalApplication.mm1";
+import "PTSConversionDomains.mm1";
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+@_ def mm0ACFlexibleInputs (G a b d e f x D B: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ (mm0ACFormed G x /\ (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\ (ptsEquivalentAt (len G) (mm0ACSubject d) D /\ (ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi D (ptsU b)) /\ (ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi D B) /\ (ptsEquivalentAt (len G) (mm0ACClassifier x) D /\ (ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam D B)))))))))) $;
+theorem acFlexDForm (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G d $ =
+ 'anl;
+theorem acFlexEForm (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G e $ =
+ '(syl anl anr);
+theorem acFlexFForm (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G f $ =
+ '(syl (syl anl anr) anr);
+theorem acFlexXForm (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G x $ =
+ '(syl (syl (syl anl anr) anr) anr);
+theorem acFlexDClass (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) $ =
+ '(syl (syl (syl (syl anl anr) anr) anr) anr);
+theorem acFlexDomain (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACSubject d) D $ =
+ '(syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr);
+theorem acFlexEClass (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi D (ptsU b)) $ =
+ '(syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr);
+theorem acFlexFClass (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi D B) $ =
+ '(syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr);
+theorem acFlexXClass (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACClassifier x) D $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl anl anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acFlexFamily (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam D B) $ =
+ '(syl (syl (syl (syl (syl (syl (syl (syl (syl id anr) anr) anr) anr) anr) anr) anr) anr) anr);
+theorem acFlexBodyScope (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsScoped (suc (len G)) B $ =
+ '(syl anr @ syl (bi1i ptsScopedLamExact) @ syl anr @ syl ptsEquivalentAtScoped acFlexFamily);
+theorem acFlexDomainBack (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> ptsEquivalentAt (len G) D (mm0ACSubject d) $ =
+ '(syl ptsEquivalentAtSym acFlexDomain);
+theorem acFlexEClassAdapt (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(sylc ptsEquivalentAtTrans acFlexEClass @ mpd (a1i ptsScopeUniverseWitness) @ syl ptsProductDomainConversion acFlexDomainBack);
+theorem acFlexFClassAdapt (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier f) (ptsPi (mm0ACSubject d) B) $ =
+ '(sylc ptsEquivalentAtTrans acFlexFClass @ sylc ptsProductDomainConversion acFlexDomainBack acFlexBodyScope);
+theorem acFlexXClassAdapt (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B ->
+   ptsEquivalentAt (len G) (mm0ACClassifier x) (mm0ACSubject d) $ =
+ '(sylc ptsEquivalentAtTrans acFlexXClass acFlexDomainBack);
+theorem acFlexFamilyAdapt (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B ->
+   ptsEquivalentAt (len G) (mm0ACSubject e) (ptsLam (mm0ACSubject d) B) $ =
+ '(sylc ptsEquivalentAtTrans acFlexFamily @ sylc ptsAbstractionDomainConversion acFlexDomainBack acFlexBodyScope);
+pub theorem mm0ACFlexibleCanonical (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACCanonicalInputs G a b d e f x B $ =
+ '(iand acFlexDForm @ iand acFlexEForm @ iand acFlexFForm @ iand acFlexXForm @
+   iand acFlexDClass @ iand acFlexEClassAdapt @ iand acFlexFClassAdapt @ iand acFlexXClassAdapt acFlexFamilyAdapt);
+pub theorem mm0ACFlexibleApplication (G a b d e f x D B: nat):
+ $ mm0ACFlexibleInputs G a b d e f x D B -> mm0ACFormed G (mm0ACApplication a b d e f x) $ =
+ '(syl mm0ACCanonicalApplication mm0ACFlexibleCanonical);

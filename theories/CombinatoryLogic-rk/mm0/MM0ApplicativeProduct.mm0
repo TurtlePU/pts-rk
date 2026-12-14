@@ -1,0 +1,40 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeProductGuards.mm0";
+
+def mm0ACPInputs (G a b d e: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\
+   (ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) /\
+    ptsEquivalentAt (len G) (mm0ACClassifier e) (ptsPi (mm0ACSubject d) (ptsU b)))) $;
+
+theorem mm0ACPInputDomainScoped (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> ptsScoped (len G) (mm0ACSubject d) $;
+
+def mm0ACPConstruction (G a b d e D1 D2: nat): wff =
+ $ mm0ACPInputs G a b d e /\ (ptsLifted 0 (mm0ACSubject d) D1 /\ ptsLifted 0 D1 D2) $;
+
+theorem mm0ACProductFormed (G a b d e: nat):
+ $ mm0ACPInputs G a b d e -> mm0ACFormed G (mm0ACProduct a b d e) $;
+
+theorem mm0ACProductSubject (a b d e: nat):
+ $ mm0ACSubject (mm0ACProduct a b d e) = ptsApp (ptsApp (mm0OriginalP a b) (mm0ACSubject d)) (mm0ACSubject e) $;
+
+theorem mm0ACProductClassifier (a b d e: nat):
+ $ mm0ACClassifier (mm0ACProduct a b d e) =
+   ptsApp (mm0ACSubject (mm0ACProductConstantFirst a b (max (suc a) b) d)) (mm0ACSubject e) $;
+
+theorem mm0ACProductClassifierBetaLift (a b d e D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACProduct a b d e)) (ptsU (max (suc a) b)) $;
+
+theorem mm0ACProductClassifierBeta (G a b d e: nat):
+ $ mm0ACPInputs G a b d e ->
+   mm0Red (mm0ACClassifier (mm0ACProduct a b d e)) (ptsU (max (suc a) b)) $;
+
+def mm0ACPReductionFrame (n d e D1 D2 E1: nat): wff =
+ $ ptsScoped n (mm0ACSubject d) /\ (ptsScoped n (mm0ACSubject e) /\
+   (ptsLifted 0 (mm0ACSubject d) D1 /\ (ptsLifted 0 D1 D2 /\ ptsLifted 0 (mm0ACSubject e) E1))) $;
+
+theorem mm0ACProductSubjectBeta (n a b d e E1: nat):
+ $ ptsScoped n (mm0ACSubject d) -> ptsScoped n (mm0ACSubject e) -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   mm0Red (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) $;

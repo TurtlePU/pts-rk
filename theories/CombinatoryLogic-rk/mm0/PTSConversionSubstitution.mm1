@@ -1,0 +1,193 @@
+-- Scoped conversion under actual substitution, with every intermediate
+-- retained at the source scope and a constructed target middle term.
+import "PTSReductionSubstitution.mm1";
+@_ def ptsEqualitySubAt (n M N m k X U V: nat): wff =
+ $ (((n = suc m /\ ptsScoped m X) /\ k <= m) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) -> ptsEquivalentAt m U V $;
+@_ def ptsEqualitySub (n M N .m .k .X .U .V: nat): wff =
+ $ A. m A. k A. X A. U A. V ptsEqualitySubAt n M N m k X U V $;
+theorem equalitySubUse (n M N m k X U V: nat) {.r0 .r1 .r2 .r3 .r4 : nat}:
+ $ ptsEqualitySub n M N -> ptsEqualitySubAt n M N m k X U V $ =
+ '(syl (!! eale r4 @ ptsEqualitySubAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @ syl (!! eale r3 @ !! aleqd r4 @ ptsEqualitySubAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @ syl (!! eale r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsEqualitySubAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @ syl (!! eale r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsEqualitySubAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd) (!! eale r0 @ !! aleqd r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsEqualitySubAteqd eqidd eqidd eqidd id eqidd eqidd eqidd eqidd));
+theorem equalitySubAt (n M N m k X U V: nat) (P: wff)
+ (ih: $ P -> ptsEqualitySub n M N $) (nm: $ P -> n = suc m $)
+ (hx: $ P -> ptsScoped m X $) (km: $ P -> k <= m $)
+ (su: $ P -> ptsSubstituted k X M U $) (sv: $ P -> ptsSubstituted k X N V $):
+ $ P -> ptsEquivalentAt m U V $ =
+ '(mpd (iand (iand (iand nm hx) km) (iand su sv)) @ syl equalitySubUse ih);
+pub theorem ptsEqualitySubReflexive (n M: nat) {.m .k .X .U .V: nat}:
+ $ ptsScoped n M -> ptsEqualitySub n M M $ =
+ '(!! iald m @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   mpbid (ptsEquivalentAteqd eqidd eqidd
+     (mpd (syl (syl anr anr) anr) @ mpd (syl (syl anl anr) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ syl ptsSubFunctional anl)) @
+   syl ptsEquivalentAtRefl @ mpd (syl (syl anl anr) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ mpd (syl (syl anr anl) anr) @
+   syl ptsSubPreservesScope (mpbid (ptsScopedeqd (syl (syl (syl anl anl) anl) anr) eqidd) anl));
+pub theorem ptsEqualitySubReduction (n M N: nat) {.m .k .X .U .V: nat}:
+ $ ptsScoped n M -> ptsReduces M N -> ptsEqualitySub n M N $ =
+ '(exp @ !! iald m @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl ptsEquivalentAtReduction @ sylc ptsRawReductionAt
+     (mpd (syl (syl anl anr) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @ mpd (syl (syl anr anl) anr) @ syl ptsSubPreservesScope (mpbid (ptsScopedeqd (syl (syl (syl anl anl) anl) anr) eqidd) anll))
+     (mpd (syl (syl anr anr) anr) @ mpd (syl (syl anl anr) anr) @ mpd anlr @ mpd (syl (syl anr anl) anr) @ mpd (syl (syl (syl anr anl) anl) anr) @
+      syl ptsReductionPreservedBySubstitution (mpbid (ptsScopedeqd (syl (syl (syl anl anl) anl) anr) eqidd) anll)));
+pub theorem ptsEqualitySubSymmetric (n M N: nat) {.m .k .X .U .V: nat}:
+ $ ptsEqualitySub n M N -> ptsEqualitySub n N M $ =
+ '(!! iald m @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl ptsEquivalentAtSym @ equalitySubAt anl (syl (syl (syl anl anl) anl) anr) (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr) (syl (syl anr anr) anr) (syl (syl anl anr) anr));
+@_ def ptsEqualitySubTransFrame (n M K N m k X U V: nat): wff =
+ $ (ptsScoped n K /\ (ptsEqualitySub n M K /\ ptsEqualitySub n K N)) /\
+   (((n = suc m /\ ptsScoped m X) /\ k <= m) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) $;
+theorem equalitySubMiddle (n M K N m k X U V W: nat):
+ $ ptsEqualitySubTransFrame n M K N m k X U V -> ptsSubstituted k X K W -> ptsEquivalentAt m U V $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (equalitySubAt (syl (syl (syl anl anr) anl) anl) (syl (syl (syl (syl anl anl) anl) anr) anl) (syl (syl (syl (syl anr anl) anl) anr) anl) (syl (syl (syl anr anl) anr) anl) (syl (syl (syl anl anr) anr) anl) anr)
+   (equalitySubAt (syl (syl (syl anr anr) anl) anl) (syl (syl (syl (syl anl anl) anl) anr) anl) (syl (syl (syl (syl anr anl) anl) anr) anl) (syl (syl (syl anr anl) anr) anl) anr (syl (syl (syl anr anr) anr) anl)));
+theorem equalitySubMiddleResult (n M K N m k X U V W: nat):
+ $ ptsEqualitySubTransFrame n M K N m k X U V -> ptsSubScopedResult m k X K W -> ptsEquivalentAt m U V $ =
+ '(syl5 anr equalitySubMiddle);
+theorem equalitySubTransitiveAt (n M K N m k X U V: nat) {.W: nat}:
+ $ ptsEqualitySubTransFrame n M K N m k X U V -> ptsEquivalentAt m U V $ =
+ '(mpd (mpd (syl (syl (syl anr anl) anl) anr) @ mpd (syl (syl anr anl) anr) @ syl ptsScopedSubScopedOutput @
+   mpbid (ptsScopedeqd (syl (syl (syl anl anl) anl) anr) eqidd) anll) @ !! eexd W equalitySubMiddleResult);
+pub theorem ptsEqualitySubTransitive (n M K N: nat) {.m .k .X .U .V: nat}:
+ $ ptsScoped n K -> ptsEqualitySub n M K -> ptsEqualitySub n K N -> ptsEqualitySub n M N $ =
+ '(exp @ exp @ !! iald m @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl equalitySubTransitiveAt (iand (iand (syl anll anl) (iand (syl anlr anl) anlr)) anr));
+-- Actual scoped conversion trace induction.
+@_ def ptsConversionSubData (j n M N: nat): wff =
+ $ ptsConversionScoped n M N /\
+   ((j = ptsRedRecord n M N /\ ptsReduces M N) \/
+    (j = ptsEqRecord n M N /\ ptsEqualitySub n M N)) $;
+@_ def ptsConversionSubCodes (.j: nat): set =
+ $ {j | ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+theorem conversionSubMember (j: nat) {.e: nat}:
+ $ j e. ptsConversionSubCodes <->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(!! elabe e @ ptsConversionSubDataeqd id ptsFirsteq ptsField3eq ptsField4eq);
+theorem conversionSubRedMember (n M N: nat):
+ $ ptsRedRecord n M N e. ptsConversionSubCodes <->
+   ptsConversionSubData (ptsRedRecord n M N) n M N $ =
+ '(bitr conversionSubMember @ ptsConversionSubDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4);
+theorem conversionSubEqMember (n M N: nat):
+ $ ptsEqRecord n M N e. ptsConversionSubCodes <->
+   ptsConversionSubData (ptsEqRecord n M N) n M N $ =
+ '(bitr conversionSubMember @ ptsConversionSubDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4);
+theorem conversionSubRedData (n M N: nat):
+ $ ptsConversionSubData (ptsRedRecord n M N) n M N -> ptsReduces M N $ =
+ '(syl (eori anr (syl (absurd ptsRedRecordNotEq) anl)) anr);
+theorem conversionSubEqData (n M N: nat):
+ $ ptsConversionSubData (ptsEqRecord n M N) n M N -> ptsEqualitySub n M N $ =
+ '(syl (eori (syl (absurd ptsEqRecordNotRed) anl) anr) anr);
+theorem conversionSubRedFromPrefix (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsRedRecord n M N IN l -> ptsReduces M N $ =
+ '(syl6 conversionSubRedData @ syl6ib conversionSubRedMember elall);
+theorem conversionSubEqFromPrefix (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsEqRecord n M N IN l -> ptsEqualitySub n M N $ =
+ '(syl6 conversionSubEqData @ syl6ib conversionSubEqMember elall);
+theorem conversionSubEqScopeFromPrefix (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsEqRecord n M N IN l -> ptsConversionScoped n M N $ =
+ '(syl6 anl @ syl6ib conversionSubEqMember elall);
+theorem conversionSubRawBeta (M N: nat):
+ $ ptsBetaRoot M N -> ptsReduces M N $ =
+ '(mpbird (ptsReduceseqd (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd) @ syl ptsBeta anrr);
+theorem conversionSubRawPiLeft (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedPiLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesPiLeft @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawPiRight (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedPiRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesPiRight @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawLamLeft (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedLamLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesLamLeft @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawLamRight (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedLamRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesLamRight @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawAppLeft (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedAppLeft n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReducesAppLeft @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawAppRight (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedAppRight n M N l -> ptsReduces M N $ =
+ '(exp @ mpbird (ptsReduceseqd anrl (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReducesAppRight @ sylc conversionSubRedFromPrefix anl (syl anrr anrr));
+theorem conversionSubRawRule (n M N l: nat):
+ $ all ptsConversionSubCodes l -> ptsScopedRedRule n M N l -> ptsReduces M N $ =
+ '(eord (a1i conversionSubRawBeta) @ eord conversionSubRawPiLeft @
+   eord conversionSubRawPiRight @ eord conversionSubRawLamLeft @
+   eord conversionSubRawLamRight @ eord conversionSubRawAppLeft conversionSubRawAppRight);
+
+theorem conversionSubReflRule (n M N l: nat):
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   M = N -> ptsEqualitySub n M N $ =
+ '(exp @ mpbid (ptsEqualitySubeqd eqidd eqidd anr)
+   (syl ptsEqualitySubReflexive (syl anl anlr)));
+theorem conversionSubStepRule (n M N l: nat):
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   ptsRedRecord n M N IN l -> ptsEqualitySub n M N $ =
+ '(exp @ sylc ptsEqualitySubReduction (syl anl anlr)
+   (sylc conversionSubRedFromPrefix anll anr));
+theorem conversionSubSymRule (n M N l: nat):
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   ptsEqRecord n N M IN l -> ptsEqualitySub n M N $ =
+ '(exp @ syl ptsEqualitySubSymmetric @ sylc conversionSubEqFromPrefix anll anr);
+theorem conversionSubTransWitness (n M K N l: nat):
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   (ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l) -> ptsEqualitySub n M N $ =
+ '(exp @ mpd (sylc conversionSubEqFromPrefix anll anrr) @
+   mpd (sylc conversionSubEqFromPrefix anll anrl) @
+   syl ptsEqualitySubTransitive @ syl anr @
+   sylc conversionSubEqScopeFromPrefix anll anrl);
+theorem conversionSubTransRule (n M N l: nat) {.K: nat}:
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   ptsScopedEqTrans n M N l -> ptsEqualitySub n M N $ =
+ '(!! eexd K conversionSubTransWitness);
+theorem conversionSubEqRule (n M N l: nat):
+ $ (all ptsConversionSubCodes l /\ ptsConversionScoped n M N) ->
+   ptsScopedEqRule n M N l -> ptsEqualitySub n M N $ =
+ '(eord conversionSubReflRule @ eord conversionSubStepRule @
+   eord conversionSubSymRule conversionSubTransRule);
+theorem conversionSubRedEntry (j l: nat):
+ $ (all ptsConversionSubCodes l /\
+    ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)) ->
+   (j = ptsRedRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+    ptsScopedRedRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) ->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(exp @ iand anlr @ syl orl @ iand anrl
+   (sylc conversionSubRawRule anll anrr));
+theorem conversionSubEqEntry (j l: nat):
+ $ (all ptsConversionSubCodes l /\
+    ptsConversionScoped (ptsFirst j) (ptsField3 j) (ptsField4 j)) ->
+   (j = ptsEqRecord (ptsFirst j) (ptsField3 j) (ptsField4 j) /\
+    ptsScopedEqRule (ptsFirst j) (ptsField3 j) (ptsField4 j) l) ->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(exp @ iand anlr @ syl orr @ iand anrl
+   (sylc conversionSubEqRule anl anrr));
+theorem conversionSubRule (j l: nat):
+ $ all ptsConversionSubCodes l -> ptsConversionRule j l ->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(impd @ exp @ eord conversionSubRedEntry conversionSubEqEntry);
+theorem conversionSubStep (j l: nat):
+ $ all ptsConversionSubCodes l -> (j, l) e. ptsConversionSteps -> j e. ptsConversionSubCodes $ =
+ '(syl6ibr conversionSubMember @ syl5bi ptsConversionStep conversionSubRule);
+pub theorem ptsConversionSubAccepted (j: nat) {.a .l: nat}:
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionSubData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(syl (bi1i conversionSubMember) @ !! proofDerivableInvariant a l conversionSubStep);
+pub theorem ptsScopedReductionSubErasure (n M N: nat):
+ $ ptsReducesAt n M N -> ptsReduces M N $ =
+ '(syl conversionSubRedData @ sylib
+   (ptsConversionSubDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4) ptsConversionSubAccepted);
+pub theorem ptsScopedEqualitySub (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsEqualitySub n M N $ =
+ '(syl conversionSubEqData @ sylib
+   (ptsConversionSubDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4) ptsConversionSubAccepted);
+pub theorem ptsScopedConversionPreservedBySubstitution (n k X M N U V: nat):
+ $ ptsEquivalentAt (suc n) M N -> ptsScoped n X -> k <= n ->
+   ptsSubstituted k X M U -> ptsSubstituted k X N V -> ptsEquivalentAt n U V $ =
+ '(exp @ exp @ exp @ exp @ equalitySubAt
+   (syl ptsScopedEqualitySub @ syl anll anll) (a1i eqid)
+   (syl anlr anll) (syl anlr anl) anlr anr);

@@ -1,0 +1,63 @@
+-- Concrete context conversion, built from actual typing and scoped conversion.
+-- The original six-rule typing/context definitions remain unchanged.
+import "PTSOriginalContextTransport.mm1";
+@_ def ptsRetypeDomain (G D E a: nat): wff =
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsEquivalentAt (len G) D E $;
+theorem retypeDomainOldContext (G D E a: nat):
+ $ ptsRetypeDomain G D E a -> ptsContext (D : G) $ =
+ '(syl ptsOriginalSortedExtension anl);
+theorem retypeDomainNewScope (G D E a: nat):
+ $ ptsRetypeDomain G D E a -> ptsScoped (len G) E $ =
+ '(syl anr @ syl ptsEquivalentAtScoped anr);
+theorem retypeDomainNewContext (G D E a: nat):
+ $ ptsRetypeDomain G D E a -> ptsContext (E : G) $ =
+ '(sylc ptsContextExtend retypeDomainNewScope (syl ptsOriginalContext anl));
+theorem retypeDomainZeroAt (G D E a A B: nat) (P: wff)
+ (frame: $ P -> ptsRetypeDomain G D E a $)
+ (ld: $ P -> ptsLifted 0 D A $) (le: $ P -> ptsLifted 0 E B $):
+ $ P -> ptsOriginalTyped (E : G) (ptsV 0) A $ =
+ '(mpd (sylibr (ptsEquivalentAteq lenS eqid eqid) @ syl ptsEquivalentAtSym @
+    mpd le @ sylc ptsScopedConversionPreservedByLift (syl anr frame) ld) @
+   sylc ptsOriginalConversionConstructor
+    (sylc ptsOriginalVariableConstructor (syl retypeDomainNewContext frame) (syl ptsLookupZero le))
+    (mpd (a1i ptsLiftUniverse) @ mpd ld @ sylc ptsOriginalWeakening
+      (syl anl frame) (syl retypeDomainNewScope frame)));
+theorem retypeDomainZeroResult (G D E a A B: nat):
+ $ (ptsRetypeDomain G D E a /\ ptsLookup (D : G) 0 A) ->
+   ptsLiftScopedResult (len G) 0 E B -> ptsOriginalTyped (E : G) (ptsV 0) A $ =
+ '(exp @ retypeDomainZeroAt anll (syl (bi1i ptsLookupZeroExact) anlr) anrr);
+theorem retypeDomainZero (G D E a A: nat) {.B: nat}:
+ $ ptsRetypeDomain G D E a -> ptsLookup (D : G) 0 A -> ptsOriginalTyped (E : G) (ptsV 0) A $ =
+ '(exp @ mpd (syl ptsScopedLiftScopedOutput @ syl retypeDomainNewScope anl) @
+   !! eexd B retypeDomainZeroResult);
+theorem retypeDomainSucc (G D E a i A: nat):
+ $ ptsRetypeDomain G D E a -> ptsLookup (D : G) (suc i) A -> ptsOriginalTyped (E : G) (ptsV (suc i)) A $ =
+ '(exp @ sylc ptsOriginalVariableConstructor (syl retypeDomainNewContext anl)
+   (syl lookupSuccViewAccepted @ syl (bi1i ptsLookupSuccExact) anr));
+theorem retypeDomainZeroCase (G D E a i A: nat):
+ $ (ptsRetypeDomain G D E a /\ ptsLookup (D : G) i A) -> i = 0 ->
+   ptsOriginalTyped (E : G) (ptsV i) A $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (ptsVeqd anr) eqidd) @
+   sylc retypeDomainZero anll (mpbid (ptsLookupeqd eqidd anr eqidd) anlr));
+theorem retypeDomainSuccCase (G D E a i A j: nat):
+ $ (ptsRetypeDomain G D E a /\ ptsLookup (D : G) i A) -> i = suc j ->
+   ptsOriginalTyped (E : G) (ptsV i) A $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd (ptsVeqd anr) eqidd) @
+   sylc retypeDomainSucc anll (mpbid (ptsLookupeqd eqidd anr eqidd) anlr));
+theorem retypeDomainNonzero (G D E a i A: nat) {.j: nat}:
+ $ (ptsRetypeDomain G D E a /\ ptsLookup (D : G) i A) -> i != 0 ->
+   ptsOriginalTyped (E : G) (ptsV i) A $ =
+ '(syl5bi (!! exsuc j) @ !! eexd j retypeDomainSuccCase);
+theorem retypeDomainLookup (G D E a: nat) {.i .A: nat}:
+ $ ptsRetypeDomain G D E a -> ptsRetypeLookup (D : G) (E : G) $ =
+ '(!! iald i @ !! iald A @ exp @ casesd retypeDomainZeroCase retypeDomainNonzero);
+pub theorem ptsOriginalConvertedContext (G D E a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsEquivalentAt (len G) D E ->
+   ptsRetypeContext (D : G) (E : G) $ =
+ '(exp @ iand (iand retypeDomainOldContext retypeDomainNewContext) @
+   iand (a1i @ eqtr lenS @ eqcom lenS) retypeDomainLookup);
+pub theorem ptsOriginalContextConversion (G D E a M A: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsEquivalentAt (len G) D E ->
+   ptsOriginalTyped (D : G) M A -> ptsOriginalTyped (E : G) M A $ =
+ '(exp @ exp @ sylc ptsOriginalContextTransport anr
+   (sylc ptsOriginalConvertedContext anll anlr));

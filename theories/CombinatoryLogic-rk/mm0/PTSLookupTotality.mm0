@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLookupFunction.mm0";
+
+def ptsLookupOutput (G i .A: nat): wff = $ E. A ptsLookup G i A $;
+
+def ptsLookupTotalAt (G i: nat): wff = $ i < len G -> ptsLookupOutput G i $;
+
+def ptsLookupTotal (G .i: nat): wff = $ A. i ptsLookupTotalAt G i $;
+
+theorem ptsLookupOutputWitness (G i A: nat):
+ $ ptsLookup G i A -> ptsLookupOutput G i $;
+
+theorem ptsLookupZeroOutput (G D: nat):
+ $ ptsContext (D : G) -> ptsLookupOutput (D : G) 0 $;
+
+theorem ptsLookupTotalCons (G D: nat):
+ $ ptsContext (D : G) -> ptsLookupTotal G -> ptsLookupTotal (D : G) $;
+
+theorem ptsLookupTotalEmpty: $ ptsLookupTotal 0 $;
+
+theorem ptsScopedContextLookupTotal (G: nat):
+ $ ptsContext G -> ptsLookupTotal G $;
+
+theorem ptsScopedLookupOutput (G i: nat):
+ $ ptsContext G -> i < len G -> ptsLookupOutput G i $;

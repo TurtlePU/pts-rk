@@ -1,0 +1,41 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelLifting.mm0";
+
+def ptsSubParallelAt (k X Y M U V: nat): wff =
+ $ (ptsSubstituted k X M U /\ ptsSubstituted k Y M V) -> ptsParallel U V $;
+
+def ptsSubParallelOutputs (k X Y M .U .V: nat): wff =
+ $ A. U A. V ptsSubParallelAt k X Y M U V $;
+
+def ptsSubParallelCuts (X Y M .k: nat): wff = $ A. k ptsSubParallelOutputs k X Y M $;
+
+def ptsSubParallelFor (n X Y M: nat): wff =
+ $ (ptsScoped n X /\ ptsParallel X Y) -> ptsSubParallelCuts X Y M $;
+
+def ptsSubParallel (M .n .X .Y: nat): wff =
+ $ A. n A. X A. Y ptsSubParallelFor n X Y M $;
+
+theorem ptsSubParallelUniverse (a: nat):
+ $ ptsSubParallel (ptsU a) $;
+
+theorem ptsSubParallelVariable (i: nat):
+ $ ptsSubParallel (ptsV i) $;
+
+theorem ptsSubParallelPi (A B: nat):
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsPi A B) $;
+
+theorem ptsSubParallelLam (A B: nat):
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsLam A B) $;
+
+theorem ptsSubParallelApp (A B: nat):
+ $ ptsSubParallel A -> ptsSubParallel B -> ptsSubParallel (ptsApp A B) $;
+
+def ptsSubParallelCodes (.j: nat): set = $ {j | ptsSubParallel (snd j)} $;
+
+theorem ptsScopedSubParallel (m M: nat):
+ $ ptsScoped m M -> ptsSubParallel M $;
+
+theorem ptsSubstitutionParallelArgument (m n M X Y k U V: nat):
+ $ ptsScoped m M -> ptsScoped n X -> ptsParallel X Y ->
+   ptsSubstituted k X M U -> ptsSubstituted k Y M V -> ptsParallel U V $;

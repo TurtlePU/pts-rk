@@ -1,0 +1,86 @@
+-- Generation for arbitrary accepted original derivations, including conversion.
+-- The original judgment/context remain unchanged; no well-formedness premise.
+import "PTSOriginalSubstitution.mm1";
+
+theorem originalTracePrefixInduction (R P: set) (n: nat) {a l: nat} {.x: nat}
+ (step: $ proofTrace R l -> all P l -> (a, l) e. R -> a e. P $):
+ $ proofTrace R n -> all P n $ =
+ (induct '(!! listind x a l) 'n '(a1i all0)
+  '(syl6ibr allS @ syl5bi proofTraceS @ exp @
+    iand (mpd anrl @ mpd (mpd anrr anl) @ syl step anrr) (mpd anrr anl)));
+theorem originalDerivablePrefixInduction (R P: set) (b: nat) {a l: nat} {.n: nat}
+ (step: $ proofTrace R l -> all P l -> (a, l) e. R -> a e. P $):
+ $ proofDerivable R b -> b e. P $ =
+ '(!! eex n @ imp @ syl elall @ !! originalTracePrefixInduction a l step);
+
+@_ def ptsProductSortBody (G D E a b: nat): wff =
+ $ ptsOriginalTyped G D (ptsU a) /\ ptsOriginalTyped (D : G) E (ptsU b) $;
+@_ def ptsProductSortTail (G D E a .b: nat): wff =
+ $ E. b ptsProductSortBody G D E a b $;
+@_ def ptsProductSorted (G D E .a: nat): wff =
+ $ E. a ptsProductSortTail G D E a $;
+theorem productSortedWitness (G D E a b: nat) {.r .s: nat}:
+ $ ptsProductSortBody G D E a b -> ptsProductSorted G D E $ =
+ '(syl (!! iexe r @ ptsProductSortTaileqd eqidd eqidd eqidd id)
+  (!! iexe s @ ptsProductSortBodyeqd eqidd eqidd eqidd eqidd id));
+@_ def ptsProductGeneration (G M: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) ->
+   ptsProductSorted G (ptsFirst M) (ptsSecond M) $;
+@_ def ptsProductGenerationJudgments (.j: nat): set =
+ $ {j | ptsProductGeneration (ptsContextOf j) (ptsSubjectOf j)} $;
+theorem productGenerationMember (j: nat) {.e: nat}:
+ $ j e. ptsProductGenerationJudgments <->
+   ptsProductGeneration (ptsContextOf j) (ptsSubjectOf j) $ =
+ '(!! elabe e @ ptsProductGenerationeqd ptsContextOfeq ptsSubjectOfeq);
+theorem productGenerationConcrete (G M A: nat):
+ $ ptsJudgment G M A e. ptsProductGenerationJudgments <-> ptsProductGeneration G M $ =
+ '(bitr productGenerationMember @ ptsProductGenerationeq ptsContextProjection ptsSubjectProjection);
+theorem productGenerationPrefix (G M A l: nat):
+ $ all ptsProductGenerationJudgments l -> ptsJudgment G M A IN l -> ptsProductGeneration G M $ =
+ '(syl6ib productGenerationConcrete elall);
+theorem productGenerationUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsProductGeneration G M $ =
+ '(exp @ syl (absurd syntaxUNotPi) @ eqtrd (eqcomd anll) anr);
+theorem productGenerationVariable (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsProductGeneration G M $ =
+ '(exp @ syl (absurd syntaxVNotPi) @ eqtrd (eqcomd anll) anr);
+theorem productGenerationAbstraction (G M A l: nat):
+ $ ptsOriginalAbstraction G M A l -> ptsProductGeneration G M $ =
+ '(exp @ syl (absurd syntaxLamNotPi) @ eqtrd (eqcomd anll) anr);
+theorem productGenerationApplication (G M A l: nat):
+ $ ptsOriginalApplication G M A l -> ptsProductGeneration G M $ =
+ '(exp @ syl (absurd syntaxAppNotPi) @ eqtrd (eqcomd anll) anr);
+theorem productGenerationRanks (G D E A l a b: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsPiRankBody G D E A l a b -> ptsProductSorted G D E $ =
+ '(exp @ syl productSortedWitness @ iand
+   (sylc ptsOriginalAccept anl (syl anl anrr))
+   (sylc ptsOriginalAccept anl (syl anr anrr)));
+theorem productGenerationPremises (G D E A l: nat) {.a .b: nat}:
+ $ proofTrace ptsOriginalSteps l -> ptsPiPremises G D E A l -> ptsProductSorted G D E $ =
+ '(!! eexd a @ !! eexd b productGenerationRanks);
+theorem productGenerationProduct (G M A l: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsOriginalProduct G M A l -> ptsProductGeneration G M $ =
+ '(exp @ a1d @ imp @ syl5 anr productGenerationPremises);
+theorem productGenerationConversionBody (G M A l T a: nat):
+ $ all ptsProductGenerationJudgments l -> ptsConvBody G M A l T a -> ptsProductGeneration G M $ =
+ '(syl5 anl productGenerationPrefix);
+theorem productGenerationConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsProductGenerationJudgments l -> ptsOriginalConversion G M A l -> ptsProductGeneration G M $ =
+ '(!! eexd T @ !! eexd a productGenerationConversionBody);
+theorem productGenerationRules (G M A l: nat):
+ $ (proofTrace ptsOriginalSteps l /\ all ptsProductGenerationJudgments l) ->
+   ptsOriginalRules G M A l -> ptsProductGeneration G M $ =
+ '(eord (a1i productGenerationUniverse) @ eord (a1i productGenerationVariable) @
+   eord (syl productGenerationProduct anl) @ eord (a1i productGenerationAbstraction) @
+   eord (a1i productGenerationApplication) (syl productGenerationConversion anr));
+theorem productGenerationStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsProductGenerationJudgments l ->
+   (j, l) e. ptsOriginalSteps -> j e. ptsProductGenerationJudgments $ =
+ '(exp @ exp @ sylibr productGenerationMember @ sylc productGenerationRules anl (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalProductGenerationInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsProductGeneration G M $ =
+ '(sylib productGenerationConcrete @ !! originalDerivablePrefixInduction j l productGenerationStep);
+pub theorem ptsOriginalProductGeneration (G D E A: nat):
+ $ ptsOriginalTyped G (ptsPi D E) A -> ptsProductSorted G D E $ =
+ '(sylib (ptsProductSortedeq eqid ptsFirstPi ptsSecondPi) @
+   mpd (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) ptsOriginalProductGenerationInvariant);

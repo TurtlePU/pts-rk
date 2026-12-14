@@ -1,0 +1,58 @@
+-- Exhaustive application inversion for arbitrary accepted parallel certificates.
+import "PTSDevelopTotality.mm1";
+@_ def ptsParallelAppView (f x N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsParallel f (ptsFirst N) /\ ptsParallel x (ptsSecond N)) $;
+@_ def ptsParallelBetaResult (f x N g y: nat): wff =
+ $ (ptsParallel (ptsSecond f) g /\ ptsParallel x y) /\ ptsSubstituted 0 y g N $;
+@_ def ptsParallelBetaOutputs (f x N .g .y: nat): wff =
+ $ E. g E. y ptsParallelBetaResult f x N g y $;
+@_ def ptsParallelAppBeta (f x N: nat): wff =
+ $ f = ptsLam (ptsFirst f) (ptsSecond f) /\ ptsParallelBetaOutputs f x N $;
+@_ def ptsParallelAppCases (f x N: nat): wff =
+ $ ptsParallelAppView f x N \/ ptsParallelAppBeta f x N $;
+theorem parallelAppIdentity (f x: nat): $ ptsParallelAppView f x (ptsApp f x) $ =
+ '(iani (eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iani
+   (mpbir (ptsParalleleq eqid ptsFirstApp) ptsParallelRefl)
+   (mpbir (ptsParalleleq eqid ptsSecondApp) ptsParallelRefl));
+theorem parallelAppReflView (f x N: nat):
+ $ ptsApp f x = N -> ptsParallelAppView f x N $ =
+ '(mpbid (ptsParallelAppVieweqd eqidd eqidd id) (a1i parallelAppIdentity));
+theorem parallelAppCongruenceView (f x N l: nat):
+ $ proofTrace ptsParallelSteps l -> mm0RedAppCase (ptsApp f x) N l -> ptsParallelAppView f x N $ =
+ '(exp @ iand (syl anrl anr) @ iand
+   (sylib (ptsParalleleq ptsFirstApp eqid) @ sylc ptsParallelAccept anl (syl anrl anrr))
+   (sylib (ptsParalleleq ptsSecondApp eqid) @ sylc ptsParallelAccept anl (syl anrr anrr)));
+theorem parallelAppBetaResult (f x N l g y: nat):
+ $ proofTrace ptsParallelSteps l -> ptsParallelBetaBody (ptsApp f x) N l g y -> ptsParallelBetaResult f x N g y $ =
+ '(exp @ iand (iand
+    (sylib (ptsParalleleq (ptsSecondeq ptsFirstApp) eqid) @ sylc ptsParallelAccept anl (syl anl anrl))
+    (sylib (ptsParalleleq ptsSecondApp eqid) @ sylc ptsParallelAccept anl (syl anr anrl))) anrr);
+theorem parallelAppBetaWitness (f x N g y: nat) {.r .s: nat}:
+ $ ptsParallelBetaResult f x N g y -> ptsParallelBetaOutputs f x N $ =
+ '(syl (!! iexe r @ !! exeqd s @ ptsParallelBetaResulteqd eqidd eqidd eqidd id eqidd)
+   (!! iexe s @ ptsParallelBetaResulteqd eqidd eqidd eqidd eqidd id));
+theorem parallelAppBetaPremises (f x N l: nat) {.g .y: nat}:
+ $ proofTrace ptsParallelSteps l -> ptsParallelBetaPremises (ptsApp f x) N l ->
+   ptsParallelBetaOutputs f x N $ =
+ '(!! eexd g @ !! eexd y @ syl6 parallelAppBetaWitness parallelAppBetaResult);
+theorem parallelAppBetaView (f x N l: nat):
+ $ proofTrace ptsParallelSteps l -> ptsParallelBetaCase (ptsApp f x) N l -> ptsParallelAppBeta f x N $ =
+ '(exp @ iand
+   (sylib (eqeq ptsFirstApp (ptsLameq (ptsFirsteq ptsFirstApp) (ptsSecondeq ptsFirstApp))) @ syl anrl anr)
+   (sylc parallelAppBetaPremises anl (syl anrr anr)));
+theorem parallelAppRuleView (f x N l: nat):
+ $ proofTrace ptsParallelSteps l -> ptsParallelRule (ptsApp f x) N l -> ptsParallelAppCases f x N $ =
+ '(eord (a1i @ syl orl parallelAppReflView) @
+   eord (a1i @ syl (absurd syntaxAppNotPi) anl) @
+   eord (a1i @ syl (absurd syntaxAppNotLam) anl) @
+   eord (syl6 orl parallelAppCongruenceView) (syl6 orr parallelAppBetaView));
+pub theorem ptsParallelAppInversion (f x N: nat) {.l: nat}:
+ $ ptsParallel (ptsApp f x) N -> ptsParallelAppCases f x N $ =
+ '(sylbi (!! ptsParallelLastRule l) @ !! eex l @ imp parallelAppRuleView);
+theorem parallelAppNonBetaCases (f x N: nat):
+ $ f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsParallelAppCases f x N -> ptsParallelAppView f x N $ =
+ '(eord (a1i id) (syl5 anl absurd));
+pub theorem ptsParallelAppNonBeta (f x N: nat):
+ $ f != ptsLam (ptsFirst f) (ptsSecond f) -> ptsParallel (ptsApp f x) N -> ptsParallelAppView f x N $ =
+ '(syl5 ptsParallelAppInversion parallelAppNonBetaCases);

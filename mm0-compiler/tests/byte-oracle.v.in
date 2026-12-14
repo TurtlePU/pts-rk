@@ -1,0 +1,91 @@
+From Stdlib Require Import List Bool Extraction ExtrOcamlBasic ExtrOcamlNatBigInt ExtrOcamlZBigInt NArith PeanoNat.
+From PTSrk.MM0Compiler.Explicit Require ByteRelease MMBRead StockPlan StockDispatch PhysicalRelease ReleaseStep Mixed DispatchIO PublicFrames ArenaChecks MatchDag StockStore SchemaRead GateReplay.
+(* Both source types are extracted to the same non-negative Zarith integer. *)
+Extract Constant N.to_nat => "(fun n -> n)".
+Extract Constant N.of_nat => "(fun n -> n)".
+Extract Constant Nat.div => "(fun n d -> if Z.equal d Z.zero then Z.zero else Z.div n d)".
+Extract Constant Nat.modulo => "(fun n d -> if Z.equal d Z.zero then n else Z.rem n d)".
+Definition source size load := MMBRead.read (MMBRead.Image size load).
+Definition read_release := ByteRelease.read.
+Definition write_release := DispatchIO.emit.
+Definition public_pins := PublicFrames.recipient.
+Definition public_layout := PublicFrames.read.
+Definition row_fields r := ((MMBRead.kind r,MMBRead.args r),
+ (MMBRead.result r,(MMBRead.schema r,option_map MMBRead.tokens (MMBRead.commands r)))).
+Definition manifest := ByteRelease.public.
+Import List.ListNotations.
+(* The public projection fixture has two formula parameters of one sort,
+   two hypotheses and no operator or definition. Select its second theorem. *)
+Definition projections := ReleaseStep.Arena (fun _=>0) (fun _=>0) (fun _=>0)
+  (fun _ _=>None) (fun _ _=>None) (fun _ _=>None) (fun _ _=>true)
+  (fun _ _=>None) (fun _ _=>false).
+Definition no_proposals := ArenaChecks.Propose (fun _ _ _=>None) (fun _ _=>None)
+  (fun _ _=>None) (fun _ _=>None).
+Definition projection_clause:=ReleaseMeaning.Clause [ReleaseMeaning.Param 0 None [];ReleaseMeaning.Param 0 None []]
+  (fun k=>ReleaseMeaning.Formula 0 (Scoped.formal k)) [0;1] 1.
+(* One transparent binder with a private atom. Test both renamed copies
+   against an actual argument that can contain either proposed name. *)
+Definition dummy_case (l r a:nat) :=
+ let b:=Scoped.bind 0 0 (Scoped.ap (Scoped.formal 0) (Scoped.atom 0)) in
+ let u:=ArenaChecks.Unfold b [Scoped.atom a] (fun _=>[]) [] [0] [l] [r] in
+ let c:=ReleaseMeaning.Clause [] (fun k=>ReleaseMeaning.Formula 0
+   (Scoped.instance (fun _=>if k=?0 then l else r) (fun _=>Scoped.atom a) b)) [] 1 in
+ ArenaChecks.expansion c 0 1 u.
+Definition check_projection rows := match nth_error rows 2 with
+| Some r=>match MMBRead.commands r with None=>false | Some ws=>
+  match ReleaseStep.physical (ArenaChecks.checked no_proposals [] projection_clause projections) [0;1] ([],[Mixed.expr 0;Mixed.expr 1],0) ws with
+  | Some(_,([Mixed.proof 1 _],_,2))=>true | _=>false end end |None=>false end.
+(* The 'both' axiom has two independent formals under hidden binders.
+   'twice' supplies its one formal twice. These are the declaration-local
+   IDs assigned by the three constructors of the physical example. *)
+Definition wrap key e:=Scoped.ap (Scoped.symbol 0) (Scoped.bind 0 key e).
+Definition pair_terms x y:=Scoped.ap (Scoped.ap (Scoped.symbol 1) x) y.
+Definition param:=ReleaseMeaning.Param 1 None [].
+Definition both:=ReleaseMeaning.Clause [param;param]
+  (fun _=>ReleaseMeaning.Formula 1 (pair_terms (wrap 2 (Scoped.formal 0)) (wrap 3 (Scoped.formal 1)))) [] 5.
+Definition twice:=ReleaseMeaning.Clause [param] (fun k=>ReleaseMeaning.Formula 1
+ (if k=?6 then pair_terms (wrap 1 (Scoped.formal 0)) (wrap 1 (Scoped.formal 0))
+  else if k=?3 then wrap 1 (Scoped.formal 0) else Scoped.formal 0)) [] 6.
+Definition share_views:=ArenaChecks.Propose
+ (fun _ _ _=>Some (ArenaChecks.Sub [0;1;2;3] [Scoped.formal 0;Scoped.formal 0] [2;3]))
+ (fun _ _=>Some([],6)) (fun _ _=>None) (fun _ _=>None).
+Definition share_ops:=ReleaseStep.Arena (fun h=>if h=?2 then 1 else 2) (fun _=>2) (fun _=>0)
+ (fun h xs=>match h,xs with 2,[0]=>Some 3|1,[3;3]=>Some 6|_,_=>None end)
+ (fun _ _=>None) (fun _ _=>None) (fun _ _=>false) (fun _ _=>None) (fun _ _=>false).
+Definition check_shared rows:=match nth_error rows 6 with Some r=>match MMBRead.commands r with
+ |Some ws=>match ReleaseStep.seal (ArenaChecks.checked share_views [ReleaseMeaning.Law both (ReleaseMeaning.axiom_name 0)] twice share_ops)
+    twice [0] ws (fun n=>n) with Some _=>true|_=>false end|_=>false end|_=>false end.
+Example family_capture : ScopedAlpha.equivalent (fun _=>[0]) (Scoped.bind 0 0 (Scoped.formal 0))
+ (Scoped.bind 0 1 (Scoped.formal 0))=false. Proof. reflexivity. Qed.
+Definition check_match (ps:nat->MatchDag.pattern) ops atoms reserved fuel p e :=
+ match MatchDag.walk (MatchDag.Graph ps ops atoms reserved) fuel MatchDag.empty [(p,e)] with
+ | Some _=>true|_=>false end.
+Definition check_stores xs := match ByteRelease.read xs with Some(_,es)=>
+ StockStore.jvm [] es && forallb (fun gap=>StockStore.wasm (fun _=>gap) (StockStore.empty 5) es)
+ [0;1;7;18] |None=>false end.
+Definition name_code ctx a:=match ScopedAlpha.locate ctx a with
+ |ScopedAlpha.bound i=>[0;i]|ScopedAlpha.free k=>[1;k] end.
+Fixpoint term_code ds ctx t tail:=match t with
+ |Scoped.atom a=>name_code ctx a++tail |Scoped.formal k=>2::k::length(ds k)::flat_map (name_code ctx) (ds k)++tail
+ |Scoped.symbol h=>3::h::tail |Scoped.ap f a=>4::term_code ds ctx f (term_code ds ctx a tail)
+ |Scoped.bind s a b=>5::s::term_code ds (a::ctx) b tail end.
+Definition compiled_clause rows wanted :=
+ match SchemaRead.select rows SchemaRead.initial wanted,
+ nth_error (filter (fun r=>(MMBRead.kind r=?2)||(MMBRead.kind r=?6)) rows) wanted with
+ | Some(_, (p,g,hs)),Some r=>
+   let ds:=OperatorTable.dependencies (SchemaRead.signature (map SchemaRead.unpack (MMBRead.args r)) 0%N) in
+   let state:=MacroInstance.scan ds 55 (fun i=>i) Scoped.formal p MacroInstance.initial in
+   Some(length hs::flat_map (fun i=>term_code ds [] (MacroInstance.values state i) []) (hs++[g]))
+ |_,_=>None end.
+(* Read and replay the entire private-binder example from physical bytes.
+   The application's classification and fresh substitution are independently
+   checked by ArenaChecks before any of the public gates are serialized. *)
+Definition shared_prefix size load :=
+ let m:=MMBRead.Image size load in
+ let views:=repeat GateReplay.metadata 5++[GateReplay.axiom_at 0 both;
+   GateReplay.proof_at (Some 1) twice share_ops (GateReplay.Inspect (ArenaChecks.outputs share_views)
+   (ArenaChecks.child share_views) (ArenaChecks.opening share_views)) [0] (fun i=>i)] in
+ let spec:=[(0,true,ReleaseMeaning.statement both);(1,false,ReleaseMeaning.statement twice)] in
+ match GateReplay.physical_prefix (ArenaChecks.at_site share_views) spec m views with Some(rs,(2,_))=>
+   Some(DispatchIO.emit (Release.common 1 (repeat 0 size) rs))|_=>None end.
+Extraction "byte_oracle.ml" shared_prefix compiled_clause check_stores write_release read_release public_pins public_layout manifest source row_fields StockDispatch.accepted_bytes check_projection check_shared dummy_case check_match.

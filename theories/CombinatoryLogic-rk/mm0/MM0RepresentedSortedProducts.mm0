@@ -1,0 +1,21 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSorted.mm0";
+
+def rtSupportedPiView (G r A B: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   (rtRaw (rtD r) = A /\ (rtRaw (rtE r) = B /\
+   (rtSupported G (rtD r) (ptsU (rtA r)) /\
+    rtSupported (A : G) (rtE r) (ptsU (rtB r))))) $;
+
+def rtSPFrame (G r T A B: nat): wff =
+ $ rtCoherent G r T /\ rtRaw r = ptsPi A B $;
+
+theorem rtCoherentPiComponents (G r T A B: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $;
+
+theorem rtSupportedPiComponents (G r T A B: nat):
+ $ rtSupported G r T -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $;
+
+theorem rtSortedPiComponents (G r A B: nat):
+ $ rtSorted G r -> rtRaw r = ptsPi A B -> rtSupportedPiView G r A B $;

@@ -1,0 +1,175 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSScopedConversion.mm0";
+
+def ptsJudgmentScoped (G M A: nat): wff =
+ $ ptsContext G /\ (ptsScoped (len G) M /\ ptsScoped (len G) A) $;
+
+def ptsOriginalUniverse (M A: nat): wff =
+ $ M = ptsU (ptsFirst M) /\ A = ptsU 0 $;
+
+def ptsOriginalVariable (G M A: nat): wff =
+ $ M = ptsV (ptsFirst M) /\ ptsLookup G (ptsFirst M) A $;
+
+def ptsPiRankBody (G D E A l a b: nat): wff =
+ $ A = ptsU (max (suc a) b) /\
+   (ptsJudgment G D (ptsU a) IN l /\
+    ptsJudgment (D : G) E (ptsU b) IN l) $;
+
+def ptsPiRankTail (G D E A l a .b: nat): wff =
+ $ E. b ptsPiRankBody G D E A l a b $;
+
+def ptsPiPremises (G D E A l .a: nat): wff =
+ $ E. a ptsPiRankTail G D E A l a $;
+
+def ptsOriginalProduct (G M A l: nat): wff =
+ $ M = ptsPi (ptsFirst M) (ptsSecond M) /\
+   ptsPiPremises G (ptsFirst M) (ptsSecond M) A l $;
+
+def ptsLamRankBody (G D t B l a: nat): wff =
+ $ ptsJudgment G D (ptsU a) IN l /\ ptsJudgment (D : G) t B IN l $;
+
+def ptsLamPremises (G D t B l .a: nat): wff =
+ $ E. a ptsLamRankBody G D t B l a $;
+
+def ptsOriginalAbstraction (G M A l: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) /\
+   (A = ptsPi (ptsFirst A) (ptsSecond A) /\
+    (ptsFirst M = ptsFirst A /\
+     ptsLamPremises G (ptsFirst M) (ptsSecond M) (ptsSecond A) l)) $;
+
+def ptsAppBody (G f x A l D B: nat): wff =
+ $ ptsJudgment G f (ptsPi D B) IN l /\
+   (ptsJudgment G x D IN l /\ ptsSubstituted 0 x B A) $;
+
+def ptsAppTail (G f x A l D .B: nat): wff =
+ $ E. B ptsAppBody G f x A l D B $;
+
+def ptsAppPremises (G f x A l .D: nat): wff =
+ $ E. D ptsAppTail G f x A l D $;
+
+def ptsOriginalApplication (G M A l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   ptsAppPremises G (ptsFirst M) (ptsSecond M) A l $;
+
+def ptsConvBody (G M A l T a: nat): wff =
+ $ ptsJudgment G M T IN l /\
+   (ptsJudgment G A (ptsU a) IN l /\ ptsEquivalentAt (len G) T A) $;
+
+def ptsConvTail (G M A l T .a: nat): wff =
+ $ E. a ptsConvBody G M A l T a $;
+
+def ptsOriginalConversion (G M A l .T: nat): wff =
+ $ E. T ptsConvTail G M A l T $;
+
+def ptsOriginalRules (G M A l: nat): wff =
+ $ ptsOriginalUniverse M A \/ (ptsOriginalVariable G M A \/
+   (ptsOriginalProduct G M A l \/ (ptsOriginalAbstraction G M A l \/
+    (ptsOriginalApplication G M A l \/ ptsOriginalConversion G M A l)))) $;
+
+def ptsOriginalRule (G M A l: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsOriginalRules G M A l $;
+
+def ptsOriginalSteps (.e: nat): set =
+ $ {e | ptsOriginalRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+
+def ptsOriginalTyped (G M A: nat): wff =
+ $ proofDerivable ptsOriginalSteps (ptsJudgment G M A) $;
+
+theorem ptsOriginalUniverseRule (G i l: nat):
+ $ ptsOriginalRules G (ptsU i) (ptsU 0) l $;
+
+theorem ptsOriginalVariableRule (G i A l: nat):
+ $ ptsLookup G i A -> ptsOriginalRules G (ptsV i) A l $;
+
+theorem ptsOriginalProductRule (G D E a b l: nat):
+ $ ptsJudgment G D (ptsU a) IN l /\
+   ptsJudgment (D : G) E (ptsU b) IN l ->
+   ptsOriginalRules G (ptsPi D E) (ptsU (max (suc a) b)) l $;
+
+theorem ptsOriginalAbstractionRule (G D t B a l: nat):
+ $ ptsJudgment G D (ptsU a) IN l /\ ptsJudgment (D : G) t B IN l ->
+   ptsOriginalRules G (ptsLam D t) (ptsPi D B) l $;
+
+theorem ptsOriginalApplicationRule (G f x D B A l: nat):
+ $ ptsJudgment G f (ptsPi D B) IN l /\
+   (ptsJudgment G x D IN l /\ ptsSubstituted 0 x B A) ->
+   ptsOriginalRules G (ptsApp f x) A l $;
+
+theorem ptsOriginalConversionRule (G M A T a l: nat):
+ $ ptsJudgment G M T IN l /\
+   (ptsJudgment G A (ptsU a) IN l /\ ptsEquivalentAt (len G) T A) ->
+   ptsOriginalRules G M A l $;
+
+theorem ptsOriginalStep (G M A l: nat):
+ $ (ptsJudgment G M A, l) e. ptsOriginalSteps <-> ptsOriginalRule G M A l $;
+
+theorem ptsOriginalExtend (G M A l: nat):
+ $ ptsJudgmentScoped G M A -> ptsOriginalRules G M A l ->
+   proofTrace ptsOriginalSteps l ->
+   proofTrace ptsOriginalSteps (ptsJudgment G M A : l) $;
+
+theorem ptsOriginalAccept (G M A l: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsJudgment G M A IN l ->
+   ptsOriginalTyped G M A $;
+
+theorem ptsOriginalRulesMonotone (G M A l r: nat):
+ $ lmems l C_ lmems r -> ptsOriginalRules G M A l -> ptsOriginalRules G M A r $;
+
+theorem ptsOriginalRuleMonotone (G M A l r: nat):
+ $ lmems l C_ lmems r -> ptsOriginalRule G M A l -> ptsOriginalRule G M A r $;
+
+theorem ptsOriginalTraceAppend (l r: nat):
+ $ proofTrace ptsOriginalSteps l -> proofTrace ptsOriginalSteps r ->
+   proofTrace ptsOriginalSteps (l ++ r) $;
+
+def ptsScopedJudgments (.j: nat): set =
+ $ {j | ptsJudgmentScoped (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalScoped (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsJudgmentScoped G M A $;
+
+theorem ptsOriginalUniverseTyped (G i: nat):
+ $ ptsContext G -> ptsOriginalTyped G (ptsU i) (ptsU 0) $;
+
+theorem ptsOriginalVariableTyped (G i A: nat):
+ $ ptsJudgmentScoped G (ptsV i) A -> ptsLookup G i A ->
+   ptsOriginalTyped G (ptsV i) A $;
+
+theorem ptsOriginalProductTyped (G D E a b: nat):
+ $ ptsJudgmentScoped (G) (ptsPi D E) (ptsU (max (suc a) b)) -> ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsOriginalTyped (G) (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+theorem ptsOriginalAbstractionTyped (G D t B a: nat):
+ $ ptsJudgmentScoped (G) (ptsLam D t) (ptsPi D B) -> ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B ->
+   ptsOriginalTyped (G) (ptsLam D t) (ptsPi D B) $;
+
+theorem ptsOriginalApplicationTyped (G f x D B A: nat):
+ $ (ptsJudgmentScoped (G) (ptsApp f x) (A) /\ ptsSubstituted 0 x B A) -> ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D ->
+   ptsOriginalTyped (G) (ptsApp f x) (A) $;
+
+theorem ptsOriginalConversionTyped (G M A T a: nat):
+ $ (ptsJudgmentScoped (G) (M) (A) /\ ptsEquivalentAt (len G) T A) -> ptsOriginalTyped G M T -> ptsOriginalTyped G A (ptsU a) ->
+   ptsOriginalTyped (G) (M) (A) $;
+
+theorem ptsOriginalContext (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsContext G $;
+
+theorem ptsOriginalSubject (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) M $;
+
+theorem ptsOriginalClassifier (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) A $;
+
+theorem ptsOriginalProductConstructor (G D E a b: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) E (ptsU b) ->
+   ptsOriginalTyped G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+theorem ptsOriginalAbstractionConstructor (G D t B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B ->
+   ptsOriginalTyped G (ptsLam D t) (ptsPi D B) $;
+
+theorem ptsOriginalConversionConstructor (G M T A a: nat):
+ $ ptsOriginalTyped G M T -> ptsOriginalTyped G A (ptsU a) ->
+   ptsEquivalentAt (len G) T A -> ptsOriginalTyped G M A $;

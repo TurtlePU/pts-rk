@@ -1,0 +1,235 @@
+-- Exact inverse operation rules on arbitrary accepted codes.
+-- In particular, accepted output is reconstructed; it is not a premise.
+import "PTSCodeInversion.mm1";
+
+theorem liftUniverseRuleInverse (k a N l: nat):
+ $ ptsLiftRule k (ptsU a) N l -> N = ptsU a $ =
+ '(eori anr @ eori (syl (absurd syntaxUNotV) anl) @
+   eori (syl (absurd syntaxUNotV) anl) @
+   eori (syl (absurd syntaxUNotPi) anl) @
+   eori (syl (absurd syntaxUNotLam) anl) (syl (absurd syntaxUNotApp) anl));
+pub theorem ptsLiftUniverseExact (k a N: nat) {.l: nat}:
+ $ ptsLifted k (ptsU a) N <-> N = ptsU a $ =
+ '(ibii
+   (sylbi (!! ptsLiftLastRule l) @ !! eex l @ syl liftUniverseRuleInverse anr)
+   (mpbird (ptsLiftedeqd eqidd eqidd id) (a1i ptsLiftUniverse)));
+theorem subUniverseRuleInverse (k X a N l: nat):
+ $ ptsSubRule k X (ptsU a) N l -> N = ptsU a $ =
+ '(eori anr @ eori (syl (absurd syntaxUNotV) anl) @
+   eori (syl (absurd syntaxUNotV) anl) @
+   eori (syl (absurd syntaxUNotV) anl) @
+   eori (syl (absurd syntaxUNotPi) anl) @
+   eori (syl (absurd syntaxUNotLam) anl) (syl (absurd syntaxUNotApp) anl));
+pub theorem ptsSubUniverseExact (k X a N: nat) {.l: nat}:
+ $ ptsSubstituted k X (ptsU a) N <-> N = ptsU a $ =
+ '(ibii
+   (sylbi (!! ptsSubLastRule l) @ !! eex l @ syl subUniverseRuleInverse anr)
+   (mpbird (ptsSubstitutedeqd eqidd eqidd eqidd id) (a1i ptsSubUniverse)));
+
+@_ def ptsLiftVariableView (k i N: nat): wff =
+ $ (i < k /\ N = ptsV i) \/ (k <= i /\ N = ptsV (suc i)) $;
+theorem liftVariableRuleInverse (k i N l: nat):
+ $ ptsLiftRule k (ptsV i) N l -> ptsLiftVariableView k i N $ =
+ '(eori (syl (absurd syntaxVNotU) anl) @
+   eori (syl orl @ iand (syl (bi1i @ lteq1 ptsFirstV) anrl) anrr) @
+   eori (syl orr @ iand (syl (bi1i @ leeq2 ptsFirstV) anrl)
+     (sylib (eqeq2 @ ptsVeq @ suceq ptsFirstV) anrr)) @
+   eori (syl (absurd syntaxVNotPi) anl) @
+   eori (syl (absurd syntaxVNotLam) anl) (syl (absurd syntaxVNotApp) anl));
+theorem liftVariableLowAccepted (k i N: nat):
+ $ i < k /\ N = ptsV i -> ptsLifted k (ptsV i) N $ =
+ '(mpbird (ptsLiftedeqd eqidd eqidd anr) (syl ptsLiftLow anl));
+theorem liftVariableHighAccepted (k i N: nat):
+ $ k <= i /\ N = ptsV (suc i) -> ptsLifted k (ptsV i) N $ =
+ '(mpbird (ptsLiftedeqd eqidd eqidd anr) (syl ptsLiftHigh anl));
+pub theorem ptsLiftVariableExact (k i N: nat) {.l: nat}:
+ $ ptsLifted k (ptsV i) N <-> ptsLiftVariableView k i N $ =
+ '(ibii
+   (sylbi (!! ptsLiftLastRule l) @ !! eex l @ syl liftVariableRuleInverse anr)
+   (eori liftVariableLowAccepted liftVariableHighAccepted));
+
+@_ def ptsLiftPiView (k A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted (suc k) B (ptsSecond N)) $;
+theorem liftPiRuleOnly (k A B N l: nat):
+ $ ptsLiftRule k (ptsPi A B) N l -> ptsLiftPi k (ptsPi A B) N l $ =
+ '(eori (syl (absurd syntaxPiNotU) anl) (eori (syl (absurd syntaxPiNotV) anl) (eori (syl (absurd syntaxPiNotV) anl) (eori id (eori (syl (absurd syntaxPiNotLam) anl) (syl (absurd syntaxPiNotApp) anl))))));
+theorem liftPiShapeTrace (k A B N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsLiftPi k (ptsPi A B) N l ->
+   ptsLiftPiView k A B N $ =
+ '(iand (syl anrl anr) @ iand
+   (sylib (ptsLiftedeq eqid ptsFirstPi eqid) @ sylc ptsOperationAccept
+     anl (syl anrl @ syl anr anr))
+   (sylib (ptsLiftedeq eqid ptsSecondPi eqid) @ sylc ptsOperationAccept
+     anl (syl anrr @ syl anr anr)));
+theorem liftPiViewAccepted (k A B N: nat):
+ $ ptsLiftPiView k A B N -> ptsLifted k (ptsPi A B) N $ =
+ '(mpbird (ptsLiftedeqd eqidd eqidd anl) (sylc ptsLiftPiCertified anrl anrr));
+pub theorem ptsLiftPiExact (k A B N: nat) {.l: nat}:
+ $ ptsLifted k (ptsPi A B) N <-> ptsLiftPiView k A B N $ =
+ '(ibii
+   (sylbi (!! ptsLiftLastRule l) @ !! eex l @
+     syl liftPiShapeTrace (anim2 liftPiRuleOnly)) liftPiViewAccepted);
+
+@_ def ptsLiftLamView (k A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted (suc k) B (ptsSecond N)) $;
+theorem liftLamRuleOnly (k A B N l: nat):
+ $ ptsLiftRule k (ptsLam A B) N l -> ptsLiftLam k (ptsLam A B) N l $ =
+ '(eori (syl (absurd syntaxLamNotU) anl) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotPi) anl) (eori id (syl (absurd syntaxLamNotApp) anl))))));
+theorem liftLamShapeTrace (k A B N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsLiftLam k (ptsLam A B) N l ->
+   ptsLiftLamView k A B N $ =
+ '(iand (syl anrl anr) @ iand
+   (sylib (ptsLiftedeq eqid ptsFirstLam eqid) @ sylc ptsOperationAccept
+     anl (syl anrl @ syl anr anr))
+   (sylib (ptsLiftedeq eqid ptsSecondLam eqid) @ sylc ptsOperationAccept
+     anl (syl anrr @ syl anr anr)));
+theorem liftLamViewAccepted (k A B N: nat):
+ $ ptsLiftLamView k A B N -> ptsLifted k (ptsLam A B) N $ =
+ '(mpbird (ptsLiftedeqd eqidd eqidd anl) (sylc ptsLiftLamCertified anrl anrr));
+pub theorem ptsLiftLamExact (k A B N: nat) {.l: nat}:
+ $ ptsLifted k (ptsLam A B) N <-> ptsLiftLamView k A B N $ =
+ '(ibii
+   (sylbi (!! ptsLiftLastRule l) @ !! eex l @
+     syl liftLamShapeTrace (anim2 liftLamRuleOnly)) liftLamViewAccepted);
+
+@_ def ptsLiftAppView (k A B N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsLifted k A (ptsFirst N) /\ ptsLifted k B (ptsSecond N)) $;
+theorem liftAppRuleOnly (k A B N l: nat):
+ $ ptsLiftRule k (ptsApp A B) N l -> ptsLiftApp k (ptsApp A B) N l $ =
+ '(eori (syl (absurd syntaxAppNotU) anl) (eori (syl (absurd syntaxAppNotV) anl) (eori (syl (absurd syntaxAppNotV) anl) (eori (syl (absurd syntaxAppNotPi) anl) (eori (syl (absurd syntaxAppNotLam) anl) id)))));
+theorem liftAppShapeTrace (k A B N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsLiftApp k (ptsApp A B) N l ->
+   ptsLiftAppView k A B N $ =
+ '(iand (syl anrl anr) @ iand
+   (sylib (ptsLiftedeq eqid ptsFirstApp eqid) @ sylc ptsOperationAccept
+     anl (syl anrl @ syl anr anr))
+   (sylib (ptsLiftedeq eqid ptsSecondApp eqid) @ sylc ptsOperationAccept
+     anl (syl anrr @ syl anr anr)));
+theorem liftAppViewAccepted (k A B N: nat):
+ $ ptsLiftAppView k A B N -> ptsLifted k (ptsApp A B) N $ =
+ '(mpbird (ptsLiftedeqd eqidd eqidd anl) (sylc ptsLiftAppCertified anrl anrr));
+pub theorem ptsLiftAppExact (k A B N: nat) {.l: nat}:
+ $ ptsLifted k (ptsApp A B) N <-> ptsLiftAppView k A B N $ =
+ '(ibii
+   (sylbi (!! ptsLiftLastRule l) @ !! eex l @
+     syl liftAppShapeTrace (anim2 liftAppRuleOnly)) liftAppViewAccepted);
+
+@_ def ptsSubBinderView (k X A B C D .Y: nat): wff =
+ $ ptsSubstituted k X A C /\ E. Y
+   (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B D) $;
+theorem subBinderAccepted (k X A B C D l: nat) {.Y: nat}:
+ $ proofTrace ptsOperationSteps l -> ptsSubBinder k X A B C D l ->
+   ptsSubBinderView k X A B C D $ =
+ '(animd ptsOperationAccept @ !! eximd Y @ animd ptsOperationAccept ptsOperationAccept);
+@_ def ptsSubPiView (k X A B N: nat): wff =
+ $ N = ptsPi (ptsFirst N) (ptsSecond N) /\
+   ptsSubBinderView k X A B (ptsFirst N) (ptsSecond N) $;
+theorem subPiRuleOnly (k X A B N l: nat):
+ $ ptsSubRule k X (ptsPi A B) N l -> ptsSubPi k X (ptsPi A B) N l $ =
+ '(eori (syl (absurd syntaxPiNotU) anl) (eori (syl (absurd syntaxPiNotV) anl) (eori (syl (absurd syntaxPiNotV) anl) (eori (syl (absurd syntaxPiNotV) anl) (eori id (eori (syl (absurd syntaxPiNotLam) anl) (syl (absurd syntaxPiNotApp) anl)))))));
+theorem subPiShapeTrace (k X A B N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsSubPi k X (ptsPi A B) N l ->
+   ptsSubPiView k X A B N $ =
+ '(iand (syl anrl anr) @
+   sylib (ptsSubBinderVieweq eqid eqid ptsFirstPi ptsSecondPi eqid eqid) @
+   sylc subBinderAccepted anl (syl anrr anr));
+theorem subPiViewWitness (k X Y A B N: nat):
+ $ (N = ptsPi (ptsFirst N) (ptsSecond N) /\
+    ptsSubstituted k X A (ptsFirst N)) /\
+   (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B (ptsSecond N)) ->
+   ptsSubstituted k X (ptsPi A B) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd eqidd anll) @
+   mpd anrr @ mpd anrl @ syl ptsSubPiCertified anlr);
+theorem subPiViewAccepted (k X A B N: nat) {.Y: nat}:
+ $ ptsSubPiView k X A B N -> ptsSubstituted k X (ptsPi A B) N $ =
+ '(imp @ impd @ exp @ !! eexd Y @ exp subPiViewWitness);
+pub theorem ptsSubPiExact (k X A B N: nat) {.l: nat}:
+ $ ptsSubstituted k X (ptsPi A B) N <-> ptsSubPiView k X A B N $ =
+ '(ibii
+   (sylbi (!! ptsSubLastRule l) @ !! eex l @
+     syl subPiShapeTrace (anim2 subPiRuleOnly)) subPiViewAccepted);
+@_ def ptsSubLamView (k X A B N: nat): wff =
+ $ N = ptsLam (ptsFirst N) (ptsSecond N) /\
+   ptsSubBinderView k X A B (ptsFirst N) (ptsSecond N) $;
+theorem subLamRuleOnly (k X A B N l: nat):
+ $ ptsSubRule k X (ptsLam A B) N l -> ptsSubLam k X (ptsLam A B) N l $ =
+ '(eori (syl (absurd syntaxLamNotU) anl) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotV) anl) (eori (syl (absurd syntaxLamNotPi) anl) (eori id (syl (absurd syntaxLamNotApp) anl)))))));
+theorem subLamShapeTrace (k X A B N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsSubLam k X (ptsLam A B) N l ->
+   ptsSubLamView k X A B N $ =
+ '(iand (syl anrl anr) @
+   sylib (ptsSubBinderVieweq eqid eqid ptsFirstLam ptsSecondLam eqid eqid) @
+   sylc subBinderAccepted anl (syl anrr anr));
+theorem subLamViewWitness (k X Y A B N: nat):
+ $ (N = ptsLam (ptsFirst N) (ptsSecond N) /\
+    ptsSubstituted k X A (ptsFirst N)) /\
+   (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B (ptsSecond N)) ->
+   ptsSubstituted k X (ptsLam A B) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd eqidd anll) @
+   mpd anrr @ mpd anrl @ syl ptsSubLamCertified anlr);
+theorem subLamViewAccepted (k X A B N: nat) {.Y: nat}:
+ $ ptsSubLamView k X A B N -> ptsSubstituted k X (ptsLam A B) N $ =
+ '(imp @ impd @ exp @ !! eexd Y @ exp subLamViewWitness);
+pub theorem ptsSubLamExact (k X A B N: nat) {.l: nat}:
+ $ ptsSubstituted k X (ptsLam A B) N <-> ptsSubLamView k X A B N $ =
+ '(ibii
+   (sylbi (!! ptsSubLastRule l) @ !! eex l @
+     syl subLamShapeTrace (anim2 subLamRuleOnly)) subLamViewAccepted);
+@_ def ptsSubAppView (k X f x N: nat): wff =
+ $ N = ptsApp (ptsFirst N) (ptsSecond N) /\
+   (ptsSubstituted k X f (ptsFirst N) /\ ptsSubstituted k X x (ptsSecond N)) $;
+theorem subAppRuleOnly (k X f x N l: nat):
+ $ ptsSubRule k X (ptsApp f x) N l -> ptsSubApp k X (ptsApp f x) N l $ =
+ '(eori (syl (absurd syntaxAppNotU) anl) @
+   eori (syl (absurd syntaxAppNotV) anl) @
+   eori (syl (absurd syntaxAppNotV) anl) @
+   eori (syl (absurd syntaxAppNotV) anl) @
+   eori (syl (absurd syntaxAppNotPi) anl) @
+   eori (syl (absurd syntaxAppNotLam) anl) id);
+theorem subAppShapeTrace (k X f x N l: nat):
+ $ proofTrace ptsOperationSteps l /\ ptsSubApp k X (ptsApp f x) N l ->
+   ptsSubAppView k X f x N $ =
+ '(iand (syl anrl anr) @ iand
+   (sylib (ptsSubstitutedeq eqid eqid ptsFirstApp eqid) @ sylc ptsOperationAccept
+     anl (syl anrl @ syl anr anr))
+   (sylib (ptsSubstitutedeq eqid eqid ptsSecondApp eqid) @ sylc ptsOperationAccept
+     anl (syl anrr @ syl anr anr)));
+theorem subAppViewAccepted (k X f x N: nat):
+ $ ptsSubAppView k X f x N -> ptsSubstituted k X (ptsApp f x) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd eqidd anl)
+   (sylc ptsSubAppCertified anrl anrr));
+pub theorem ptsSubAppExact (k X f x N: nat) {.l: nat}:
+ $ ptsSubstituted k X (ptsApp f x) N <-> ptsSubAppView k X f x N $ =
+ '(ibii
+   (sylbi (!! ptsSubLastRule l) @ !! eex l @
+     syl subAppShapeTrace (anim2 subAppRuleOnly)) subAppViewAccepted);
+
+@_ def ptsSubVariableView (k X i N: nat): wff =
+ $ (i < k /\ N = ptsV i) \/ ((i = k /\ N = X) \/
+   (i = suc (ptsFirst N) /\ (N = ptsV (ptsFirst N) /\ k <= ptsFirst N))) $;
+theorem subVariableRuleInverse (k X i N l: nat):
+ $ ptsSubRule k X (ptsV i) N l -> ptsSubVariableView k X i N $ =
+ '(eori (syl (absurd syntaxVNotU) anl) @
+   eori (syl orl @ iand (syl (bi1i @ lteq1 ptsFirstV) anrl) anrr) @
+   eori (syl orr @ syl orl @ iand (syl (bi1i ptsVInjective) anl) anr) @
+   eori (syl orr @ syl orr @ iand (syl (bi1i ptsVInjective) anl) anr) @
+   eori (syl (absurd syntaxVNotPi) anl) @
+   eori (syl (absurd syntaxVNotLam) anl) (syl (absurd syntaxVNotApp) anl));
+theorem subVariableLowAccepted (k X i N: nat):
+ $ i < k /\ N = ptsV i -> ptsSubstituted k X (ptsV i) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd eqidd anr) (syl ptsSubLow anl));
+theorem subVariableEqualAccepted (k X i N: nat):
+ $ i = k /\ N = X -> ptsSubstituted k X (ptsV i) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd (ptsVeqd anl) anr) (a1i ptsSubZero));
+theorem subVariableHighAccepted (k X i N: nat):
+ $ i = suc (ptsFirst N) /\ (N = ptsV (ptsFirst N) /\ k <= ptsFirst N) ->
+   ptsSubstituted k X (ptsV i) N $ =
+ '(mpbird (ptsSubstitutedeqd eqidd eqidd (ptsVeqd anl) anrl) (syl ptsSubHigh anrr));
+pub theorem ptsSubVariableExact (k X i N: nat) {.l: nat}:
+ $ ptsSubstituted k X (ptsV i) N <-> ptsSubVariableView k X i N $ =
+ '(ibii
+   (sylbi (!! ptsSubLastRule l) @ !! eex l @ syl subVariableRuleInverse anr)
+   (eori subVariableLowAccepted @ eori subVariableEqualAccepted subVariableHighAccepted));

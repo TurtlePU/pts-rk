@@ -1,0 +1,104 @@
+-- Actual finite metadata families used by unary and dependent-product prefixes.
+import "MM0ApplicativeIdentity.mm1";
+do ((register-eqd 'mm0PFamily) 'mm0PFamilyeqd);
+do ((register-eqd 'mm0OriginalPType) 'mm0OriginalPTypeeqd);
+@_ def mm0ACConstantFamily (a c: nat): nat = $ ptsLam (ptsU a) (ptsU c) $;
+@_ def mm0ACConstantFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU 0) $;
+@_ def mm0ACConstantFamilyCode (a c: nat): nat =
+ $ mm0ACAtom (mm0ACConstantFamily a c) (mm0ACConstantFamilyType a) $;
+@_ def mm0ACProductFamily (a b c: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (mm0PFamily b) (ptsU c)) $;
+@_ def mm0ACProductFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU (suc (suc a))) $;
+@_ def mm0ACProductFamilyCode (a b c: nat): nat =
+ $ mm0ACAtom (mm0ACProductFamily a b c) (mm0ACProductFamilyType a) $;
+pub theorem mm0ACConstantFamilyAxiom (a c: nat):
+ $ mm0Ax (mm0ACConstantFamily a c) (mm0ACConstantFamilyType a) $ =
+ '(mm0AxSortP1 @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ACProductFamilyAxiom (a b c: nat):
+ $ mm0Ax (mm0ACProductFamily a b c) (mm0ACProductFamilyType a) $ =
+ '(mm0AxSortP2 @ mm0FormLamConstructor @ mm0FormPiConstructor mm0FormEmptyConstructor mm0NumericMAXZ);
+pub theorem mm0ACConstantFamilyFormed (G a c: nat):
+ $ mm0ACFormed G (mm0ACConstantFamilyCode a c) $ =
+ '(mm0ACAtomConstructor mm0ACConstantFamilyAxiom);
+pub theorem mm0ACProductFamilyFormed (G a b c: nat):
+ $ mm0ACFormed G (mm0ACProductFamilyCode a b c) $ =
+ '(mm0ACAtomConstructor mm0ACProductFamilyAxiom);
+pub theorem mm0ACConstantFamilyScoped (n a c: nat):
+ $ ptsScoped n (mm0ACConstantFamily a c) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness ptsScopeUniverseWitness);
+pub theorem mm0ACProductFamilyScoped (n a b c: nat):
+ $ ptsScoped n (mm0ACProductFamily a b c) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness @ ptsScopedProduct
+   (ptsScopedProduct (ptsScopeVariableWitness mm0NumericLT0) ptsScopeUniverseWitness) ptsScopeUniverseWitness);
+pub theorem mm0ACConstantFamilyLift (a c: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACConstantFamilyCode a c)) (mm0ACConstantFamily a c) $ =
+ '(mpbir (ptsLiftedeq eqid mm0ACAtomSubject eqid) @ ptsClosedLiftIdentity mm0ACConstantFamilyScoped);
+pub theorem mm0ACProductFamilyLift (a b c: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACProductFamilyCode a b c)) (mm0ACProductFamily a b c) $ =
+ '(mpbir (ptsLiftedeq eqid mm0ACAtomSubject eqid) @ ptsClosedLiftIdentity mm0ACProductFamilyScoped);
+theorem acConstantFamilyBeta (a c: nat):
+ $ ptsPath (ptsApp (mm0ACConstantFamily a c) (ptsV 0)) (ptsU c) $ =
+ '(ptsPathBeta ptsSubUniverse);
+theorem acProductFamilyBeta (a b c: nat):
+ $ ptsPath (ptsApp (mm0ACProductFamily a b c) (ptsV 0)) (ptsPi (mm0PFamily b) (ptsU c)) $ =
+ '(ptsPathBeta @ ptsSubPiCertified
+   (ptsSubPiCertified ptsSubZero (ptsLiftHigh le01) ptsSubUniverse)
+   (ptsLiftHigh le01) ptsSubUniverse);
+pub theorem mm0ACConstantFamilyHeadGuard (n a c: nat):
+ $ ptsEquivalentAt n (ptsPi (ptsU a) (ptsU c))
+   (ptsPi (ptsU a) (ptsApp (mm0ACConstantFamily a c) (ptsV 0))) $ =
+ '(ptsEquivalentAtSym @ ptsProductFamilyConversion ptsScopeUniverseWitness @
+   ptsPathOriginalEquality
+    (ptsScopedApplication mm0ACConstantFamilyScoped (ptsScopeVariableWitness mm0NumericLT0)) acConstantFamilyBeta);
+pub theorem mm0ACProductFamilyHeadGuard (n a b c: nat):
+ $ ptsEquivalentAt n (mm0OriginalPType a b c)
+   (ptsPi (ptsU a) (ptsApp (mm0ACProductFamily a b c) (ptsV 0))) $ =
+ '(ptsEquivalentAtSym @ ptsProductFamilyConversion ptsScopeUniverseWitness @
+   ptsPathOriginalEquality
+    (ptsScopedApplication mm0ACProductFamilyScoped (ptsScopeVariableWitness mm0NumericLT0)) acProductFamilyBeta);
+@_ def mm0ACUniverseApplication (a c f d: nat): nat =
+ $ mm0ACApplication 0 0 (mm0ACUniverse a) (mm0ACConstantFamilyCode a c) f d $;
+@_ def mm0ACProductFirstApplication (a b c f d: nat): nat =
+ $ mm0ACApplication 0 (suc (suc a)) (mm0ACUniverse a) (mm0ACProductFamilyCode a b c) f d $;
+pub theorem mm0ACUniverseApplicationGuards (G a c f d: nat):
+ $ mm0ACClassifier f = ptsPi (ptsU a) (ptsU c) ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACConstantFamily a c)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACConstantFamilyCode a c))
+    (mm0ACClassifier f) (mm0ACClassifier d) 0 0 $ =
+ '(exp @ iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid)
+     (ptsEquivalentAtRefl ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid))
+     (ptsEquivalentAtRefl @ ptsScopedProduct ptsScopeUniverseWitness ptsScopeUniverseWitness)) @
+   iand (mpbird (ptsEquivalentAteqd eqidd anl (a1i @ ptsPieq mm0ACUniverseSubject eqid))
+     (a1i mm0ACConstantFamilyHeadGuard))
+    (sylibr (ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) anr));
+pub theorem mm0ACProductFirstApplicationGuards (G a b c f d: nat):
+ $ mm0ACClassifier f = mm0OriginalPType a b c ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACProductFamily a b c)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACProductFamilyCode a b c))
+    (mm0ACClassifier f) (mm0ACClassifier d) 0 (suc (suc a)) $ =
+ '(exp @ iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid)
+     (ptsEquivalentAtRefl ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid))
+     (ptsEquivalentAtRefl @ ptsScopedProduct ptsScopeUniverseWitness ptsScopeUniverseWitness)) @
+   iand (mpbird (ptsEquivalentAteqd eqidd anl (a1i @ ptsPieq mm0ACUniverseSubject eqid))
+     (a1i mm0ACProductFamilyHeadGuard))
+    (sylibr (ptsEquivalentAteq eqid eqid mm0ACUniverseSubject) anr));
+pub theorem mm0ACUniverseApplicationFormed (G a c f d: nat):
+ $ mm0ACFormed G f -> mm0ACFormed G d ->
+   mm0ACClassifier f = ptsPi (ptsU a) (ptsU c) ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ACFormed G (mm0ACUniverseApplication a c f d) $ =
+ '(exp @ exp @ exp @ mpd (a1i mm0ACConstantFamilyLift) @
+   mpd (sylc mm0ACUniverseApplicationGuards anlr anr) @ mpd (syl anlr anl) @
+   mpd (syl anll anl) (a1i @ mm0ACApplicationConstructor mm0ACUniverseConstructor mm0ACConstantFamilyFormed));
+pub theorem mm0ACProductFirstApplicationFormed (G a b c f d: nat):
+ $ mm0ACFormed G f -> mm0ACFormed G d ->
+   mm0ACClassifier f = mm0OriginalPType a b c ->
+   ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ACFormed G (mm0ACProductFirstApplication a b c f d) $ =
+ '(exp @ exp @ exp @ mpd (a1i mm0ACProductFamilyLift) @
+   mpd (sylc mm0ACProductFirstApplicationGuards anlr anr) @ mpd (syl anlr anl) @
+   mpd (syl anll anl) (a1i @ mm0ACApplicationConstructor mm0ACUniverseConstructor mm0ACProductFamilyFormed));

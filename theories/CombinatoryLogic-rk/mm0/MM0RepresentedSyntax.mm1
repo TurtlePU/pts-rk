@@ -1,0 +1,138 @@
+-- Independent raw represented syntax with actual domain/codomain children.
+-- The first field is the raw subject; exact constructor equations validate it.
+-- No native or Hilbert typing judgment is a formation constructor.
+import "PTSCodeInversion.mm1";
+
+@_ def rtRaw (r: nat): nat = $ ptsHead r $;
+@_ def rtNode (M a b d e f x: nat): nat = $ M : ((a, b), (d, e), (f, x)) $;
+@_ def rtA (r: nat): nat = $ fst (fst (ptsTail r)) $;
+@_ def rtB (r: nat): nat = $ snd (fst (ptsTail r)) $;
+@_ def rtD (r: nat): nat = $ fst (fst (snd (ptsTail r))) $;
+@_ def rtE (r: nat): nat = $ snd (fst (snd (ptsTail r))) $;
+@_ def rtF (r: nat): nat = $ fst (snd (snd (ptsTail r))) $;
+@_ def rtX (r: nat): nat = $ snd (snd (snd (ptsTail r))) $;
+@_ def rtU (i: nat): nat = $ rtNode (ptsU i) 0 0 0 0 0 0 $;
+@_ def rtV (i: nat): nat = $ rtNode (ptsV i) 0 0 0 0 0 0 $;
+@_ def rtPi (a b d e: nat): nat = $ rtNode (ptsPi (rtRaw d) (rtRaw e)) a b d e 0 0 $;
+@_ def rtLam (a b d e t: nat): nat = $ rtNode (ptsLam (rtRaw d) (rtRaw t)) a b d e t 0 $;
+@_ def rtApp (a b d e f x: nat): nat = $ rtNode (ptsApp (rtRaw f) (rtRaw x)) a b d e f x $;
+
+pub theorem rtRawNode (M a b d e f x: nat): $ rtRaw (rtNode M a b d e f x) = M $ = 'ptsHeadCons;
+pub theorem rtANode (M a b d e f x: nat): $ rtA (rtNode M a b d e f x) = a $ =
+ '(eqtr (fsteq (eqtr (fsteq ptsTailCons) fstpr)) fstpr);
+pub theorem rtBNode (M a b d e f x: nat): $ rtB (rtNode M a b d e f x) = b $ =
+ '(eqtr (sndeq (eqtr (fsteq ptsTailCons) fstpr)) sndpr);
+pub theorem rtDNode (M a b d e f x: nat): $ rtD (rtNode M a b d e f x) = d $ =
+ '(eqtr (fsteq (eqtr (fsteq (eqtr (sndeq ptsTailCons) sndpr)) fstpr)) fstpr);
+pub theorem rtENode (M a b d e f x: nat): $ rtE (rtNode M a b d e f x) = e $ =
+ '(eqtr (sndeq (eqtr (fsteq (eqtr (sndeq ptsTailCons) sndpr)) fstpr)) sndpr);
+pub theorem rtFNode (M a b d e f x: nat): $ rtF (rtNode M a b d e f x) = f $ =
+ '(eqtr (fsteq (eqtr (sndeq (eqtr (sndeq ptsTailCons) sndpr)) sndpr)) fstpr);
+pub theorem rtXNode (M a b d e f x: nat): $ rtX (rtNode M a b d e f x) = x $ =
+ '(eqtr (sndeq (eqtr (sndeq (eqtr (sndeq ptsTailCons) sndpr)) sndpr)) sndpr);
+
+@_ def rtURule (r: nat): wff = $ r = rtU (ptsFirst (rtRaw r)) $;
+@_ def rtVRule (n r: nat): wff = $ r = rtV (ptsFirst (rtRaw r)) /\ ptsFirst (rtRaw r) < n $;
+@_ def rtPiRule (n r l: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   ((n, rtD r) IN l /\ (suc n, rtE r) IN l) $;
+@_ def rtLamRule (n r l: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\
+   ((n, rtD r) IN l /\ ((suc n, rtE r) IN l /\ (suc n, rtF r) IN l)) $;
+@_ def rtAppRule (n r l: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\
+   ((n, rtD r) IN l /\ ((suc n, rtE r) IN l /\ ((n, rtF r) IN l /\ (n, rtX r) IN l))) $;
+@_ def rtRule (n r l: nat): wff =
+ $ rtURule r \/ (rtVRule n r \/ (rtPiRule n r l \/ (rtLamRule n r l \/ rtAppRule n r l))) $;
+@_ def rtSteps (.z: nat): set = $ {z | rtRule (fst (fst z)) (snd (fst z)) (snd z)} $;
+@_ def rtFormed (n r: nat): wff = $ proofDerivable rtSteps (n, r) $;
+
+pub theorem rtStep (n r l: nat) {.z: nat}:
+ $ ((n, r), l) e. rtSteps <-> rtRule n r l $ =
+ '(bitr (!! elabe z @ rtRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (rtRuleeq (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem rtUniverseRule (n i l: nat): $ rtRule n (rtU i) l $ =
+ '(orl @ eqcom @ rtUeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstU);
+pub theorem rtVariableRule (n i l: nat): $ i < n -> rtRule n (rtV i) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtVeq @ eqtr (ptsFirsteq rtRawNode) ptsFirstV)
+   (bi2i @ lteq1 @ eqtr (ptsFirsteq rtRawNode) ptsFirstV));
+pub theorem rtProductRule (n a b d e l: nat):
+ $ (n, d) IN l /\ (suc n, e) IN l -> rtRule n (rtPi a b d e) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtPieq rtANode rtBNode rtDNode rtENode)
+   (bi2i @ aneq (lmemeq1 @ preq2 rtDNode) (lmemeq1 @ preq2 rtENode)));
+pub theorem rtAbstractionRule (n a b d e t l: nat):
+ $ (n, d) IN l /\ ((suc n, e) IN l /\ (suc n, t) IN l) -> rtRule n (rtLam a b d e t) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ rtLameq rtANode rtBNode rtDNode rtENode rtFNode)
+   (bi2i @ aneq (lmemeq1 @ preq2 rtDNode) @
+     aneq (lmemeq1 @ preq2 rtENode) (lmemeq1 @ preq2 rtFNode)));
+pub theorem rtApplicationRule (n a b d e f x l: nat):
+ $ (n, d) IN l /\ ((suc n, e) IN l /\ ((n, f) IN l /\ (n, x) IN l)) -> rtRule n (rtApp a b d e f x) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ rtAppeq rtANode rtBNode rtDNode rtENode rtFNode rtXNode)
+   (bi2i @ aneq (lmemeq1 @ preq2 rtDNode) @
+     aneq (lmemeq1 @ preq2 rtENode) @
+     aneq (lmemeq1 @ preq2 rtFNode) (lmemeq1 @ preq2 rtXNode)));
+pub theorem rtExtend (n r l: nat):
+ $ rtRule n r l -> proofTrace rtSteps l -> proofTrace rtSteps ((n, r) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtStep) anr);
+pub theorem rtAccept (n r l: nat) {.k: nat}:
+ $ proofTrace rtSteps l -> (n, r) IN l -> rtFormed n r $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtUniverse (n i: nat): $ rtFormed n (rtU i) $ =
+ '(rtAccept (rtExtend rtUniverseRule proofTrace0) lmemconsid);
+pub theorem rtVariable (n i: nat): $ i < n -> rtFormed n (rtV i) $ =
+ '(mpd (a1i lmemconsid) @ syl rtAccept @
+   mpd (a1i proofTrace0) @ syl rtExtend rtVariableRule);
+pub theorem rtRuleMonotone (n t l r: nat):
+ $ lmems l C_ lmems r -> rtRule n t l -> rtRule n t r $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ animd ssel ssel) @ orimd
+   (anim2d @ animd ssel @ animd ssel ssel)
+   (anim2d @ animd ssel @ animd ssel @ animd ssel ssel));
+theorem rtRawStep (j l: nat):
+ $ (j, l) e. rtSteps <-> rtRule (fst j) (snd j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) rtStep);
+theorem rtAppendSubset (l r: nat) {.a: nat}:
+ $ lmems l C_ lmems (l ++ r) $ = '(!! ax_gen a scopeMemberAppend);
+theorem rtStepAppend (j l r: nat):
+ $ (j, l) e. rtSteps -> (j, l ++ r) e. rtSteps $ =
+ '(sylibr rtRawStep @ syl (rtRuleMonotone rtAppendSubset) @ bi1i rtRawStep);
+theorem rtTraceAppendStep (a l r: nat):
+ $ (proofTrace rtSteps l -> proofTrace rtSteps r -> proofTrace rtSteps (l ++ r)) ->
+   proofTrace rtSteps (a : l) -> proofTrace rtSteps r -> proofTrace rtSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl rtStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem rtTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace rtSteps l -> proofTrace rtSteps r -> proofTrace rtSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'rtTraceAppendStep);
+
+theorem rtProductTraces (n a b d e l0 l1: nat):
+ $ ((proofTrace rtSteps l0 /\ (n, d) IN l0) /\ (proofTrace rtSteps l1 /\ (suc n, e) IN l1)) -> rtFormed n (rtPi a b d e) $ =
+ '(mpd (a1i lmemconsid) @ syl rtAccept @ sylc rtExtend
+   (syl rtProductRule (iand (syl scopeMemberAppend (syl anr (syl id anl))) (syl scopeMemberAppendRight (syl anr anr))))
+   (sylc rtTraceAppend (syl anl (syl id anl)) (syl anl anr)));
+pub theorem rtProduct (n a b d e: nat) {.l0 .l1: nat}:
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed n (rtPi a b d e) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp rtProductTraces);
+
+theorem rtAbstractionTraces (n a b d e t l0 l1 l2: nat):
+ $ (((proofTrace rtSteps l0 /\ (n, d) IN l0) /\ (proofTrace rtSteps l1 /\ (suc n, e) IN l1)) /\ (proofTrace rtSteps l2 /\ (suc n, t) IN l2)) -> rtFormed n (rtLam a b d e t) $ =
+ '(mpd (a1i lmemconsid) @ syl rtAccept @ sylc rtExtend
+   (syl rtAbstractionRule (iand (syl scopeMemberAppend (syl anr (syl (syl id anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl)))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))))
+   (sylc rtTraceAppend (syl anl (syl (syl id anl) anl)) (sylc rtTraceAppend (syl anl (syl anr anl)) (syl anl anr))));
+pub theorem rtAbstraction (n a b d e t: nat) {.l0 .l1 .l2: nat}:
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed (suc n) t -> rtFormed n (rtLam a b d e t) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp @ !! eexd l2 @ exp rtAbstractionTraces);
+
+theorem rtApplicationTraces (n a b d e f x l0 l1 l2 l3: nat):
+ $ ((((proofTrace rtSteps l0 /\ (n, d) IN l0) /\ (proofTrace rtSteps l1 /\ (suc n, e) IN l1)) /\ (proofTrace rtSteps l2 /\ (n, f) IN l2)) /\ (proofTrace rtSteps l3 /\ (n, x) IN l3)) -> rtFormed n (rtApp a b d e f x) $ =
+ '(mpd (a1i lmemconsid) @ syl rtAccept @ sylc rtExtend
+   (syl rtApplicationRule (iand (syl scopeMemberAppend (syl anr (syl (syl (syl id anl) anl) anl))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl (syl anr anl) anl)))) (iand (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppend (syl anr (syl anr anl))))) (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl scopeMemberAppendRight (syl anr anr))))))))
+   (sylc rtTraceAppend (syl anl (syl (syl (syl id anl) anl) anl)) (sylc rtTraceAppend (syl anl (syl (syl anr anl) anl)) (sylc rtTraceAppend (syl anl (syl anr anl)) (syl anl anr)))));
+pub theorem rtApplication (n a b d e f x: nat) {.l0 .l1 .l2 .l3: nat}:
+ $ rtFormed (n) d -> rtFormed (suc n) e -> rtFormed (n) f -> rtFormed (n) x -> rtFormed n (rtApp a b d e f x) $ =
+ '(!! eex l0 @ !! eexd l1 @ exp @ !! eexd l2 @ exp @ !! eexd l3 @ exp rtApplicationTraces);

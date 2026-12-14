@@ -1,0 +1,55 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedContexts.mm0";
+
+def rtCtxLookupZeroCase (G i A: nat): wff =
+ $ G = rtCtxExtend (rtCtxDecl G) (rtCtxTail G) /\ (i = 0 /\ rtLifted 0 (rtCtxDecl G) A) $;
+
+def rtCtxLookupTail (G i A l .B: nat): wff =
+ $ E. B (ptsJudgment (rtCtxTail G) (i - 1) B IN l /\ rtLifted 0 B A) $;
+
+def rtCtxLookupSuccCase (G i A l: nat): wff =
+ $ G = rtCtxExtend (rtCtxDecl G) (rtCtxTail G) /\
+   (i = suc (i - 1) /\ rtCtxLookupTail G i A l) $;
+
+def rtCtxLookupRule (G i A l: nat): wff =
+ $ rtCtxLookupZeroCase G i A \/ rtCtxLookupSuccCase G i A l $;
+
+def rtCtxLookupSteps (.e: nat): set =
+ $ {e | rtCtxLookupRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+
+def rtCtxLookup (G i A: nat): wff =
+ $ proofDerivable rtCtxLookupSteps (ptsJudgment G i A) $;
+
+theorem rtCtxLookupZeroRule (G A B l: nat):
+ $ rtLifted 0 A B -> rtCtxLookupRule (rtCtxExtend A G) 0 B l $;
+
+theorem rtCtxLookupSuccRule (G A i B C l: nat):
+ $ ptsJudgment G i B IN l /\ rtLifted 0 B C ->
+   rtCtxLookupRule (rtCtxExtend A G) (suc i) C l $;
+
+theorem rtCtxLookupStep (G i A l: nat):
+ $ (ptsJudgment G i A, l) e. rtCtxLookupSteps <-> rtCtxLookupRule G i A l $;
+
+theorem rtCtxLookupExtend (G i A l: nat):
+ $ rtCtxLookupRule G i A l -> proofTrace rtCtxLookupSteps l ->
+   proofTrace rtCtxLookupSteps (ptsJudgment G i A : l) $;
+
+theorem rtCtxLookupAccept (G i A l: nat):
+ $ proofTrace rtCtxLookupSteps l -> ptsJudgment G i A IN l -> rtCtxLookup G i A $;
+
+theorem rtCtxLookupZero (G A B: nat):
+ $ rtLifted 0 A B -> rtCtxLookup (rtCtxExtend A G) 0 B $;
+
+theorem rtCtxLookupSucc (G A i B C: nat):
+ $ rtCtxLookup G i B -> rtLifted 0 B C -> rtCtxLookup (rtCtxExtend A G) (suc i) C $;
+
+def rtCtxLookupAgrees (H i r: nat): wff =
+ $ ptsLookup (rtCtxRaw H) i (rtRaw r) $;
+
+def rtCtxLookupAgreementCodes (.j: nat): set =
+ $ {j | rtCtxLookupAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem rtCtxLookupOriginal (H i r: nat):
+ $ rtCtxLookup H i r -> ptsLookup (rtCtxRaw H) i (rtRaw r) $;

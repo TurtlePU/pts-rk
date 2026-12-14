@@ -1,0 +1,89 @@
+(** The selected variable's first applied argument prices the next call
+    directly when its codomain is independent of that argument. *)
+From Stdlib Require Import Lists.List.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainSyntax
+ ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticHereditaryNormalSetup ArithmeticHereditaryNormalSyntax ArithmeticTypedEnvironmentSyntax ArithmeticTypedSourcePackets ArithmeticTypedSourceTransfer
+ ArithmeticFusedPathDeclarationHead ArithmeticFusedPathDeclarationAllocation ArithmeticFusedSymbolicOffsetEvidence ArithmeticFusedSymbolicOffsetRoot ArithmeticTypingOffsetParameters
+ ArithmeticSelectedStampWitness ArithmeticSelectedStampLeaves ArithmeticOriginalApplicationOccurrences ArithmeticNormalizedApplicationOrigin ArithmeticRankedLookupInterfaces
+ ArithmeticSelectedVariableClassifier ArithmeticFusedSelectedResultPoint ArithmeticFusedSelectedResultOriginal ArithmeticFusedSelectedResultIndependent ArithmeticFusedSelectedResultShiftRead
+ ArithmeticFusedPathDeclarationProductSource ArithmeticFusedPathDeclarationSquareRows ArithmeticFusedPathDeclarationNeutralSquare ArithmeticFusedPathDeclarationRecoveredProduct
+ ArithmeticShiftCancellation ArithmeticShiftNodeView ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticBoundedQuantifierBlocks ArithmeticQuantifierBlocks
+ ArithmeticFactTransport ArithmeticSourceModelWitnesses ArithmeticSourceStageSelection.
+Module ArithmeticFusedSelectedResultCaptured.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality
+ ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts
+ ArithmeticHereditaryNormalSetup.ArithmeticHereditaryNormalSetup ArithmeticSelectedStampWitness.ArithmeticSelectedStampWitness.
+Module H:=ArithmeticFusedPathDeclarationHead.ArithmeticFusedPathDeclarationHead. Module O:=ArithmeticTypingOffsetParameters.ArithmeticTypingOffsetParameters.
+Module HP:=ArithmeticFusedPathDeclarationRecoveredProduct.ArithmeticFusedPathDeclarationRecoveredProduct.
+Local Abbreviation rn:=rename_term. Local Abbreviation mv:=ArithmeticSourceModelWitnesses.extends. Local Abbreviation pi:=(binary TPi). Local Abbreviation xt:=(binary GExtend).
+Local Abbreviation app:=(binary TApp). Local Abbreviation var:=(unary TVar). Local Abbreviation srt:=(unary TSort).
+Local Abbreviation pt:=ArithmeticFusedSymbolicOffsetEvidence.point. Local Abbreviation wide:=ArithmeticFusedPathDeclarationAllocation.wide. Local Abbreviation dst:=ArithmeticFusedSymbolicOffsetRoot.target.
+Local Abbreviation orig:=ArithmeticOriginalApplicationOccurrences.origin. Local Abbreviation ready:=ArithmeticSelectedStampLeaves.ready.
+Local Abbreviation ranks:=ArithmeticRankedLookupInterfaces.grades. Local Abbreviation models:=ArithmeticTypedSourceTransfer.models.
+Local Abbreviation ty:=ArithmeticTypedEnvironmentSyntax.typing. Local Abbreviation rd:=ArithmeticTypedSourcePackets.read. Local Abbreviation num:=ArithmeticTypedSourcePackets.nat_value.
+Local Abbreviation wit:=ArithmeticFusedPathDeclarationSquareRows.witness. Local Abbreviation wm:=ArithmeticFusedPathDeclarationNeutralSquare.wmove.
+Local Ltac get h:=first [exact h|exact(and_left _ _ _ h)|let a:=constr:(and_right _ _ _ h)in get a].
+Local Ltac eqs:=repeat first [split|exact tt|assumption|apply eq_reflexivity].
+Local Ltac lift m h law:=let z:=fresh in pose proof(m _ h)as z;rewrite law in z;exact z.
+Definition image G W R L B z(mr:derives G(model W R(Succ W)))(sh:derives G(fact R(Succ W)Shift[Zero;pi L B;z])):derives G(HP.is_product z).
+Proof.
+ eapply ArithmeticBoundedQuantifierBlocks.eliminate;[|exact(ArithmeticShiftNodeView.node_view G ArithmeticBinaryConstructors.PiNode W R Zero L B z mr sh)].
+ unfold ArithmeticQuantifierBlocks.raise;rewrite HP.product_ren;eapply HP.put,eapply and_left;apply here.
+Qed.
+Definition independent_shape G X n D f a A B o base (M:derives G(ready X))(child:derives G(orig X n D f a(pi A B)o))
+ (independent:wit G Shift[Zero;base;o 1]):derives G(HP.is_product(o 1)).
+Proof.
+ pose(Q:=obs X);pose(mq:=and_left _ _ _ M);pose(src:=and_left _ _ _ (and_right _ _ _ child)).
+ assert(typed:derives G(ty Q n D f(pi(o 0)(o 1))))by get src.
+ assert(well:derives G(ty Q n D(pi A B)(srt(o 4))))by get src.
+ destruct independent as [W [R [mr sh]]].
+ assert(raw:derives G(fact(syntax_table Q)(Succ(syntax_bound Q))Substitute[Zero;a;o 1;o 6]))by get src.
+ pose(e:=ArithmeticShiftCancellation.cross_model G W R(syntax_bound Q)(syntax_table Q)Zero a base(o 1)(o 6)mr(original_model _ _ mq)sh raw).
+ assert(read:derives G(rd Q n base(o 7)(pi A B))).
+ {assert(h:derives G(rd Q n(o 6)(o 7)(pi A B)))by get src;eapply ArithmeticFactTransport.transport;[|exact h];eqs. }
+ eapply(ArithmeticFusedPathDeclarationProductSource.normals G Q n D f(o 0)(o 1)_ mq typed);intros J h P m mp _ nn;rewrite HP.product_ren.
+ pose proof(m _ well)as form;rewrite ArithmeticTypedEnvironmentSyntax.typing_rename,ArithmeticBinaryConstructors.binary_rename,ArithmeticArgumentPruning.unary_rename in form.
+ pose proof(m _ read)as run;rewrite ArithmeticTypedSourcePackets.read_rename,ArithmeticBinaryConstructors.binary_rename in run.
+ eapply(ArithmeticFusedSelectedResultShiftRead.normal_image J(rename_parameters h Q)P(rn h n)(rn h D)(rn h base)(rn h(o 7))(pi(rn h A)(rn h B))(srt(rn h(o 4)))(rn h(o 1))_
+ ltac:(lift m mq conditions_rename)(ArithmeticTypedSourceTransfer.joint _ _ mp)form run nn).
+ - exists(rn h W),(rn h R);split;[lift m mr model_rename|lift m sh fact_rename].
+ - intros K g more [V [E [model0 raw0]]];rewrite HP.product_ren;rewrite ArithmeticBinaryConstructors.binary_rename in raw0;eapply image;[exact model0|exact raw0].
+Qed.
+Theorem physical G Q F T Z v r p q root s D C V0 A B E PS R W M0 name a x T1 parent o base Y ca i cb j (X:=Settings(dst F T Z)PS R W M0)
+ (held:H.basis G Q F T Z(wide v)v r p q root s D C)(point:derives G(pt Q F r(s 0)(s 2)(s 1)D(s 3)V0))(shape:derives G(Eq V0(pi A(pi B E))))
+ (mx:derives G(ready X))(parent0:derives G(orig X(Succ(s 0))(s 1)(app(var name)a)x T1 parent))
+ (inner:derives G(orig X(Succ(s 0))(s 1)(var name)a(pi(parent 0)(parent 1))o))(selected:derives G(num(obs X)name(s 2)))
+ (independent:wit G Shift[Zero;base;o 1])(my:derives G(models Y))(target:derives G(ranks Y(Succ(s 0))(xt D A)B E ca i cb j)):derives G(And(Eq(parent 3)i)(Eq(parent 5)j)).
+Proof.
+ eapply(HP.open0 _ _ _ (independent_shape _ _ _ _ _ _ _ _ _ _ mx inner independent));intros J h U V m cod.
+ pose(bas:=H.later _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m held);rewrite ArithmeticFusedPathDeclarationAllocation.wide_ren in bas.
+ pose proof(m _ inner)as ch;rewrite ArithmeticOriginalApplicationOccurrences.origin_ren,ArithmeticArgumentPruning.unary_rename,ArithmeticBinaryConstructors.binary_rename in ch.
+ pose proof(m _ parent0)as par;rewrite ArithmeticOriginalApplicationOccurrences.origin_ren,ArithmeticBinaryConstructors.binary_rename,ArithmeticArgumentPruning.unary_rename in par.
+ pose proof(m _ mx)as mm;rewrite ArithmeticSelectedStampLeaves.ready_ren in mm.
+ pose proof(m _ target)as tar;rewrite ArithmeticRankedLookupInterfaces.grades_ren,ArithmeticBinaryConstructors.binary_rename in tar.
+ pose proof(m _ shape)as e;cbn[rename_formula] in e;rewrite !ArithmeticBinaryConstructors.binary_rename in e.
+ pose(it:=wm _ _ _ _ _ m independent);cbn[map rename_term]in it.
+ pose(oh:=fun t=>rn h(o t));pose(pp:=fun t=>rn h(parent t));pose(Yh:=rename_parameters h Y);pose(Xh:=ren h X).
+ assert(hd:derives J(ty(obs Xh)(Succ(rn h(s 0)))(rn h(s 1))(var(rn h name))(pi(oh 0)(oh 1))))by get(and_left _ _ _ (and_right _ _ _ ch)).
+ pose(lk:=and_right _ _ _ (ArithmeticSelectedVariableClassifier.at_index _ _ _ _ _ _ _ (and_left _ _ _ mm)ltac:(lift m selected fact_rename)hd)).
+ assert(lit:derives J(fact(syntax_table(obs Xh))(Succ(syntax_bound(obs Xh)))Lookup[rn h(s 1);rn h(s 2);pi(oh 0)(pi U V)])).
+ {eapply ArithmeticFactTransport.transport;[|exact lk];repeat first[split|exact tt|apply eq_reflexivity|apply ArithmeticBinaryConstructors.binary_equal;[apply eq_reflexivity|exact cod]]. }
+ pose(hit:=m _ point);rewrite ArithmeticFusedSymbolicOffsetEvidence.point_ren in hit.
+ pose(myh:=m _ my);rewrite ArithmeticTypedSourceTransfer.models_rename in myh.
+ eapply(ArithmeticFusedSelectedResultOriginal.at_application J Xh(Succ(rn h(s 0)))(rn h(s 1))(var(rn h name))(rn h a)(pi(pp 0)(pp 1))oh U V _ mm ch cod).
+ intros K z P ca0 i0 cb0 j0 more mp middle;cbn[rename_formula].
+ pose(held2:=H.later _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ more bas);rewrite ArithmeticFusedPathDeclarationAllocation.wide_ren in held2.
+ pose(h2:=more _ hit);rewrite ArithmeticFusedSymbolicOffsetEvidence.point_ren in h2.
+ pose proof(more _ e)as e2;cbn[rename_formula]in e2;rewrite !ArithmeticBinaryConstructors.binary_rename in e2.
+ pose proof(more _ lit)as l2;rewrite fact_rename in l2;cbn[map]in l2;rewrite !ArithmeticBinaryConstructors.binary_rename in l2.
+ pose proof(more _ tar)as tar2;rewrite ArithmeticRankedLookupInterfaces.grades_ren,ArithmeticBinaryConstructors.binary_rename in tar2.
+ pose(pair:=ArithmeticFusedSelectedResultPoint.physical _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ held2 h2 e2 l2 mp ltac:(lift more myh ArithmeticTypedSourceTransfer.models_rename)middle tar2).
+ pose proof(more _ ch)as ch2;rewrite ArithmeticOriginalApplicationOccurrences.origin_ren,ArithmeticBinaryConstructors.binary_rename,ArithmeticArgumentPruning.unary_rename in ch2.
+ pose proof(more _ par)as par2;rewrite ArithmeticOriginalApplicationOccurrences.origin_ren,ArithmeticBinaryConstructors.binary_rename,ArithmeticArgumentPruning.unary_rename in par2.
+ pose proof(more _ cod)as cod2;cbn[rename_formula]in cod2;rewrite ArithmeticBinaryConstructors.binary_rename in cod2.
+ pose(raw2:=wm _ _ _ _ _ more it);cbn[map rename_term]in raw2.
+ pose(origprice:=ArithmeticFusedSelectedResultIndependent.at_calls _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ltac:(lift more mm ArithmeticSelectedStampLeaves.ready_ren)mp par2 ch2 cod2 raw2 middle).
+ apply and_intro;eapply transitivity;[exact(and_left _ _ _ origprice)|exact(and_left _ _ _ pair)|exact(and_right _ _ _ origprice)|exact(and_right _ _ _ pair)].
+Qed.
+End ArithmeticFusedSelectedResultCaptured.
+Print Assumptions ArithmeticFusedSelectedResultCaptured.physical.

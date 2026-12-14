@@ -1,0 +1,63 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSWeakContexts.mm0";
+
+def ptsTypingLiftAt (G M A k H U V: nat): wff =
+ $ (ptsWeakContext k G H /\ (ptsLifted k M U /\ ptsLifted k A V)) ->
+   ptsOriginalTyped H U V $;
+
+def ptsTypingLift (G M A .k .H .U .V: nat): wff =
+ $ A. k A. H A. U A. V ptsTypingLiftAt G M A k H U V $;
+
+def ptsWeakTyping (G M A: nat): wff =
+ $ ptsJudgmentScoped G M A /\ ptsTypingLift G M A $;
+
+theorem ptsTypingLiftUniverse (G i: nat):
+ $ ptsTypingLift G (ptsU i) (ptsU 0) $;
+
+theorem ptsTypingLiftVariable (G i A: nat):
+ $ ptsLookup G i A -> ptsTypingLift G (ptsV i) A $;
+
+theorem ptsTypingLiftProduct (G D E a b: nat):
+ $ ptsWeakTyping G D (ptsU a) -> ptsWeakTyping (D : G) E (ptsU b) ->
+   ptsTypingLift G (ptsPi D E) (ptsU (max (suc a) b)) $;
+
+theorem ptsTypingLiftAbstraction (G D t B a: nat):
+ $ ptsWeakTyping G D (ptsU a) -> ptsWeakTyping (D : G) t B ->
+   ptsTypingLift G (ptsLam D t) (ptsPi D B) $;
+
+def ptsWeakApplication (G f x D B A: nat): wff =
+ $ ptsWeakTyping G f (ptsPi D B) /\ (ptsWeakTyping G x D /\ ptsSubstituted 0 x B A) $;
+
+def ptsWeakAppFrame (G f x D B A k H U V: nat): wff =
+ $ ptsWeakApplication G f x D B A /\
+   (ptsWeakContext k G H /\ (ptsLifted k (ptsApp f x) U /\ ptsLifted k A V)) $;
+
+theorem ptsTypingLiftApplication (G f x D B A: nat):
+ $ ptsWeakTyping G f (ptsPi D B) -> ptsWeakTyping G x D -> ptsSubstituted 0 x B A ->
+   ptsTypingLift G (ptsApp f x) A $;
+
+def ptsWeakConversion (G M T A a: nat): wff =
+ $ ptsWeakTyping G M T /\ (ptsWeakTyping G A (ptsU a) /\ ptsEquivalentAt (len G) T A) $;
+
+def ptsWeakConvFrame (G M T A a k H U V: nat): wff =
+ $ ptsWeakConversion G M T A a /\
+   (ptsWeakContext k G H /\ (ptsLifted k M U /\ ptsLifted k A V)) $;
+
+theorem ptsTypingLiftConversion (G M T A a: nat):
+ $ ptsWeakTyping G M T -> ptsWeakTyping G A (ptsU a) -> ptsEquivalentAt (len G) T A ->
+   ptsTypingLift G M A $;
+
+def ptsWeakJudgments (.j: nat): set =
+ $ {j | ptsWeakTyping (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+theorem ptsOriginalWeakeningInvariant (G M A: nat):
+ $ ptsOriginalTyped G M A -> ptsWeakTyping G M A $;
+
+theorem ptsOriginalWeakeningMap (G M A k H U V: nat):
+ $ ptsOriginalTyped G M A -> ptsWeakContext k G H ->
+   ptsLifted k M U -> ptsLifted k A V -> ptsOriginalTyped H U V $;
+
+theorem ptsOriginalWeakening (G M A D U V: nat):
+ $ ptsOriginalTyped G M A -> ptsScoped (len G) D ->
+   ptsLifted 0 M U -> ptsLifted 0 A V -> ptsOriginalTyped (D : G) U V $;

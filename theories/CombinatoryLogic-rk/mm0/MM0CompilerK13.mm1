@@ -1,0 +1,50 @@
+-- One fixed compiler-only macro schema. The literal reference/compact axiom
+-- predicates remain unchanged; this schema contains syntax equalities only.
+import "MM0CompactPrograms.mm1";
+import "MM0CatalogueClassifierLeaves.mm1";
+do ((register-eqd 'mm0Hilbert) 'mm0Hilberteqd);
+do ((register-eqd 'mm0Ax) 'mm0Axeqd);
+@_ def mm0K13Subject (a b c: nat): nat =
+ $ ptsLam (ptsU a) (ptsPi (ptsU b) (ptsU c)) $;
+@_ def mm0K13Type (a: nat): nat = $ ptsPi (ptsU a) (ptsU 1) $;
+@_ def mm0K13Body (M T a b c: nat): wff =
+ $ M = mm0K13Subject a b c /\ T = mm0K13Type a $;
+@_ def mm0K13Schema2 (M T a b .c: nat): wff = $ E. c mm0K13Body M T a b c $;
+@_ def mm0K13Schema1 (M T a .b: nat): wff = $ E. b mm0K13Schema2 M T a b $;
+@_ def mm0K13Schema (M T .a: nat): wff = $ E. a mm0K13Schema1 M T a $;
+theorem k13Witness2 (M T a b c: nat) {.w: nat}:
+ $ mm0K13Body M T a b c -> mm0K13Schema2 M T a b $ =
+ '(!! iexe w @ mm0K13Bodyeqd eqidd eqidd eqidd eqidd id);
+theorem k13Witness1 (M T a b c: nat) {.w: nat}:
+ $ mm0K13Body M T a b c -> mm0K13Schema1 M T a $ =
+ '(syl (!! iexe w @ mm0K13Schema2eqd eqidd eqidd eqidd id) k13Witness2);
+theorem k13Witness0 (M T a b c: nat) {.w: nat}:
+ $ mm0K13Body M T a b c -> mm0K13Schema M T $ =
+ '(syl (!! iexe w @ mm0K13Schema1eqd eqidd eqidd id) k13Witness1);
+pub theorem mm0K13SchemaConstructor (a b c: nat):
+ $ mm0K13Schema (mm0K13Subject a b c) (mm0K13Type a) $ =
+ '(k13Witness0 @ iani eqid eqid);
+theorem k13BodyTyping (M T a b c: nat):
+ $ mm0K13Body M T a b c -> mm0Hilbert 1 M T $ =
+ '(mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0Program_compact_K13));
+pub theorem mm0K13CompactTyping (M T: nat) {.a .b .c: nat}:
+ $ mm0K13Schema M T -> mm0Hilbert 1 M T $ =
+ '(!! eex a @ !! eex b @ !! eex c @ k13BodyTyping);
+pub theorem mm0K13ClassifierAxiom (a: nat):
+ $ mm0Ax (mm0K13Type a) (ptsU 1) $ =
+ '(mm0AxSortP1 @ mm0FormPiConstructor mm0FormEmptyConstructor mm0NumericMAXZ);
+theorem k13BodyClassifier (M T a b c: nat):
+ $ mm0K13Body M T a b c -> mm0Ax T (ptsU 1) $ =
+ '(mpbird (mm0Axeqd anr eqidd) (a1i mm0K13ClassifierAxiom));
+pub theorem mm0K13Classifier (M T: nat) {.a .b .c: nat}:
+ $ mm0K13Schema M T -> mm0Ax T (ptsU 1) $ =
+ '(!! eex a @ !! eex b @ !! eex c @ k13BodyClassifier);
+pub theorem mm0K13ClassifierLeaf (M T: nat):
+ $ mm0K13Schema M T -> mm0ClassifierLeaf T 1 $ =
+ '(syl orr mm0K13Classifier);
+theorem k13BodySorted (M T a b c: nat):
+ $ mm0K13Body M T a b c -> mm0Hilbert 1 T (ptsU 1) $ =
+ '(mpbird (mm0Hilberteqd eqidd anr eqidd) (a1i mm0Program_compact_P5));
+pub theorem mm0K13CompactSorted (M T: nat) {.a .b .c: nat}:
+ $ mm0K13Schema M T -> mm0Hilbert 1 T (ptsU 1) $ =
+ '(!! eex a @ !! eex b @ !! eex c @ k13BodySorted);

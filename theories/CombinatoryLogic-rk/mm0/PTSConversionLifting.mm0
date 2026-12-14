@@ -1,0 +1,44 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSReductionLifting.mm0";
+
+def ptsEqualityLiftAt (n k M N U V: nat): wff =
+ $ (ptsLifted k M U /\ ptsLifted k N V) -> ptsEquivalentAt (suc n) U V $;
+
+def ptsEqualityLift (n M N .k .U .V: nat): wff =
+ $ A. k A. U A. V ptsEqualityLiftAt n k M N U V $;
+
+theorem ptsEqualityLiftReflexive (n M: nat):
+ $ ptsScoped n M -> ptsEqualityLift n M M $;
+
+theorem ptsEqualityLiftReduction (n M N: nat):
+ $ ptsScoped n M -> ptsReduces M N -> ptsEqualityLift n M N $;
+
+theorem ptsEqualityLiftSymmetric (n M N: nat):
+ $ ptsEqualityLift n M N -> ptsEqualityLift n N M $;
+
+theorem ptsEqualityLiftTransitive (n M K N: nat):
+ $ ptsScoped n K -> ptsEqualityLift n M K -> ptsEqualityLift n K N ->
+   ptsEqualityLift n M N $;
+
+def ptsConversionLiftData (j n M N: nat): wff =
+ $ ptsConversionScoped n M N /\
+   ((j = ptsRedRecord n M N /\ ptsReduces M N) \/
+    (j = ptsEqRecord n M N /\ ptsEqualityLift n M N)) $;
+
+def ptsConversionLiftCodes (.j: nat): set =
+ $ {j | ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+
+theorem ptsConversionLiftAccepted (j: nat):
+ $ proofDerivable ptsConversionSteps j ->
+   ptsConversionLiftData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $;
+
+theorem ptsScopedReductionRaw (n M N: nat):
+ $ ptsReducesAt n M N -> ptsReduces M N $;
+
+theorem ptsScopedEqualityLift (n M N: nat):
+ $ ptsEquivalentAt n M N -> ptsEqualityLift n M N $;
+
+theorem ptsScopedConversionPreservedByLift (n k M N U V: nat):
+ $ ptsEquivalentAt n M N -> ptsLifted k M U -> ptsLifted k N V ->
+   ptsEquivalentAt (suc n) U V $;

@@ -1,0 +1,85 @@
+-- Common reducts of arbitrary scoped conversion certificates.
+-- Every conversion intermediate is scoped by the existing independent graph.
+import "PTSPathConfluence.mm1";
+theorem joinTransAt (n M K N U V: nat) (G: wff)
+ (sk: $ G -> ptsScoped n K $) (mk: $ G -> ptsJoinBody M K U $)
+ (kn: $ G -> ptsJoinBody K N V $): $ G -> ptsJoin M N $ =
+ '(syl ptsJoinSymmetric @ sylc ptsJoinExtend (syl anr kn) @
+   syl ptsJoinSymmetric @ sylc ptsJoinExtend (syl anl mk) @
+   mpd (syl anl kn) @ sylc ptsPathConfluence sk (syl anr mk));
+theorem joinTransBodies (n M K N U V: nat):
+ $ ptsScoped n K -> ptsJoinBody M K U -> ptsJoinBody K N V -> ptsJoin M N $ =
+ '(exp @ exp @ joinTransAt anll anlr anr);
+pub theorem ptsJoinTransitive (n M K N: nat) {.U .V: nat}:
+ $ ptsScoped n K -> ptsJoin M K -> ptsJoin K N -> ptsJoin M N $ =
+ '(!! eexd U @ com23 @ !! eexd V @ com23 joinTransBodies);
+@_ def ptsScopedJoinData (j n M N: nat): wff =
+ $ j = ptsEqRecord n M N -> ptsJoin M N $;
+@_ def ptsScopedJoinCodes (.j: nat): set =
+ $ {j | ptsScopedJoinData j (ptsFirst j) (ptsField3 j) (ptsField4 j)} $;
+theorem scopedJoinMember (j: nat) {.r: nat}:
+ $ j e. ptsScopedJoinCodes <-> ptsScopedJoinData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(!! elabe r @ ptsScopedJoinDataeqd id ptsFirsteq ptsField3eq ptsField4eq);
+theorem scopedJoinEqMember (n M N: nat):
+ $ ptsEqRecord n M N e. ptsScopedJoinCodes <-> ptsScopedJoinData (ptsEqRecord n M N) n M N $ =
+ '(bitr scopedJoinMember @ ptsScopedJoinDataeq eqid ptsOpFirst ptsOpField3 ptsOpField4);
+theorem scopedJoinEqData (n M N: nat):
+ $ ptsScopedJoinData (ptsEqRecord n M N) n M N -> ptsJoin M N $ = '(mpi eqid id);
+theorem scopedJoinPrefix (n M N l: nat):
+ $ all ptsScopedJoinCodes l -> ptsEqRecord n M N IN l -> ptsJoin M N $ =
+ '(syl6 scopedJoinEqData @ syl6ib scopedJoinEqMember elall);
+theorem scopedJoinReflRule (M N: nat): $ M = N -> ptsJoin M N $ =
+ '(mpbid (ptsJoineqd eqidd id) (a1i ptsJoinReflexive));
+theorem scopedJoinReductionRule (n M N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   ptsRedRecord n M N IN l -> ptsJoin M N $ =
+ '(exp @ syl ptsJoinForward @ syl ptsPathReduction @ syl ptsScopedReductionSubErasure @
+    sylc ptsConversionAccept anll anr);
+theorem scopedJoinSymRule (n M N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   ptsEqRecord n N M IN l -> ptsJoin M N $ =
+ '(exp @ syl ptsJoinSymmetric @ sylc scopedJoinPrefix anlr anr);
+theorem scopedJoinTransBody (n M K N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   (ptsEqRecord n M K IN l /\ ptsEqRecord n K N IN l) -> ptsJoin M N $ =
+ '(exp @ mpd (sylc scopedJoinPrefix anlr anrr) @
+   mpd (sylc scopedJoinPrefix anlr anrl) @ syl ptsJoinTransitive @
+   syl anr @ syl ptsEquivalentAtScoped @ sylc ptsConversionAccept anll anrl);
+theorem scopedJoinTransRule (n M N l: nat) {.K: nat}:
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   ptsScopedEqTrans n M N l -> ptsJoin M N $ =
+ '(!! eexd K scopedJoinTransBody);
+theorem scopedJoinEqRule (n M N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   ptsScopedEqRule n M N l -> ptsJoin M N $ =
+ '(eord (a1i scopedJoinReflRule) @ eord scopedJoinReductionRule @
+   eord scopedJoinSymRule scopedJoinTransRule);
+theorem scopedJoinRedEntry (j n M N l: nat):
+ $ (j = ptsRedRecord n M N /\ ptsScopedRedRule n M N l) -> ptsScopedJoinData j n M N $ =
+ '(exp @ syl (absurd ptsRedRecordNotEq) @ eqtrd (eqcomd anll) anr);
+theorem scopedJoinEqEntry (j n M N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   (j = ptsEqRecord n M N /\ ptsScopedEqRule n M N l) -> ptsScopedJoinData j n M N $ =
+ '(exp @ a1d @ imp @ syl5 anr scopedJoinEqRule);
+theorem scopedJoinChoices (j n M N l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) ->
+   ((j = ptsRedRecord n M N /\ ptsScopedRedRule n M N l) \/
+    (j = ptsEqRecord n M N /\ ptsScopedEqRule n M N l)) -> ptsScopedJoinData j n M N $ =
+ '(eord (a1i scopedJoinRedEntry) scopedJoinEqEntry);
+theorem scopedJoinRule (j l: nat):
+ $ (proofTrace ptsConversionSteps l /\ all ptsScopedJoinCodes l) -> ptsConversionRule j l ->
+   ptsScopedJoinData j (ptsFirst j) (ptsField3 j) (ptsField4 j) $ =
+ '(syl5 anr scopedJoinChoices);
+theorem scopedJoinStep (j l: nat):
+ $ proofTrace ptsConversionSteps l -> all ptsScopedJoinCodes l ->
+   (j, l) e. ptsConversionSteps -> j e. ptsScopedJoinCodes $ =
+ '(exp @ syl6ibr scopedJoinMember @ syl5bi ptsConversionStep scopedJoinRule);
+pub theorem ptsScopedChurchRosser (n M N: nat) {.j .l: nat}:
+ $ ptsEquivalentAt n M N -> ptsJoin M N $ =
+ '(syl scopedJoinEqData @ sylib scopedJoinEqMember @
+   !! originalDerivablePrefixInduction j l scopedJoinStep);
+pub theorem ptsScopedCommonReductExact (n M N: nat) {.Q: nat}:
+ $ ptsConversionScoped n M N -> (ptsEquivalentAt n M N <-> ptsJoin M N) $ =
+ '(ibid (a1i ptsScopedChurchRosser) @ !! eexd Q @ exp @
+   sylc ptsEquivalentAtTrans (sylc ptsPathOriginalEquality anll anrl)
+     (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality anlr anrr));

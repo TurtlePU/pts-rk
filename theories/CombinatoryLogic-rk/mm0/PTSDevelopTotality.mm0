@@ -1,0 +1,28 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSCompleteDevelopment.mm0";
+
+def ptsDevelopResult (n M N: nat): wff = $ ptsScoped n N /\ ptsDevelop M N $;
+
+def ptsDevelopOutput (n M .N: nat): wff = $ E. N ptsDevelopResult n M N $;
+
+theorem ptsDevelopWitness (n M N: nat):
+ $ ptsDevelopResult n M N -> ptsDevelopOutput n M $;
+
+theorem ptsDevelopUniverseOutput (n a: nat): $ ptsDevelopOutput n (ptsU a) $;
+
+theorem ptsDevelopVariableOutput (n a: nat): $ a < n -> ptsDevelopOutput n (ptsV a) $;
+
+theorem ptsDevelopPiOutput (n A B: nat):
+ $ ptsDevelopOutput n A -> ptsDevelopOutput (suc n) B -> ptsDevelopOutput n (ptsPi A B) $;
+
+theorem ptsDevelopLamOutput (n A B: nat):
+ $ ptsDevelopOutput n A -> ptsDevelopOutput (suc n) B -> ptsDevelopOutput n (ptsLam A B) $;
+
+theorem ptsDevelopAppOutput (n f x: nat):
+ $ ptsDevelopOutput n f -> ptsDevelopOutput n x -> ptsDevelopOutput n (ptsApp f x) $;
+
+def ptsDevelopOutputCodes (.j: nat): set = $ {j | ptsDevelopOutput (fst j) (snd j)} $;
+
+theorem ptsScopedDevelopmentTotal (n M: nat):
+ $ ptsScoped n M -> ptsDevelopOutput n M $;

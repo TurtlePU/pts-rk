@@ -1,0 +1,27 @@
+(** Export an existing argument readback into the computed quotation model and derive its paired singleton environments. No argument readback in the new model is a premise. *)
+From Stdlib Require Import Lists.List Arith.PeanoNat Lia.
+From PTSrk.SelfConsistency Require Import StructuralCodes ElementaryArithmeticSyntax ElementaryArithmetic ArithmeticEquality ArithmeticLogicalDeductions ArithmeticDomainDeductions ArithmeticOrderDeductions ArithmeticSuccessorDeductions ArithmeticDiscreteOrder ArithmeticAdditionOrder ArithmeticAdditionCancellation ArithmeticDigitBounds ArithmeticDigitSubstitution ArithmeticFormulaActions ArithmeticInductionSyntax ArithmeticStrongInduction ArithmeticPrefixRules ArithmeticClauseFormula ArithmeticClauseRenaming ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax ArithmeticLocalAssignments ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks ArithmeticCheckerProgram ArithmeticCheckerFacts ArithmeticFactTransport ArithmeticBinaryConstructors ArithmeticArgumentPruning ArithmeticCallBounds ArithmeticCallSyntax ArithmeticPairEnvelope ArithmeticCallEnvelope ArithmeticNumericEnvelopes ArithmeticNumericSlack ArithmeticNaturalTotality ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes ArithmeticSingleReadbackSyntax ArithmeticSingleReadback ArithmeticEnvironmentQuotationSyntax ArithmeticRelativeModelCarrier ArithmeticPositiveMonotonicity ArithmeticQuoteEnvelopes ArithmeticNormalizedFacts ArithmeticNormalizedProgram ArithmeticExponentLaws.
+Module ArithmeticSingleReadbackInput.
+Import ListNotations StructuralCodes ElementaryArithmeticSyntax.ElementaryArithmeticSyntax ElementaryArithmetic.ElementaryArithmetic ArithmeticEquality.ArithmeticEquality ArithmeticLogicalDeductions.ArithmeticLogicalDeductions ArithmeticDomainDeductions.ArithmeticDomainDeductions ArithmeticOrderDeductions.ArithmeticOrderDeductions ArithmeticSuccessorDeductions.ArithmeticSuccessorDeductions ArithmeticDiscreteOrder.ArithmeticDiscreteOrder ArithmeticAdditionOrder.ArithmeticAdditionOrder ArithmeticAdditionCancellation.ArithmeticAdditionCancellation ArithmeticDigitBounds.ArithmeticDigitBounds ArithmeticDigitSubstitution.ArithmeticDigitSubstitution ArithmeticFormulaActions.ArithmeticFormulaActions ArithmeticInductionSyntax.ArithmeticInductionSyntax ArithmeticStrongInduction.ArithmeticStrongInduction ArithmeticPrefixRules.ArithmeticPrefixRules ArithmeticClauseFormula.ArithmeticClauseFormula ArithmeticClauseRenaming.ArithmeticClauseRenaming ArithmeticClauseAssignments.ArithmeticClauseAssignments ArithmeticBoundedClauseSyntax.ArithmeticBoundedClauseSyntax ArithmeticGroundHornSyntax.ArithmeticGroundHornSyntax ArithmeticLocalAssignments.ArithmeticLocalAssignments ArithmeticQuantifierBlocks.ArithmeticQuantifierBlocks ArithmeticBoundedQuantifierBlocks.ArithmeticBoundedQuantifierBlocks ArithmeticUniversalBlocks.ArithmeticUniversalBlocks ArithmeticCheckerProgram.ArithmeticCheckerProgram ArithmeticCheckerFacts.ArithmeticCheckerFacts ArithmeticFactTransport.ArithmeticFactTransport ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticArgumentPruning.ArithmeticArgumentPruning ArithmeticCallBounds.ArithmeticCallBounds ArithmeticCallSyntax.ArithmeticCallSyntax ArithmeticPairEnvelope.ArithmeticPairEnvelope ArithmeticCallEnvelope.ArithmeticCallEnvelope ArithmeticNumericEnvelopes.ArithmeticNumericEnvelopes ArithmeticNumericSlack.ArithmeticNumericSlack ArithmeticNaturalTotality.ArithmeticNaturalTotality ArithmeticShiftEnvelopes.ArithmeticShiftEnvelopes ArithmeticShiftNodeEnvelopes.ArithmeticShiftNodeEnvelopes ArithmeticBinaryConstructors.ArithmeticBinaryConstructors ArithmeticSingleReadbackSyntax.ArithmeticSingleReadbackSyntax.
+Definition quotation_cover G V : derives G (Le V (ArithmeticQuoteEnvelopes.limit V)).
+Proof.
+ eapply transitive;[|apply ArithmeticExponentLaws.monotone,level_increases].
+ eapply transitive;[apply extend_right|exact (ArithmeticQuoteEnvelopes.input_envelope G V V (reflexive G V))].
+Defined.
+Definition input_readback G P n u c v (HM:derives G (conditions P))
+ (HR:derives G (fact (normal_table P) (Succ (normal_bound P)) (ArithmeticNormalizedProgram.slot ArithmeticNormalizedProgram.ReadN) [n;u;c;v])) :
+ derives G (readback P n u c v).
+Proof.
+ eapply ArithmeticRelativeModelCarrier.normalized_fact;
+ [apply quotation_cover|apply reflexive| |
+ exact (ArithmeticEnvironmentQuotationSyntax.normal_model G (quoting P) (quotation_conditions G P HM))|
+ exact (ArithmeticEnvironmentQuotationSyntax.readback_model G (quoting P) (quotation_conditions G P HM))|exact HR].
+ unfold ArithmeticPositiveMonotonicity.included,before;apply all_intro,imp_intro,imp_intro,imp_intro,here.
+Defined.
+Definition single_input G P n u v c E F (HM:derives G (conditions P))
+ (HE:derives G (pushed P n u E)) (HF:derives G (pushed P n v F))
+ (HR:derives G (fact (normal_table P) (Succ (normal_bound P)) (ArithmeticNormalizedProgram.slot ArithmeticNormalizedProgram.ReadN) [n;u;c;v])) :
+ derives G (reads P n E F).
+Proof. exact (ArithmeticSingleReadback.single_reads G P n u v c E F HM HE HF (input_readback G P n u c v HM HR)). Defined.
+
+End ArithmeticSingleReadbackInput.

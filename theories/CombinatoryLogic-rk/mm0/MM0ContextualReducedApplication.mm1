@@ -1,0 +1,25 @@
+-- Common-reduct application follows from the actual H+ type-reduction rule.
+-- No internal regularity or type-expansion theorem is assumed.
+import "MM0ContextualApplicationCodomain.mm1";
+@_ def mm0ReducedApplicationInputs (c G f x A T B C R: nat): wff =
+ $ mm0Contextual c G f (ptsPi A B) /\
+   (mm0Contextual c G x T /\ (mm0Red A C /\
+    (mm0Red T C /\ ptsSubstituted 0 x B R))) $;
+theorem reducedApplicationFunction (c G f x A T B C R: nat):
+ $ mm0ReducedApplicationInputs c G f x A T B C R -> mm0Contextual c G f (ptsPi C B) $ =
+ '(sylc mm0ContextTypeConstructor anl @
+   sylc mm0RedPi (syl anl anrr) (a1i mm0RedRefl));
+theorem reducedApplicationArgument (c G f x A T B C R: nat):
+ $ mm0ReducedApplicationInputs c G f x A T B C R -> mm0Contextual c G x C $ =
+ '(sylc mm0ContextTypeConstructor anrl (syl anl @ syl anr anrr));
+theorem reducedApplicationResult (c G f x A T B C R: nat):
+ $ mm0ReducedApplicationInputs c G f x A T B C R -> mm0Contextual c G (ptsApp f x) R $ =
+ '(mpd (syl anr @ syl anr anrr) @ sylc mm0ContextApplyConstructor
+   reducedApplicationFunction reducedApplicationArgument);
+pub theorem mm0ContextualApplyCommonReduct (c G f x A T B C R: nat):
+ $ mm0Contextual c G f (ptsPi A B) -> mm0Contextual c G x T ->
+   mm0Red A C -> mm0Red T C -> ptsSubstituted 0 x B R ->
+   mm0Contextual c G (ptsApp f x) R $ =
+ '(exp @ exp @ exp @ exp @ syl reducedApplicationResult @
+   iand (syl anll @ syl anl anl) @ iand (syl anlr @ syl anl anl) @
+   iand (syl anlr anl) (iand anlr anr));

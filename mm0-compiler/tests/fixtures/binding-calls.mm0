@@ -1,0 +1,7 @@
+sort obj;
+strict provable sort wff;
+term atom (t: obj): wff;
+term mix (A B: wff): wff;
+def mark (A: wff): wff = $ A $;
+axiom step {_x _y: obj} (C: wff _x): $ C $ > $ C $;
+theorem routed {u _v: obj} (A: wff u): $ mix A ( atom u ) $ > $ mark ( mix A ( atom u ) ) $;

@@ -1,0 +1,79 @@
+-- Abstraction generation through arbitrary chains of original conversion rules.
+import "PTSOriginalContextConversion.mm1";
+@_ def ptsLamGeneratedBody (G D t A B: nat): wff =
+ $ ptsOriginalSorted G D /\ (ptsOriginalTyped (D : G) t B /\ ptsEquivalentAt (len G) (ptsPi D B) A) $;
+@_ def ptsLamGenerated (G D t A .B: nat): wff = $ E. B ptsLamGeneratedBody G D t A B $;
+theorem lamGeneratedWitness (G D t A B: nat) {.r: nat}:
+ $ ptsLamGeneratedBody G D t A B -> ptsLamGenerated G D t A $ =
+ '(!! iexe r @ ptsLamGeneratedBodyeqd eqidd eqidd eqidd eqidd id);
+pub theorem ptsOriginalAbstractionGenerated (G D t B a: nat):
+ $ ptsOriginalTyped G D (ptsU a) -> ptsOriginalTyped (D : G) t B -> ptsLamGenerated G D t (ptsPi D B) $ =
+ '(exp @ syl lamGeneratedWitness @ iand (syl ptsOriginalSortedWitness anl) @ iand anr
+   (syl ptsEquivalentAtRefl @ syl ptsOriginalClassifier @ sylc ptsOriginalAbstractionConstructor anl anr));
+theorem lamGeneratedConvertBody (G D t A T B: nat):
+ $ ptsLamGeneratedBody G D t T B -> ptsEquivalentAt (len G) T A -> ptsLamGenerated G D t A $ =
+ '(exp @ syl lamGeneratedWitness @ iand anll @ iand (syl anrl anl)
+    (sylc ptsEquivalentAtTrans (syl anrr anl) anr));
+pub theorem ptsLamGeneratedConversion (G D t A T: nat) {.B: nat}:
+ $ ptsLamGenerated G D t T -> ptsEquivalentAt (len G) T A -> ptsLamGenerated G D t A $ =
+ '(!! eex B lamGeneratedConvertBody);
+@_ def ptsLamGeneration (G M A: nat): wff =
+ $ M = ptsLam (ptsFirst M) (ptsSecond M) -> ptsLamGenerated G (ptsFirst M) (ptsSecond M) A $;
+@_ def ptsLamGenerationCodes (.j: nat): set =
+ $ {j | ptsLamGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem lamGenerationMember (j: nat) {.r: nat}:
+ $ j e. ptsLamGenerationCodes <-> ptsLamGeneration (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe r @ ptsLamGenerationeqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem lamGenerationPair (G M A: nat):
+ $ ptsJudgment G M A e. ptsLamGenerationCodes <-> ptsLamGeneration G M A $ =
+ '(bitr lamGenerationMember @ ptsLamGenerationeq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem lamGenerationPrefix (G M A l: nat):
+ $ all ptsLamGenerationCodes l -> ptsJudgment G M A IN l -> ptsLamGeneration G M A $ =
+ '(syl6ib lamGenerationPair elall);
+theorem lamGenerationUniverse (G M A: nat):
+ $ ptsOriginalUniverse M A -> ptsLamGeneration G M A $ =
+ '(exp @ syl (absurd syntaxUNotLam) @ eqtrd (eqcomd anll) anr);
+theorem lamGenerationVariable (G M A: nat):
+ $ ptsOriginalVariable G M A -> ptsLamGeneration G M A $ =
+ '(exp @ syl (absurd syntaxVNotLam) @ eqtrd (eqcomd anll) anr);
+theorem lamGenerationProduct (G M A l: nat):
+ $ ptsOriginalProduct G M A l -> ptsLamGeneration G M A $ =
+ '(exp @ syl (absurd syntaxPiNotLam) @ eqtrd (eqcomd anll) anr);
+theorem lamGenerationApplication (G M A l: nat):
+ $ ptsOriginalApplication G M A l -> ptsLamGeneration G M A $ =
+ '(exp @ syl (absurd syntaxAppNotLam) @ eqtrd (eqcomd anll) anr);
+theorem lamGenerationRanks (G D t B l a: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsLamRankBody G D t B l a -> ptsLamGenerated G D t (ptsPi D B) $ =
+ '(exp @ sylc ptsOriginalAbstractionGenerated
+   (sylc ptsOriginalAccept anl anrl) (sylc ptsOriginalAccept anl anrr));
+theorem lamGenerationPremises (G D t B l: nat) {.a: nat}:
+ $ proofTrace ptsOriginalSteps l -> ptsLamPremises G D t B l -> ptsLamGenerated G D t (ptsPi D B) $ =
+ '(!! eexd a lamGenerationRanks);
+theorem lamGenerationAbstraction (G M A l: nat):
+ $ proofTrace ptsOriginalSteps l -> ptsOriginalAbstraction G M A l -> ptsLamGeneration G M A $ =
+ '(exp @ a1d @ mpbird (ptsLamGeneratedeqd eqidd eqidd eqidd
+    (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   sylc lamGenerationPremises anl (syl anrr anrr));
+theorem lamGenerationConvert (G M A T: nat):
+ $ ptsLamGeneration G M T -> ptsEquivalentAt (len G) T A -> ptsLamGeneration G M A $ =
+ '(exp @ exp @ sylc ptsLamGeneratedConversion (mpd anr anll) anlr);
+theorem lamGenerationConversionBody (G M A l T a: nat):
+ $ all ptsLamGenerationCodes l -> ptsConvBody G M A l T a -> ptsLamGeneration G M A $ =
+ '(exp @ sylc lamGenerationConvert (sylc lamGenerationPrefix anl anrl) (syl anrr anr));
+theorem lamGenerationConversion (G M A l: nat) {.T .a: nat}:
+ $ all ptsLamGenerationCodes l -> ptsOriginalConversion G M A l -> ptsLamGeneration G M A $ =
+ '(!! eexd T @ !! eexd a lamGenerationConversionBody);
+theorem lamGenerationRules (G M A l: nat):
+ $ (proofTrace ptsOriginalSteps l /\ all ptsLamGenerationCodes l) -> ptsOriginalRules G M A l -> ptsLamGeneration G M A $ =
+ '(eord (a1i lamGenerationUniverse) @ eord (a1i lamGenerationVariable) @ eord (a1i lamGenerationProduct) @
+   eord (syl lamGenerationAbstraction anl) @ eord (a1i lamGenerationApplication) (syl lamGenerationConversion anr));
+theorem lamGenerationStep (j l: nat):
+ $ proofTrace ptsOriginalSteps l -> all ptsLamGenerationCodes l -> (j, l) e. ptsOriginalSteps -> j e. ptsLamGenerationCodes $ =
+ '(exp @ exp @ sylibr lamGenerationMember @ sylc lamGenerationRules anl (syl (sylbi originalRawStep anr) anr));
+pub theorem ptsOriginalAbstractionGenerationInvariant (G M A: nat) {.j .l: nat}:
+ $ ptsOriginalTyped G M A -> ptsLamGeneration G M A $ =
+ '(sylib lamGenerationPair @ !! originalDerivablePrefixInduction j l lamGenerationStep);
+pub theorem ptsOriginalAbstractionGeneration (G D t A: nat):
+ $ ptsOriginalTyped G (ptsLam D t) A -> ptsLamGenerated G D t A $ =
+ '(sylib (ptsLamGeneratedeq eqid ptsFirstLam ptsSecondLam eqid) @
+   mpd (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) ptsOriginalAbstractionGenerationInvariant);

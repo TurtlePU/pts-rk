@@ -1,0 +1,107 @@
+-- Actual declaration lookup repeats a represented lift at each enclosing binder.
+-- No semantic lookup table or typing judgment supplies this operation.
+import "MM0RepresentedContexts.mm1";
+@_ def rtCtxLookupZeroCase (G i A: nat): wff =
+ $ G = rtCtxExtend (rtCtxDecl G) (rtCtxTail G) /\ (i = 0 /\ rtLifted 0 (rtCtxDecl G) A) $;
+@_ def rtCtxLookupTail (G i A l .B: nat): wff =
+ $ E. B (ptsJudgment (rtCtxTail G) (i - 1) B IN l /\ rtLifted 0 B A) $;
+@_ def rtCtxLookupSuccCase (G i A l: nat): wff =
+ $ G = rtCtxExtend (rtCtxDecl G) (rtCtxTail G) /\
+   (i = suc (i - 1) /\ rtCtxLookupTail G i A l) $;
+@_ def rtCtxLookupRule (G i A l: nat): wff =
+ $ rtCtxLookupZeroCase G i A \/ rtCtxLookupSuccCase G i A l $;
+@_ def rtCtxLookupSteps (.e: nat): set =
+ $ {e | rtCtxLookupRule (ptsContextOf (fst e)) (ptsSubjectOf (fst e))
+     (ptsTypeOf (fst e)) (snd e)} $;
+@_ def rtCtxLookup (G i A: nat): wff =
+ $ proofDerivable rtCtxLookupSteps (ptsJudgment G i A) $;
+
+pub theorem rtCtxLookupZeroRule (G A B l: nat):
+ $ rtLifted 0 A B -> rtCtxLookupRule (rtCtxExtend A G) 0 B l $ =
+ '(syl orl @ iand (a1i @ eqcom @ rtCtxExtendeq rtCtxDeclExtend rtCtxTailExtend) @
+   iand (a1i eqid) (bi2i @ rtLiftedeq eqid rtCtxDeclExtend eqid));
+theorem rtCtxLookupTailWitness (G A i B C l: nat) {.b: nat}:
+ $ ptsJudgment G i B IN l /\ rtLifted 0 B C ->
+   rtCtxLookupTail (rtCtxExtend A G) (suc i) C l $ =
+ '(syl (!! iexe b @ aneqd (lmemeq1d @ ptsJudgmenteqd eqidd eqidd id)
+     (rtLiftedeqd eqidd id eqidd)) @
+   iand (sylibr (lmemeq1 @ ptsJudgmenteq rtCtxTailExtend sucsub1 eqid) anl) anr);
+pub theorem rtCtxLookupSuccRule (G A i B C l: nat):
+ $ ptsJudgment G i B IN l /\ rtLifted 0 B C ->
+   rtCtxLookupRule (rtCtxExtend A G) (suc i) C l $ =
+ '(syl orr @ iand (a1i @ eqcom @ rtCtxExtendeq rtCtxDeclExtend rtCtxTailExtend) @
+   iand (a1i @ eqcom @ suceq sucsub1) rtCtxLookupTailWitness);
+pub theorem rtCtxLookupStep (G i A l: nat) {.e: nat}:
+ $ (ptsJudgment G i A, l) e. rtCtxLookupSteps <-> rtCtxLookupRule G i A l $ =
+ '(bitr (!! elabe e @ rtCtxLookupRuleeqd
+     (ptsContextOfeqd fsteq) (ptsSubjectOfeqd fsteq)
+     (ptsTypeOfeqd fsteq) sndeq)
+   (rtCtxLookupRuleeq
+     (eqtr (ptsContextOfeq fstpr) ptsContextProjection)
+     (eqtr (ptsSubjectOfeq fstpr) ptsSubjectProjection)
+     (eqtr (ptsTypeOfeq fstpr) ptsTypeProjection) sndpr));
+pub theorem rtCtxLookupExtend (G i A l: nat):
+ $ rtCtxLookupRule G i A l -> proofTrace rtCtxLookupSteps l ->
+   proofTrace rtCtxLookupSteps (ptsJudgment G i A : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtCtxLookupStep) anr);
+pub theorem rtCtxLookupAccept (G i A l: nat) {.k: nat}:
+ $ proofTrace rtCtxLookupSteps l -> ptsJudgment G i A IN l -> rtCtxLookup G i A $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtCtxLookupZero (G A B: nat):
+ $ rtLifted 0 A B -> rtCtxLookup (rtCtxExtend A G) 0 B $ =
+ '(mpd (a1i lmemconsid) @ syl rtCtxLookupAccept @
+   mpd (a1i proofTrace0) @ syl rtCtxLookupExtend rtCtxLookupZeroRule);
+theorem rtCtxLookupSuccTrace (G A i B C l: nat):
+ $ (proofTrace rtCtxLookupSteps l /\ ptsJudgment G i B IN l) /\
+   rtLifted 0 B C -> rtCtxLookup (rtCtxExtend A G) (suc i) C $ =
+ '(mpd (a1i lmemconsid) @ syl rtCtxLookupAccept @ sylc rtCtxLookupExtend
+   (syl rtCtxLookupSuccRule @ iand anlr anr) anll);
+pub theorem rtCtxLookupSucc (G A i B C: nat) {.l: nat}:
+ $ rtCtxLookup G i B -> rtLifted 0 B C -> rtCtxLookup (rtCtxExtend A G) (suc i) C $ =
+ '(!! eex l @ exp rtCtxLookupSuccTrace);
+
+@_ def rtCtxLookupAgrees (H i r: nat): wff =
+ $ ptsLookup (rtCtxRaw H) i (rtRaw r) $;
+@_ def rtCtxLookupAgreementCodes (.j: nat): set =
+ $ {j | rtCtxLookupAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtCtxLookupAgreementMember (j: nat) {.z: nat}:
+ $ j e. rtCtxLookupAgreementCodes <-> rtCtxLookupAgrees (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe z @ rtCtxLookupAgreeseqd ptsContextOfeq ptsSubjectOfeq ptsTypeOfeq);
+theorem rtCtxLookupAgreementRecord (H i r: nat):
+ $ ptsJudgment H i r e. rtCtxLookupAgreementCodes <-> rtCtxLookupAgrees H i r $ =
+ '(bitr rtCtxLookupAgreementMember @ rtCtxLookupAgreeseq ptsContextProjection ptsSubjectProjection ptsTypeProjection);
+theorem rtCtxLookupAgreementPrefix (H i r l: nat):
+ $ all rtCtxLookupAgreementCodes l -> ptsJudgment H i r IN l -> rtCtxLookupAgrees H i r $ =
+ '(syl6ib rtCtxLookupAgreementRecord elall);
+theorem rtCtxLookupZeroAgreement (H i r: nat):
+ $ rtCtxLookupZeroCase H i r -> rtCtxLookupAgrees H i r $ =
+ '(mpbird (ptsLookupeqd (eqtrd (rtCtxRaweqd anl) (a1i rtCtxRawExtend)) anrl eqidd)
+   (syl ptsLookupZero @ syl rtLiftRawAgreement anrr));
+theorem rtCtxLookupSuccAgreementBody (H i r l s: nat):
+ $ (all rtCtxLookupAgreementCodes l /\
+     (H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\ i = suc (i - 1))) ->
+   (ptsJudgment (rtCtxTail H) (i - 1) s IN l /\ rtLifted 0 s r) -> rtCtxLookupAgrees H i r $ =
+ '(exp @ mpbird (ptsLookupeqd
+    (eqtrd (rtCtxRaweqd @ syl anl anlr) (a1i rtCtxRawExtend))
+    (syl anr anlr) eqidd) @
+   sylc ptsLookupSucc (sylc rtCtxLookupAgreementPrefix anll anrl) (syl rtLiftRawAgreement anrr));
+theorem rtCtxLookupSuccAgreementTail (H i r l: nat) {.s: nat}:
+ $ (all rtCtxLookupAgreementCodes l /\
+     (H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\ i = suc (i - 1))) ->
+   rtCtxLookupTail H i r l -> rtCtxLookupAgrees H i r $ =
+ '(!! eexd s rtCtxLookupSuccAgreementBody);
+theorem rtCtxLookupSuccAgreement (H i r l: nat):
+ $ all rtCtxLookupAgreementCodes l -> rtCtxLookupSuccCase H i r l -> rtCtxLookupAgrees H i r $ =
+ '(exp @ mpd (syl anr anrr) @ syl rtCtxLookupSuccAgreementTail @
+   iand anl (iand anrl (syl anl anrr)));
+theorem rtCtxLookupAgreementRule (H i r l: nat):
+ $ all rtCtxLookupAgreementCodes l -> rtCtxLookupRule H i r l -> rtCtxLookupAgrees H i r $ =
+ '(eord (a1i rtCtxLookupZeroAgreement) rtCtxLookupSuccAgreement);
+theorem rtCtxLookupAgreementStep (j l: nat):
+ $ all rtCtxLookupAgreementCodes l -> (j, l) e. rtCtxLookupSteps -> j e. rtCtxLookupAgreementCodes $ =
+ '(syl6ibr rtCtxLookupAgreementMember @ syl5bi
+   (bitr (eleq1 @ preq1 @ eqcom @ eqtr (preq2 fstsnd) fstsnd) rtCtxLookupStep)
+   rtCtxLookupAgreementRule);
+pub theorem rtCtxLookupOriginal (H i r: nat) {.j .l: nat}:
+ $ rtCtxLookup H i r -> ptsLookup (rtCtxRaw H) i (rtRaw r) $ =
+ '(syl (bi1i rtCtxLookupAgreementRecord) @ !! proofDerivableInvariant j l rtCtxLookupAgreementStep);

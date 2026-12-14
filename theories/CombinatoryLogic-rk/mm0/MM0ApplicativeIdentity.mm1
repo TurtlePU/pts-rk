@@ -1,0 +1,69 @@
+-- Actual annotated identity-prefix construction, including its family code.
+-- The code validity proof uses only finite catalogue instances and scoped beta.
+import "MM0ApplicativeViews.mm1";
+do ((register-eqd 'mm0OriginalI) 'mm0OriginalIeqd);
+do ((register-eqd 'mm0OriginalIType) 'mm0OriginalITypeeqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+@_ def mm0ACIFamily (a: nat): nat = $ ptsLam (ptsU a) (ptsPi (ptsV 0) (ptsV 1)) $;
+@_ def mm0ACIFamilyType (a: nat): nat = $ ptsPi (ptsU a) (ptsU (max (suc a) a)) $;
+@_ def mm0ACIFamilyCode (a: nat): nat = $ mm0ACAtom (mm0ACIFamily a) (mm0ACIFamilyType a) $;
+@_ def mm0ACIHeadCode (a: nat): nat = $ mm0ACAtom (mm0OriginalI a) (mm0OriginalIType a) $;
+@_ def mm0ACIdentity (a d: nat): nat =
+ $ mm0ACApplication 0 (max (suc a) a) (mm0ACUniverse a) (mm0ACIFamilyCode a) (mm0ACIHeadCode a) d $;
+pub theorem mm0ACIFamilyAxiom (a: nat):
+ $ mm0Ax (mm0ACIFamily a) (mm0ACIFamilyType a) $ =
+ '(mm0AxTypeI @ mm0FormLamConstructor @ mm0FormPiConstructor mm0FormEmptyConstructor eqid);
+pub theorem mm0ACIHeadAxiom (a: nat):
+ $ mm0Ax (mm0OriginalI a) (mm0OriginalIType a) $ =
+ '(mm0AxCoreI @ mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ACIFamilyFormed (G a: nat):
+ $ mm0ACFormed G (mm0ACIFamilyCode a) $ = '(mm0ACAtomConstructor mm0ACIFamilyAxiom);
+pub theorem mm0ACIHeadFormed (G a: nat):
+ $ mm0ACFormed G (mm0ACIHeadCode a) $ = '(mm0ACAtomConstructor mm0ACIHeadAxiom);
+pub theorem mm0ACIFamilyScoped (n a: nat):
+ $ ptsScoped n (mm0ACIFamily a) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness @ ptsScopedProduct
+    (ptsScopeVariableWitness mm0NumericLT0) (ptsScopeVariableWitness @ mm0NumericLTS mm0NumericLT0));
+pub theorem mm0ACIFamilyLift (a: nat):
+ $ ptsLifted 0 (mm0ACSubject (mm0ACIFamilyCode a)) (mm0ACIFamily a) $ =
+ '(mpbir (ptsLiftedeq eqid mm0ACAtomSubject eqid) @ ptsClosedLiftIdentity mm0ACIFamilyScoped);
+theorem acIFamilyBeta (a: nat):
+ $ ptsPath (ptsApp (mm0ACIFamily a) (ptsV 0)) (ptsPi (ptsV 0) (ptsV 1)) $ =
+ '(ptsPathBeta @ ptsSubPiCertified ptsSubZero (ptsLiftHigh le01) ptsSubZero);
+theorem acIHeadGuard (n a: nat):
+ $ ptsEquivalentAt n (mm0OriginalIType a)
+    (ptsPi (ptsU a) (ptsApp (mm0ACIFamily a) (ptsV 0))) $ =
+ '(ptsEquivalentAtSym @ ptsProductFamilyConversion ptsScopeUniverseWitness @
+   ptsPathOriginalEquality
+    (ptsScopedApplication mm0ACIFamilyScoped (ptsScopeVariableWitness mm0NumericLT0)) acIFamilyBeta);
+pub theorem mm0ACIdentityGuards (G a d: nat):
+ $ ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+   mm0ApplicationGuards G (mm0ACSubject (mm0ACUniverse a)) (mm0ACIFamily a)
+    (mm0ACClassifier (mm0ACUniverse a)) (mm0ACClassifier (mm0ACIFamilyCode a))
+    (mm0ACClassifier (mm0ACIHeadCode a)) (mm0ACClassifier d) 0 (max (suc a) a) $ =
+ '(iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACUniverseClassifier eqid)
+        (ptsEquivalentAtRefl ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid))
+        (ptsEquivalentAtRefl @ ptsScopedProduct ptsScopeUniverseWitness ptsScopeUniverseWitness)) @
+   iand (a1i @ mpbir (ptsEquivalentAteq eqid mm0ACAtomClassifier (ptsPieq mm0ACUniverseSubject eqid)) acIHeadGuard)
+    (bi2i @ ptsEquivalentAteq eqid eqid mm0ACUniverseSubject));
+pub theorem mm0ACIdentityFormed (G a d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) ->
+    mm0ACFormed G (mm0ACIdentity a d) $ =
+ '(exp @ mpd (a1i mm0ACIFamilyLift) @ mpd (syl mm0ACIdentityGuards anr) @
+   mpd anl (a1i @ mm0ACApplicationConstructor mm0ACUniverseConstructor mm0ACIFamilyFormed mm0ACIHeadFormed));
+pub theorem mm0ACIdentitySubject (a d: nat):
+ $ mm0ACSubject (mm0ACIdentity a d) = ptsApp (mm0OriginalI a) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACIdentityClassifier (a d: nat):
+ $ mm0ACClassifier (mm0ACIdentity a d) = ptsApp (mm0ACIFamily a) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationClassifier (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACIdentitySubjectBeta (a d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACSubject (mm0ACIdentity a d)) (ptsLam (mm0ACSubject d) (ptsV 0)) $ =
+ '(sylibr (mm0Redeq mm0ACIdentitySubject eqid) mm0IdentityAbstractionReduction);
+pub theorem mm0ACIdentityClassifierBeta (a d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 ->
+   mm0Red (mm0ACClassifier (mm0ACIdentity a d)) (ptsPi (mm0ACSubject d) D1) $ =
+ '(sylibr (mm0Redeq mm0ACIdentityClassifier eqid) @ syl mm0RedBeta mm0IdentityTypeSubstitution);

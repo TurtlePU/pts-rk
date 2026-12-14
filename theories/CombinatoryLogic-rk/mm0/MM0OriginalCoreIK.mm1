@@ -1,0 +1,76 @@
+-- Universal literal I/K schema soundness in the independently defined
+-- original six-rule arithmetic PTS. No native typing theorem is assumed.
+import "MM0CompactCorrespondence.mm1";
+
+pub theorem ptsOriginalSortedExtension (G A a: nat):
+ $ ptsOriginalTyped G A (ptsU a) -> ptsContext (A : G) $ =
+ '(sylc ptsContextExtend ptsOriginalSubject ptsOriginalContext);
+@_ def mm0OriginalI (a: nat): nat = $ ptsLam (ptsU a) (ptsLam (ptsV 0) (ptsV 0)) $;
+@_ def mm0OriginalIType (a: nat): nat = $ ptsPi (ptsU a) (ptsPi (ptsV 0) (ptsV 1)) $;
+theorem originalIDomain (a: nat):
+ $ ptsOriginalTyped 0 (ptsU a) (ptsU 0) $ = '(ptsOriginalUniverseTyped ptsContextEmpty);
+theorem originalIArgument (a: nat):
+ $ ptsOriginalTyped (ptsU a : 0) (ptsV 0) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalIDomain)
+   (ptsLookupZero ptsLiftUniverse));
+theorem originalIBody (a: nat):
+ $ ptsOriginalTyped (ptsV 0 : ptsU a : 0) (ptsV 0) (ptsV 1) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalIArgument)
+   (ptsLookupZero (ptsLiftHigh le01)));
+pub theorem mm0OriginalITyped (a: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalI a) (mm0OriginalIType a) $ =
+ '(ptsOriginalAbstractionConstructor originalIDomain
+   (ptsOriginalAbstractionConstructor originalIArgument originalIBody));
+pub theorem mm0CoreIOriginal (a M T: nat):
+ $ mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T -> ptsOriginalTyped 0 M T $ =
+ '(rsyl mm0FormLamTwo @
+   mpbird (ptsOriginalTypedeqd eqidd anl anr) (a1i mm0OriginalITyped));
+pub theorem mm0CoreIRowOriginal (M T: nat) {.a: nat}:
+ $ mm0AxCoreI0 M T -> ptsOriginalTyped 0 M T $ = '(!! eex a mm0CoreIOriginal);
+
+@_ def mm0OriginalK (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (ptsU b) (ptsLam (ptsV 1) (ptsLam (ptsV 1) (ptsV 1)))) $;
+@_ def mm0OriginalKType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (ptsU b) (ptsPi (ptsV 1) (ptsPi (ptsV 1) (ptsV 3)))) $;
+theorem originalKSecondSort (a b: nat):
+ $ ptsOriginalTyped (ptsU a : 0) (ptsU b) (ptsU 0) $ =
+ '(ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalIDomain));
+theorem originalKArgument (a b: nat):
+ $ ptsOriginalTyped (ptsU b : ptsU a : 0) (ptsV 1) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalKSecondSort)
+   (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse));
+theorem originalKIgnored (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : ptsU b : ptsU a : 0) (ptsV 1) (ptsU b) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalKArgument)
+   (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse));
+theorem originalKBody (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : ptsV 1 : ptsU b : ptsU a : 0) (ptsV 1) (ptsV 3) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalKIgnored)
+   (ptsLookupSucc (ptsLookupZero (ptsLiftHigh le01)) (ptsLiftHigh le01)));
+pub theorem mm0OriginalKTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalK a b) (mm0OriginalKType a b) $ =
+ '(ptsOriginalAbstractionConstructor originalIDomain @
+   ptsOriginalAbstractionConstructor originalKSecondSort @
+   ptsOriginalAbstractionConstructor originalKArgument @
+   ptsOriginalAbstractionConstructor originalKIgnored originalKBody);
+pub theorem mm0FormLamThree (e A a B b C c D E M T: nat):
+ $ mm0Form (suc (suc (suc e))) (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0))) D E M T ->
+   M = ptsLam A (ptsLam B (ptsLam C D)) /\ T = ptsPi A (ptsPi B (ptsPi C E)) $ =
+ '(rsyl mm0FormLamInverse @ iand
+   (eqtrd anl @ ptsLameqd eqidd @ syl anl @ syl mm0FormLamTwo anrr)
+   (eqtrd anrl @ ptsPieqd eqidd @ syl anr @ syl mm0FormLamTwo anrr));
+pub theorem mm0FormLamFour (e A a B b C c D d V E M T: nat):
+ $ mm0Form (suc (suc (suc (suc e))))
+   (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c (mm0TelCons D d 0)))) V E M T ->
+   M = ptsLam A (ptsLam B (ptsLam C (ptsLam D V))) /\
+   T = ptsPi A (ptsPi B (ptsPi C (ptsPi D E))) $ =
+ '(rsyl mm0FormLamInverse @ iand
+   (eqtrd anl @ ptsLameqd eqidd @ syl anl @ syl mm0FormLamThree anrr)
+   (eqtrd anrl @ ptsPieqd eqidd @ syl anr @ syl mm0FormLamThree anrr));
+pub theorem mm0CoreKOriginal (a b M T: nat):
+ $ mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T -> ptsOriginalTyped 0 M T $ =
+ '(rsyl mm0FormLamFour @
+   mpbird (ptsOriginalTypedeqd eqidd anl anr) (a1i mm0OriginalKTyped));
+pub theorem mm0CoreKRowOriginal (M T: nat) {.a .b: nat}:
+ $ mm0AxCoreK0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b mm0CoreKOriginal);

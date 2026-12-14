@@ -1,0 +1,41 @@
+-- Actual classifier-code construction for every literal reference atom.
+-- Uses the finite U/AX witness, never recursion on a generated H derivation.
+import "MM0CompilationPrerequisites.mm1";
+do ((register-eqd 'mm0ACFormed) 'mm0ACFormedeqd);
+do ((register-eqd 'mm0ACSubject) 'mm0ACSubjecteqd);
+do ((register-eqd 'mm0ACClassifier) 'mm0ACClassifiereqd);
+
+@_ def mm0ACTypeCode (G A r c: nat): wff =
+ $ mm0ACFormed G c /\ (mm0ACSubject c = A /\ mm0ACClassifier c = ptsU r) $;
+@_ def mm0ACTypeCodeAt (G A r .c: nat): wff = $ E. c mm0ACTypeCode G A r c $;
+@_ def mm0ACTypeCoded (G A .r: nat): wff = $ E. r mm0ACTypeCodeAt G A r $;
+theorem acTypeCodeWitness (G A r c: nat) {.d: nat}:
+ $ mm0ACTypeCode G A r c -> mm0ACTypeCodeAt G A r $ =
+ '(!! iexe d @ mm0ACTypeCodeeqd eqidd eqidd eqidd id);
+theorem acTypeCodeRank (G A r: nat) {.b: nat}:
+ $ mm0ACTypeCodeAt G A r -> mm0ACTypeCoded G A $ =
+ '(!! iexe b @ mm0ACTypeCodeAteqd eqidd eqidd id);
+pub theorem mm0ACUniverseTypeCode (G i: nat):
+ $ mm0ACTypeCode G (ptsU i) 0 (mm0ACUniverse i) $ =
+ '(iani mm0ACUniverseConstructor @ iani mm0ACUniverseSubject mm0ACUniverseClassifier);
+pub theorem mm0ACAtomTypeCode (G A r: nat):
+ $ mm0Ax A (ptsU r) -> mm0ACTypeCode G A r (mm0ACAtom A (ptsU r)) $ =
+ '(iand mm0ACAtomConstructor @ iand (a1i mm0ACAtomSubject) (a1i mm0ACAtomClassifier));
+theorem acClassifierUniverseCode (G A r i: nat):
+ $ mm0ClassifierUniverseBody A r i -> mm0ACTypeCodeAt G A r $ =
+ '(syl acTypeCodeWitness @ mpbird (mm0ACTypeCodeeqd eqidd anl anr eqidd)
+   (a1i mm0ACUniverseTypeCode));
+pub theorem mm0ACClassifierLeafCode (G A r: nat) {.i: nat}:
+ $ mm0ClassifierLeaf A r -> mm0ACTypeCodeAt G A r $ =
+ '(eori (!! eex i acClassifierUniverseCode) (syl acTypeCodeWitness mm0ACAtomTypeCode));
+pub theorem mm0ACReferenceClassifierCode (G M A: nat) {.r: nat}:
+ $ mm0Ax M A -> mm0ACTypeCoded G A $ =
+ '(syl (!! eex r @ syl acTypeCodeRank mm0ACClassifierLeafCode) mm0ReferenceAxiomLeaf);
+pub theorem mm0ACCompactClassifierCode (G M A: nat):
+ $ mm0CompactAx M A -> mm0ACTypeCoded G A $ =
+ '(syl mm0ACReferenceClassifierCode mm0CompactAxIncluded);
+
+pub theorem mm0ACCompilerClassifierCode (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACTypeCoded G A $ =
+ '(eori mm0ACReferenceClassifierCode
+    (syl acTypeCodeRank @ syl mm0ACClassifierLeafCode mm0K13ClassifierLeaf));

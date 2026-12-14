@@ -1,0 +1,115 @@
+-- Represented declaration contexts with a validated cached raw context.
+-- Formation checks syntax and scope only; typing is a separate invariant.
+import "MM0RepresentedLiftClosure.mm1";
+@_ def rtCtxRaw (H: nat): nat = $ ptsHead H $;
+@_ def rtCtxDecl (H: nat): nat = $ fst (ptsTail H) $;
+@_ def rtCtxTail (H: nat): nat = $ snd (ptsTail H) $;
+@_ def rtCtxEmpty: nat = $ 0 : 0 $;
+@_ def rtCtxExtend (d H: nat): nat = $ (rtRaw d : rtCtxRaw H) : (d, H) $;
+pub theorem rtCtxRawEmpty: $ rtCtxRaw rtCtxEmpty = 0 $ = 'ptsHeadCons;
+pub theorem rtCtxRawExtend (d H: nat): $ rtCtxRaw (rtCtxExtend d H) = (rtRaw d : rtCtxRaw H) $ = 'ptsHeadCons;
+pub theorem rtCtxDeclExtend (d H: nat): $ rtCtxDecl (rtCtxExtend d H) = d $ = '(eqtr (fsteq ptsTailCons) fstpr);
+pub theorem rtCtxTailExtend (d H: nat): $ rtCtxTail (rtCtxExtend d H) = H $ = '(eqtr (sndeq ptsTailCons) sndpr);
+@_ def rtCtxBase (H: nat): wff = $ H = rtCtxEmpty $;
+@_ def rtCtxCons (H l: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtFormed (len (rtCtxRaw (rtCtxTail H))) (rtCtxDecl H) /\ rtCtxTail H IN l) $;
+@_ def rtCtxRule (H l: nat): wff = $ rtCtxBase H \/ rtCtxCons H l $;
+@_ def rtCtxSteps (.j: nat): set = $ {j | rtCtxRule (fst j) (snd j)} $;
+@_ def rtCtxFormed (H: nat): wff = $ proofDerivable rtCtxSteps H $;
+pub theorem rtCtxStep (H l: nat) {.j: nat}:
+ $ (H, l) e. rtCtxSteps <-> rtCtxRule H l $ =
+ '(bitr (!! elabe j @ rtCtxRuleeqd fsteq sndeq) (rtCtxRuleeq fstpr sndpr));
+pub theorem rtCtxEmptyRule (l: nat): $ rtCtxRule rtCtxEmpty l $ = '(orl eqid);
+pub theorem rtCtxExtensionRule (d H l: nat):
+ $ rtFormed (len (rtCtxRaw H)) d /\ H IN l -> rtCtxRule (rtCtxExtend d H) l $ =
+ '(syl orr @ iand (a1i @ eqcom @ rtCtxExtendeq rtCtxDeclExtend rtCtxTailExtend)
+   (bi2i @ aneq (rtFormedeq (leneq (rtCtxRaweq rtCtxTailExtend)) rtCtxDeclExtend) (lmemeq1 rtCtxTailExtend)));
+pub theorem rtCtxExtendTrace (H l: nat):
+ $ rtCtxRule H l -> proofTrace rtCtxSteps l -> proofTrace rtCtxSteps (H : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i rtCtxStep) anr);
+pub theorem rtCtxAccept (H l: nat) {.k: nat}:
+ $ proofTrace rtCtxSteps l -> H IN l -> rtCtxFormed H $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem rtCtxEmptyFormed: $ rtCtxFormed rtCtxEmpty $ =
+ '(rtCtxAccept (rtCtxExtendTrace rtCtxEmptyRule proofTrace0) lmemconsid);
+theorem rtCtxExtendFromTrace (d H l: nat):
+ $ (proofTrace rtCtxSteps l /\ H IN l) /\ rtFormed (len (rtCtxRaw H)) d -> rtCtxFormed (rtCtxExtend d H) $ =
+ '(mpd (a1i lmemconsid) @ syl rtCtxAccept @ sylc rtCtxExtendTrace
+   (syl rtCtxExtensionRule @ iand anr anlr) anll);
+pub theorem rtCtxExtensionFormed (d H: nat) {.l: nat}:
+ $ rtCtxFormed H -> rtFormed (len (rtCtxRaw H)) d -> rtCtxFormed (rtCtxExtend d H) $ =
+ '(!! eex l @ exp rtCtxExtendFromTrace);
+@_ def rtCtxConsView (H: nat): wff =
+ $ H = rtCtxExtend (rtCtxDecl H) (rtCtxTail H) /\
+   (rtFormed (len (rtCtxRaw (rtCtxTail H))) (rtCtxDecl H) /\ rtCtxFormed (rtCtxTail H)) $;
+@_ def rtCtxView (H: nat): wff = $ rtCtxBase H \/ rtCtxConsView H $;
+pub theorem rtCtxLastRule (H: nat) {l: nat}:
+ $ rtCtxFormed H <-> E. l (proofTrace rtCtxSteps l /\ rtCtxRule H l) $ =
+ '(bitr proofDerivableOriginExact @ !! exeqi l @ aneq2i rtCtxStep);
+theorem rtCtxRuleView (H l: nat):
+ $ proofTrace rtCtxSteps l -> rtCtxRule H l -> rtCtxView H $ =
+ '(orim2d @ anim2d @ anim2d rtCtxAccept);
+pub theorem rtCtxFormedView (H: nat) {.l: nat}: $ rtCtxFormed H -> rtCtxView H $ =
+ '(sylbi (!! rtCtxLastRule l) @ !! eex l @ imp rtCtxRuleView);
+theorem rtCtxBaseFormed (H: nat): $ rtCtxBase H -> rtCtxFormed H $ =
+ '(mpbird (rtCtxFormedeqd id) (a1i rtCtxEmptyFormed));
+theorem rtCtxConsFormed (H: nat): $ rtCtxConsView H -> rtCtxFormed H $ =
+ '(mpbird (rtCtxFormedeqd anl) (sylc rtCtxExtensionFormed anrr anrl));
+pub theorem rtCtxViewFormed (H: nat): $ rtCtxView H -> rtCtxFormed H $ =
+ '(eori rtCtxBaseFormed rtCtxConsFormed);
+pub theorem rtCtxFormationExact (H: nat): $ rtCtxFormed H <-> rtCtxView H $ =
+ '(ibii rtCtxFormedView rtCtxViewFormed);
+
+-- Scope of the literal cached original context is a derived invariant.
+@_ def rtCtxScopedCodes (.j: nat): set = $ {j | ptsContext (rtCtxRaw j)} $;
+theorem rtCtxScopedMember (H: nat) {.j: nat}:
+ $ H e. rtCtxScopedCodes <-> ptsContext (rtCtxRaw H) $ =
+ '(!! elabe j @ ptsContexteqd (rtCtxRaweqd id));
+theorem rtCtxScopedPrefix (H l: nat):
+ $ all rtCtxScopedCodes l -> H IN l -> ptsContext (rtCtxRaw H) $ =
+ '(syl6ib rtCtxScopedMember elall);
+pub theorem rtCtxBaseRaw (H: nat): $ rtCtxBase H -> rtCtxRaw H = 0 $ =
+ '(eqtrd (rtCtxRaweqd id) (a1i rtCtxRawEmpty));
+pub theorem rtCtxConsRaw (H: nat):
+ $ rtCtxConsView H -> rtCtxRaw H = (rtRaw (rtCtxDecl H) : rtCtxRaw (rtCtxTail H)) $ =
+ '(eqtrd (rtCtxRaweqd anl) (a1i rtCtxRawExtend));
+theorem rtCtxBaseScoped (H: nat): $ rtCtxBase H -> ptsContext (rtCtxRaw H) $ =
+ '(mpbird (ptsContexteqd rtCtxBaseRaw) (a1i ptsContextEmpty));
+theorem rtCtxConsScoped (H l: nat):
+ $ all rtCtxScopedCodes l -> rtCtxCons H l -> ptsContext (rtCtxRaw H) $ =
+ '(exp @ mpbird (ptsContexteqd @ eqtrd (rtCtxRaweqd anrl) (a1i rtCtxRawExtend)) @
+   sylc ptsContextExtend (syl rtScoped @ syl anl anrr)
+    (sylc rtCtxScopedPrefix anl (syl anr anrr)));
+theorem rtCtxScopedRule (H l: nat):
+ $ all rtCtxScopedCodes l -> rtCtxRule H l -> ptsContext (rtCtxRaw H) $ =
+ '(eord (a1i rtCtxBaseScoped) rtCtxConsScoped);
+theorem rtCtxScopedStep (H l: nat):
+ $ all rtCtxScopedCodes l -> (H, l) e. rtCtxSteps -> H e. rtCtxScopedCodes $ =
+ '(syl6ibr rtCtxScopedMember @ syl5bi rtCtxStep rtCtxScopedRule);
+pub theorem rtCtxOriginalScope (H: nat) {.j .l: nat}:
+ $ rtCtxFormed H -> ptsContext (rtCtxRaw H) $ =
+ '(syl (bi1i rtCtxScopedMember) @ !! proofDerivableInvariant j l rtCtxScopedStep);
+
+-- Accepted caches cannot hide or change a declaration/tail.
+theorem rtCtxBaseExcludeCons (H A G: nat):
+ $ rtCtxBase H -> rtCtxRaw H = (A : G) -> rtCtxConsView H $ =
+ '(exp @ syl (absurd @ necom consne0) @ eqtrd (eqcomd @ syl rtCtxBaseRaw anl) anr);
+pub theorem rtCtxRawConsView (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtCtxConsView H $ =
+ '(syl (eori rtCtxBaseExcludeCons (a1d id)) rtCtxFormedView);
+pub theorem rtCtxRawConsChildren (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) ->
+   rtRaw (rtCtxDecl H) = A /\ rtCtxRaw (rtCtxTail H) = G $ =
+ '(exp @ syl (bi1i consinj) @ eqtrd
+   (eqcomd @ syl rtCtxConsRaw @ sylc rtCtxRawConsView anl anr) anr);
+pub theorem rtCtxRawConsParent (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtCtxFormed (rtCtxTail H) $ =
+ '(syl6 anrr rtCtxRawConsView);
+pub theorem rtCtxRawConsDeclaration (H A G: nat):
+ $ rtCtxFormed H -> rtCtxRaw H = (A : G) -> rtFormed (len G) (rtCtxDecl H) $ =
+ '(exp @ mpbid
+   (rtFormedeqd (leneqd @ syl anr @ sylc rtCtxRawConsChildren anl anr) eqidd)
+   (syl anrl @ sylc rtCtxRawConsView anl anr));
+pub theorem rtCtxParentSmaller (d H: nat): $ H < rtCtxExtend d H $ =
+ '(lelttr leprid2 ltconsid2);

@@ -1,0 +1,88 @@
+-- Actual form-derivation induction into the independent original PTS.
+-- Telescope declarations and the tail are originally typed. Every literal
+-- catalogue use must discharge those finite source judgments independently.
+import "MM0TypedTelescopes.mm1";
+
+@_ def mm0FormOriginalAt (L D E M T G H: nat): wff =
+ $ mm0TypedTel G L H -> ptsOriginalTyped H D E -> ptsOriginalTyped G M T $;
+@_ def mm0FormOriginal (L D E M T .G .H: nat): wff =
+ $ A. G A. H mm0FormOriginalAt L D E M T G H $;
+theorem formOriginalFor (L D E M T G H: nat) {.g .h: nat}:
+ $ mm0FormOriginal L D E M T -> mm0FormOriginalAt L D E M T G H $ =
+ '(syl (!! eale h @ mm0FormOriginalAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   !! eale g @ !! aleqd h @ mm0FormOriginalAteqd eqidd eqidd eqidd eqidd eqidd id eqidd);
+theorem formOriginalNil (D E: nat) {.G .H: nat}:
+ $ mm0FormOriginal 0 D E D E $ =
+ '(!! ax_gen G @ !! ax_gen H @ exp @
+   mpbird (ptsOriginalTypedeqd (syl mm0TypedTelEmptyInverse anl) eqidd eqidd) anr);
+theorem formOriginalPi (A a L D E M b: nat) {.G .H: nat}:
+ $ mm0FormOriginal L D E M (ptsU b) ->
+   mm0FormOriginal (mm0TelCons A a L) D E (ptsPi A M) (ptsU (max (suc a) b)) $ =
+ '(!! iald G @ !! iald H @ exp @ exp @ sylc ptsOriginalProductConstructor
+   (syl anl @ syl mm0TypedTelConsInverse anlr)
+   (mpd anr @ mpd (syl anr @ syl mm0TypedTelConsInverse anlr) @ syl formOriginalFor anll));
+theorem formOriginalLam (A a L D E M T: nat) {.G .H: nat}:
+ $ mm0FormOriginal L D E M T ->
+   mm0FormOriginal (mm0TelCons A a L) D E (ptsLam A M) (ptsPi A T) $ =
+ '(!! iald G @ !! iald H @ exp @ exp @ sylc ptsOriginalAbstractionConstructor
+   (syl anl @ syl mm0TypedTelConsInverse anlr)
+   (mpd anr @ mpd (syl anr @ syl mm0TypedTelConsInverse anlr) @ syl formOriginalFor anll));
+@_ def mm0FormOriginalCodes (.j: nat): set =
+ $ {j | mm0FormOriginal (ptsFirst j) (ptsSecond j) (ptsField3 j) (ptsField4 j) (mm0Field5 j)} $;
+theorem formOriginalCodeMember (j: nat) {.p: nat}:
+ $ j e. mm0FormOriginalCodes <->
+   mm0FormOriginal (ptsFirst j) (ptsSecond j) (ptsField3 j) (ptsField4 j) (mm0Field5 j) $ =
+ '(!! elabe p @ mm0FormOriginaleqd ptsFirsteq ptsSecondeq ptsField3eq ptsField4eq mm0Field5eq);
+theorem formOriginalCodeRecord (e L D E M T: nat):
+ $ mm0FormRecord e L D E M T e. mm0FormOriginalCodes <-> mm0FormOriginal L D E M T $ =
+ '(bitr formOriginalCodeMember @ mm0FormOriginaleq
+   mm0FormField1 mm0FormField2 mm0FormField3 mm0FormField4 mm0FormField5);
+theorem formOriginalPrefix (e L D E M T l: nat):
+ $ all mm0FormOriginalCodes l -> mm0FormRecord e L D E M T IN l -> mm0FormOriginal L D E M T $ =
+ '(syl6ib formOriginalCodeRecord elall);
+theorem formOriginalEmptyRule (e L D E M T: nat):
+ $ mm0FormEmpty e L D E M T -> mm0FormOriginal L D E M T $ =
+ '(mpbird (mm0FormOriginaleqd anrl eqidd eqidd (syl anl anrr) (syl anr anrr))
+   (a1i formOriginalNil));
+theorem formOriginalPiBody (L D E M T l b: nat):
+ $ all mm0FormOriginalCodes l -> mm0FormPiBody L D E M T l b ->
+   mm0FormOriginal (mm0TelCons (mm0TelType L) (mm0TelRank L) (ptsTail L))
+     D E (ptsPi (mm0TelType L) (ptsSecond M)) (ptsU (ptsFirst T)) $ =
+ '(exp @ mpbid (mm0FormOriginaleqd eqidd eqidd eqidd eqidd (ptsUeqd anrl)) @
+   syl formOriginalPi @ sylc formOriginalPrefix anl anrr);
+theorem formOriginalPiRule (e L D E M T l: nat) {.b: nat}:
+ $ all mm0FormOriginalCodes l -> mm0FormPiCase e L D E M T l -> mm0FormOriginal L D E M T $ =
+ '(exp @ mpbird (mm0FormOriginaleqd
+   (syl anrl anr) eqidd eqidd
+   (syl anl @ syl anr @ syl anr anr)
+   (syl anl @ syl anr @ syl anr @ syl anr anr)) @
+   sylc (!! eexd b formOriginalPiBody) anl
+     (syl anr @ syl anr @ syl anr @ syl anr anr));
+theorem formOriginalLamRule (e L D E M T l: nat):
+ $ all mm0FormOriginalCodes l -> mm0FormLamCase e L D E M T l -> mm0FormOriginal L D E M T $ =
+ '(exp @ mpbird (mm0FormOriginaleqd
+   (syl anrl anr) eqidd eqidd
+   (syl anl @ syl anr @ syl anr anr)
+   (syl anl @ syl anr @ syl anr @ syl anr anr)) @
+   syl formOriginalLam @ sylc formOriginalPrefix anl
+     (syl anr @ syl anr @ syl anr @ syl anr anr));
+theorem formOriginalRule (e L D E M T l: nat):
+ $ all mm0FormOriginalCodes l -> mm0FormRule e L D E M T l -> mm0FormOriginal L D E M T $ =
+ '(eord (a1i formOriginalEmptyRule) @ eord formOriginalPiRule formOriginalLamRule);
+theorem formRawStep (j l: nat) {.p: nat}:
+ $ (j, l) e. mm0FormSteps <-> mm0FormRule (ptsHead j) (ptsFirst j) (ptsSecond j)
+   (ptsField3 j) (ptsField4 j) (mm0Field5 j) l $ =
+ '(bitr (!! elabe p @ mm0FormRuleeqd (ptsHeadeqd fsteq) (ptsFirsteqd fsteq)
+   (ptsSecondeqd fsteq) (ptsField3eqd fsteq) (ptsField4eqd fsteq) (mm0Field5eqd fsteq) sndeq)
+   (mm0FormRuleeq (ptsHeadeq fstpr) (ptsFirsteq fstpr) (ptsSecondeq fstpr)
+   (ptsField3eq fstpr) (ptsField4eq fstpr) (mm0Field5eq fstpr) sndpr));
+theorem formOriginalStep (j l: nat):
+ $ all mm0FormOriginalCodes l -> (j, l) e. mm0FormSteps -> j e. mm0FormOriginalCodes $ =
+ '(syl6ibr formOriginalCodeMember @ syl5bi formRawStep formOriginalRule);
+pub theorem mm0FormOriginalSound (e L D E M T: nat) {.j .l: nat}:
+ $ mm0Form e L D E M T -> mm0FormOriginal L D E M T $ =
+ '(syl (bi1i formOriginalCodeRecord) @ !! proofDerivableInvariant j l formOriginalStep);
+pub theorem mm0FormOriginalTyping (e L D E M T G H: nat):
+ $ mm0Form e L D E M T -> mm0TypedTel G L H ->
+   ptsOriginalTyped H D E -> ptsOriginalTyped G M T $ =
+ '(syl formOriginalFor mm0FormOriginalSound);

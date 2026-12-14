@@ -1,0 +1,93 @@
+-- Actual trace construction for every contextual H+ inference.
+import "MM0ContextualHilbert.mm1";
+pub theorem mm0ContextRuleMonotone (c G M A l t: nat) {.a .b .d: nat}:
+ $ lmems l C_ lmems t -> mm0ContextRule c G M A l -> mm0ContextRule c G M A t $ =
+ '(orim2d @ orim2d @ orimd
+   (anim2d @ anim2d @ !! eximd a @ anim1d ssel) @ orimd
+   (anim2d @ !! eximd a @ !! eximd b @ !! eximd d @ animd ssel @ anim1d ssel) @ orimd
+   (anim2d @ !! eximd a @ !! eximd b @ animd ssel @ anim1d ssel) @ orimd
+   (!! eximd a @ !! eximd b @ !! eximd d @ animd ssel @ anim1d ssel) @ orimd
+   (!! eximd a @ anim1d ssel) (!! eximd a @ anim1d ssel));
+theorem contextStepAppend (c j l t: nat):
+ $ (j, l) e. mm0ContextSteps c -> (j, l ++ t) e. mm0ContextSteps c $ =
+ '(sylibr contextRawStep @ syl (mm0ContextRuleMonotone pathAppendSubset) @ bi1i contextRawStep);
+theorem contextTraceAppendStep (c a l t: nat):
+ $ (proofTrace (mm0ContextSteps c) l -> proofTrace (mm0ContextSteps c) t -> proofTrace (mm0ContextSteps c) (l ++ t)) ->
+   proofTrace (mm0ContextSteps c) (a : l) -> proofTrace (mm0ContextSteps c) t ->
+   proofTrace (mm0ContextSteps c) ((a : l) ++ t) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl contextStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem mm0ContextTraceAppend (c l t: nat) {.z .a .b: nat}:
+ $ proofTrace (mm0ContextSteps c) l -> proofTrace (mm0ContextSteps c) t -> proofTrace (mm0ContextSteps c) (l ++ t) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'contextTraceAppendStep);
+pub theorem mm0ContextUniverseConstructor (c i: nat):
+ $ mm0Contextual c 0 (ptsU i) (ptsU 0) $ =
+ '(mm0ContextAccept (mm0ContextExtend mm0ContextUniverseRule proofTrace0) lmemconsid);
+pub theorem mm0ContextSchemeConstructor (c M A: nat):
+ $ mm0Catalogue c M A -> mm0Contextual c 0 M A $ =
+ '(mpd (a1i lmemconsid) @ syl mm0ContextAccept @
+   mpd (a1i proofTrace0) @ syl mm0ContextExtend mm0ContextSchemeRule);
+theorem contextStartTrace (c G D A a l: nat):
+ $ (proofTrace (mm0ContextSteps c) l /\ ptsJudgment G D (ptsU a) IN l) ->
+   ptsLifted 0 D A -> mm0Contextual c (D : G) (ptsV 0) A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (sylc mm0ContextStartRule anlr anr) anll);
+pub theorem mm0ContextStartConstructor (c G D A a: nat) {.l: nat}:
+ $ mm0Contextual c G D (ptsU a) -> ptsLifted 0 D A -> mm0Contextual c (D : G) (ptsV 0) A $ =
+ '(!! eex l contextStartTrace);
+theorem contextWeakTraces (c G D M A b U V l t: nat):
+ $ ((proofTrace (mm0ContextSteps c) l /\ ptsJudgment G M A IN l) /\
+   (proofTrace (mm0ContextSteps c) t /\ ptsJudgment G D (ptsU b) IN t)) ->
+   (ptsLifted 0 M U /\ ptsLifted 0 A V) -> mm0Contextual c (D : G) U V $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (sylc mm0ContextWeakRule
+    (iand (syl pathMemberAppend @ syl anlr anl)
+      (syl pathMemberAppendRight @ syl anrr anl)) anr)
+   (anwl @ sylc mm0ContextTraceAppend anll anrl));
+pub theorem mm0ContextWeakConstructor (c G D M A b U V: nat) {.l .t: nat}:
+ $ mm0Contextual c G M A -> mm0Contextual c G D (ptsU b) ->
+   ptsLifted 0 M U -> ptsLifted 0 A V -> mm0Contextual c (D : G) U V $ =
+ '(!! eex l @ !! eexd t @ exp @ expd contextWeakTraces);
+theorem contextApplyTraces (c G f x D B A l t: nat):
+ $ ((proofTrace (mm0ContextSteps c) l /\ ptsJudgment G f (ptsPi D B) IN l) /\
+   (proofTrace (mm0ContextSteps c) t /\ ptsJudgment G x D IN t)) ->
+   ptsSubstituted 0 x B A -> mm0Contextual c G (ptsApp f x) A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (mpd anr @ sylc mm0ContextApplyRule
+    (syl pathMemberAppend @ syl anlr anl)
+    (syl pathMemberAppendRight @ syl anrr anl))
+   (anwl @ sylc mm0ContextTraceAppend anll anrl));
+pub theorem mm0ContextApplyConstructor (c G f x D B A: nat) {.l .t: nat}:
+ $ mm0Contextual c G f (ptsPi D B) -> mm0Contextual c G x D ->
+   ptsSubstituted 0 x B A -> mm0Contextual c G (ptsApp f x) A $ =
+ '(!! eex l @ !! eexd t @ exp contextApplyTraces);
+theorem contextConvertTraces (c G M A B C r l t: nat):
+ $ ((proofTrace (mm0ContextSteps c) l /\ ptsJudgment G M A IN l) /\
+   (proofTrace (mm0ContextSteps c) t /\ ptsJudgment G B (ptsU r) IN t)) ->
+   (mm0Red A C /\ mm0Red B C) -> mm0Contextual c G M B $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (mpd anrr @ mpd anrl @ sylc mm0ContextConvertRule
+    (syl pathMemberAppend @ syl anlr anl)
+    (syl pathMemberAppendRight @ syl anrr anl))
+   (anwl @ sylc mm0ContextTraceAppend anll anrl));
+pub theorem mm0ContextConvertConstructor (c G M A B C r: nat) {.l .t: nat}:
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> mm0Contextual c G M B $ =
+ '(!! eex l @ !! eexd t @ exp @ expd contextConvertTraces);
+theorem contextSubjectTrace (c G M N A l: nat):
+ $ (proofTrace (mm0ContextSteps c) l /\ ptsJudgment G M A IN l) ->
+   mm0Red M N -> mm0Contextual c G N A $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (sylc mm0ContextSubjectRule anlr anr) anll);
+pub theorem mm0ContextSubjectConstructor (c G M N A: nat) {.l: nat}:
+ $ mm0Contextual c G M A -> mm0Red M N -> mm0Contextual c G N A $ =
+ '(!! eex l contextSubjectTrace);
+theorem contextTypeTrace (c G M A B l: nat):
+ $ (proofTrace (mm0ContextSteps c) l /\ ptsJudgment G M A IN l) ->
+   mm0Red A B -> mm0Contextual c G M B $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl mm0ContextAccept @ sylc mm0ContextExtend
+   (sylc mm0ContextTypeRule anlr anr) anll);
+pub theorem mm0ContextTypeConstructor (c G M A B: nat) {.l: nat}:
+ $ mm0Contextual c G M A -> mm0Red A B -> mm0Contextual c G M B $ =
+ '(!! eex l contextTypeTrace);

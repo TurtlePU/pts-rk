@@ -1,0 +1,26 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ReductionCorrespondence.mm0";
+
+def ptsPathScopedAt (n M N: nat): wff =
+ $ ptsScoped n M -> ptsEquivalentAt n M N $;
+
+def ptsPathScoped (M N .n: nat): wff = $ A. n ptsPathScopedAt n M N $;
+
+def ptsPathScopedCodes (.j: nat): set = $ {j | ptsPathScoped (fst j) (snd j)} $;
+
+theorem ptsPathScopedAccepted (M N: nat):
+ $ ptsPath M N -> ptsPathScoped M N $;
+
+theorem ptsPathOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsEquivalentAt n M N $;
+
+theorem mm0RedOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> mm0Red M N -> ptsEquivalentAt n M N $;
+
+theorem mm0RedPreservesScope (n M N: nat):
+ $ ptsScoped n M -> mm0Red M N -> ptsScoped n N $;
+
+theorem mm0CommonReductConversion (n M N P: nat):
+ $ (ptsScoped n M /\ ptsScoped n N) ->
+   (mm0Red M P /\ mm0Red N P) -> ptsEquivalentAt n M N $;

@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftOutsideScope.mm0";
+
+def mm0ContextClosedAt (c G M A: nat): wff =
+ $ mm0Hilbert c M A -> mm0ContextFormed c G -> mm0Contextual c G M A $;
+
+theorem mm0ContextualClosedTransport (c G M A: nat):
+ $ mm0ContextClosedAt c G M A $;
+
+theorem mm0ContextualUniverseInContext (c G i: nat):
+ $ mm0ContextFormed c G -> mm0Contextual c G (ptsU i) (ptsU 0) $;
+
+theorem mm0ContextualSchemeInContext (c G M A: nat):
+ $ mm0Catalogue c M A -> mm0ContextFormed c G -> mm0Contextual c G M A $;
+
+theorem mm0ContextualLeafAtDerivation (c G N B M A: nat):
+ $ mm0Contextual c G N B -> mm0Hilbert c M A -> mm0Contextual c G M A $;

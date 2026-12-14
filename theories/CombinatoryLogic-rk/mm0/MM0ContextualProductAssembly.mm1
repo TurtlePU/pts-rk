@@ -1,0 +1,104 @@
+-- Exact dependent product assembly from literal P, application and beta.
+-- General family abstraction is NOT assumed to have been proved by this module.
+import "PTSLiftVariableRestore.mm1";
+pub theorem mm0CompactProduct (a b: nat):
+ $ mm0Hilbert 1 (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $ =
+ '(mm0HCompactScheme @ mm0CompactAxCoreP eqid @
+   mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+theorem productFirstTypeSub (a b A A1: nat):
+ $ ptsLifted 0 A A1 -> ptsSubstituted 0 A
+   (ptsPi (mm0PFamily b) (ptsU (max (suc a) b)))
+   (ptsPi (ptsPi A (ptsU b)) (ptsU (max (suc a) b))) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified
+   (sylc (ptsSubPiCertified ptsSubZero) id (a1i ptsSubUniverse)) id);
+@_ def mm0ProductAfterFirst (A A1 b: nat): nat =
+ $ ptsLam (ptsPi A (ptsU b)) (ptsPi A1 (ptsApp (ptsV 1) (ptsV 0))) $;
+theorem productFirstTermSub (A A1 A2 b: nat):
+ $ ptsLifted 0 A A1 -> ptsLifted 0 A1 A2 ->
+   ptsSubstituted 0 A
+    (ptsLam (mm0PFamily b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))))
+    (mm0ProductAfterFirst A A1 b) $ =
+ '(exp @ mpd (sylc (ptsSubPiCertified ptsSubZero) anr
+    (a1i @ ptsSubAppCertified (ptsSubLow @ mm0NumericLTS mm0NumericLT0) (ptsSubLow mm0NumericLT0))) @
+   sylc ptsSubLamCertified
+    (sylc (ptsSubPiCertified ptsSubZero) anl (a1i ptsSubUniverse)) anl);
+theorem productSecondTermSub (A A1 F F1: nat):
+ $ ptsSubstituted 0 F A1 A -> ptsLifted 0 F F1 ->
+   ptsSubstituted 0 F (ptsPi A1 (ptsApp (ptsV 1) (ptsV 0)))
+    (ptsPi A (ptsApp F1 (ptsV 0))) $ =
+ '(exp @ mpd (a1i @ ptsSubAppCertified ptsSubZero (ptsSubLow mm0NumericLT0)) @
+   sylc ptsSubPiCertified anl anr);
+@_ def mm0ProductInputs (G A F a b: nat): wff =
+ $ mm0Contextual 1 G A (ptsU a) /\ mm0Contextual 1 G F (ptsPi A (ptsU b)) $;
+@_ def mm0ProductFrame (G A F a b A1 A2 F1: nat): wff =
+ $ mm0ProductInputs G A F a b /\
+   (ptsLifted 0 A A1 /\ (ptsLifted 0 A1 A2 /\ ptsLifted 0 F F1)) $;
+theorem productA (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G A (ptsU a) $ =
+ '(anll);
+theorem productF (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G F (ptsPi A (ptsU b)) $ =
+ '(anlr);
+theorem productAL (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> ptsLifted 0 A A1 $ =
+ '(anrl);
+theorem productA2 (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> ptsLifted 0 A1 A2 $ =
+ '(syl anl anrr);
+theorem productFL (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> ptsLifted 0 F F1 $ =
+ '(syl anr anrr);
+theorem productAtom (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $ =
+ '(mpd (a1i mm0CompactProduct) @ syl mm0ContextualLeafAtDerivation productA);
+theorem productFirstTyped (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G (ptsApp (mm0OriginalP a b) A) (ptsPi (ptsPi A (ptsU b)) (ptsU (max (suc a) b))) $ =
+ '(mpd (syl productFirstTypeSub productAL) @ sylc mm0ContextApplyConstructor productAtom productA);
+theorem productApplied (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G (ptsApp (ptsApp (mm0OriginalP a b) A) F) (ptsU (max (suc a) b)) $ =
+ '(mpd (a1i ptsSubUniverse) @ sylc mm0ContextApplyConstructor productFirstTyped productF);
+theorem productCancel (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> ptsSubstituted 0 F A1 A $ =
+ '(substituteLiftAt (syl mm0ContextualSubjectScoped productA) (syl mm0ContextualSubjectScoped productF) (a1i le01) productAL);
+theorem productBetaFirst (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Red (ptsApp (mm0OriginalP a b) A) (mm0ProductAfterFirst A A1 b) $ =
+ '(syl mm0RedBeta @ sylc productFirstTermSub productAL productA2);
+theorem productBetaSecond (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Red (ptsApp (mm0ProductAfterFirst A A1 b) F) (ptsPi A (ptsApp F1 (ptsV 0))) $ =
+ '(syl mm0RedBeta @ sylc productSecondTermSub productCancel productFL);
+theorem productBeta (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Red (ptsApp (ptsApp (mm0OriginalP a b) A) F) (ptsPi A (ptsApp F1 (ptsV 0))) $ =
+ '(sylc mm0RedTrans (sylc mm0RedApp productBetaFirst (a1i mm0RedRefl)) productBetaSecond);
+theorem productFrameResult (G A F a b A1 A2 F1: nat):
+ $ mm0ProductFrame G A F a b A1 A2 F1 -> mm0Contextual 1 G (ptsPi A (ptsApp F1 (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(sylc mm0ContextSubjectConstructor productApplied productBeta);
+theorem productAuxComplete (G A F a b A1 A2 F1: nat):
+ $ mm0ProductInputs G A F a b -> ptsLifted 0 F F1 -> ptsLifted 0 A A1 -> ptsLifted 0 A1 A2 ->
+   mm0Contextual 1 G (ptsPi A (ptsApp F1 (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(exp @ exp @ exp @ syl productFrameResult @
+   iand (syl anll anl) (iand anlr (iand anr (syl anlr anl))));
+theorem productAuxA1 (G A F a b A1 F1: nat) {.A2: nat}:
+ $ mm0ProductInputs G A F a b -> ptsLifted 0 F F1 -> ptsLifted 0 A A1 ->
+   mm0Contextual 1 G (ptsPi A (ptsApp F1 (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(exp @ exp @ mpd
+   (syl ptsScopedLiftOutput @ sylc ptsLiftPreservesScope
+    (syl mm0ContextualSubjectScoped @ syl anl anll) anr)
+   (!! eexd A2 @ imp @ imp productAuxComplete));
+pub theorem mm0ContextualProductFamily (G A F a b F1: nat) {.A1: nat}:
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G F (ptsPi A (ptsU b)) -> ptsLifted 0 F F1 ->
+   mm0Contextual 1 G (ptsPi A (ptsApp F1 (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(exp @ exp @ mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped anll)
+   (!! eexd A1 @ imp productAuxA1));
+theorem productLambdaOutput (G A B a b F1: nat):
+ $ mm0ProductInputs G A (ptsLam A B) a b -> ptsLifted 0 (ptsLam A B) F1 ->
+   mm0Contextual 1 G (ptsPi A B) (ptsU (max (suc a) b)) $ =
+ '(exp @ sylc mm0ContextSubjectConstructor
+   (mpd anr @ sylc mm0ContextualProductFamily anll anlr)
+   (sylc mm0RedPi (a1i mm0RedRefl) @
+    sylc ptsShiftedLambdaBeta
+     (syl anr @ syl (bi1i ptsScopedLamExact) @ syl mm0ContextualSubjectScoped anlr) anr));
+pub theorem mm0ContextualProductFromAbstractedFamily (G A B a b: nat) {.F1: nat}:
+ $ mm0Contextual 1 G A (ptsU a) -> mm0Contextual 1 G (ptsLam A B) (ptsPi A (ptsU b)) ->
+   mm0Contextual 1 G (ptsPi A B) (ptsU (max (suc a) b)) $ =
+ '(exp @ mpd (syl ptsScopedLiftOutput @ syl mm0ContextualSubjectScoped anr) @
+   !! eexd F1 productLambdaOutput);

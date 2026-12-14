@@ -1,0 +1,47 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSParallelInversion.mm0";
+
+def ptsParallelLiftAt (n k M N U V: nat): wff =
+ $ (ptsScoped n M /\ (ptsLifted k M U /\ ptsLifted k N V)) -> ptsParallel U V $;
+
+def ptsParallelLiftOutputs (n k M N .U .V: nat): wff =
+ $ A. U A. V ptsParallelLiftAt n k M N U V $;
+
+def ptsParallelLift (M N .n .k: nat): wff =
+ $ A. n A. k ptsParallelLiftOutputs n k M N $;
+
+theorem ptsParallelLiftReflexive (M: nat): $ ptsParallelLift M M $;
+
+theorem ptsParallelPiLifting (A B C D: nat):
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsParallelLamLifting (A B C D: nat):
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsParallelAppLifting (A B C D: nat):
+ $ ptsParallelLift A C -> ptsParallelLift B D -> ptsParallelLift (ptsApp A B) (ptsApp C D) $;
+
+def ptsParallelBetaLiftData (f x g y N: nat): wff =
+ $ (ptsParallel f g /\ ptsParallelLift f g) /\
+   ((ptsParallel x y /\ ptsParallelLift x y) /\ ptsSubstituted 0 y g N) $;
+
+def ptsParallelBetaLiftFrame (n k A f x g y N U V: nat): wff =
+ $ ptsParallelBetaLiftData f x g y N /\
+   (ptsScoped n (ptsApp (ptsLam A f) x) /\
+    (ptsLifted k (ptsApp (ptsLam A f) x) U /\ ptsLifted k N V)) $;
+
+theorem ptsParallelBetaLifting (A f x g y N: nat):
+ $ ptsParallelBetaLiftData f x g y N -> ptsParallelLift (ptsApp (ptsLam A f) x) N $;
+
+def ptsParallelLiftCodes (.j: nat): set =
+ $ {j | ptsParallelLift (fst j) (snd j)} $;
+
+def ptsParallelLiftPrefix (l: nat): wff =
+ $ proofTrace ptsParallelSteps l /\ all ptsParallelLiftCodes l $;
+
+theorem ptsParallelLiftingInvariant (M N: nat):
+ $ ptsParallel M N -> ptsParallelLift M N $;
+
+theorem ptsParallelPreservedByLift (n k M N U V: nat):
+ $ ptsScoped n M -> ptsParallel M N -> ptsLifted k M U -> ptsLifted k N V -> ptsParallel U V $;

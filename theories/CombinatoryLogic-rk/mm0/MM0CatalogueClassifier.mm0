@@ -1,0 +1,14 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0PrefixSorting.mm0";
+
+def mm0HilbertSorted (c T .r: nat): wff = $ E. r mm0Hilbert c T (ptsU r) $;
+
+theorem mm0FormClassifierSorted (L e D d M T: nat):
+ $ mm0SortedPrefixes L -> mm0Form e L D (ptsU d) M T -> mm0HilbertSorted 0 T $;
+
+theorem mm0ReferenceAxiomClassifier (M T: nat):
+ $ mm0Ax M T -> mm0HilbertSorted 0 T $;
+
+theorem mm0CompactAxiomClassifier (M T: nat):
+ $ mm0CompactAx M T -> mm0HilbertSorted 1 T $;

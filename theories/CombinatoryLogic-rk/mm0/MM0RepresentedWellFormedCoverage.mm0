@@ -1,0 +1,15 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedOriginalCoverage.mm0";
+
+theorem rtOriginalWellFormedRepresented (G: nat):
+ $ ptsWellFormed G -> rtContextRepresentation G $;
+
+theorem rtContextRepresentationWellFormed (G: nat):
+ $ rtContextRepresentation G -> ptsWellFormed G $;
+
+theorem rtRepresentedContextIffOriginal (G: nat):
+ $ rtContextRepresentation G <-> ptsWellFormed G $;
+
+theorem rtWellFormedOriginalRepresented (G M A: nat):
+ $ ptsWellFormed G -> ptsOriginalTyped G M A -> rtTypedRepresentation G M A $;

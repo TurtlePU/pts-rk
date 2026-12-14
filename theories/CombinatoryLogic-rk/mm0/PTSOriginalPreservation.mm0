@@ -1,0 +1,20 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalPreservationApplications.mm0";
+
+theorem ptsPreservesRootBeta (D t x N: nat):
+ $ ptsSubstituted 0 x t N -> ptsPreservesTyping (ptsApp (ptsLam D t) x) N $;
+
+def ptsPreservationCodes (.j: nat): set = $ {j | ptsPreservesTyping (fst j) (snd j)} $;
+
+theorem ptsOriginalPreservationInvariant (M N: nat):
+ $ ptsReduces M N -> ptsPreservesTyping M N $;
+
+theorem ptsOriginalSubjectReduction (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsReduces M N -> ptsOriginalTyped G N A $;
+
+theorem ptsOriginalScopedSubjectReduction (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsReducesAt (len G) M N -> ptsOriginalTyped G N A $;
+
+theorem ptsOriginalClosedSubjectReduction (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsReduces M N -> ptsOriginalTyped 0 N A $;

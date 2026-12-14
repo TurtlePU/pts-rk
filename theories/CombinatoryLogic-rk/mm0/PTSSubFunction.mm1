@@ -1,0 +1,230 @@
+-- Functionality of arbitrary accepted substitution outputs.
+-- The source and replacement are genuine scoped syntax; no output oracle.
+import "PTSSubScope.mm1";
+
+@_ def ptsSubUniqueAt (k X M N P: nat): wff =
+ $ (ptsSubstituted k X M N /\ ptsSubstituted k X M P) -> N = P $;
+@_ def ptsSubUniqueOutputs (k X M .N .P: nat): wff =
+ $ A. N A. P ptsSubUniqueAt k X M N P $;
+@_ def ptsSubUniqueCuts (X M .k: nat): wff = $ A. k ptsSubUniqueOutputs k X M $;
+@_ def ptsSubUniqueFor (n X M: nat): wff = $ ptsScoped n X -> ptsSubUniqueCuts X M $;
+@_ def ptsSubUnique (M .n .X: nat): wff = $ A. n A. X ptsSubUniqueFor n X M $;
+@_ def ptsSubUniqueCodes (.j: nat): set = $ {j | ptsSubUnique (snd j)} $;
+theorem subUniqueScope (M n X: nat) {.r .s: nat}:
+ $ ptsSubUnique M -> ptsSubUniqueFor n X M $ =
+ '(syl (!! eale s @ ptsSubUniqueForeqd eqidd id eqidd) @
+   !! eale r @ !! aleqd s @ ptsSubUniqueForeqd id eqidd eqidd);
+theorem subUniqueCutoff (M X k: nat) {.r: nat}:
+ $ ptsSubUniqueCuts X M -> ptsSubUniqueOutputs k X M $ =
+ '(!! eale r @ ptsSubUniqueOutputseqd id eqidd eqidd);
+theorem subUniqueOutput (M X k N P: nat) {.r .s: nat}:
+ $ ptsSubUniqueOutputs k X M -> ptsSubUniqueAt k X M N P $ =
+ '(syl (!! eale s @ ptsSubUniqueAteqd eqidd eqidd eqidd eqidd id) @
+   !! eale r @ !! aleqd s @ ptsSubUniqueAteqd eqidd eqidd eqidd id eqidd);
+pub theorem ptsSubUniqueAtUse (M n X k N P: nat):
+ $ ptsSubUnique M -> ptsScoped n X -> ptsSubUniqueAt k X M N P $ =
+ '(syl6 (syl subUniqueOutput subUniqueCutoff) subUniqueScope);
+pub theorem ptsSubUniverseUnique (a: nat) {.n .X .k .N .P: nat}:
+ $ ptsSubUnique (ptsU a) $ =
+ '(!! ax_gen n @ !! ax_gen X @ a1i @ !! ax_gen k @ !! ax_gen N @ !! ax_gen P @
+   eqtr4d (syl (bi1i ptsSubUniverseExact) anl) (syl (bi1i ptsSubUniverseExact) anr));
+
+@_ def ptsSubLowView (k i N: nat): wff = $ i < k /\ N = ptsV i $;
+@_ def ptsSubEqualView (k X i N: nat): wff = $ i = k /\ N = X $;
+@_ def ptsSubHighView (k i N: nat): wff =
+ $ i = suc (ptsFirst N) /\ (N = ptsV (ptsFirst N) /\ k <= ptsFirst N) $;
+theorem subHighStrict (k i N: nat):
+ $ ptsSubHighView k i N -> k < i $ =
+ '(mpbird (lteq2d anl) (syl (bi1i leltsuc) anrr));
+theorem subVariableLowLow (k i N P: nat):
+ $ ptsSubLowView k i N -> ptsSubLowView k i P -> N = P $ =
+ '(exp @ eqtr4d anlr anrr);
+theorem subVariableLowEqual (k X i N P: nat):
+ $ ptsSubLowView k i N -> ptsSubEqualView k X i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltne anll) anrl);
+theorem subVariableLowHigh (k i N P: nat):
+ $ ptsSubLowView k i N -> ptsSubHighView k i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltnlt anll) (syl subHighStrict anr));
+theorem subVariableEqualLow (k X i N P: nat):
+ $ ptsSubEqualView k X i N -> ptsSubLowView k i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltne anrl) anll);
+theorem subVariableEqualEqual (k X i N P: nat):
+ $ ptsSubEqualView k X i N -> ptsSubEqualView k X i P -> N = P $ =
+ '(exp @ eqtr4d anlr anrr);
+theorem subVariableEqualHigh (k X i N P: nat):
+ $ ptsSubEqualView k X i N -> ptsSubHighView k i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltner @ syl subHighStrict anr) anll);
+theorem subVariableHighLow (k i N P: nat):
+ $ ptsSubHighView k i N -> ptsSubLowView k i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltnlt @ syl subHighStrict anl) anrl);
+theorem subVariableHighEqual (k X i N P: nat):
+ $ ptsSubHighView k i N -> ptsSubEqualView k X i P -> N = P $ =
+ '(exp @ sylc absurd (syl ltner @ syl subHighStrict anl) anrl);
+theorem subVariableHighHigh (k i N P: nat):
+ $ ptsSubHighView k i N -> ptsSubHighView k i P -> N = P $ =
+ '(exp @ eqtrd (syl anrl anl) @ eqtr4d
+   (ptsVeqd @ syl (bi1i peano2) @ eqtr3d anll anrl)
+   (syl anrl anr));
+theorem subVariableViewsUnique (k X i N P: nat):
+ $ ptsSubVariableView k X i N -> ptsSubVariableView k X i P -> N = P $ =
+ '(eori (eord subVariableLowLow @ eord subVariableLowEqual subVariableLowHigh) @
+   eori (eord subVariableEqualLow @ eord subVariableEqualEqual subVariableEqualHigh)
+   (eord subVariableHighLow @ eord subVariableHighEqual subVariableHighHigh));
+pub theorem ptsSubVariableUnique (i: nat) {.n .X .k .N .P: nat}:
+ $ ptsSubUnique (ptsV i) $ =
+ '(!! ax_gen n @ !! ax_gen X @ a1i @ !! ax_gen k @ !! ax_gen N @ !! ax_gen P @
+   syl (imp subVariableViewsUnique) (anim (bi1i ptsSubVariableExact) (bi1i ptsSubVariableExact)));
+
+-- Named inference combinator: all arguments are proved local premises.
+-- It aligns the two independently accepted lifted replacements before using
+-- the structural body induction hypothesis.
+theorem subBinderBodyEquality (n k X Y Z B D E: nat) (G: wff)
+ (hb: $ G -> ptsSubUnique B $) (hx: $ G -> ptsScoped n X $)
+ (ly: $ G -> ptsLifted 0 X Y $) (lz: $ G -> ptsLifted 0 X Z $)
+ (bd: $ G -> ptsSubstituted (suc k) Y B D $)
+ (be: $ G -> ptsSubstituted (suc k) Z B E $): $ G -> D = E $ =
+ '(mpd (iand bd @ mpbird
+     (ptsSubstitutedeqd eqidd (mpd lz @ mpd ly @ syl ptsLiftFunctional hx) eqidd eqidd) be) @
+   mpd (mpd ly @ syl ptsLiftPreservesScope hx) @ syl ptsSubUniqueAtUse hb);
+theorem subBinderConcreteUnique (n k X Y Z A B C D F E: nat):
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   (ptsSubstituted k X A C /\ (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B D)) ->
+   (ptsSubstituted k X A F /\ (ptsLifted 0 X Z /\ ptsSubstituted (suc k) Z B E)) ->
+   (C = F /\ D = E) $ =
+ '(exp @ exp @ iand
+   (mpd (iand (syl anl anlr) anrl) @
+    mpd (syl anr anll) @ syl ptsSubUniqueAtUse @ syl anll anll)
+   (subBinderBodyEquality
+     (syl anlr anll) (syl anr anll)
+     (syl anrl anlr) (syl anl anrr)
+     (syl anrr anlr) (syl anr anrr)));
+theorem subBinderUniqueRight (n k X Y A B C D F E: nat) {.Z: nat}:
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   (ptsSubstituted k X A C /\ (ptsLifted 0 X Y /\ ptsSubstituted (suc k) Y B D)) ->
+   ptsSubBinderView k X A B F E -> (C = F /\ D = E) $ =
+ '(exp @ impd @ exp @ !! eexd Z @
+   imp @ expd @ imp subBinderConcreteUnique);
+theorem subBinderUnique (n k X A B C D F E: nat) {.Y: nat}:
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   ptsSubBinderView k X A B C D -> ptsSubBinderView k X A B F E ->
+   (C = F /\ D = E) $ =
+ '(impd @ exp @ !! eexd Y @ imp @ expd subBinderUniqueRight);
+theorem subPiUniqueViews (n k X A B N P: nat):
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   (ptsSubPiView k X A B N /\ ptsSubPiView k X A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (syl (bi2i ptsPiInjective) @ mpd (syl anr anrr) @
+     mpd (syl anr anrl) @ syl subBinderUnique anl)
+   (syl anl anrr));
+pub theorem ptsSubPiUnique (A B: nat) {.n .X .k .N .P: nat}:
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsPi A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsSubPiExact) (bi1i ptsSubPiExact)) subPiUniqueViews);
+theorem subLamUniqueViews (n k X A B N P: nat):
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   (ptsSubLamView k X A B N /\ ptsSubLamView k X A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (syl (bi2i ptsLamInjective) @ mpd (syl anr anrr) @
+     mpd (syl anr anrl) @ syl subBinderUnique anl)
+   (syl anl anrr));
+pub theorem ptsSubLamUnique (A B: nat) {.n .X .k .N .P: nat}:
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsLam A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsSubLamExact) (bi1i ptsSubLamExact)) subLamUniqueViews);
+theorem subAppUniqueViews (n k X A B N P: nat):
+ $ ((ptsSubUnique A /\ ptsSubUnique B) /\ ptsScoped n X) ->
+   (ptsSubAppView k X A B N /\ ptsSubAppView k X A B P) -> N = P $ =
+ '(exp @ eqtrd (syl anl anrl) @ eqtr4d
+   (ptsAppeqd
+     (mpd (iand (syl anrl anrl) (syl anrl anrr)) @
+      mpd anlr @ syl ptsSubUniqueAtUse @ syl anll anl)
+     (mpd (iand (syl anrr anrl) (syl anrr anrr)) @
+      mpd anlr @ syl ptsSubUniqueAtUse @ syl anlr anl))
+   (syl anl anrr));
+pub theorem ptsSubAppUnique (A B: nat) {.n .X .k .N .P: nat}:
+ $ ptsSubUnique A -> ptsSubUnique B -> ptsSubUnique (ptsApp A B) $ =
+ '(exp @ !! iald n @ !! iald X @ exp @ !! iald k @ !! iald N @ !! iald P @
+   syl5 (anim (bi1i ptsSubAppExact) (bi1i ptsSubAppExact)) subAppUniqueViews);
+
+theorem subUniqueCodeMember (j: nat) {.r: nat}:
+ $ j e. ptsSubUniqueCodes <-> ptsSubUnique (snd j) $ =
+ '(!! elabe r @ ptsSubUniqueeqd sndeq);
+theorem subUniquePairMember (n M: nat):
+ $ (n, M) e. ptsSubUniqueCodes <-> ptsSubUnique M $ =
+ '(bitr subUniqueCodeMember (ptsSubUniqueeq sndpr));
+theorem subUniqueFromPrefix (n M l: nat):
+ $ all ptsSubUniqueCodes l -> (n, M) IN l -> ptsSubUnique M $ =
+ '(syl6ib subUniquePairMember elall);
+theorem scopeSubUniqueUniverse (t: nat):
+ $ ptsScopeU t -> ptsSubUnique t $ =
+ '(mpbird (ptsSubUniqueeqd id) (a1i ptsSubUniverseUnique));
+theorem scopeSubUniqueVariable (n t: nat):
+ $ ptsScopeV n t -> ptsSubUnique t $ =
+ '(mpbird (ptsSubUniqueeqd anl) (a1i ptsSubVariableUnique));
+theorem scopeSubUniquePi (n t l: nat):
+ $ all ptsSubUniqueCodes l -> ptsScopePi n t l -> ptsSubUnique t $ =
+ '(exp @ mpbird (ptsSubUniqueeqd anrl) @ sylc ptsSubPiUnique
+   (sylc subUniqueFromPrefix anl (syl anl anrr))
+   (sylc subUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeSubUniqueLam (n t l: nat):
+ $ all ptsSubUniqueCodes l -> ptsScopeLam n t l -> ptsSubUnique t $ =
+ '(exp @ mpbird (ptsSubUniqueeqd anrl) @ sylc ptsSubLamUnique
+   (sylc subUniqueFromPrefix anl (syl anl anrr))
+   (sylc subUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeSubUniqueApp (n t l: nat):
+ $ all ptsSubUniqueCodes l -> ptsScopeApp n t l -> ptsSubUnique t $ =
+ '(exp @ mpbird (ptsSubUniqueeqd anrl) @ sylc ptsSubAppUnique
+   (sylc subUniqueFromPrefix anl (syl anl anrr))
+   (sylc subUniqueFromPrefix anl (syl anr anrr)));
+theorem scopeSubUniqueRule (n t l: nat):
+ $ all ptsSubUniqueCodes l -> ptsScopeRule n t l -> ptsSubUnique t $ =
+ '(eord (a1i scopeSubUniqueUniverse) @ eord (a1i scopeSubUniqueVariable) @
+   eord scopeSubUniquePi @ eord scopeSubUniqueLam scopeSubUniqueApp);
+theorem scopeSubUniqueStep (j l: nat):
+ $ all ptsSubUniqueCodes l -> (j, l) e. ptsScopeSteps -> j e. ptsSubUniqueCodes $ =
+ '(syl6ibr subUniqueCodeMember @ syl5bi scopeRawStep scopeSubUniqueRule);
+pub theorem ptsScopedSubUnique (m M: nat) {.j .l: nat}:
+ $ ptsScoped m M -> ptsSubUnique M $ =
+ '(syl (bi1i subUniquePairMember) @ !! proofDerivableInvariant j l scopeSubUniqueStep);
+pub theorem ptsSubFunctional (m n M X k N P: nat):
+ $ ptsScoped m M -> ptsScoped n X ->
+   ptsSubstituted k X M N -> ptsSubstituted k X M P -> N = P $ =
+ '(exp @ expd @ sylc ptsSubUniqueAtUse (syl ptsScopedSubUnique anl) anr);
+
+theorem subScopeTransport (n M k X N P: nat) (G: wff)
+ (hm: $ G -> ptsScoped (suc n) M $) (hx: $ G -> ptsScoped n X $)
+ (hn: $ G -> ptsSubstituted k X M N $)
+ (hp: $ G -> ptsSubScopedResult n k X M P $): $ G -> ptsScoped n N $ =
+ '(mpbird (ptsScopedeqd eqidd
+     (mpd (syl anr hp) @ mpd hn @ mpd hx @ syl ptsSubFunctional hm))
+   (syl anl hp));
+theorem subScopeFromResult (n M k X N P: nat):
+ $ ((ptsScoped (suc n) M /\ (k <= n /\ ptsScoped n X)) /\
+    ptsSubstituted k X M N) -> ptsSubScopedResult n k X M P -> ptsScoped n N $ =
+ '(exp @ subScopeTransport (syl anl anll) (syl anrr anll) anlr anr);
+theorem subScopeGuarded (n M k X N: nat) {.P: nat}:
+ $ (ptsScoped (suc n) M /\ (k <= n /\ ptsScoped n X)) ->
+   ptsSubstituted k X M N -> ptsScoped n N $ =
+ '(exp @ mpd
+   (mpd (syl anrr anl) @ mpd (syl anrl anl) @ syl ptsScopedSubScopedOutput anll) @
+   !! eexd P subScopeFromResult);
+pub theorem ptsSubPreservesScope (n M k X N: nat):
+ $ ptsScoped (suc n) M -> k <= n -> ptsScoped n X ->
+   ptsSubstituted k X M N -> ptsScoped n N $ =
+ '(expd @ exp subScopeGuarded);
+
+-- The source application rule no longer needs an independently supplied
+-- output-scope guard: it follows for EVERY accepted substitution certificate.
+theorem originalApplicationGuard (G f x D B A: nat):
+ $ (ptsOriginalTyped G f (ptsPi D B) /\ ptsOriginalTyped G x D) /\
+   ptsSubstituted 0 x B A -> ptsJudgmentScoped G (ptsApp f x) A $ =
+ '(iand (syl ptsOriginalContext anll) @ iand
+   (sylc ptsScopedApplication (syl ptsOriginalSubject anll) (syl ptsOriginalSubject anlr))
+   (mpd anr @ mpd (syl ptsOriginalSubject anlr) @ mpd (a1i le01) @
+    syl ptsSubPreservesScope @ syl anr @ syl (bi1i ptsScopedPiExact) @
+    syl ptsOriginalClassifier anll));
+pub theorem ptsOriginalApplicationConstructor (G f x D B A: nat):
+ $ ptsOriginalTyped G f (ptsPi D B) -> ptsOriginalTyped G x D ->
+   ptsSubstituted 0 x B A -> ptsOriginalTyped G (ptsApp f x) A $ =
+ '(exp @ exp @ mpd anlr @ mpd anll @ syl ptsOriginalApplicationTyped @
+   iand originalApplicationGuard anr);

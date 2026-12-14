@@ -1,0 +1,30 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualLookup.mm0";
+
+theorem mm0ContextualBetaConversion (c G n M A B r: nat):
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   ptsEquivalentAt n A B -> mm0Contextual c G M B $;
+
+theorem mm0ContextualUniverseArrow (G A a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) ->
+   mm0Contextual 1 G (ptsPi A (ptsU b)) (ptsU (max (suc a) 0)) $;
+
+def mm0ApplicationChildren (G D E f x AD AE AF AX: nat): wff =
+ $ mm0Contextual 1 G D AD /\
+   (mm0Contextual 1 G E AE /\
+   (mm0Contextual 1 G f AF /\ mm0Contextual 1 G x AX)) $;
+
+def mm0ApplicationGuards (G D E1 AD AE AF AX a b: nat): wff =
+ $ ptsEquivalentAt (len G) AD (ptsU a) /\
+   (ptsEquivalentAt (len G) AE (ptsPi D (ptsU b)) /\
+   (ptsEquivalentAt (len G) AF (ptsPi D (ptsApp E1 (ptsV 0))) /\
+    ptsEquivalentAt (len G) AX D)) $;
+
+def mm0ApplicationCoherence (G D E E1 f x AD AE AF AX a b: nat): wff =
+ $ mm0ApplicationChildren G D E f x AD AE AF AX /\
+   (mm0ApplicationGuards G D E1 AD AE AF AX a b /\ ptsLifted 0 E E1) $;
+
+theorem mm0CoherentApplicationTyped (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0SortedContextual 1 G (ptsApp f x) (ptsApp E x) b $;

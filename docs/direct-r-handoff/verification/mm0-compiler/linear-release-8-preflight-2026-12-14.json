@@ -1,0 +1,445 @@
+{
+  "date": "2026-12-14",
+  "purpose": "Qualification preflight for the MM0 to Explicit PTS-rk release roadmap. All rows used the production CLI and a separate recipient process.",
+  "mm0_revision": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+  "feature_branch": "mm0-compiler",
+  "local_feature_base": "a0b5de2f6c31c83c34023ab3512ca0caa291e3a6",
+  "source_and_kernel_hashes": {
+    "receipt": "linear-release-7-2026-12-14.json",
+    "matched_production_source_hashes": 34,
+    "matched_stock_jvm_sha256": "2799b73a9b6d340ae1fca117423c95545c278215375a79dc171d2b4d334d2440",
+    "matched_stock_wasm_sha256": "04c7397fd170dee8b3a51bc08d80e2d8734f91ca10f08f079621bc762000a7c7"
+  },
+  "tools": {
+    "node": "20.2.0",
+    "java": "JBR 25.0.3+9-b508.16",
+    "mm0_rs": "0.1.0",
+    "specification_aware_mm0_c_sha256": "b8c8c8a1a11b0585271a45f35761731b93e017e3ab8b9b2c358f3057ab189093",
+    "architecture": "arm64"
+  },
+  "limits": {
+    "source_input_bytes": 67108864,
+    "certificate_output_bytes": 67108864,
+    "verifier_invocation_ms": 4000,
+    "configured_jvm_heap_or_wasm_linear_memory_MiB": 64,
+    "parser_depth": 65536
+  },
+  "reproduction": {
+    "checkout": "Use the feature sources and stock kernels identified by the milestone 7 receipt. Set MM0_SOURCE, MM0RS, MM0C and JAVA_HOME to the pinned tools. BUILD is the compiler build directory. Use a fresh writable directory for MMB, PIN and OUT.",
+    "inputs": "For each corpus use the complete proof_source and specification below. Fresh stripped binaries compared byte-for-byte to the inputs used by the per-name runs. The public text and MM1 inputs matched the pinned Git blobs.",
+    "enumeration": "The rows below list every top-level theorem name in the three pinned public specifications in declaration order. The public parser and physical MMB row counts independently agree.",
+    "commands": [
+      "\"$MM0RS\" compile --strip -W \"$MM1\" \"$MMB\"",
+      "\"$MM0C\" \"$MMB\" < \"$SPEC\"",
+      "node mm0-compiler/explicit/definition-interpretation.mjs \"$SPEC\" \"$MMB\" \"$NAME\" > \"$PIN\"",
+      "node mm0-compiler/compile.mjs \"$BUILD\" \"$SPEC\" \"$MMB\" \"$NAME\" \"$OUT\" \"$BACKEND\" conversion explicit \"$PIN\"",
+      "MM0_EXPLICIT_BACKEND=\"$BACKEND\" node mm0-compiler/check-certificate.mjs \"$BUILD\" \"$OUT\" --public \"$SPEC\" \"$NAME\" conversion \"$PIN\""
+    ],
+    "success": "Run the last two commands separately for wasm and jvm. All source checks, pin generations, compilations and recipient runs exited 0. Both emitted files for every name matched in length and SHA-256. Pins came from the authenticated MMB and were supplied separately to each recipient.",
+    "opcodes": "Decimal low six bits of commands in theorem proof programs and declaration unifier streams through the last requested public theorem, including the private prefix. END is framing.",
+    "scope": "The preflight used the existing feature build of each stock checker. Packaging, peak resident memory, direct-MM0 work comparisons and a fresh final-branch Rocq audit remain release gates."
+  },
+  "corpora": {
+    "tutorial": {
+      "spec": "examples/tutorial/02-mm0-intro.mm0",
+      "public_theorems": 1,
+      "mmb_public_theorems": 1,
+      "total_declarations": 20,
+      "prefix_through_last_public_theorem": 8,
+      "proof_opcodes": [
+        16,
+        17,
+        18,
+        20
+      ],
+      "unifier_opcodes": [
+        48,
+        50,
+        54
+      ],
+      "proof_source": "examples/tutorial/03-mm1-intro.mm1",
+      "spec_sha256": "31229493d45fc69773d8be951bee538c4a1b50b792e8c370ce8f8d35e997040d",
+      "mm1_sha256": "777fc66789be40ab67fd32248d45d01cf8b2999ba02b9adb1d537f62d16071d6",
+      "stripped_mmb": {
+        "bytes": 1351,
+        "sha256": "23ab1d97a6f1b0a10f21a69e073bae4dc11f15d2c924d63574c3f88bf1fce25c"
+      }
+    },
+    "hol": {
+      "spec": "examples/hol.mm0",
+      "public_theorems": 55,
+      "mmb_public_theorems": 55,
+      "total_declarations": 164,
+      "prefix_through_last_public_theorem": 162,
+      "proof_opcodes": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        31
+      ],
+      "unifier_opcodes": [
+        48,
+        49,
+        50,
+        51,
+        54
+      ],
+      "proof_source": "examples/hol.mm1",
+      "spec_sha256": "4f20167798f060a0d481adef8c1a2fad06147551b7e43104052d93d0a5e0fb35",
+      "mm1_sha256": "9ee924d7b06e5db199fe93ed82c1d65df80a595a903def7daf742192b0e240ba",
+      "stripped_mmb": {
+        "bytes": 38518,
+        "sha256": "b121aac4e8cae57670e54bbacc3cf826f740abf2643565c0dc9b876618af4602"
+      }
+    },
+    "peano": {
+      "spec": "examples/peano.mm0",
+      "public_theorems": 55,
+      "mmb_public_theorems": 55,
+      "total_declarations": 2899,
+      "prefix_through_last_public_theorem": 2749,
+      "proof_opcodes": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        31
+      ],
+      "unifier_opcodes": [
+        48,
+        49,
+        50,
+        51,
+        54
+      ],
+      "proof_source": "examples/peano.mm1",
+      "spec_sha256": "463a7d6e4f4791313dedcfd737053dcf2cc07b466371e263c38a994c6fb72052",
+      "mm1_sha256": "13fd383aa02e434cba1350e9a8f12c440b5114d22f26506fece4aecdf1370079",
+      "stripped_mmb": {
+        "bytes": 637131,
+        "sha256": "737f6f8fb28441da73f4df03733cc244cbb23de7e059e82ed3c9f92875541813"
+      }
+    }
+  },
+  "total_public_theorems": 111,
+  "theorem_backend_pairs": 222,
+  "outputs_over_one_MiB": 48,
+  "max_classifier_bytes_in_spot_checks": {
+    "id": 5,
+    "ONTO": 11,
+    "rec0": 11,
+    "ljoinS": 11
+  },
+  "public_reader_controls": {
+    "mmb": "mm0-compiler/fixtures/projections.mmb",
+    "binary": {
+      "bytes": 139,
+      "sha256": "a996760d5829e71ff803507d873a58423a944383399abeb9ec44fbef4be33da5"
+    },
+    "spec": "mm0-compiler/fixtures/projections.mm0",
+    "theorem": "first",
+    "baseline_xpr7": {
+      "bytes": 193,
+      "sha256": "d5ac9b18145f94f21cab86126d6d7dc80ce1e5d0318659aff8299d02bc17e81c"
+    },
+    "procedure": "Apply each spelling separately. Authenticate the identical MMB, compile without a definition pin and run each public recipient on the unchanged baseline XPR7 under the new spelling.",
+    "observed": [
+      {
+        "name": "original",
+        "spec_sha256": "07a5e40e7f12fa2222f94fb6ee5be9680451b582a43fc1fdc9b72d54003e72f8",
+        "strict_mm0_c": 0,
+        "jvm_compile": [
+          0,
+          ""
+        ],
+        "jvm_public_recipient": [
+          0,
+          "Verified 25 explicit entries at a 5-byte final classifier."
+        ],
+        "wasm_compile": [
+          0,
+          ""
+        ],
+        "wasm_public_recipient": [
+          0,
+          "Verified 25 explicit entries at a 5-byte final classifier."
+        ],
+        "change": "Unmodified fixture."
+      },
+      {
+        "name": "empty-binder",
+        "spec_sha256": "d1b71803faf2adf256fa0b90c2208c047becbbe854a3e3ae3195c3366ca1cf2f",
+        "strict_mm0_c": 0,
+        "jvm_compile": [
+          1,
+          "Expected MM0 name at sort wff ; theorem first ( :"
+        ],
+        "jvm_public_recipient": [
+          1,
+          "Expected MM0 name at sort wff ; theorem first ( :"
+        ],
+        "wasm_compile": [
+          1,
+          "Expected MM0 name at sort wff ; theorem first ( :"
+        ],
+        "wasm_public_recipient": [
+          1,
+          "Expected MM0 name at sort wff ; theorem first ( :"
+        ],
+        "change": "Insert `(: wff) ` immediately before `(P Q: wff)` in theorem `first` only."
+      },
+      {
+        "name": "empty-delimiter",
+        "spec_sha256": "db0f5911ea89545923297071eb02fd8e9aa40efdb836372a622bd3269ad84815",
+        "strict_mm0_c": 0,
+        "jvm_compile": [
+          1,
+          "Expected a one-character delimiter"
+        ],
+        "jvm_public_recipient": [
+          1,
+          "Expected a one-character delimiter"
+        ],
+        "wasm_compile": [
+          1,
+          "Expected a one-character delimiter"
+        ],
+        "wasm_public_recipient": [
+          1,
+          "Expected a one-character delimiter"
+        ],
+        "change": "Prepend the line `delimiter $ $;` and a newline."
+      }
+    ]
+  },
+  "execution": {
+    "stripped_rebuild_and_byte_comparisons_exit": [
+      0,
+      0,
+      0
+    ],
+    "corpus_process_exits": {
+      "tutorial_pilot": 0,
+      "hol": 0,
+      "peano": 0
+    },
+    "local_logs": "/private/tmp/ptsrk-mm0-roadmap.1vp7f36m",
+    "runs": {
+      "hol": {
+        "start_utc": "2026-12-14T10:23:35.980951+00:00",
+        "last_result_written_utc": "2026-12-14T10:24:19.748427+00:00",
+        "log_sha256": "1007df3e52a255fa50b94c12a4ed678ba0cf5cd99b2d85f93845f5f54a16af64"
+      },
+      "peano": {
+        "start_utc": "2026-12-14T10:23:35.981002+00:00",
+        "last_result_written_utc": "2026-12-14T10:25:50.095559+00:00",
+        "log_sha256": "0abc8961fbf6007f1860db2e06f7eb515150348165ea217b0d661bf3b24e7d3a"
+      }
+    }
+  },
+  "row_columns": [
+    "corpus",
+    "theorem",
+    "xpr7_bytes",
+    "stock_entries",
+    "final_classifier_bytes",
+    "xpr7_sha256",
+    "pin_bytes",
+    "pin_sha256"
+  ],
+  "negative_controls": {
+    "fixture_mmb_sha256": "e0bce929a60983283f6bfcef7d7de9258371bb09fbaf97251e6bf467097925fc",
+    "replace_last_words": [
+      [
+        18,
+        0
+      ],
+      [
+        22,
+        0
+      ],
+      [
+        18,
+        1
+      ],
+      [
+        22,
+        0
+      ],
+      [
+        18,
+        1
+      ],
+      [
+        32,
+        0
+      ]
+    ],
+    "runs": {
+      "source_with_sorry": {
+        "exit": 3,
+        "message": "at 7C: stmt uses sorry\nerror: some theorems used sorry"
+      },
+      "wasm_wrong_theorem": {
+        "exit": 1,
+        "message": "Wrong conversion theorem or profile"
+      },
+      "wasm_sorry_select_first": {
+        "exit": 1,
+        "message": "MM0 rejected the public specification or the proof: at 7C: stmt uses sorry\nerror: some theorems used sorry"
+      },
+      "wasm_sorry_select_second": {
+        "exit": 1,
+        "message": "MM0 rejected the public specification or the proof: at 7C: stmt uses sorry\nerror: some theorems used sorry"
+      },
+      "jvm_wrong_theorem": {
+        "exit": 1,
+        "message": "Wrong conversion theorem or profile"
+      },
+      "jvm_sorry_select_first": {
+        "exit": 1,
+        "message": "MM0 rejected the public specification or the proof: at 7C: stmt uses sorry\nerror: some theorems used sorry"
+      },
+      "jvm_sorry_select_second": {
+        "exit": 1,
+        "message": "MM0 rejected the public specification or the proof: at 7C: stmt uses sorry\nerror: some theorems used sorry"
+      }
+    },
+    "existing_output_preserved": true,
+    "procedure": "In projections.mmb use tests/mmb-program.mjs replaceLast with replace_last_words for theorem second. With an existing destination, select first and second separately. For the wrong-name control, present the original certificate for first to the public recipient for second."
+  },
+  "rows": [
+    ["tutorial", "id", 793, 129, 5, "6182acfaff44a3ffb3141a8b9762a5ebf3c904009e6b024efc2827b2aabc8e7b", 35, "8e29c6b4b68bb3972b16fde8d17557879d144a0b59b83c5116517ec7120ff950"],
+    ["hol", "lamTR", 12287, 1907, 7, "0de5a05125a92c8a0a7dec1bbf245d320579161d25d271caa5dbd425444d2373", 35, "8e29c6b4b68bb3972b16fde8d17557879d144a0b59b83c5116517ec7120ff950"],
+    ["hol", "trans", 13549, 2103, 7, "e10530aea52753ce9fa969ab85582f4961d6e61f3362e180c4213e906575dc6c", 35, "8e29c6b4b68bb3972b16fde8d17557879d144a0b59b83c5116517ec7120ff950"],
+    ["hol", "T_DEF", 16699, 2591, 7, "0cbdc4328fa36571382101b5f8e470788823b9b9125d05e5e6db382726560674", 108, "066c0e3d820edc5e4bbcc9c564aaf1ea49170d80f0569fd98bff19c87dadbc8f"],
+    ["hol", "TT", 17093, 2651, 7, "5c074255b9be289dd6306afa8d51c1ae2ffc05a02909606590fe61b190d80d9a", 108, "066c0e3d820edc5e4bbcc9c564aaf1ea49170d80f0569fd98bff19c87dadbc8f"],
+    ["hol", "TRUTH", 17561, 2719, 7, "294992862c5a6419c9143e6f53aea7b621602ebf560088194f4660134bc0275d", 108, "066c0e3d820edc5e4bbcc9c564aaf1ea49170d80f0569fd98bff19c87dadbc8f"],
+    ["hol", "EQT_ELIM", 17896, 2767, 7, "d17e129f75bde5250057c59b4aff27319f2c9cfd422ebb976904616dd2eab715", 108, "066c0e3d820edc5e4bbcc9c564aaf1ea49170d80f0569fd98bff19c87dadbc8f"],
+    ["hol", "EQT_INTRO", 18335, 2829, 7, "f11d58d65adb2386e4c6af7934c6cf0dea562d257ac9732e0d99c25de4a3983e", 108, "066c0e3d820edc5e4bbcc9c564aaf1ea49170d80f0569fd98bff19c87dadbc8f"],
+    ["hol", "AND_DEF", 26664, 4058, 7, "e566a93f35cb02f672893e071221618581e80b4791177df55af20fc5542808eb", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "andT", 27121, 4129, 7, "609a373632f0289c0764bf203fff0e4454e939e4d52a8f6df17652c0539796a8", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "CONJ", 36024, 5371, 7, "695e79b3cb28fea7248d223d6ae1f2fa76318b9fd4a4361d723fc09dccf1a32d", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "CONJ_PAIR", 48273, 6969, 7, "c345808b9c6932ea91240cb14dba2d17b7248379bca7ca970441e56366f1ae15", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "CONJUNCT1", 48636, 7022, 7, "ac715bf5048054abb6c1f6518a46d364957546f5dabd2f86990dcebd86ebbeff", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "CONJUNCT2", 49000, 7075, 7, "b5ad1f7237061ccaca576d965f72630779ed47cc60577f9a0283d0cf81235c82", 166, "9bcb7101a2d522656cc5e00585a1f79f32fd42bab5dd71ab238f61dc53a8ee8c"],
+    ["hol", "IMP_DEF", 50391, 7282, 7, "baa4ee8e4f3032dc400ca5c0ddab54fd7eedf8a29fe427ac923b6ea513243798", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "impT", 50751, 7337, 7, "a2f76b539d4f43de1c7e8801696de73ec8a1456554fe5a2ccd1bc23d969fb487", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "MP", 57948, 8365, 7, "50de2397286551f42de0cace90d0714b13ee0c73bbe67df0403079db132c8e2e", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "DISCH", 59012, 8512, 7, "1513b814e138e354105b54d7fb501b021c08bd935a3e336ee8b7f49a3b4d3d2d", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "UNDISCH", 59470, 8577, 7, "07ac1a9004831a7d14b4171f8267fbefd8751a7e641948ebab9a8cd995abc926", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "IMP_ANTISYM", 60076, 8665, 7, "be609664abc29215d1e0867673ab1e886b378f1561c05e4a7004415149b8a24b", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "EQ_IMP1", 61017, 8798, 7, "4eeca9ffd78c37f75f629846c7f1f8bda1dd3c73284b53d1d728ef56ec226c2a", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "EQ_IMP2", 61614, 8889, 7, "2ce6a63e78b243aa8652fe2f3813ec19cb6469058948e9d6f6c69af17d51afc3", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "IMP_ID", 62078, 8959, 7, "3f67263de8bcd010224eb922fc5119b216fc9abd35ac33a746a0a4514c642bbe", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "IMP_TRANS", 63363, 9132, 7, "04a6b7b4c09ad0468eaf986474f0bca17326a8a3107acb41bbc7968084613bf9", 227, "083caf883fabb91933c8cef42970e1bfba835c28f6ef947feb9f9e7a2d1ac3e2"],
+    ["hol", "FORALL_DEF", 64541, 9310, 7, "404fd172d99840479e809401af700b082206e1bae7634e06f79c092526645a09", 259, "0fbd929e2edc2d30863a7010d9b9f7179e1e3ecae53e3fc3f28c737ce957865a"],
+    ["hol", "allT", 64917, 9368, 7, "b6b3e821726082508451e650d146795cab1f5f9b51ca08e7ff56c3fc6f18bf9d", 259, "0fbd929e2edc2d30863a7010d9b9f7179e1e3ecae53e3fc3f28c737ce957865a"],
+    ["hol", "SPEC", 73851, 10661, 7, "361111dc9b7698a0af17736c11786b719ef7eb0f8e1d9864a38bade65427730a", 259, "0fbd929e2edc2d30863a7010d9b9f7179e1e3ecae53e3fc3f28c737ce957865a"],
+    ["hol", "GEN", 74993, 10827, 7, "9ca92ccb3f894013005648eaedcf78c6149f6fac8f9a8f93815fcd73030587d7", 259, "0fbd929e2edc2d30863a7010d9b9f7179e1e3ecae53e3fc3f28c737ce957865a"],
+    ["hol", "EXISTS_DEF", 76765, 11085, 7, "6e0a6273bffcc4492cb3d020fe6fc31a3c0dc4b1ddabbc0580bc95e5937b31c4", 345, "267389d8dda8665bd078c4fbfde74bcbba7e262a589cd815a6a4659de14b97f8"],
+    ["hol", "exT", 77183, 11150, 7, "81d7db907a0318a82954470d45473ea8a296054d8279f2bf3a75f9971a018523", 345, "267389d8dda8665bd078c4fbfde74bcbba7e262a589cd815a6a4659de14b97f8"],
+    ["hol", "CHOOSE", 91948, 13267, 7, "cf58595cd49c652630c340c67ef096c8e625b392651c4bf30e5270c8f820023e", 345, "267389d8dda8665bd078c4fbfde74bcbba7e262a589cd815a6a4659de14b97f8"],
+    ["hol", "EXISTS", 96859, 13943, 7, "2f855a13fcfe13e886519ec466d7e1f42a4f03e1c927ee50ad699fa62e5b0303", 345, "267389d8dda8665bd078c4fbfde74bcbba7e262a589cd815a6a4659de14b97f8"],
+    ["hol", "OR_DEF", 98693, 14207, 7, "139beea795cd49c552cb07a248f10e891bbb0bf83cfd10220002e38c4260b7f1", 385, "8f8a57f48d70e1d470038031eb4186367e29be082246872d3e8e2e202b734134"],
+    ["hol", "orT", 99102, 14270, 7, "0ed11d79ffef8d039ca60f71ac2e20bb8ecec3efa3ed9ebca7266504d56efa89", 385, "8f8a57f48d70e1d470038031eb4186367e29be082246872d3e8e2e202b734134"],
+    ["hol", "DISJ1", 109728, 15738, 7, "60c1b42e6a52f2f5d6fa6bbded4d90f7dd146b1baaa8c407320c9d7274527acd", 385, "8f8a57f48d70e1d470038031eb4186367e29be082246872d3e8e2e202b734134"],
+    ["hol", "DISJ2", 111714, 15994, 7, "f2cfef97433265dfe83ef5f8a8a06bd792901ba550f8da9aa6db18bdd60f189d", 385, "8f8a57f48d70e1d470038031eb4186367e29be082246872d3e8e2e202b734134"],
+    ["hol", "DISJ_CASES", 116313, 16541, 11, "cbb45bd807a09efc6e1a24a6bb52eafbbdf41b6d94438885c1289f272e14aa4a", 385, "8f8a57f48d70e1d470038031eb4186367e29be082246872d3e8e2e202b734134"],
+    ["hol", "F_DEF", 117059, 16647, 11, "74cea01c353041152c6198d9269f8b1f8f271610cf34f14740ccd8a6686c1b6a", 399, "8a9e57f827dfe8bfdfa8c70ccfa8bafcd8b24ea84a1b64c19627726f5877bb24"],
+    ["hol", "FT", 117465, 16702, 11, "fdd6b079b874de1940f87b6a52f3722350e6af4d51f55e19e95758229a30dd8c", 399, "8a9e57f827dfe8bfdfa8c70ccfa8bafcd8b24ea84a1b64c19627726f5877bb24"],
+    ["hol", "CONTR", 118369, 16814, 11, "27445b154f279fb5767880c6555f8c985f0cb61097f78ef3b827e038c7b148d7", 399, "8a9e57f827dfe8bfdfa8c70ccfa8bafcd8b24ea84a1b64c19627726f5877bb24"],
+    ["hol", "NOT_DEF", 119374, 16950, 11, "1149e78e0229467d181199841628be5c6e5360edb8b58aa70ec7f044b7e6ecb9", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "notT", 119708, 16995, 11, "f16b5dc283d08a1433e285b8d00492d7ec61d7ccd3248b25a4038f5650ec6442", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "NOT_ELIM", 123268, 17452, 11, "212c40ca75e43d548eabca6c2b8112a54236be38e58d33b0b4ce2a1717a31348", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "NOT_INTRO", 123939, 17533, 11, "7643577381381afc5e10dbac51a403d6223ca6925d0171073983ab3615e04a3f", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "EQF_INTRO", 125026, 17656, 11, "dbec810ccfae7a494e18c34180b5ada30f9f4435243cb755e017043eed6491e8", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "EQF_ELIM", 125437, 17709, 11, "4009af3ec8c44a01d72323f95f394ec2719b4ab56f86550181424ecb64db9b2e", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "NOT_FALSE", 125794, 17752, 11, "0460dcf6ccaf349276b50bfefad072e994621a912b9569e5f42629859156130a", 417, "82dd4d52e642b79545aabd3308313c1a06b4a876d95c9c8db53db90dae9229b4"],
+    ["hol", "EXISTS_UNIQUE_DEF", 128593, 18110, 11, "d4b6ac2ad80fe849fa4f39e7755ce36e00b4af4e49309de3e569d50646bba375", 475, "b89efe5bf7523859a257574a90ee9ed7337f01f882010c6f73a0cd0efe5c25fe"],
+    ["hol", "euT", 129100, 18185, 11, "00b2f25a784e444bd9b1d72c3a229612e708810fed7fdc265518ec318cd6ea24", 475, "b89efe5bf7523859a257574a90ee9ed7337f01f882010c6f73a0cd0efe5c25fe"],
+    ["hol", "SELECT_AX", 136883, 19140, 11, "947e50a42be4f325e2b40f3337cd9d25e0e304f7171331ad71a7f3d61ba4658f", 475, "b89efe5bf7523859a257574a90ee9ed7337f01f882010c6f73a0cd0efe5c25fe"],
+    ["hol", "em", 149697, 20602, 11, "bbd49e7f12e997fae00aa4075300f8985fb883ae28b4aadd554f8d4f371a4aab", 475, "b89efe5bf7523859a257574a90ee9ed7337f01f882010c6f73a0cd0efe5c25fe"],
+    ["hol", "CCONTR", 150605, 20708, 11, "fa9ec3b08853c2b95179e171dc7faf0763150d98d9bc9c622db824d9c3850b6c", 475, "b89efe5bf7523859a257574a90ee9ed7337f01f882010c6f73a0cd0efe5c25fe"],
+    ["hol", "one_one_T", 152745, 20991, 11, "8dc662536889f013ba3e57cadbff010cbb2705e90a7783fd0f087d6855fad779", 528, "7cd705bd27be2a5bc664d7b81d5f7fc2936798dd331b7478083f6359f7f2ded6"],
+    ["hol", "ONE_ONE", 157472, 21589, 11, "b1ec8311f5b544f75c3b4740752df96c78c82bc40627b9b6dedeb64127a494a3", 528, "7cd705bd27be2a5bc664d7b81d5f7fc2936798dd331b7478083f6359f7f2ded6"],
+    ["hol", "onto_T", 158876, 21775, 11, "c0b16670d41f1a3bc8be66028a5f0cb9d06b19ea6ae62e244333ade5c45fc98b", 596, "b2903a9111801c63a10b49519625fd5f69883018e5d76bb0c27c7bfb57931fff"],
+    ["hol", "ONTO", 162246, 22211, 11, "f20dec5ab82bd5d1935ac93ad346d1fc53f26c299f9bc9e60b173d4c0532665d", 596, "b2903a9111801c63a10b49519625fd5f69883018e5d76bb0c27c7bfb57931fff"],
+    ["peano", "ifppos", 153526, 21044, 11, "035b67f661ca86e461850878b2d245bbe3a203ec291ccd5af8af0a1d5063d1a5", 106, "7a527ad479194fe77dd91aaa86084dfdcfbb390b02a41fb60537ace98388b54c"],
+    ["peano", "ifpneg", 154475, 21158, 11, "f22e4c29f185e17cf23f11fd9a859e927bb816c3bfa038baf65bb73836179663", 106, "7a527ad479194fe77dd91aaa86084dfdcfbb390b02a41fb60537ace98388b54c"],
+    ["peano", "ifpos", 772038, 94669, 11, "143a335e622ccdb4d774b5f47a67f136383347e31cfa09b71dfa8dec6cb0d2bb", 158, "fa26cfc8637683d7e7bc3674d1a076fd5848db101e3c28c584f807837ab3214f"],
+    ["peano", "ifneg", 772533, 94739, 11, "9d936bfee1420b479935277088989176b2e0e1ef32e920c7553b915005e7e8aa", 158, "fa26cfc8637683d7e7bc3674d1a076fd5848db101e3c28c584f807837ab3214f"],
+    ["peano", "div0", 850727, 104070, 11, "ccaa9f1cef7791b2e9dcef06a328aa9675b165fae43871b9dca2f621c0b947b7", 329, "a1a087962a915700ee6cad837226bfd7c9258b19a1ff32ffc9404540e8ba8206"],
+    ["peano", "divmod", 875472, 106859, 11, "17c0ed993a592ad5a3b28dbf279e0b68fb2de3ddbc51497c4a7fd43890a1f549", 329, "a1a087962a915700ee6cad837226bfd7c9258b19a1ff32ffc9404540e8ba8206"],
+    ["peano", "modlt", 876816, 107018, 11, "9df32d89e874b0f2642bb99b9c0b4087c0dd146fa9ff7c6bdbe100c8bec9afb0", 329, "a1a087962a915700ee6cad837226bfd7c9258b19a1ff32ffc9404540e8ba8206"],
+    ["peano", "pr0", 1090342, 131524, 11, "a8a08c32432ed2e09fe2f548759aba1ea7d0fcc465a91d1c0f466d5b3bf80278", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "fstpr", 1111343, 133892, 11, "cf29038b7a64fc70b8cc56d333ba7aa1edaae753da353516eb60ad5fef285fb5", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "sndpr", 1113185, 134100, 11, "1d9e37315336c37dd8835021ff5bb13cc407d236588da7c8ff540e9871b705c7", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "fstsnd", 1114663, 134262, 11, "64e4fa603cab9ce0f10d839a482d3e8496ff313e1ca9ef07bda1d79fa1915afa", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "casel", 1392562, 167064, 11, "1e1fd54c90058f44b70c400dd43c8bc39fa404550b156394841b603b8be6ffb6", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "caser", 1394153, 167248, 11, "7b83ef58f876faf80e3caf95ecce2a4f408edda9cb2ae5853e332ebd73b99bc2", 433, "79c88d8ab9121371a10254f91e3574003866368aa476082c8153ac1fd9bd229c"],
+    ["peano", "Suml", 1399261, 167903, 11, "4ae1528a430fcf646b20899a0a0bfffb4090414cf45d27902e7fe30c4cce5672", 489, "0c093217ed51aa441a8e831eaab9f6a2915deacf0f47a3e2fba2ced070200567"],
+    ["peano", "Sumr", 1400850, 168087, 11, "296ad4ac9508bab77bdfbbd562a489d734560c4f09e0d1f63cdca47c5fdf153e", 489, "0c093217ed51aa441a8e831eaab9f6a2915deacf0f47a3e2fba2ced070200567"],
+    ["peano", "rec0", 1978461, 234249, 11, "b2dbeb12382c7c1155f8f13269a625cd043480a7ac5150b31bfd04d2ed396e6a", 678, "25e8047a6547dbfcab46b6d6d6d380524d77e16aae45d8cdec13243d15a92a67"],
+    ["peano", "recS", 1993772, 235930, 11, "9345f79b3bb6a380a1cce421ca46278c474713a5a55f2ae36d0f29c01d2825cd", 678, "25e8047a6547dbfcab46b6d6d6d380524d77e16aae45d8cdec13243d15a92a67"],
+    ["peano", "obind0", 2034330, 241006, 11, "e7809f040acdf079813324bd91e8010e231543aba027da9d051b090f853d1313", 815, "d9b1103c134a7151f42a80fe5ea3ee88c7c8f0a8e9bd26d86a552cf6b498198a"],
+    ["peano", "obindS", 2034635, 241050, 11, "ead0613286d1d20d260ba222d91a6027f049e9a40fa4c823a5b395e32eec838b", 815, "d9b1103c134a7151f42a80fe5ea3ee88c7c8f0a8e9bd26d86a552cf6b498198a"],
+    ["peano", "pow0", 2043801, 242146, 11, "ef02fd70f5acc8bb1b9b839daebf1c2cae441aed1d3a70ba4fb57049a39cb7d6", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "powS", 2044804, 242271, 11, "343cf71f7f99716f5b2226cbe1a418138fe34066eea482055c0422b219acd031", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "axext", 2146737, 253967, 11, "5a2c080a7190b592f77211e55cc298008d3621e4e41c13bdaa021f5491a24866", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "ellt", 2149535, 254283, 11, "6b7edab036b42ab829ce843d1983dbe0969f4c3f9933e2e68cf08c325ea8fd63", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "nel0", 2150029, 254342, 11, "9acf16f43584201c1489b3009bbad08cd471ac6e86f5a5a865000caceddc6719", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "eqlower", 2226238, 262681, 11, "32da95993f90855b812990c78436bebbfe835c7c8ac30a532dafa137f6ee4a99", 841, "134c652a2ef481884ba3677f38513e542556a60b390610bfe7ec373048dc37e5"],
+    ["peano", "elsn", 2233617, 263558, 11, "765397d83e63694d552e9f9b4c5791f53bb13063bcffc60bb70c88350588f1c4", 854, "559bfafd833a4dce5334733d248efcf6e1c83e1483d47e3fc0879e9d1f93c044"],
+    ["peano", "elins", 2252317, 265702, 11, "dd5bff0c3d6679593b9eea9f61752c35c4ed3821691a3d1d483aa56fdb39de65", 989, "a1c686b516819e98d66bacdf57b1f04ad664f9a237a97437c4d441021962890f"],
+    ["peano", "elupto", 2290277, 269845, 11, "7ce518a0b18a4af58d01d622405ddf36dcb2c84abe73ba28a3999fd83a222501", 989, "a1c686b516819e98d66bacdf57b1f04ad664f9a237a97437c4d441021962890f"],
+    ["peano", "elsep", 2363059, 278395, 11, "903ef5a57bf2b4ab92a444b0c3538e721b798aa6793e35382ec064c018dd8bf1", 1034, "a87c4d4a749979ab7ad8757b3871f2e705588a0a063da311f340c1bc92abbf6c"],
+    ["peano", "writeEq", 2462459, 290289, 11, "dc80bba8d20e51c50c1e3487f2e2579037c1e85424be64f55442788473858d9f", 1034, "a87c4d4a749979ab7ad8757b3871f2e705588a0a063da311f340c1bc92abbf6c"],
+    ["peano", "writeNe", 2463461, 290417, 11, "b110a5ef7ccb5dad5b5899a4bbd53863d1cff8ec51114ec07a535db07d6f0ef1", 1034, "a87c4d4a749979ab7ad8757b3871f2e705588a0a063da311f340c1bc92abbf6c"],
+    ["peano", "srecval", 2525582, 297432, 11, "a5c5aec9a176b9edcdd6a3ab1e71a773a6a71a5b44b8f30e1ea11a1a4dbcb4ea", 1272, "4d18450e52f28e179f55bbac6f3feeb18a71f05b92124fdce3e1067b4fb9bd4c"],
+    ["peano", "srecpval", 2540205, 299219, 11, "8ce59d79efe55350abbed3c0a619e58c1ebe6cfb1cd08142cb7a4dd0822d4cd6", 1506, "4a7aae9ec6d9bc89efd1372f4aa8c090bbc4a929599ba47e52d1a39903c31272"],
+    ["peano", "card0", 2546208, 299915, 11, "789ed3466034632b13cc51f50dcba79dda8ec6c47deffdc9fe909ce7bc01a984", 1543, "d65a4b97661ed2bf2a2d7b446e3f49db4eb03b487e0ea32934e2cb29f16641a8"],
+    ["peano", "cardS", 2571016, 302590, 11, "2cb6c8f76ac083d0c8e81029c35a53191e7e57c7b150c20c5e51af3e392f6e1e", 1543, "d65a4b97661ed2bf2a2d7b446e3f49db4eb03b487e0ea32934e2cb29f16641a8"],
+    ["peano", "lrec0", 2582782, 304054, 11, "4e683b4a2363c45ebdfe566d6c17128608f32a581c45b4a03100b159db14e69b", 1639, "8eee0b272ff84214e7310c78322d2a00e290c1f991f15907861c777a4611297f"],
+    ["peano", "lrecS", 2585343, 304331, 11, "09cb956e2edee620fa7fa136ace2d1288f3b7e561e6307db90472a4ca4fafc37", 1639, "8eee0b272ff84214e7310c78322d2a00e290c1f991f15907861c777a4611297f"],
+    ["peano", "lmems0", 2593559, 305314, 11, "e53c5fcf98d4897ca55f74aca53289068a291881ef05ece87a0a9e9d88737198", 1674, "d2531b5b79fe9582a5e510d0f52d7853dd417705b514849427e85d66f4c81166"],
+    ["peano", "lmemsS", 2595179, 305517, 11, "f123f8210e0ad60dc018c0ca63bcd7cffd117eeb04539029c040e5e374bfaad2", 1674, "d2531b5b79fe9582a5e510d0f52d7853dd417705b514849427e85d66f4c81166"],
+    ["peano", "len0", 2621723, 308816, 11, "2ac5171fb23fceece843500d420ba210f1a542da4ad1164f56a8d21c84359c67", 1708, "f1ce219c558ef1cbbaf1e326922a311c9c1830e2e57cfaf5c18bfcc770289f30"],
+    ["peano", "lenS", 2623217, 309004, 11, "8e0993143d0237c276f685885c33ec566894d9de3a8730b6042dc0792cc0f17a", 1708, "f1ce219c558ef1cbbaf1e326922a311c9c1830e2e57cfaf5c18bfcc770289f30"],
+    ["peano", "append0", 2652234, 312434, 11, "1dcdfd5f5dc705b00cacf14df2a34747f55b56ca063cf7236d1769f2d62d4982", 1761, "57f58f757589ca8042a8ac05cda39ed4f696960ee1f15e9d3e86c5de9f4237e9"],
+    ["peano", "appendS", 2653883, 312642, 11, "dce90cc43eb14d7aeaa87f413b9cf09acf578565c9152ae8a9a1875dc2ccac42", 1761, "57f58f757589ca8042a8ac05cda39ed4f696960ee1f15e9d3e86c5de9f4237e9"],
+    ["peano", "snoc0", 2700337, 317812, 11, "8ab01a9cf8cd899687cbfc19af6c629b6bd2f5f7a9282c7f024847fa5f34dd54", 1780, "c134a65e85c82fbf9317a50dfd181f45604823aff4405c40cf5fc630a7d8b255"],
+    ["peano", "snocS", 2700727, 317871, 11, "2300eba171cb3a7cd56f74d3e17450beebe9f08874d14836f2cf798800e6d7ef", 1780, "c134a65e85c82fbf9317a50dfd181f45604823aff4405c40cf5fc630a7d8b255"],
+    ["peano", "snoclt", 2703978, 318216, 11, "48efe44956bde15b9782f8a3d26977225ddd1f394055e806cc1abcccbb1799bb", 1780, "c134a65e85c82fbf9317a50dfd181f45604823aff4405c40cf5fc630a7d8b255"],
+    ["peano", "nth0", 2740656, 322473, 11, "9203bae6dde94bf418bf1a37e4cc6949a9bca16cb3fae7927a05753a715ffc64", 1990, "6aab1515e91f78d411a5f2075b26f2c4cff43b5b7e9476d2b524f6beaf18b8c4"],
+    ["peano", "nthZ", 2742163, 322637, 11, "2ac012ce8afeeb98acb8f2414894e3cff12bb40d09abb8487d229864cce8edd9", 1990, "6aab1515e91f78d411a5f2075b26f2c4cff43b5b7e9476d2b524f6beaf18b8c4"],
+    ["peano", "nthS", 2745120, 322973, 11, "8bcfa07971c55134ce96bfcda803b7b0e94b48e8f83f081250d354d7071ab0bb", 1990, "6aab1515e91f78d411a5f2075b26f2c4cff43b5b7e9476d2b524f6beaf18b8c4"],
+    ["peano", "repeat0", 2783200, 327271, 11, "d0f505b788ab4efe971d112eb89f06a33365348e7db6d30c691c556308e0623b", 2016, "4fecf17eb621c18b2fe239057125a83769870b576399bbb66d10bcfd4027e34f"],
+    ["peano", "repeatS", 2784203, 327396, 11, "2de20f2f03e65dda31ac2152a9387a2ab3963e0984f606916df746c608ab3e70", 2016, "4fecf17eb621c18b2fe239057125a83769870b576399bbb66d10bcfd4027e34f"],
+    ["peano", "map0", 2901828, 341193, 11, "a0f11412b160fad54d296adfb488d260b4d5c0cd0006960e6d92ca6799b761a7", 2057, "8f7ee76ebdc38f7514fa911c744074394e66c9b99a7abf269596875ae8b62481"],
+    ["peano", "mapS", 2903558, 341410, 11, "a4b9949414f92c43cae1f0920bd83408b1f947a3fb397f19f7397e776659902e", 2057, "8f7ee76ebdc38f7514fa911c744074394e66c9b99a7abf269596875ae8b62481"],
+    ["peano", "ljoin0", 2926099, 343952, 11, "c7d8c82c169daeb5dc024257f9ec13fcdace7b09efd17ecca3b83db66f3f6d9d", 2092, "8954e2f18a9c3fc49cc18755cd917056391eccda1854950e273aa9cd9b065e2f"],
+    ["peano", "ljoinS", 2927643, 344145, 11, "1721609b183fa9ec606cf9299d598ba744b297562a24d44e2cd58c1419f09349", 2092, "8954e2f18a9c3fc49cc18755cd917056391eccda1854950e273aa9cd9b065e2f"]
+  ]
+}

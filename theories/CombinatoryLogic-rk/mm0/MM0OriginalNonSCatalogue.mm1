@@ -1,0 +1,131 @@
+-- All non-S literal catalogue rows have actual independent original typing.
+-- Arbitrary numeric ranks, exposure counts and accepted form certificates.
+import "MM0FormOriginalTyping.mm1";
+
+pub theorem mm0TypedT1 (a: nat):
+ $ mm0TypedTel 0 (mm0T1 a) (ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalIDomain);
+pub theorem mm0TypedTI (a: nat):
+ $ mm0TypedTel 0 (mm0TI a) (ptsV 0 : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor originalIArgument @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalIArgument);
+pub theorem mm0TypedTK (a b: nat):
+ $ mm0TypedTel 0 (mm0TK a b) (ptsV 1 : ptsV 1 : ptsU b : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor originalKSecondSort @
+   mm0TypedTelConsConstructor originalKArgument @
+   mm0TypedTelConsConstructor originalKIgnored @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalKIgnored);
+pub theorem mm0TypedTP (a b: nat):
+ $ mm0TypedTel 0 (mm0TP a b) (mm0PFamily b : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor mm0OriginalPFamilyTyped @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension mm0OriginalPFamilyTyped);
+pub theorem mm0TypedTPX (a b: nat):
+ $ mm0TypedTel 0 (mm0TPX a b) (ptsV 1 : mm0PFamily b : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor mm0OriginalPFamilyTyped @
+   mm0TypedTelConsConstructor originalPDomain @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalPDomain);
+theorem originalITypeTail (a: nat):
+ $ ptsOriginalTyped (ptsV 0 : ptsU a : 0) (ptsV 1) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalIArgument)
+   (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse));
+theorem originalKTypeTail (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : ptsV 1 : ptsU b : ptsU a : 0) (ptsV 3) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalKIgnored)
+   (ptsLookupSucc (ptsLookupSucc (ptsLookupSucc
+     (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse) ptsLiftUniverse));
+pub theorem mm0TypeIOriginal (a e M T: nat):
+ $ mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi originalITypeTail @ mpi mm0TypedTI mm0FormOriginalTyping);
+pub theorem mm0TypeKOriginal (a b e M T: nat):
+ $ mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi originalKTypeTail @ mpi mm0TypedTK mm0FormOriginalTyping);
+pub theorem mm0SortP1Original (a d e M T: nat):
+ $ mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalIDomain)) @
+   mpi mm0TypedT1 mm0FormOriginalTyping);
+pub theorem mm0SortP2Original (a b d e M T: nat):
+ $ mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension mm0OriginalPFamilyTyped)) @
+   mpi mm0TypedTP mm0FormOriginalTyping);
+pub theorem mm0SortP3Original (a b d e M T: nat):
+ $ mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalPDomain)) @
+   mpi mm0TypedTPX mm0FormOriginalTyping);
+pub theorem mm0SortIOriginal (a d e M T: nat):
+ $ mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalIArgument)) @
+   mpi mm0TypedTI mm0FormOriginalTyping);
+pub theorem mm0SortK4Original (a b d e M T: nat):
+ $ mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalKIgnored)) @
+   mpi mm0TypedTK mm0FormOriginalTyping);
+pub theorem mm0PrefixThreeInverse (A a B b C c L R: nat):
+ $ mm0Prefix 3 (mm0TelCons A a (mm0TelCons B b (mm0TelCons C c L))) R ->
+   R = mm0TelCons A a (mm0TelCons B b (mm0TelCons C c 0)) $ =
+ '(rsyl mm0PrefixSuccInverse @ eqtrd anl @ mm0TelConseqd eqidd eqidd @
+   syl mm0PrefixTwoInverse anr);
+theorem typedKTwo (a b: nat):
+ $ mm0TypedTel 0 (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) (ptsU b : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor originalKSecondSort @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalKSecondSort);
+theorem typedKThree (a b: nat):
+ $ mm0TypedTel 0 (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 (mm0TelCons (ptsV 1) a 0)))
+   (ptsV 1 : ptsU b : ptsU a : 0) $ =
+ '(mm0TypedTelConsConstructor originalIDomain @
+   mm0TypedTelConsConstructor originalKSecondSort @
+   mm0TypedTelConsConstructor originalKArgument @
+   mm0TypedTelEmpty @ ptsOriginalSortedExtension originalKArgument);
+theorem sortKTwoForm (a b d e M T: nat):
+ $ mm0Form e (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0))
+   (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalKSecondSort)) @
+   mpi typedKTwo mm0FormOriginalTyping);
+theorem sortKThreeForm (a b d e M T: nat):
+ $ mm0Form e (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 (mm0TelCons (ptsV 1) a 0)))
+   (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(mpi (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalKArgument)) @
+   mpi typedKThree mm0FormOriginalTyping);
+pub theorem mm0SortKTwoOriginal (a b d e L M T: nat):
+ $ mm0Prefix 2 (mm0TK a b) L -> mm0Form e L (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(exp @ syl sortKTwoForm @ mpbid
+   (mm0Formeqd eqidd (syl mm0PrefixTwoInverse anl) eqidd eqidd eqidd eqidd) anr);
+pub theorem mm0SortKThreeOriginal (a b d e L M T: nat):
+ $ mm0Prefix 3 (mm0TK a b) L -> mm0Form e L (ptsU d) (ptsU 0) M T -> ptsOriginalTyped 0 M T $ =
+ '(exp @ syl sortKThreeForm @ mpbid
+   (mm0Formeqd eqidd (syl mm0PrefixThreeInverse anl) eqidd eqidd eqidd eqidd) anr);
+pub theorem mm0TypeIRowOriginal (M T: nat) {.a .e: nat}:
+ $ mm0AxTypeI0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex e mm0TypeIOriginal);
+pub theorem mm0TypeKRowOriginal (M T: nat) {.a .b .e: nat}:
+ $ mm0AxTypeK0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex e mm0TypeKOriginal);
+pub theorem mm0SortP1RowOriginal (M T: nat) {.a .d .e: nat}:
+ $ mm0AxSortP10 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex d @ !! eex e mm0SortP1Original);
+pub theorem mm0SortP2RowOriginal (M T: nat) {.a .b .d .e: nat}:
+ $ mm0AxSortP20 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex e mm0SortP2Original);
+pub theorem mm0SortP3RowOriginal (M T: nat) {.a .b .d .e: nat}:
+ $ mm0AxSortP30 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex e mm0SortP3Original);
+pub theorem mm0SortIRowOriginal (M T: nat) {.a .d .e: nat}:
+ $ mm0AxSortI0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex d @ !! eex e mm0SortIOriginal);
+pub theorem mm0SortK2pRowOriginal (M T: nat) {.a .b .d .L: nat}:
+ $ mm0AxSortK2p0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex L (imp mm0SortKTwoOriginal));
+pub theorem mm0SortK2lRowOriginal (M T: nat) {.a .b .d .L: nat}:
+ $ mm0AxSortK2l0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex L (imp mm0SortKTwoOriginal));
+pub theorem mm0SortK3RowOriginal (M T: nat) {.a .b .d .e .L: nat}:
+ $ mm0AxSortK30 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex e @ !! eex L (imp mm0SortKThreeOriginal));
+pub theorem mm0SortK4RowOriginal (M T: nat) {.a .b .d .e: nat}:
+ $ mm0AxSortK40 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex d @ !! eex e mm0SortK4Original);

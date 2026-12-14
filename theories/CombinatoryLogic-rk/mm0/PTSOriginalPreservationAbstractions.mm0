@@ -1,0 +1,15 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalPreservationProducts.mm0";
+
+theorem ptsPreservationSorted (G D E: nat):
+ $ ptsPreservesTyping D E -> ptsOriginalSorted G D -> ptsWellFormed G -> ptsOriginalSorted G E $;
+
+theorem ptsOriginalAbstractionSorted (G D t B: nat):
+ $ ptsOriginalSorted G D -> ptsOriginalTyped (D : G) t B -> ptsOriginalTyped G (ptsLam D t) (ptsPi D B) $;
+
+theorem ptsPreservesAbstractionLeft (D E t: nat):
+ $ ptsPreservesTyping D E -> ptsReduces D E -> ptsPreservesTyping (ptsLam D t) (ptsLam E t) $;
+
+theorem ptsPreservesAbstractionRight (D t u: nat):
+ $ ptsPreservesTyping t u -> ptsPreservesTyping (ptsLam D t) (ptsLam D u) $;

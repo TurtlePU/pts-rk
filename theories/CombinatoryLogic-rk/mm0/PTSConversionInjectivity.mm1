@@ -1,0 +1,61 @@
+-- Product and annotated-lambda injectivity for arbitrary scoped beta conversion.
+-- These are consequences of actual common-reduct construction, not axioms.
+import "PTSPathBinders.mm1";
+theorem conversionPiAt (n A B C D Q: nat) (P: wff)
+ (s1: $ P -> ptsScoped n (ptsPi A B) $) (s2: $ P -> ptsScoped n (ptsPi C D) $)
+ (p1: $ P -> ptsPath (ptsPi A B) Q $) (p2: $ P -> ptsPath (ptsPi C D) Q $):
+ $ P -> ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(iand
+   (sylc ptsEquivalentAtTrans
+     (sylc ptsPathOriginalEquality (syl (sylbi ptsScopedPiExact anl) s1)
+       (syl anrl @ syl ptsPathPiInversion p1))
+     (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality (syl (sylbi ptsScopedPiExact anl) s2)
+       (syl anrl @ syl ptsPathPiInversion p2)))
+   (sylc ptsEquivalentAtTrans
+     (sylc ptsPathOriginalEquality (syl (sylbi ptsScopedPiExact anr) s1)
+       (syl anrr @ syl ptsPathPiInversion p1))
+     (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality (syl (sylbi ptsScopedPiExact anr) s2)
+       (syl anrr @ syl ptsPathPiInversion p2))));
+theorem conversionPiCommon (n A B C D Q: nat):
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi C D) ->
+   ptsJoinBody (ptsPi A B) (ptsPi C D) Q ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(exp @ conversionPiAt anll anlr anrl anrr);
+theorem conversionPiJoin (n A B C D: nat) {.Q: nat}:
+ $ ptsConversionScoped n (ptsPi A B) (ptsPi C D) ->
+   ptsJoin (ptsPi A B) (ptsPi C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(!! eexd Q conversionPiCommon);
+pub theorem ptsProductConversionInjective (n A B C D: nat):
+ $ ptsEquivalentAt n (ptsPi A B) (ptsPi C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(sylc conversionPiJoin ptsEquivalentAtScoped ptsScopedChurchRosser);
+theorem conversionLamAt (n A B C D Q: nat) (P: wff)
+ (s1: $ P -> ptsScoped n (ptsLam A B) $) (s2: $ P -> ptsScoped n (ptsLam C D) $)
+ (p1: $ P -> ptsPath (ptsLam A B) Q $) (p2: $ P -> ptsPath (ptsLam C D) Q $):
+ $ P -> ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(iand
+   (sylc ptsEquivalentAtTrans
+     (sylc ptsPathOriginalEquality (syl (sylbi ptsScopedLamExact anl) s1)
+       (syl anrl @ syl ptsPathLamInversion p1))
+     (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality (syl (sylbi ptsScopedLamExact anl) s2)
+       (syl anrl @ syl ptsPathLamInversion p2)))
+   (sylc ptsEquivalentAtTrans
+     (sylc ptsPathOriginalEquality (syl (sylbi ptsScopedLamExact anr) s1)
+       (syl anrr @ syl ptsPathLamInversion p1))
+     (syl ptsEquivalentAtSym @ sylc ptsPathOriginalEquality (syl (sylbi ptsScopedLamExact anr) s2)
+       (syl anrr @ syl ptsPathLamInversion p2))));
+theorem conversionLamCommon (n A B C D Q: nat):
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam C D) ->
+   ptsJoinBody (ptsLam A B) (ptsLam C D) Q ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(exp @ conversionLamAt anll anlr anrl anrr);
+theorem conversionLamJoin (n A B C D: nat) {.Q: nat}:
+ $ ptsConversionScoped n (ptsLam A B) (ptsLam C D) ->
+   ptsJoin (ptsLam A B) (ptsLam C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(!! eexd Q conversionLamCommon);
+pub theorem ptsAbstractionConversionInjective (n A B C D: nat):
+ $ ptsEquivalentAt n (ptsLam A B) (ptsLam C D) ->
+   ptsEquivalentAt n A C /\ ptsEquivalentAt (suc n) B D $ =
+ '(sylc conversionLamJoin ptsEquivalentAtScoped ptsScopedChurchRosser);

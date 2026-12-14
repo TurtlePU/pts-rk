@@ -1,0 +1,134 @@
+-- Actual parallel beta contraction on annotated arithmetic term codes.
+-- No transitivity constructor and no confluence/normalization assumption.
+-- Congruence reuses the exact paired-child syntax of the literal forward graph.
+import "PTSOriginalRegularity.mm1";
+@_ def ptsParallelBetaBody (M N l f x: nat): wff =
+ $ ((ptsSecond (ptsFirst M), f) IN l /\ (ptsSecond M, x) IN l) /\
+   ptsSubstituted 0 x f N $;
+@_ def ptsParallelBetaTail (M N l f .x: nat): wff =
+ $ E. x ptsParallelBetaBody M N l f x $;
+@_ def ptsParallelBetaPremises (M N l .f: nat): wff =
+ $ E. f ptsParallelBetaTail M N l f $;
+@_ def ptsParallelBetaCase (M N l: nat): wff =
+ $ M = ptsApp (ptsFirst M) (ptsSecond M) /\
+   (ptsFirst M = ptsLam (ptsFirst (ptsFirst M)) (ptsSecond (ptsFirst M)) /\
+    ptsParallelBetaPremises M N l) $;
+do ((register-eqd 'mm0RedPiCase) 'mm0RedPiCaseeqd);
+do ((register-eqd 'mm0RedLamCase) 'mm0RedLamCaseeqd);
+do ((register-eqd 'mm0RedAppCase) 'mm0RedAppCaseeqd);
+@_ def ptsParallelRule (M N l: nat): wff =
+ $ M = N \/ (mm0RedPiCase M N l \/ (mm0RedLamCase M N l \/
+   (mm0RedAppCase M N l \/ ptsParallelBetaCase M N l))) $;
+@_ def ptsParallelSteps (.e: nat): set =
+ $ {e | ptsParallelRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+@_ def ptsParallel (M N: nat): wff = $ proofDerivable ptsParallelSteps (M, N) $;
+pub theorem ptsParallelReflRule (M l: nat): $ ptsParallelRule M M l $ = '(orl eqid);
+pub theorem ptsParallelPiRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsPi A B) (ptsPi C D) l $ =
+ '(syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi) @ iand
+   (a1i @ eqcom @ ptsPieq ptsFirstPi ptsSecondPi)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstPi ptsFirstPi)
+     (lmemeq1 @ preq ptsSecondPi ptsSecondPi)));
+pub theorem ptsParallelLamRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsLam A B) (ptsLam C D) l $ =
+ '(syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam) @ iand
+   (a1i @ eqcom @ ptsLameq ptsFirstLam ptsSecondLam)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstLam ptsFirstLam)
+     (lmemeq1 @ preq ptsSecondLam ptsSecondLam)));
+pub theorem ptsParallelAppRule (A B C D l: nat):
+ $ (A, C) IN l /\ (B, D) IN l -> ptsParallelRule (ptsApp A B) (ptsApp C D) l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orl @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp)
+   (bi2i @ aneq (lmemeq1 @ preq ptsFirstApp ptsFirstApp)
+     (lmemeq1 @ preq ptsSecondApp ptsSecondApp)));
+theorem parallelBetaWitness (M N l f x: nat) {.r .t: nat}:
+ $ ptsParallelBetaBody M N l f x -> ptsParallelBetaPremises M N l $ =
+ '(syl (!! iexe r @ ptsParallelBetaTaileqd eqidd eqidd eqidd id)
+   (!! iexe t @ ptsParallelBetaBodyeqd eqidd eqidd eqidd eqidd id));
+pub theorem ptsParallelBetaRule (A f x g y N l: nat):
+ $ ((f, g) IN l /\ (x, y) IN l) /\ ptsSubstituted 0 y g N ->
+   ptsParallelRule (ptsApp (ptsLam A f) x) N l $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ iand
+   (a1i @ eqcom @ ptsAppeq ptsFirstApp ptsSecondApp) @ iand
+   (a1i @ eqtr ptsFirstApp @ eqcom @ ptsLameq
+     (eqtr (ptsFirsteq ptsFirstApp) ptsFirstLam)
+     (eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam)) @
+   syl parallelBetaWitness @ sylibr (aneq
+     (aneq (lmemeq1 @ preq1 @ eqtr (ptsSecondeq ptsFirstApp) ptsSecondLam)
+       (lmemeq1 @ preq1 ptsSecondApp)) biid) id);
+pub theorem ptsParallelStep (M N l: nat) {.e: nat}:
+ $ ((M, N), l) e. ptsParallelSteps <-> ptsParallelRule M N l $ =
+ '(bitr (!! elabe e @ ptsParallelRuleeqd (fsteqd fsteq) (sndeqd fsteq) sndeq)
+   (ptsParallelRuleeq (eqtr (fsteq fstpr) fstpr) (eqtr (sndeq fstpr) sndpr) sndpr));
+pub theorem ptsParallelExtend (M N l: nat):
+ $ ptsParallelRule M N l -> proofTrace ptsParallelSteps l -> proofTrace ptsParallelSteps ((M, N) : l) $ =
+ '(syl6ibr proofTraceS @ exp @ iand (anwl @ bi2i ptsParallelStep) anr);
+pub theorem ptsParallelAccept (M N l: nat) {.k: nat}:
+ $ proofTrace ptsParallelSteps l -> (M, N) IN l -> ptsParallel M N $ =
+ '(exp @ !! iexe k @ aneqd proofTraceeq2 lmemeq2);
+pub theorem ptsParallelRefl (M: nat): $ ptsParallel M M $ =
+ '(ptsParallelAccept (ptsParallelExtend ptsParallelReflRule proofTrace0) lmemconsid);
+pub theorem ptsParallelMonotone (M N l r: nat) {.f .x: nat}:
+ $ lmems l C_ lmems r -> ptsParallelRule M N l -> ptsParallelRule M N r $ =
+ '(orim2d @ orimd (anim2d @ anim2d @ animd ssel ssel) @
+   orimd (anim2d @ anim2d @ animd ssel ssel) @
+   orimd (anim2d @ anim2d @ animd ssel ssel)
+   (anim2d @ anim2d @ !! eximd f @ !! eximd x @ anim1d @ animd ssel ssel));
+theorem parallelRawStep (j l: nat):
+ $ (j, l) e. ptsParallelSteps <-> ptsParallelRule (fst j) (snd j) l $ =
+ '(bitr (eleq1 @ preq1 @ eqcom fstsnd) ptsParallelStep);
+theorem parallelStepAppend (j l r: nat):
+ $ (j, l) e. ptsParallelSteps -> (j, l ++ r) e. ptsParallelSteps $ =
+ '(sylibr parallelRawStep @ syl (ptsParallelMonotone pathAppendSubset) @ bi1i parallelRawStep);
+theorem parallelTraceAppendStep (a l r: nat):
+ $ (proofTrace ptsParallelSteps l -> proofTrace ptsParallelSteps r -> proofTrace ptsParallelSteps (l ++ r)) ->
+   proofTrace ptsParallelSteps (a : l) -> proofTrace ptsParallelSteps r ->
+   proofTrace ptsParallelSteps ((a : l) ++ r) $ =
+ '(exp @ exp @ sylibr (proofTraceeq2 appendS) @ sylibr proofTraceS @ iand
+   (syl parallelStepAppend @ syl (sylbi proofTraceS anl) anlr)
+   (mpd anr @ mpd (syl (sylbi proofTraceS anr) anlr) anll));
+pub theorem ptsParallelTraceAppend (l r: nat) {.z .a .b: nat}:
+ $ proofTrace ptsParallelSteps l -> proofTrace ptsParallelSteps r -> proofTrace ptsParallelSteps (l ++ r) $ =
+ (induct '(!! listind z a b) 'l '(a1i @ bi2i @ proofTraceeq2 append0) 'parallelTraceAppendStep);
+theorem parallelPiTraces (A B C D l r: nat):
+ $ (proofTrace ptsParallelSteps l /\ (A, C) IN l) /\
+   (proofTrace ptsParallelSteps r /\ (B, D) IN r) -> ptsParallel (ptsPi A B) (ptsPi C D) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsParallelAccept @ sylc ptsParallelExtend
+   (syl ptsParallelPiRule @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc ptsParallelTraceAppend anll anrl));
+pub theorem ptsParallelPi (A B C D: nat) {.l .r: nat}:
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsPi A B) (ptsPi C D) $ =
+ '(!! eex l @ !! eexd r @ exp parallelPiTraces);
+theorem parallelLamTraces (A B C D l r: nat):
+ $ (proofTrace ptsParallelSteps l /\ (A, C) IN l) /\
+   (proofTrace ptsParallelSteps r /\ (B, D) IN r) -> ptsParallel (ptsLam A B) (ptsLam C D) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsParallelAccept @ sylc ptsParallelExtend
+   (syl ptsParallelLamRule @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc ptsParallelTraceAppend anll anrl));
+pub theorem ptsParallelLam (A B C D: nat) {.l .r: nat}:
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsLam A B) (ptsLam C D) $ =
+ '(!! eex l @ !! eexd r @ exp parallelLamTraces);
+theorem parallelAppTraces (A B C D l r: nat):
+ $ (proofTrace ptsParallelSteps l /\ (A, C) IN l) /\
+   (proofTrace ptsParallelSteps r /\ (B, D) IN r) -> ptsParallel (ptsApp A B) (ptsApp C D) $ =
+ '(mpd (a1i lmemconsid) @ syl ptsParallelAccept @ sylc ptsParallelExtend
+   (syl ptsParallelAppRule @ iand (syl pathMemberAppend anlr) (syl pathMemberAppendRight anrr))
+   (sylc ptsParallelTraceAppend anll anrl));
+pub theorem ptsParallelApp (A B C D: nat) {.l .r: nat}:
+ $ ptsParallel A C -> ptsParallel B D -> ptsParallel (ptsApp A B) (ptsApp C D) $ =
+ '(!! eex l @ !! eexd r @ exp parallelAppTraces);
+theorem parallelBetaTraces (A f x g y N l r: nat):
+ $ ((proofTrace ptsParallelSteps l /\ (f, g) IN l) /\
+    (proofTrace ptsParallelSteps r /\ (x, y) IN r)) ->
+   ptsSubstituted 0 y g N -> ptsParallel (ptsApp (ptsLam A f) x) N $ =
+ '(exp @ mpd (a1i lmemconsid) @ syl ptsParallelAccept @ sylc ptsParallelExtend
+   (syl ptsParallelBetaRule @ iand
+     (iand (syl pathMemberAppend @ syl anlr anl) (syl pathMemberAppendRight @ syl anrr anl)) anr)
+   (sylc ptsParallelTraceAppend (syl anll anl) (syl anrl anl)));
+pub theorem ptsParallelBeta (A f x g y N: nat) {.l .r: nat}:
+ $ ptsParallel f g -> ptsParallel x y -> ptsSubstituted 0 y g N ->
+   ptsParallel (ptsApp (ptsLam A f) x) N $ =
+ '(!! eex l @ !! eexd r @ exp parallelBetaTraces);

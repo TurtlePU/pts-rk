@@ -1,0 +1,34 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompactInclusion.mm0";
+
+def mm0FormNilView (e D E M T: nat): wff =
+ $ e = 0 /\ (M = D /\ T = E) $;
+
+theorem mm0FormNilInverse (e D E M T: nat):
+ $ mm0Form e 0 D E M T -> mm0FormNilView e D E M T $;
+
+theorem mm0FormNilExact (e D E M T: nat):
+ $ mm0Form e 0 D E M T <-> mm0FormNilView e D E M T $;
+
+def mm0FormLamView (e A L D E M T: nat): wff =
+ $ M = ptsLam A (ptsSecond M) /\ (T = ptsPi A (ptsSecond T) /\
+   mm0Form e L D E (ptsSecond M) (ptsSecond T)) $;
+
+theorem mm0FormLamInverse (e A a L D E M T: nat):
+ $ mm0Form (suc e) (mm0TelCons A a L) D E M T -> mm0FormLamView e A L D E M T $;
+
+def mm0FormPiViewBody (a L D E M T b: nat): wff =
+ $ T = ptsU (max (suc a) b) /\ mm0Form 0 L D E (ptsSecond M) (ptsU b) $;
+
+def mm0FormPiViewTail (a L D E M T .b: nat): wff =
+ $ E. b mm0FormPiViewBody a L D E M T b $;
+
+def mm0FormPiView (A a L D E M T: nat): wff =
+ $ M = ptsPi A (ptsSecond M) /\ mm0FormPiViewTail a L D E M T $;
+
+theorem mm0FormPiInverse (A a L D E M T: nat):
+ $ mm0Form 0 (mm0TelCons A a L) D E M T -> mm0FormPiView A a L D E M T $;
+
+theorem mm0FormIndexView (e A a L D E M T: nat):
+ $ mm0Form e (mm0TelCons A a L) D E M T -> e = 0 \/ e = suc (e - 1) $;

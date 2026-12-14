@@ -1,0 +1,69 @@
+-- A genuinely four-child annotated application rule.
+-- Child classifiers are arbitrary; scoped beta guards are retyped internally.
+-- No H product exposure/regularity, native normalization or completeness premise.
+import "MM0ContextualLookup.mm1";
+do ((register-eqd 'mm0Contextual) 'mm0Contextualeqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+theorem contextJoinConvert (c G M A B C r: nat):
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   ptsJoinBody A B C -> mm0Contextual c G M B $ =
+ '(exp @ exp @ mpd (syl mm0RedFromPath anrr) @ mpd (syl mm0RedFromPath anrl) @
+   sylc mm0ContextConvertConstructor anll anlr);
+theorem contextJoinConversion (c G M A B r: nat) {.C: nat}:
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   ptsJoin A B -> mm0Contextual c G M B $ =
+ '(exp @ !! eexd C @ imp contextJoinConvert);
+pub theorem mm0ContextualBetaConversion (c G n M A B r: nat):
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   ptsEquivalentAt n A B -> mm0Contextual c G M B $ =
+ '(exp @ syl5 ptsScopedChurchRosser @ imp contextJoinConversion);
+theorem coherentArrowFamily (G A a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) ->
+   mm0Contextual 1 G (ptsLam A (ptsU b)) (ptsPi A (ptsU 0)) $ =
+ '(mpd (a1i ptsLiftUniverse) @ mpd (a1i ptsLiftUniverse) @
+   mpd (syl mm0ContextualUniverseInContext mm0ContextualFormation) @
+   sylc mm0ContextualConstantAbstraction id
+     (syl mm0ContextualUniverseInContext mm0ContextualFormation));
+pub theorem mm0ContextualUniverseArrow (G A a b: nat):
+ $ mm0Contextual 1 G A (ptsU a) ->
+   mm0Contextual 1 G (ptsPi A (ptsU b)) (ptsU (max (suc a) 0)) $ =
+ '(sylc mm0ContextualProductFromAbstractedFamily id coherentArrowFamily);
+@_ def mm0ApplicationChildren (G D E f x AD AE AF AX: nat): wff =
+ $ mm0Contextual 1 G D AD /\
+   (mm0Contextual 1 G E AE /\
+   (mm0Contextual 1 G f AF /\ mm0Contextual 1 G x AX)) $;
+@_ def mm0ApplicationGuards (G D E1 AD AE AF AX a b: nat): wff =
+ $ ptsEquivalentAt (len G) AD (ptsU a) /\
+   (ptsEquivalentAt (len G) AE (ptsPi D (ptsU b)) /\
+   (ptsEquivalentAt (len G) AF (ptsPi D (ptsApp E1 (ptsV 0))) /\
+    ptsEquivalentAt (len G) AX D)) $;
+@_ def mm0ApplicationCoherence (G D E E1 f x AD AE AF AX a b: nat): wff =
+ $ mm0ApplicationChildren G D E f x AD AE AF AX /\
+   (mm0ApplicationGuards G D E1 AD AE AF AX a b /\ ptsLifted 0 E E1) $;
+theorem coherentAppDomain (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0Contextual 1 G D (ptsU a) $ =
+ '(mpd (syl anl anrl) @ sylc mm0ContextualBetaConversion anll
+   (syl mm0ContextualUniverseInContext @ syl mm0ContextualFormation anll));
+theorem coherentAppFamily (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0Contextual 1 G E (ptsPi D (ptsU b)) $ =
+ '(mpd (syl anrl anrl) @ sylc mm0ContextualBetaConversion (syl anrl anl)
+   (syl mm0ContextualUniverseArrow coherentAppDomain));
+theorem coherentAppFunction (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0Contextual 1 G f (ptsPi D (ptsApp E1 (ptsV 0))) $ =
+ '(mpd (syl anl @ syl anrr anrl) @
+   sylc mm0ContextualBetaConversion (syl anl @ syl anrr anl)
+     (mpd anrr @ sylc mm0ContextualProductFamily coherentAppDomain coherentAppFamily));
+theorem coherentAppArgument (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0Contextual 1 G x D $ =
+ '(mpd (syl anr @ syl anrr anrl) @
+   sylc mm0ContextualBetaConversion (syl anr @ syl anrr anl) coherentAppDomain);
+pub theorem mm0CoherentApplicationTyped (G D E E1 f x AD AE AF AX a b: nat):
+ $ mm0ApplicationCoherence G D E E1 f x AD AE AF AX a b ->
+   mm0SortedContextual 1 G (ptsApp f x) (ptsApp E x) b $ =
+ '(mpd anrr @ mpd coherentAppArgument @
+   sylc mm0ContextualAnnotatedApplication coherentAppFunction coherentAppFamily);

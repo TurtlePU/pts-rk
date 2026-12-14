@@ -1,0 +1,136 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CoherentApplication.mm0";
+import "MM0CompilerK13.mm0";
+
+def mm0CompilerAx (M A: nat): wff = $ mm0Ax M A \/ mm0K13Schema M A $;
+
+theorem mm0CompilerAxTyping (M A: nat):
+ $ mm0CompilerAx M A -> mm0Hilbert 1 M A $;
+
+theorem mm0CompilerAxSorted (M A: nat):
+ $ mm0CompilerAx M A -> mm0HilbertSorted 1 A $;
+
+def mm0ACSubject (r: nat): nat = $ fst (fst r) $;
+
+def mm0ACClassifier (r: nat): nat = $ snd (fst r) $;
+
+def mm0ACUniverse (i: nat): nat = $ ((ptsU i, ptsU 0), (0, i)) $;
+
+def mm0ACAtom (M A: nat): nat = $ ((M, A), (1, 0)) $;
+
+def mm0ACVariable (i A: nat): nat = $ ((ptsV i, A), (2, i)) $;
+
+def mm0ACApplication (a b d e f x: nat): nat =
+ $ ((ptsApp (mm0ACSubject f) (mm0ACSubject x),
+     ptsApp (mm0ACSubject e) (mm0ACSubject x)), (3, a : b : d : e : f : x : 0)) $;
+
+theorem mm0ACUniverseSubject (i: nat):
+ $ mm0ACSubject (mm0ACUniverse i) = (ptsU i) $;
+
+theorem mm0ACUniverseClassifier (i: nat):
+ $ mm0ACClassifier (mm0ACUniverse i) = (ptsU 0) $;
+
+theorem mm0ACAtomSubject (M A: nat):
+ $ mm0ACSubject (mm0ACAtom M A) = M $;
+
+theorem mm0ACAtomClassifier (M A: nat):
+ $ mm0ACClassifier (mm0ACAtom M A) = A $;
+
+theorem mm0ACVariableSubject (i A: nat):
+ $ mm0ACSubject (mm0ACVariable i A) = (ptsV i) $;
+
+theorem mm0ACVariableClassifier (i A: nat):
+ $ mm0ACClassifier (mm0ACVariable i A) = A $;
+
+theorem mm0ACApplicationSubject (a b d e f x: nat):
+ $ mm0ACSubject (mm0ACApplication a b d e f x) = (ptsApp (mm0ACSubject f) (mm0ACSubject x)) $;
+
+theorem mm0ACApplicationClassifier (a b d e f x: nat):
+ $ mm0ACClassifier (mm0ACApplication a b d e f x) = (ptsApp (mm0ACSubject e) (mm0ACSubject x)) $;
+
+def mm0ACUniverseCase (r .i: nat): wff = $ E. i r = mm0ACUniverse i $;
+
+def mm0ACAtomBody (r M A: nat): wff = $ r = mm0ACAtom M A /\ mm0CompilerAx M A $;
+
+def mm0ACAtomTail (r M .A: nat): wff = $ E. A mm0ACAtomBody r M A $;
+
+def mm0ACAtomCase (r .M: nat): wff = $ E. M mm0ACAtomTail r M $;
+
+def mm0ACVariableBody (G r i A: nat): wff =
+ $ r = mm0ACVariable i A /\ ptsLookup G i A $;
+
+def mm0ACVariableTail (G r i .A: nat): wff = $ E. A mm0ACVariableBody G r i A $;
+
+def mm0ACVariableCase (G r .i: nat): wff = $ E. i mm0ACVariableTail G r i $;
+
+def mm0ACApplicationBody (G r l a b d e f x E1: nat): wff =
+ $ r = mm0ACApplication a b d e f x /\
+   ((G, d) IN l /\ ((G, e) IN l /\ ((G, f) IN l /\ ((G, x) IN l /\
+   (mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b /\
+    ptsLifted 0 (mm0ACSubject e) E1))))) $;
+
+def mm0ACApplicationTail6 (G r l a b d e f x .E1: nat): wff = $ E. E1 mm0ACApplicationBody G r l a b d e f x E1 $;
+
+def mm0ACApplicationTail5 (G r l a b d e f .x: nat): wff = $ E. x mm0ACApplicationTail6 G r l a b d e f x $;
+
+def mm0ACApplicationTail4 (G r l a b d e .f: nat): wff = $ E. f mm0ACApplicationTail5 G r l a b d e f $;
+
+def mm0ACApplicationTail3 (G r l a b d .e: nat): wff = $ E. e mm0ACApplicationTail4 G r l a b d e $;
+
+def mm0ACApplicationTail2 (G r l a b .d: nat): wff = $ E. d mm0ACApplicationTail3 G r l a b d $;
+
+def mm0ACApplicationTail1 (G r l a .b: nat): wff = $ E. b mm0ACApplicationTail2 G r l a b $;
+
+def mm0ACApplicationCase (G r l .a: nat): wff = $ E. a mm0ACApplicationTail1 G r l a $;
+
+def mm0ACRule (G r l: nat): wff =
+ $ mm0ACUniverseCase r \/ (mm0ACAtomCase r \/ (mm0ACVariableCase G r \/ mm0ACApplicationCase G r l)) $;
+
+def mm0ACSteps (.j: nat): set =
+ $ {j | mm0ACRule (fst (fst j)) (snd (fst j)) (snd j)} $;
+
+def mm0ACFormed (G r: nat): wff = $ proofDerivable mm0ACSteps (G, r) $;
+
+theorem mm0ACStep (G r l: nat):
+ $ ((G, r), l) e. mm0ACSteps <-> mm0ACRule G r l $;
+
+theorem mm0ACExtend (G r l: nat):
+ $ mm0ACRule G r l -> proofTrace mm0ACSteps l -> proofTrace mm0ACSteps ((G, r) : l) $;
+
+theorem mm0ACAccept (G r l: nat):
+ $ proofTrace mm0ACSteps l -> (G, r) IN l -> mm0ACFormed G r $;
+
+theorem mm0ACUniverseRule (G i l: nat):
+ $ mm0ACRule G (mm0ACUniverse i) l $;
+
+theorem mm0ACUniverseConstructor (G i: nat):
+ $ mm0ACFormed G (mm0ACUniverse i) $;
+
+theorem mm0ACCompilerAtomRule (G M A l: nat):
+ $ mm0CompilerAx M A -> mm0ACRule G (mm0ACAtom M A) l $;
+
+theorem mm0ACCompilerAtomConstructor (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACFormed G (mm0ACAtom M A) $;
+
+theorem mm0ACVariableRule (G i A l: nat):
+ $ ptsLookup G i A -> mm0ACRule G (mm0ACVariable i A) l $;
+
+theorem mm0ACVariableConstructor (G i A: nat):
+ $ ptsLookup G i A -> mm0ACFormed G (mm0ACVariable i A) $;
+
+theorem mm0ACApplicationRule (G r l a b d e f x E1: nat):
+ $ mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACRule G r l $;
+
+theorem mm0ACApplicationInTrace (G r l a b d e f x E1: nat):
+ $ proofTrace mm0ACSteps l -> mm0ACApplicationBody G r l a b d e f x E1 -> mm0ACFormed G r $;
+
+theorem mm0ACAtomRule (G M A l: nat):
+ $ mm0Ax M A -> mm0ACRule G (mm0ACAtom M A) l $;
+
+theorem mm0ACAtomConstructor (G M A: nat):
+ $ mm0Ax M A -> mm0ACFormed G (mm0ACAtom M A) $;
+
+theorem mm0ACK13Constructor (G a b c: nat):
+ $ mm0ACFormed G (mm0ACAtom (mm0K13Subject a b c) (mm0K13Type a)) $;

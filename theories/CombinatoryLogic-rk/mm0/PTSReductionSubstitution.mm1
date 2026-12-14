@@ -1,0 +1,220 @@
+-- Substitution preserves each actual raw annotated beta step.
+import "PTSSubComposition.mm1";
+@_ def ptsSubBinderAt (k X A B C D X0: nat): wff =
+ $ ptsSubstituted k X A C /\ ptsSubstituted (suc k) X0 B D $;
+theorem subBinderLiftConcrete (n k X A B C D X0 Y0: nat):
+ $ (ptsScoped n X /\ ptsLifted 0 X X0) -> ptsComposeBinderSide k X A B C D Y0 ->
+   ptsSubBinderAt k X A B C D X0 $ =
+ '(exp @ iand anrl @
+   mpbird (ptsSubstitutedeqd eqidd
+     (mpd (syl anl anrr) @ mpd anlr @ syl ptsLiftFunctional anll) eqidd eqidd)
+   (syl anr anrr));
+theorem subBinderLiftExists (n k X A B C D X0: nat) {.Y0: nat}:
+ $ (ptsScoped n X /\ ptsLifted 0 X X0) -> ptsComposeBinderExists k X A B C D ->
+   ptsSubBinderAt k X A B C D X0 $ =
+ '(!! eexd Y0 subBinderLiftConcrete);
+pub theorem ptsSubBinderAtLift (n k X A B C D X0: nat):
+ $ ptsScoped n X -> ptsLifted 0 X X0 -> ptsSubBinderView k X A B C D ->
+   ptsSubBinderAt k X A B C D X0 $ =
+ '(exp @ syl5 composeBinderExists subBinderLiftExists);
+
+@_ def ptsReductionSubAt (n k X M N U V: nat): wff =
+ $ (((ptsScoped (suc n) M /\ ptsScoped n X) /\ k <= n) /\
+    (ptsSubstituted k X M U /\ ptsSubstituted k X N V)) -> ptsReduces U V $;
+@_ def ptsReductionSub (M N .n .k .X .U .V: nat): wff =
+ $ A. n A. k A. X A. U A. V ptsReductionSubAt n k X M N U V $;
+@_ def ptsReductionSubCodes (.j: nat): set =
+ $ {j | ptsReductionSub (fst j) (snd j)} $;
+theorem reductionSubUse (n k X M N U V: nat) {.r0 .r1 .r2 .r3 .r4 : nat}:
+ $ ptsReductionSub M N -> ptsReductionSubAt n k X M N U V $ =
+ '(syl (!! eale r4 @ ptsReductionSubAteqd eqidd eqidd eqidd eqidd eqidd eqidd id) @ syl (!! eale r3 @ !! aleqd r4 @ ptsReductionSubAteqd eqidd eqidd eqidd eqidd eqidd id eqidd) @ syl (!! eale r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsReductionSubAteqd eqidd eqidd id eqidd eqidd eqidd eqidd) @ syl (!! eale r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsReductionSubAteqd eqidd id eqidd eqidd eqidd eqidd eqidd) (!! eale r0 @ !! aleqd r1 @ !! aleqd r2 @ !! aleqd r3 @ !! aleqd r4 @ ptsReductionSubAteqd id eqidd eqidd eqidd eqidd eqidd eqidd));
+theorem reductionSubAt (n k X M N U V: nat) (P: wff)
+ (ih: $ P -> ptsReductionSub M N $) (hm: $ P -> ptsScoped (suc n) M $)
+ (hx: $ P -> ptsScoped n X $) (kn: $ P -> k <= n $)
+ (su: $ P -> ptsSubstituted k X M U $) (sv: $ P -> ptsSubstituted k X N V $):
+ $ P -> ptsReduces U V $ =
+ '(mpd (iand (iand (iand hm hx) kn) (iand su sv)) @ syl reductionSubUse ih);
+@_ def ptsBetaSubFrame (n k X A f x N U V: nat): wff =
+ $ ptsSubstituted 0 x f N /\
+   (((ptsScoped (suc n) (ptsApp (ptsLam A f) x) /\ ptsScoped n X) /\ k <= n) /\
+    (ptsSubAppView k X (ptsLam A f) x U /\ ptsSubstituted k X N V)) $;
+theorem betaSubLamView (n k X A f x N U V: nat):
+ $ ptsBetaSubFrame n k X A f x N U V -> ptsSubLamView k X A f (ptsFirst U) $ =
+ '(syl (bi1i ptsSubLamExact) @ syl anrl @ syl anrl anr);
+theorem betaSubLifted (n k X A f x N U V X0: nat):
+ $ ptsBetaSubFrame n k X A f x N U V -> ptsLifted 0 X X0 -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd
+   (eqtrd (syl anl (syl (syl (syl anl anr) anr) anl)) (ptsAppeqd (syl anl @ syl betaSubLamView anl) eqidd)) eqidd) @
+   syl ptsBeta @ mpd (syl anrr (syl (syl (syl anl anr) anr) anl)) @ mpd (syl anr @ mpd (syl anr @ syl betaSubLamView anl) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl (syl anr anl) anl) anr) anl)) @ mpd anr @ mpd (syl (syl (syl anr anr) anr) anl) @ mpd (syl anl anl) @
+   mpd (syl (syl (syl anr anl) anr) anl) @ mpd (a1i le01) @ mpd (syl anr @ syl (bi1i ptsScopedAppExact) (syl (syl (syl (syl anl anl) anl) anr) anl)) @ mpd (syl (syl (syl (syl anr anl) anl) anr) anl) @
+   syl ptsSubstitutionCompositionComplete (syl anr @ syl (bi1i ptsScopedLamExact) @ syl anl @ syl (bi1i ptsScopedAppExact) (syl (syl (syl (syl anl anl) anl) anr) anl)));
+theorem betaSubResult (n k X A f x N U V X0: nat):
+ $ ptsBetaSubFrame n k X A f x N U V -> ptsLiftScopedResult n 0 X X0 -> ptsReduces U V $ =
+ '(syl5 anr betaSubLifted);
+theorem betaSubComplete (n k X A f x N U V: nat) {.X0: nat}:
+ $ ptsBetaSubFrame n k X A f x N U V -> ptsReduces U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl (syl anr anl) anl) anr)) @ !! eexd X0 betaSubResult);
+pub theorem ptsBetaSubstitution (A f x N: nat) {.n .k .X .U .V: nat}:
+ $ ptsSubstituted 0 x f N -> ptsReductionSub (ptsApp (ptsLam A f) x) N $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @
+   exp @ syl betaSubComplete @ iand anl @
+   iand anrl (iand (syl (bi1i ptsSubAppExact) (syl anl anrr)) (syl anr anrr)));
+-- All annotated congruence rules.
+@_ def ptsPiLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubPiView k X A B U /\ ptsSubPiView k X C B V) $;
+theorem reductionPiLeftSubLifted (n k X A B C U V X0: nat):
+ $ ptsPiLeftSubFrame n k X A B C U V -> ptsLifted 0 X X0 -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl anl (syl (syl anl anr) anl)) (eqtrd (syl anl (syl (syl anr anr) anl)) (eqcomd (ptsPieqd eqidd (mpd (syl anr (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl anr (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (mpd anr @ syl ptsLiftPreservesScope (syl (syl (syl anl anr) anl) anl)) @ syl ptsSubFunctional (syl (syl (syl (syl anr anr) anl) anl) anl)))))) @ syl ptsReducesPiLeft (reductionSubAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl (syl anl anr) anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anr anr) anl) anl) (syl anl (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) (syl anl (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl)))));
+theorem reductionPiLeftSubResult (n k X A B C U V X0: nat):
+ $ ptsPiLeftSubFrame n k X A B C U V -> ptsLiftScopedResult n 0 X X0 -> ptsReduces U V $ =
+ '(syl5 anr reductionPiLeftSubLifted);
+theorem reductionPiLeftSubComplete (n k X A B C U V: nat) {.X0: nat}:
+ $ ptsPiLeftSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl anl anr) anl)) @ !! eexd X0 reductionPiLeftSubResult);
+pub theorem ptsReductionPiLeftSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub A C -> ptsReductionSub (ptsPi A B) (ptsPi C B) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionPiLeftSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedPiExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubPiExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubPiExact) (syl (syl anr anr) anr)))));
+@_ def ptsPiRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubPiView k X A B U /\ ptsSubPiView k X A C V) $;
+theorem reductionPiRightSubLifted (n k X A B C U V X0: nat):
+ $ ptsPiRightSubFrame n k X A B C U V -> ptsLifted 0 X X0 -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl anl (syl (syl anl anr) anl)) (eqtrd (syl anl (syl (syl anr anr) anl)) (eqcomd (ptsPieqd (mpd (syl anl (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl anl (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl (syl (syl anl anr) anl) anl) @ syl ptsSubFunctional (syl (syl (syl (syl anl anr) anl) anl) anl)) eqidd)))) @ syl ptsReducesPiRight (reductionSubAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl) (mpd anr @ syl ptsLiftPreservesScope (syl (syl (syl anl anr) anl) anl)) (syl (bi1i lesuc) (syl (syl (syl anr anr) anl) anl)) (syl anr (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) (syl anr (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl)))));
+theorem reductionPiRightSubResult (n k X A B C U V X0: nat):
+ $ ptsPiRightSubFrame n k X A B C U V -> ptsLiftScopedResult n 0 X X0 -> ptsReduces U V $ =
+ '(syl5 anr reductionPiRightSubLifted);
+theorem reductionPiRightSubComplete (n k X A B C U V: nat) {.X0: nat}:
+ $ ptsPiRightSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl anl anr) anl)) @ !! eexd X0 reductionPiRightSubResult);
+pub theorem ptsReductionPiRightSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub B C -> ptsReductionSub (ptsPi A B) (ptsPi A C) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionPiRightSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedPiExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubPiExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubPiExact) (syl (syl anr anr) anr)))));
+@_ def ptsLamLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubLamView k X A B U /\ ptsSubLamView k X C B V) $;
+theorem reductionLamLeftSubLifted (n k X A B C U V X0: nat):
+ $ ptsLamLeftSubFrame n k X A B C U V -> ptsLifted 0 X X0 -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl anl (syl (syl anl anr) anl)) (eqtrd (syl anl (syl (syl anr anr) anl)) (eqcomd (ptsLameqd eqidd (mpd (syl anr (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl anr (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (mpd anr @ syl ptsLiftPreservesScope (syl (syl (syl anl anr) anl) anl)) @ syl ptsSubFunctional (syl (syl (syl (syl anr anr) anl) anl) anl)))))) @ syl ptsReducesLamLeft (reductionSubAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl (syl anl anr) anl) anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl (syl anr anr) anl) anl) (syl anl (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) (syl anl (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl)))));
+theorem reductionLamLeftSubResult (n k X A B C U V X0: nat):
+ $ ptsLamLeftSubFrame n k X A B C U V -> ptsLiftScopedResult n 0 X X0 -> ptsReduces U V $ =
+ '(syl5 anr reductionLamLeftSubLifted);
+theorem reductionLamLeftSubComplete (n k X A B C U V: nat) {.X0: nat}:
+ $ ptsLamLeftSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl anl anr) anl)) @ !! eexd X0 reductionLamLeftSubResult);
+pub theorem ptsReductionLamLeftSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub A C -> ptsReductionSub (ptsLam A B) (ptsLam C B) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionLamLeftSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedLamExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubLamExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubLamExact) (syl (syl anr anr) anr)))));
+@_ def ptsLamRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc (suc n)) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubLamView k X A B U /\ ptsSubLamView k X A C V) $;
+theorem reductionLamRightSubLifted (n k X A B C U V X0: nat):
+ $ ptsLamRightSubFrame n k X A B C U V -> ptsLifted 0 X X0 -> ptsReduces U V $ =
+ '(exp @ mpbird (ptsReduceseqd (syl anl (syl (syl anl anr) anl)) (eqtrd (syl anl (syl (syl anr anr) anl)) (eqcomd (ptsLameqd (mpd (syl anl (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl anl (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) @ mpd (syl (syl (syl anl anr) anl) anl) @ syl ptsSubFunctional (syl (syl (syl (syl anl anr) anl) anl) anl)) eqidd)))) @ syl ptsReducesLamRight (reductionSubAt (syl (syl (syl anl anl) anl) anl) (syl (syl (syl (syl anr anr) anl) anl) anl) (mpd anr @ syl ptsLiftPreservesScope (syl (syl (syl anl anr) anl) anl)) (syl (bi1i lesuc) (syl (syl (syl anr anr) anl) anl)) (syl anr (mpd (syl anr (syl (syl anl anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl))) (syl anr (mpd (syl anr (syl (syl anr anr) anl)) @ mpd anr @ syl ptsSubBinderAtLift (syl (syl (syl anl anr) anl) anl)))));
+theorem reductionLamRightSubResult (n k X A B C U V X0: nat):
+ $ ptsLamRightSubFrame n k X A B C U V -> ptsLiftScopedResult n 0 X X0 -> ptsReduces U V $ =
+ '(syl5 anr reductionLamRightSubLifted);
+theorem reductionLamRightSubComplete (n k X A B C U V: nat) {.X0: nat}:
+ $ ptsLamRightSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpd (syl ptsScopedLiftScopedOutput (syl (syl anl anr) anl)) @ !! eexd X0 reductionLamRightSubResult);
+pub theorem ptsReductionLamRightSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub B C -> ptsReductionSub (ptsLam A B) (ptsLam A C) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionLamRightSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedLamExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubLamExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubLamExact) (syl (syl anr anr) anr)))));
+@_ def ptsAppLeftSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub A C /\ (ptsScoped (suc n) A /\ ptsScoped (suc n) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubAppView k X A B U /\ ptsSubAppView k X C B V) $;
+theorem reductionAppLeftSubComplete (n k X A B C U V: nat):
+ $ ptsAppLeftSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpbird (ptsReduceseqd (syl anl (syl anl anr)) (eqtrd (syl anl (syl anr anr)) (eqcomd (ptsAppeqd eqidd (mpd (syl anr (syl anr (syl anr anr))) @ mpd (syl anr (syl anr (syl anl anr))) @ mpd (syl (syl anl anr) anl) @ syl ptsSubFunctional (syl (syl (syl anr anr) anl) anl)))))) @ syl ptsReducesAppLeft (reductionSubAt (syl (syl anl anl) anl) (syl (syl (syl anl anr) anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl anl (syl anr (syl anl anr))) (syl anl (syl anr (syl anr anr)))));
+pub theorem ptsReductionAppLeftSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub A C -> ptsReductionSub (ptsApp A B) (ptsApp C B) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionAppLeftSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubAppExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubAppExact) (syl (syl anr anr) anr)))));
+@_ def ptsAppRightSubFrame (n k X A B C U V: nat): wff =
+ $ ((ptsReductionSub B C /\ (ptsScoped (suc n) A /\ ptsScoped (suc n) B)) /\
+    (ptsScoped n X /\ k <= n)) /\
+   (ptsSubAppView k X A B U /\ ptsSubAppView k X A C V) $;
+theorem reductionAppRightSubComplete (n k X A B C U V: nat):
+ $ ptsAppRightSubFrame n k X A B C U V -> ptsReduces U V $ =
+ '(mpbird (ptsReduceseqd (syl anl (syl anl anr)) (eqtrd (syl anl (syl anr anr)) (eqcomd (ptsAppeqd (mpd (syl anl (syl anr (syl anr anr))) @ mpd (syl anl (syl anr (syl anl anr))) @ mpd (syl (syl anl anr) anl) @ syl ptsSubFunctional (syl (syl (syl anl anr) anl) anl)) eqidd)))) @ syl ptsReducesAppRight (reductionSubAt (syl (syl anl anl) anl) (syl (syl (syl anr anr) anl) anl) (syl (syl anl anr) anl) (syl (syl anr anr) anl) (syl anr (syl anr (syl anl anr))) (syl anr (syl anr (syl anr anr)))));
+pub theorem ptsReductionAppRightSubstitution (A B C: nat) {.n .k .X .U .V: nat}:
+ $ ptsReductionSub B C -> ptsReductionSub (ptsApp A B) (ptsApp A C) $ =
+ '(!! iald n @ !! iald k @ !! iald X @ !! iald U @ !! iald V @ exp @
+   syl reductionAppRightSubComplete (iand (iand (iand anl (syl (bi1i ptsScopedAppExact) (syl (syl (syl anl anl) anl) anr))) (iand (syl (syl (syl anr anl) anl) anr) (syl (syl anr anl) anr))) (iand (syl (bi1i ptsSubAppExact) (syl (syl anl anr) anr)) (syl (bi1i ptsSubAppExact) (syl (syl anr anr) anr)))));
+-- Arbitrary accepted raw reduction traces.
+theorem reductionSubMember (j: nat) {.e: nat}:
+ $ j e. ptsReductionSubCodes <-> ptsReductionSub (fst j) (snd j) $ =
+ '(!! elabe e @ ptsReductionSubeqd fsteq sndeq);
+theorem reductionSubPairMember (M N: nat):
+ $ (M, N) e. ptsReductionSubCodes <-> ptsReductionSub M N $ =
+ '(bitr reductionSubMember (ptsReductionSubeq fstpr sndpr));
+theorem reductionSubFromPrefix (M N l: nat):
+ $ all ptsReductionSubCodes l -> (M, N) IN l -> ptsReductionSub M N $ =
+ '(syl6ib reductionSubPairMember elall);
+theorem reductionSubBetaRule (M N: nat):
+ $ ptsBetaRoot M N -> ptsReductionSub M N $ =
+ '(mpbird (ptsReductionSubeqd
+     (eqtrd anl (ptsAppeqd anrl eqidd)) eqidd)
+   (syl ptsBetaSubstitution anrr));
+theorem reductionSubPiLeftRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReducePiLeft M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionPiLeftSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubPiRightRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReducePiRight M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsPieqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionPiRightSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubLamLeftRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReduceLamLeft M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionLamLeftSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubLamRightRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReduceLamRight M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsLameqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionLamRightSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubAppLeftRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReduceAppLeft M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd eqidd (eqcomd @ syl anrl anrr)))) @
+   syl ptsReductionAppLeftSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubAppRightRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReduceAppRight M N l -> ptsReductionSub M N $ =
+ '(exp @ mpbird (ptsReductionSubeqd anrl
+     (eqtrd (syl anrl anr) (ptsAppeqd (eqcomd @ syl anrl anrr) eqidd))) @
+   syl ptsReductionAppRightSubstitution @ sylc reductionSubFromPrefix anl
+     (syl anrr anrr));
+theorem reductionSubRule (M N l: nat):
+ $ all ptsReductionSubCodes l -> ptsReduceRule M N l -> ptsReductionSub M N $ =
+ '(eord (a1i reductionSubBetaRule) @
+   eord reductionSubPiLeftRule @ eord reductionSubPiRightRule @
+   eord reductionSubLamLeftRule @ eord reductionSubLamRightRule @
+   eord reductionSubAppLeftRule reductionSubAppRightRule);
+theorem reductionSubStep (j l: nat):
+ $ all ptsReductionSubCodes l -> (j, l) e. ptsReductionSteps -> j e. ptsReductionSubCodes $ =
+ '(syl6ibr reductionSubMember @ syl5bi reductionRawStep reductionSubRule);
+pub theorem ptsRawReductionSubstitution (M N: nat) {.j .l: nat}:
+ $ ptsReduces M N -> ptsReductionSub M N $ =
+ '(syl (bi1i reductionSubPairMember) @ !! proofDerivableInvariant j l reductionSubStep);
+pub theorem ptsReductionPreservedBySubstitution (n k X M N U V: nat):
+ $ ptsScoped (suc n) M -> ptsScoped n X -> k <= n -> ptsReduces M N ->
+   ptsSubstituted k X M U -> ptsSubstituted k X N V -> ptsReduces U V $ =
+ '(exp @ exp @ exp @ exp @ exp @ reductionSubAt
+   (syl ptsRawReductionSubstitution (syl (syl anr anl) anl)) (syl (syl (syl (syl anl anl) anl) anl) anl) (syl (syl (syl (syl anr anl) anl) anl) anl) (syl (syl (syl anr anl) anl) anl) (syl anr anl) anr);

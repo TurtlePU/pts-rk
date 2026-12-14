@@ -1,0 +1,63 @@
+-- All intermediates of accepted FORWARD literal reduction remain scoped.
+-- This proves the actual common-reduct conversion bridge used by h_convert.
+import "MM0ReductionCorrespondence.mm1";
+
+@_ def ptsPathScopedAt (n M N: nat): wff =
+ $ ptsScoped n M -> ptsEquivalentAt n M N $;
+@_ def ptsPathScoped (M N .n: nat): wff = $ A. n ptsPathScopedAt n M N $;
+@_ def ptsPathScopedCodes (.j: nat): set = $ {j | ptsPathScoped (fst j) (snd j)} $;
+theorem pathScopedUse (n M N: nat) {.r: nat}:
+ $ ptsPathScoped M N -> ptsPathScopedAt n M N $ =
+ '(!! eale r @ ptsPathScopedAteqd id eqidd eqidd);
+theorem pathScopedRefl (M N: nat) {.n: nat}:
+ $ M = N -> ptsPathScoped M N $ =
+ '(!! iald n @ exp @ mpbid (ptsEquivalentAteqd eqidd eqidd anl)
+   (syl ptsEquivalentAtRefl anr));
+theorem pathScopedSingle (M N: nat) {.n: nat}:
+ $ ptsReduces M N -> ptsPathScoped M N $ =
+ '(!! iald n @ syl6 ptsEquivalentAtReduction @ com12 ptsRawReductionAt);
+theorem pathScopedComposeAt (n M K N: nat):
+ $ ptsPathScoped M K /\ ptsPathScoped K N -> ptsPathScopedAt n M N $ =
+ '(exp @ sylc ptsEquivalentAtTrans (mpd anr @ syl pathScopedUse anll)
+   (mpd (syl anr @ syl ptsEquivalentAtScoped @ mpd anr @ syl pathScopedUse anll) @
+     syl pathScopedUse anlr));
+theorem pathScopedCompose (M K N: nat) {.n: nat}:
+ $ ptsPathScoped M K -> ptsPathScoped K N -> ptsPathScoped M N $ =
+ '(exp @ !! iald n pathScopedComposeAt);
+theorem pathScopedMember (j: nat) {.e: nat}:
+ $ j e. ptsPathScopedCodes <-> ptsPathScoped (fst j) (snd j) $ =
+ '(!! elabe e @ ptsPathScopedeqd fsteq sndeq);
+theorem pathScopedPair (M N: nat):
+ $ (M, N) e. ptsPathScopedCodes <-> ptsPathScoped M N $ =
+ '(bitr pathScopedMember (ptsPathScopedeq fstpr sndpr));
+theorem pathScopedPrefix (M N l: nat):
+ $ all ptsPathScopedCodes l -> (M, N) IN l -> ptsPathScoped M N $ =
+ '(syl6ib pathScopedPair elall);
+theorem pathScopedTrans (M K N l: nat):
+ $ all ptsPathScopedCodes l -> ((M, K) IN l /\ (K, N) IN l) -> ptsPathScoped M N $ =
+ '(exp @ sylc pathScopedCompose
+   (sylc pathScopedPrefix anl anrl) (sylc pathScopedPrefix anl anrr));
+theorem pathScopedRule (M N l: nat) {.K: nat}:
+ $ all ptsPathScopedCodes l -> ptsPathRule M N l -> ptsPathScoped M N $ =
+ '(eord (a1i pathScopedRefl) @ eord (a1i pathScopedSingle) (!! eexd K pathScopedTrans));
+theorem pathScopedStep (j l: nat):
+ $ all ptsPathScopedCodes l -> (j, l) e. ptsPathSteps -> j e. ptsPathScopedCodes $ =
+ '(syl6ibr pathScopedMember @ syl5bi pathRawStep pathScopedRule);
+pub theorem ptsPathScopedAccepted (M N: nat) {.j .l: nat}:
+ $ ptsPath M N -> ptsPathScoped M N $ =
+ '(syl (bi1i pathScopedPair) @ !! proofDerivableInvariant j l pathScopedStep);
+pub theorem ptsPathOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> ptsPath M N -> ptsEquivalentAt n M N $ =
+ '(com12 @ syl pathScopedUse ptsPathScopedAccepted);
+pub theorem mm0RedOriginalEquality (n M N: nat):
+ $ ptsScoped n M -> mm0Red M N -> ptsEquivalentAt n M N $ =
+ '(syl5 mm0RedToPath ptsPathOriginalEquality);
+pub theorem mm0RedPreservesScope (n M N: nat):
+ $ ptsScoped n M -> mm0Red M N -> ptsScoped n N $ =
+ '(syl6 (syl anr ptsEquivalentAtScoped) mm0RedOriginalEquality);
+pub theorem mm0CommonReductConversion (n M N P: nat):
+ $ (ptsScoped n M /\ ptsScoped n N) ->
+   (mm0Red M P /\ mm0Red N P) -> ptsEquivalentAt n M N $ =
+ '(exp @ sylc ptsEquivalentAtTrans
+   (sylc mm0RedOriginalEquality anll anrl)
+   (syl ptsEquivalentAtSym @ sylc mm0RedOriginalEquality anlr anrr));

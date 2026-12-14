@@ -2,6 +2,8 @@ Require Import Setoid.
 From PTSrk.Lib Require Export AbstractRewriting.
 From PTSrk.PTS Require Import Syntax.
 
+Module Declarations.
+
 Class Congruence L
   (R: forall {n}, relation (Term L n)) :=
 { Π_cong_l {n} {U: Term L (S n)}:
@@ -79,3 +81,6 @@ Ltac cong_par :=
   | [ |- _ (_ $ _) (_ $ _) ] => apply app_cong_par
   | [ |- _ ?t ?t ] => reflexivity
   end.
+
+End Declarations.
+Include Declarations.

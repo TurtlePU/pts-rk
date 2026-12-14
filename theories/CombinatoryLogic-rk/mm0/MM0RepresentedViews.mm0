@@ -1,0 +1,70 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedSyntax.mm0";
+
+def rtPiView (n r: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\
+   (rtFormed n (rtD r) /\ rtFormed (suc n) (rtE r)) $;
+
+def rtLamView (n r: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\
+   (rtFormed n (rtD r) /\ (rtFormed (suc n) (rtE r) /\ rtFormed (suc n) (rtF r))) $;
+
+def rtAppView (n r: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\
+   (rtFormed n (rtD r) /\ (rtFormed (suc n) (rtE r) /\ (rtFormed n (rtF r) /\ rtFormed n (rtX r)))) $;
+
+def rtView (n r: nat): wff =
+ $ rtURule r \/ (rtVRule n r \/ (rtPiView n r \/ (rtLamView n r \/ rtAppView n r))) $;
+
+theorem rtLastRule (n r: nat) {l: nat}:
+ $ rtFormed n r <-> E. l (proofTrace rtSteps l /\ rtRule n r l) $;
+
+theorem rtFormedView (n r: nat): $ rtFormed n r -> rtView n r $;
+
+theorem rtViewAccepted (n r: nat): $ rtView n r -> rtFormed n r $;
+
+theorem rtSyntaxExact (n r: nat): $ rtFormed n r <-> rtView n r $;
+
+def rtScopedCodes (.j: nat): set = $ {j | ptsScoped (fst j) (rtRaw (snd j))} $;
+
+theorem rtScoped (n r: nat): $ rtFormed n r -> ptsScoped n (rtRaw r) $;
+
+theorem rtDomainSmaller (M a b d e f x: nat): $ d < rtNode M a b d e f x $;
+
+theorem rtCodomainSmaller (M a b d e f x: nat): $ e < rtNode M a b d e f x $;
+
+theorem rtFunctionSmaller (M a b d e f x: nat): $ f < rtNode M a b d e f x $;
+
+theorem rtArgumentSmaller (M a b d e f x: nat): $ x < rtNode M a b d e f x $;
+
+theorem rtUViewRaw (r: nat): $ rtURule r -> rtRaw r = ptsU (ptsFirst (rtRaw r)) $;
+
+theorem rtVViewRaw (n r: nat): $ rtVRule n r -> rtRaw r = ptsV (ptsFirst (rtRaw r)) $;
+
+theorem rtPiViewRaw (n r: nat): $ rtPiView n r -> rtRaw r = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) $;
+
+theorem rtLamViewRaw (n r: nat): $ rtLamView n r -> rtRaw r = ptsLam (rtRaw (rtD r)) (rtRaw (rtF r)) $;
+
+theorem rtAppViewRaw (n r: nat): $ rtAppView n r -> rtRaw r = ptsApp (rtRaw (rtF r)) (rtRaw (rtX r)) $;
+
+theorem rtRawPiView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsPi D E -> rtPiView n r $;
+
+theorem rtRawLamView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsLam D E -> rtLamView n r $;
+
+theorem rtRawAppView (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsApp D E -> rtAppView n r $;
+
+theorem rtRawPiChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsPi D E ->
+   rtRaw (rtD r) = D /\ rtRaw (rtE r) = E $;
+
+theorem rtRawLamChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsLam D E ->
+   rtRaw (rtD r) = D /\ rtRaw (rtF r) = E $;
+
+theorem rtRawAppChildren (n r D E: nat):
+ $ rtFormed n r -> rtRaw r = ptsApp D E ->
+   rtRaw (rtF r) = D /\ rtRaw (rtX r) = E $;

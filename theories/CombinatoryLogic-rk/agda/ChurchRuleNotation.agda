@@ -1,0 +1,38 @@
+{-# OPTIONS --cubical --safe --guardedness #-}
+module ChurchRuleNotation where
+open import PTSPrelude
+open import FiniteSyntax using (fzero; fsuc)
+import ChurchRuleSyntax as R
+private variable n : Nat
+v0 : R.Pattern (suc n)
+v0 = R.free fzero
+v1 : R.Pattern (suc (suc n))
+v1 = R.free (fsuc fzero)
+v2 : R.Pattern (suc (suc (suc n)))
+v2 = R.free (fsuc (fsuc fzero))
+v3 : R.Pattern (suc (suc (suc (suc n))))
+v3 = R.free (fsuc (fsuc (fsuc fzero)))
+v4 : R.Pattern (suc (suc (suc (suc (suc n)))))
+v4 = R.free (fsuc (fsuc (fsuc (fsuc fzero))))
+v5 : R.Pattern (suc (suc (suc (suc (suc (suc n))))))
+v5 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))
+v6 : R.Pattern (suc (suc (suc (suc (suc (suc (suc n)))))))
+v6 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))
+v7 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc n))))))))
+v7 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))
+v8 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc n)))))))))
+v8 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))
+v9 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n))))))))))
+v9 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))
+v10 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n)))))))))))
+v10 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))
+v11 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n))))))))))))
+v11 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))
+v12 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n)))))))))))))
+v12 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))
+v13 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n))))))))))))))
+v13 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))))
+v14 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n)))))))))))))))
+v14 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))))
+v15 : R.Pattern (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc (suc n))))))))))))))))
+v15 = R.free (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))))))

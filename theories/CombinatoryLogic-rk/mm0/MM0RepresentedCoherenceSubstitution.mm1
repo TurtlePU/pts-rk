@@ -1,0 +1,158 @@
+-- Arbitrary-certificate induction over the actual represented substitution graph.
+import "MM0RepresentedCoherenceSubstitutionCases.mm1";
+@_ def rtCSCodes (.j: nat): set =
+ $ {j | rtCSGood (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j)} $;
+theorem rtCSMember (j: nat) {.z: nat}:
+ $ j e. rtCSCodes <-> rtCSGood (fst (ptsContextOf j)) (snd (ptsContextOf j)) (ptsSubjectOf j) (ptsTypeOf j) $ =
+ '(!! elabe z @ rtCSGoodeqd (fsteqd ptsContextOfeq) (sndeqd ptsContextOfeq) ptsSubjectOfeq ptsTypeOfeq);
+theorem rtCSRecord (k z r s: nat):
+ $ rtSub k z r s e. rtCSCodes <-> rtCSGood k z r s $ =
+ '(bitr rtCSMember @ rtCSGoodeq
+   (eqtr (fsteq ptsContextProjection) fstpr) (eqtr (sndeq ptsContextProjection) sndpr)
+   ptsSubjectProjection ptsTypeProjection);
+theorem rtCSPrefix (k z r s l: nat):
+ $ all rtCSCodes l -> rtSub k z r s IN l -> rtCSGood k z r s $ =
+ '(syl6ib rtCSRecord elall);
+@_ def rtCSPiStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubPi k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+theorem rtCSPiSource (G H k z r s T V l: nat):
+ $ rtCSPiStepFrame G H k z r s T V l -> rtCohPiView G r T $ =
+ '(sylc rtCoherentRawPiView (syl anrl anr) (eqtrd (rtRaweqd (syl anl anrl)) (a1i rtRawNode)));
+theorem rtCSPiChosen (G H k z r s T V l y q: nat):
+ $ (rtCSPiStepFrame G H k z r s T V l /\ rtSubPiBody k z r s l y) -> rtCohPiChildren G r q -> rtSupported H s V $ =
+ '(exp @ rtCSPiKnown (syl anrr (syl anrr anll)) (syl anrl (syl anrr anll)) (syl rtCSPiSource anll) (syl anrl (syl anrl anll)) anr (syl anl anlr) (mpd (syl anl (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl id anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))));
+theorem rtCSPiBodyComplete (G H k z r s T V l y: nat) {.q: nat}:
+ $ rtCSPiStepFrame G H k z r s T V l -> rtSubPiBody k z r s l y -> rtSupported H s V $ =
+ '(exp @ mpd (syl anrr @ syl rtCSPiSource anl) @ !! eexd q rtCSPiChosen);
+theorem rtCSPiComplete (G H k z r s T V l: nat) {.y: nat}:
+ $ rtCSPiStepFrame G H k z r s T V l -> rtSupported H s V $ =
+ '(mpd (syl anrr anrl) @ !! eexd y rtCSPiBodyComplete);
+theorem rtCSPiRawBody (k z r s l y: nat):
+ $ all rtCSCodes l -> rtSubPiBody k z r s l y -> ptsSubstituted k (rtRaw z) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsPi (rtRaw (rtD s)) (rtRaw (rtE s))) $ =
+ '(exp (mpd (syl anl (mpd (syl (syl id anr) anrr) (syl rtCSPrefix anl))) (mpd (syl rtLiftRawAgreement anrl) (syl ptsSubPiCertified (syl anl (mpd (syl anl anrr) (syl rtCSPrefix anl)))))));
+theorem rtCSPiRawPremises (k z r s l: nat) {.y: nat}:
+ $ all rtCSCodes l -> rtSubPiPremises k z r s l -> ptsSubstituted k (rtRaw z) (ptsPi (rtRaw (rtD r)) (rtRaw (rtE r))) (ptsPi (rtRaw (rtD s)) (rtRaw (rtE s))) $ =
+ '(!! eexd y rtCSPiRawBody);
+theorem rtCSPiRaw (k z r s l: nat):
+ $ all rtCSCodes l -> rtSubPi k z r s l -> ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc rtCSPiRawPremises anl (syl anrr anr)));
+theorem rtCSPiRule (k z r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCSCodes l -> rtSubPi k z r s l -> rtCSGood k z r s $ =
+ '(exp @ iand (sylc rtCSPiRaw anl anr) @ syl rtCSFromCoherent @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCSPiComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr))))));
+@_ def rtCSLamStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubLam k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+theorem rtCSLamSource (G H k z r s T V l: nat):
+ $ rtCSLamStepFrame G H k z r s T V l -> rtCohLamView G r T $ =
+ '(sylc rtCoherentRawLamView (syl anrl anr) (eqtrd (rtRaweqd (syl anl anrl)) (a1i rtRawNode)));
+theorem rtCSLamChosen (G H k z r s T V l y q: nat):
+ $ (rtCSLamStepFrame G H k z r s T V l /\ rtSubLamBody k z r s l y) -> rtCohLamChildren G r q -> rtSupported H s V $ =
+ '(exp @ rtCSLamKnown (syl anrr (syl anrr anll)) (syl anrl (syl anrr anll)) (syl rtCSLamSource anll) (syl anrl (syl anrl anll)) anr (syl anl anlr) (mpd (syl anl (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl anl anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl (syl id anr) anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))));
+theorem rtCSLamBodyComplete (G H k z r s T V l y: nat) {.q: nat}:
+ $ rtCSLamStepFrame G H k z r s T V l -> rtSubLamBody k z r s l y -> rtSupported H s V $ =
+ '(exp @ mpd (syl anrr @ syl rtCSLamSource anl) @ !! eexd q rtCSLamChosen);
+theorem rtCSLamComplete (G H k z r s T V l: nat) {.y: nat}:
+ $ rtCSLamStepFrame G H k z r s T V l -> rtSupported H s V $ =
+ '(mpd (syl anrr anrl) @ !! eexd y rtCSLamBodyComplete);
+theorem rtCSLamRawBody (k z r s l y: nat):
+ $ all rtCSCodes l -> rtSubLamBody k z r s l y -> ptsSubstituted k (rtRaw z) (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsLam (rtRaw (rtD s)) (rtRaw (rtF s))) $ =
+ '(exp (mpd (syl anl (mpd (syl (syl (syl id anr) anr) anrr) (syl rtCSPrefix anl))) (mpd (syl rtLiftRawAgreement anrl) (syl ptsSubLamCertified (syl anl (mpd (syl anl anrr) (syl rtCSPrefix anl)))))));
+theorem rtCSLamRawPremises (k z r s l: nat) {.y: nat}:
+ $ all rtCSCodes l -> rtSubLamPremises k z r s l -> ptsSubstituted k (rtRaw z) (ptsLam (rtRaw (rtD r)) (rtRaw (rtF r))) (ptsLam (rtRaw (rtD s)) (rtRaw (rtF s))) $ =
+ '(!! eexd y rtCSLamRawBody);
+theorem rtCSLamRaw (k z r s l: nat):
+ $ all rtCSCodes l -> rtSubLam k z r s l -> ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc rtCSLamRawPremises anl (syl anrr anr)));
+theorem rtCSLamRule (k z r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCSCodes l -> rtSubLam k z r s l -> rtCSGood k z r s $ =
+ '(exp @ iand (sylc rtCSLamRaw anl anr) @ syl rtCSFromCoherent @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCSLamComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr))))));
+@_ def rtCSAppStepFrame (G H k z r s T V l: nat): wff =
+ $ all rtCSCodes l /\ (rtSubApp k z r s l /\ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V))) $;
+theorem rtCSAppSource (G H k z r s T V l: nat):
+ $ rtCSAppStepFrame G H k z r s T V l -> rtCohAppView G r T $ =
+ '(sylc rtCoherentRawAppView (syl anrl anr) (eqtrd (rtRaweqd (syl anl anrl)) (a1i rtRawNode)));
+theorem rtCSAppChosen (G H k z r s T V l y q: nat):
+ $ (rtCSAppStepFrame G H k z r s T V l /\ rtSubAppBody k z r s l y) -> rtCohAppChildren G r q -> rtSupported H s V $ =
+ '(exp @ rtCSAppKnown (syl anrr (syl anrr anll)) (syl anrl (syl anrr anll)) (syl rtCSAppSource anll) (syl anrl (syl anrl anll)) anr (syl anl anlr) (mpd (syl anl (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl anl anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl (syl anl anr) anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))) (mpd (syl (syl (syl (syl id anr) anr) anr) (syl anr anlr)) (syl rtCSPrefix (syl anl anll))));
+theorem rtCSAppBodyComplete (G H k z r s T V l y: nat) {.q: nat}:
+ $ rtCSAppStepFrame G H k z r s T V l -> rtSubAppBody k z r s l y -> rtSupported H s V $ =
+ '(exp @ mpd (syl anrr @ syl rtCSAppSource anl) @ !! eexd q rtCSAppChosen);
+theorem rtCSAppComplete (G H k z r s T V l: nat) {.y: nat}:
+ $ rtCSAppStepFrame G H k z r s T V l -> rtSupported H s V $ =
+ '(mpd (syl anrr anrl) @ !! eexd y rtCSAppBodyComplete);
+theorem rtCSAppRawBody (k z r s l y: nat):
+ $ all rtCSCodes l -> rtSubAppBody k z r s l y -> ptsSubstituted k (rtRaw z) (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) (ptsApp (rtRaw (rtF s)) (rtRaw (rtX s))) $ =
+ '(exp (mpd (syl anl (mpd (syl (syl (syl (syl id anr) anr) anr) anrr) (syl rtCSPrefix anl))) (syl ptsSubAppCertified (syl anl (mpd (syl (syl (syl anl anr) anr) anrr) (syl rtCSPrefix anl))))));
+theorem rtCSAppRawPremises (k z r s l: nat) {.y: nat}:
+ $ all rtCSCodes l -> rtSubAppPremises k z r s l -> ptsSubstituted k (rtRaw z) (ptsApp (rtRaw (rtF r)) (rtRaw (rtX r))) (ptsApp (rtRaw (rtF s)) (rtRaw (rtX s))) $ =
+ '(!! eexd y rtCSAppRawBody);
+theorem rtCSAppRaw (k z r s l: nat):
+ $ all rtCSCodes l -> rtSubApp k z r s l -> ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) $ =
+ '(exp @ mpbird (ptsSubstitutedeqd eqidd eqidd (eqtrd (rtRaweqd anrl) (a1i rtRawNode)) (eqtrd (rtRaweqd (syl anrl anr)) (a1i rtRawNode))) (sylc rtCSAppRawPremises anl (syl anrr anr)));
+theorem rtCSAppRule (k z r s l: nat) {.G .H .T .V: nat}:
+ $ all rtCSCodes l -> rtSubApp k z r s l -> rtCSGood k z r s $ =
+ '(exp @ iand (sylc rtCSAppRaw anl anr) @ syl rtCSFromCoherent @ !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @ syl rtCSAppComplete (iand anll (iand anlr (iand anrl (iand (syl anl anrr) (syl anr anrr))))));
+theorem rtCSUKnown (k z r s G H T V: nat) (P: wff)
+ (rule: $ P -> rtSubU r s $) (coh: $ P -> rtCoherent G r T $)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) T V $):
+ $ P -> rtSupported H s V $ =
+ '(mpbird (rtSupportedeqd eqidd (eqtrd (syl anr rule) (syl anl rule))
+   (syl (bi1i ptsSubUniverseExact) @ mpbid
+     (ptsSubstitutedeqd eqidd eqidd (syl anr @ sylc rtCLRawUView coh (syl rtUViewRaw @ syl anl rule)) eqidd) sub))
+   (a1i rtSupportUniverse));
+theorem rtCSURule (k z r s: nat) {.G .H .T .V: nat}:
+ $ rtSubU r s -> rtCSGood k z r s $ =
+ '(iand rtSubAgreementU @ syl rtCSFromCoherent @
+   !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCSUKnown anl anrl (syl anr anrr));
+theorem rtCSVariableKnown (k z r s i G H T V: nat) (P: wff)
+ (rin: $ P -> r = rtV i $)
+ (out: $ P -> s = rtSubImage k z i $)
+ (coh: $ P -> rtCoherent G r T $)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) T V $):
+ $ P -> rtSupported H s V $ =
+ '(mpbird (rtSupportedeqd eqidd out eqidd) @ mpd sub @ mpd
+   (mpbid (ptsLookupeqd eqidd (eqtrd (ptsFirsteqd (eqtrd (rtRaweqd rin) (a1i rtRawNode))) (a1i ptsFirstV)) eqidd) @
+    syl anr @ sylc rtCLRawVView coh (eqtrd (rtRaweqd rin) (a1i rtRawNode))) @
+   syl rtCSVariable ctx);
+theorem rtCSLoRule (k z r s: nat) {.G .H .T .V: nat}:
+ $ rtSubLo k r s -> rtCSGood k z r s $ =
+ '(iand rtSubAgreementLo @ syl rtCSFromCoherent @
+   !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCSVariableKnown anll
+    (eqtrd (syl anrr anl) @ eqtrd anll @ eqcomd @ syl rtSubImageLow @ syl anrl anl)
+    anrl (syl anl anrr) (syl anr anrr));
+theorem rtCSEqRule (k z r s: nat) {.G .H .T .V: nat}:
+ $ rtSubEq k z r s -> rtCSGood k z r s $ =
+ '(iand rtSubAgreementEq @ syl rtCSFromCoherent @
+   !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCSVariableKnown anll (eqtrd anlr (a1i @ eqcom rtSubImageEqual))
+    anrl (syl anl anrr) (syl anr anrr));
+theorem rtCSHiRule (k z r s: nat) {.G .H .T .V: nat}:
+ $ rtSubHi k r s -> rtCSGood k z r s $ =
+ '(iand rtSubAgreementHi @ syl rtCSFromCoherent @
+   !! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   rtCSVariableKnown anll
+    (eqtrd (syl anrl anl) @ eqcomd @ syl rtSubImageHigh @ syl anrr anl)
+    anrl (syl anl anrr) (syl anr anrr));
+theorem rtCSRule (k z r s l: nat):
+ $ all rtCSCodes l -> rtSubRule k z r s l -> rtCSGood k z r s $ =
+ '(eord (a1i rtCSURule) @ eord (a1i rtCSLoRule) @ eord (a1i rtCSEqRule) @
+   eord (a1i rtCSHiRule) @ eord rtCSPiRule @ eord rtCSLamRule rtCSAppRule);
+theorem rtCSStep (j l: nat):
+ $ all rtCSCodes l -> (j, l) e. rtSubSteps -> j e. rtCSCodes $ =
+ '(syl6ibr rtCSMember @ syl5bi rtSubRawStep rtCSRule);
+pub theorem rtCoherentSubstitutionInvariant (k z r s: nat) {.j .l: nat}:
+ $ rtSubstituted k z r s -> rtCSGood k z r s $ =
+ '(syl (bi1i rtCSRecord) @ !! proofDerivableInvariant j l rtCSStep);
+pub theorem rtSupportedSubstitution (G H k z r s T V: nat):
+ $ rtSupported G r T -> rtCSContext k z G H -> rtSubstituted k z r s ->
+   ptsSubstituted k (rtRaw z) T V -> rtSupported H s V $ =
+ '(exp @ exp @ exp @ rtCSApply
+   (syl rtCoherentSubstitutionInvariant anlr) (syl anll anl) (syl anlr anl) anr);
+pub theorem rtSupportedSubstitutionRoot (G z r s D T V: nat):
+ $ ptsContext G -> rtSupported G z D -> rtSupported (D : G) r T ->
+   rtSubstituted 0 z r s -> ptsSubstituted 0 (rtRaw z) T V -> rtSupported G s V $ =
+ '(exp @ exp @ exp @ exp @ mpd anr @ mpd anlr @
+   mpd (sylc rtCSRoot (syl anll anll) (syl anlr anll)) @
+   syl rtSupportedSubstitution (syl anlr anl));

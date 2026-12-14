@@ -1,0 +1,30 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeInversion.mm0";
+
+theorem mm0ACClassifierAgreement (G r T: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G ->
+   ptsOriginalTyped G (mm0ACSubject r) T ->
+   ptsEquivalentAt (len G) (mm0ACClassifier r) T $;
+
+def mm0ACFourFormed (G d e f x: nat): wff =
+ $ mm0ACFormed G d /\ (mm0ACFormed G e /\ (mm0ACFormed G f /\ mm0ACFormed G x)) $;
+
+def mm0ACNativeExpectations (G a b d e f x E1: nat): wff =
+ $ ptsOriginalTyped G (mm0ACSubject d) (ptsU a) /\
+   (ptsOriginalTyped G (mm0ACSubject e) (ptsPi (mm0ACSubject d) (ptsU b)) /\
+   (ptsOriginalTyped G (mm0ACSubject f) (ptsPi (mm0ACSubject d) (ptsApp E1 (ptsV 0))) /\
+    ptsOriginalTyped G (mm0ACSubject x) (mm0ACSubject d))) $;
+
+def mm0ACNativeGuardFrame (G a b d e f x E1: nat): wff =
+ $ mm0ACFourFormed G d e f x /\
+   (mm0ContextFormed 1 G /\ mm0ACNativeExpectations G a b d e f x E1) $;
+
+theorem mm0ACNativeGuards (G a b d e f x E1: nat):
+ $ mm0ACNativeGuardFrame G a b d e f x E1 ->
+   mm0ApplicationGuards G (mm0ACSubject d) E1 (mm0ACClassifier d)
+      (mm0ACClassifier e) (mm0ACClassifier f) (mm0ACClassifier x) a b $;
+
+theorem mm0ACApplicationFromNative (G a b d e f x E1: nat):
+ $ mm0ACNativeGuardFrame G a b d e f x E1 -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   mm0ACFormed G (mm0ACApplication a b d e f x) $;

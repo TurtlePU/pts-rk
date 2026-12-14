@@ -1,0 +1,71 @@
+-- Actual all-rank original typing of the dependent product constructor and
+-- evaluation exposure; complete arithmetic source derivations are constructed.
+import "MM0OriginalCoreIK.mm1";
+
+@_ def mm0PFamily (b: nat): nat = $ ptsPi (ptsV 0) (ptsU b) $;
+@_ def mm0OriginalP (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (mm0PFamily b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0)))) $;
+@_ def mm0OriginalPType (a b r: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (mm0PFamily b) (ptsU r)) $;
+@_ def mm0OriginalExposeP (a b: nat): nat =
+ $ ptsLam (ptsU a) (ptsLam (mm0PFamily b) (ptsLam (ptsV 1) (ptsApp (ptsV 1) (ptsV 0)))) $;
+@_ def mm0OriginalExposePType (a b: nat): nat =
+ $ ptsPi (ptsU a) (ptsPi (mm0PFamily b) (ptsPi (ptsV 1) (ptsU b))) $;
+pub theorem mm0OriginalPFamilyTyped (a b: nat):
+ $ ptsOriginalTyped (ptsU a : 0) (mm0PFamily b) (ptsU (suc a)) $ =
+ '(mpbi (ptsOriginalTypedeq eqid eqid (ptsUeq mm0NumericMAXZ)) @
+   ptsOriginalProductConstructor originalIArgument
+     (ptsOriginalUniverseTyped (ptsOriginalSortedExtension originalIArgument)));
+theorem originalPDomain (a b: nat):
+ $ ptsOriginalTyped (mm0PFamily b : ptsU a : 0) (ptsV 1) (ptsU a) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension mm0OriginalPFamilyTyped)
+   (ptsLookupSucc (ptsLookupZero ptsLiftUniverse) ptsLiftUniverse));
+theorem originalPFunction (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : mm0PFamily b : ptsU a : 0) (ptsV 1) (ptsPi (ptsV 2) (ptsU b)) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalPDomain)
+   (ptsLookupSucc
+     (ptsLookupZero (ptsLiftPiCertified (ptsLiftHigh le01) ptsLiftUniverse))
+     (ptsLiftPiCertified (ptsLiftHigh le01) ptsLiftUniverse)));
+theorem originalPArgument (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : mm0PFamily b : ptsU a : 0) (ptsV 0) (ptsV 2) $ =
+ '(ptsOriginalVariableConstructor (ptsOriginalSortedExtension originalPDomain)
+   (ptsLookupZero (ptsLiftHigh le01)));
+theorem originalPApplication (a b: nat):
+ $ ptsOriginalTyped (ptsV 1 : mm0PFamily b : ptsU a : 0)
+   (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) $ =
+ '(ptsOriginalApplicationConstructor originalPFunction originalPArgument ptsSubUniverse);
+theorem originalPBody (a b: nat):
+ $ ptsOriginalTyped (mm0PFamily b : ptsU a : 0)
+   (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU (max (suc a) b)) $ =
+ '(ptsOriginalProductConstructor originalPDomain originalPApplication);
+pub theorem mm0OriginalPTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $ =
+ '(ptsOriginalAbstractionConstructor originalIDomain @
+   ptsOriginalAbstractionConstructor mm0OriginalPFamilyTyped originalPBody);
+pub theorem mm0OriginalExposePTyped (a b: nat):
+ $ ptsOriginalTyped 0 (mm0OriginalExposeP a b) (mm0OriginalExposePType a b) $ =
+ '(ptsOriginalAbstractionConstructor originalIDomain @
+   ptsOriginalAbstractionConstructor mm0OriginalPFamilyTyped @
+   ptsOriginalAbstractionConstructor originalPDomain originalPApplication);
+theorem originalPRankTyped (a b r: nat):
+ $ max (suc a) b = r -> ptsOriginalTyped 0 (mm0OriginalP a b) (mm0OriginalPType a b r) $ =
+ '(mpbid (ptsOriginalTypedeqd eqidd eqidd @
+   ptsPieqd eqidd @ ptsPieqd eqidd @ ptsUeqd id) (a1i mm0OriginalPTyped));
+pub theorem mm0CorePOriginal (a b r M T: nat):
+ $ max (suc a) b = r ->
+   mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T ->
+   ptsOriginalTyped 0 M T $ =
+ '(exp @ mpbird (ptsOriginalTypedeqd eqidd
+   (syl anl @ syl mm0FormLamTwo anr) (syl anr @ syl mm0FormLamTwo anr))
+   (syl originalPRankTyped anl));
+pub theorem mm0CorePRowOriginal (M T: nat) {.a .b .r: nat}:
+ $ mm0AxCoreP0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b @ !! eex r @ imp mm0CorePOriginal);
+pub theorem mm0ExposePOriginal (a b M T: nat):
+ $ mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T ->
+   ptsOriginalTyped 0 M T $ =
+ '(rsyl mm0FormLamThree @
+   mpbird (ptsOriginalTypedeqd eqidd anl anr) (a1i mm0OriginalExposePTyped));
+pub theorem mm0ExposePRowOriginal (M T: nat) {.a .b: nat}:
+ $ mm0AxExposeP0 M T -> ptsOriginalTyped 0 M T $ =
+ '(!! eex a @ !! eex b mm0ExposePOriginal);

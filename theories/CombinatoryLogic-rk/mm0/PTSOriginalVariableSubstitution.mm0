@@ -1,0 +1,28 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSLiftSubCancellation.mm0";
+import "MM0OriginalCatalogue.mm0";
+
+theorem ptsOriginalNewestSubstitution (G A X B N C: nat):
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) 0 B ->
+   ptsSubstituted 0 X (ptsV 0) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $;
+
+theorem ptsOriginalOlderSubstitution (G A X i B N C: nat):
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) (suc i) B ->
+   ptsSubstituted 0 X (ptsV (suc i)) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $;
+
+def ptsVariableSubstitutionAt (G A X i B N C: nat): wff =
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) i B ->
+   ptsSubstituted 0 X (ptsV i) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $;
+
+theorem ptsOriginalVariableSubstitution (G A X i B N C: nat):
+ $ ptsOriginalTyped G X A -> ptsLookup (A : G) i B ->
+   ptsSubstituted 0 X (ptsV i) N -> ptsSubstituted 0 X B C ->
+   ptsOriginalTyped G N C $;
+
+theorem ptsOriginalUniverseSubstitution (G i X M A: nat):
+ $ ptsContext G -> ptsSubstituted 0 X (ptsU i) M ->
+   ptsSubstituted 0 X (ptsU 0) A -> ptsOriginalTyped G M A $;

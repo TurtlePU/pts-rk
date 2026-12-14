@@ -1,0 +1,47 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceConstructors.mm0";
+
+def rtCohPiChildren (G r q: nat): wff = $ (rtCoherent G (rtD r) (rtClassD q) /\ rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q)) /\ rtCohSortGuards G r q $;
+
+def rtCohPiChildrenExist (G r .q: nat): wff = $ E. q rtCohPiChildren G r q $;
+
+def rtCohPiView (G r T: nat): wff =
+ $ r = rtPi (rtA r) (rtB r) (rtD r) (rtE r) /\ (T = ptsU (max (suc (rtA r)) (rtB r)) /\ rtCohPiChildrenExist G r) $;
+
+def rtCohLamChildren (G r q: nat): wff = $ (rtCoherent G (rtD r) (rtClassD q) /\ (rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) /\ rtCoherent (rtRaw (rtD r) : G) (rtF r) (rtClassF q))) /\ rtCohLamGuards G r q $;
+
+def rtCohLamChildrenExist (G r .q: nat): wff = $ E. q rtCohLamChildren G r q $;
+
+def rtCohLamView (G r T: nat): wff =
+ $ r = rtLam (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) /\ (T = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) /\ rtCohLamChildrenExist G r) $;
+
+def rtCohAppChildren (G r q: nat): wff = $ (rtCoherent G (rtD r) (rtClassD q) /\ (rtCoherent (rtRaw (rtD r) : G) (rtE r) (rtClassE q) /\ (rtCoherent G (rtF r) (rtClassF q) /\ rtCoherent G (rtX r) (rtClassX q)))) /\ rtCohAppGuards G r q $;
+
+def rtCohAppChildrenExist (G r .q: nat): wff = $ E. q rtCohAppChildren G r q $;
+
+def rtCohAppView (G r T: nat): wff =
+ $ r = rtApp (rtA r) (rtB r) (rtD r) (rtE r) (rtF r) (rtX r) /\ (ptsSubstituted 0 (rtRaw (rtX r)) (rtRaw (rtE r)) T /\ rtCohAppChildrenExist G r) $;
+
+def rtCohView (G r T: nat): wff =
+ $ rtCohU r T \/ (rtCohV G r T \/ (rtCohPiView G r T \/ (rtCohLamView G r T \/ rtCohAppView G r T))) $;
+
+theorem rtCoherenceView (G r T: nat): $ rtCoherent G r T -> rtCohView G r T $;
+
+theorem rtCohPiViewRaw (G r T: nat):
+ $ rtCohPiView G r T -> rtRaw r = ptsPi (rtRaw (rtD r)) (rtRaw (rtE r)) $;
+
+theorem rtCohLamViewRaw (G r T: nat):
+ $ rtCohLamView G r T -> rtRaw r = ptsLam (rtRaw (rtD r)) (rtRaw (rtF r)) $;
+
+theorem rtCohAppViewRaw (G r T: nat):
+ $ rtCohAppView G r T -> rtRaw r = ptsApp (rtRaw (rtF r)) (rtRaw (rtX r)) $;
+
+theorem rtCoherentRawPiView (G r T D E: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsPi D E -> rtCohPiView G r T $;
+
+theorem rtCoherentRawLamView (G r T D E: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsLam D E -> rtCohLamView G r T $;
+
+theorem rtCoherentRawAppView (G r T D E: nat):
+ $ rtCoherent G r T -> rtRaw r = ptsApp D E -> rtCohAppView G r T $;

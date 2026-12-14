@@ -1,0 +1,36 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ContextualHilbert.mm0";
+
+theorem mm0ContextRuleMonotone (c G M A l t: nat):
+ $ lmems l C_ lmems t -> mm0ContextRule c G M A l -> mm0ContextRule c G M A t $;
+
+theorem mm0ContextTraceAppend (c l t: nat):
+ $ proofTrace (mm0ContextSteps c) l -> proofTrace (mm0ContextSteps c) t -> proofTrace (mm0ContextSteps c) (l ++ t) $;
+
+theorem mm0ContextUniverseConstructor (c i: nat):
+ $ mm0Contextual c 0 (ptsU i) (ptsU 0) $;
+
+theorem mm0ContextSchemeConstructor (c M A: nat):
+ $ mm0Catalogue c M A -> mm0Contextual c 0 M A $;
+
+theorem mm0ContextStartConstructor (c G D A a: nat):
+ $ mm0Contextual c G D (ptsU a) -> ptsLifted 0 D A -> mm0Contextual c (D : G) (ptsV 0) A $;
+
+theorem mm0ContextWeakConstructor (c G D M A b U V: nat):
+ $ mm0Contextual c G M A -> mm0Contextual c G D (ptsU b) ->
+   ptsLifted 0 M U -> ptsLifted 0 A V -> mm0Contextual c (D : G) U V $;
+
+theorem mm0ContextApplyConstructor (c G f x D B A: nat):
+ $ mm0Contextual c G f (ptsPi D B) -> mm0Contextual c G x D ->
+   ptsSubstituted 0 x B A -> mm0Contextual c G (ptsApp f x) A $;
+
+theorem mm0ContextConvertConstructor (c G M A B C r: nat):
+ $ mm0Contextual c G M A -> mm0Contextual c G B (ptsU r) ->
+   mm0Red A C -> mm0Red B C -> mm0Contextual c G M B $;
+
+theorem mm0ContextSubjectConstructor (c G M N A: nat):
+ $ mm0Contextual c G M A -> mm0Red M N -> mm0Contextual c G N A $;
+
+theorem mm0ContextTypeConstructor (c G M A B: nat):
+ $ mm0Contextual c G M A -> mm0Red A B -> mm0Contextual c G M B $;

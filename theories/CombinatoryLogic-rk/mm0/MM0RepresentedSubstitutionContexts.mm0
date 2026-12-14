@@ -1,0 +1,48 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedVariableImages.mm0";
+
+import "PTSSubContexts.mm0";
+
+def rtCSLookupAt (k z G H i A V: nat): wff =
+ $ (ptsLookup G i A /\ ptsSubstituted k (rtRaw z) A V) ->
+   rtSupported H (rtSubImage k z i) V $;
+
+def rtCSLookup (k z G H .i .A .V: nat): wff =
+ $ A. i A. A A. V rtCSLookupAt k z G H i A V $;
+
+def rtCSContext (k z G H: nat): wff =
+ $ (ptsContext G /\ ptsContext H) /\
+   (len G = suc (len H) /\ (ptsScoped (len H) (rtRaw z) /\ (k <= len H /\ rtCSLookup k z G H))) $;
+
+theorem rtCSVariable (k z G H i A V: nat):
+ $ rtCSContext k z G H -> ptsLookup G i A -> ptsSubstituted k (rtRaw z) A V ->
+   rtSupported H (rtSubImage k z i) V $;
+
+def rtCSRootAt (H z D i A V: nat): wff =
+ $ (ptsContext H /\ rtSupported H z D) -> rtCSLookupAt 0 z (D : H) H i A V $;
+
+theorem rtCSRoot (H z D: nat):
+ $ ptsContext H -> rtSupported H z D -> rtCSContext 0 z (D : H) H $;
+
+theorem rtCSInputScope (k z G H M: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) M -> ptsScoped (suc (len H)) M $;
+
+theorem rtCSOutputScope (k z G H M N: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) M ->
+   ptsSubstituted k (rtRaw z) M N -> ptsScoped (len H) N $;
+
+def rtCSExtension (k z G H A B y: nat): wff =
+ $ rtCSContext k z G H /\ ((ptsScoped (len G) A /\ ptsSubstituted k (rtRaw z) A B) /\ rtLifted 0 z y) $;
+
+def rtCSOlderFrame (k z G H A B y i D T V: nat): wff =
+ $ rtCSExtension k z G H A B y /\
+   ((ptsLookup G i D /\ ptsLifted 0 D T) /\ ptsSubstituted (suc k) (rtRaw y) T V) $;
+
+def rtCSExtensionAt (k z G H A B y i T V: nat): wff =
+ $ rtCSExtension k z G H A B y -> rtCSLookupAt (suc k) y (A : G) (B : H) i T V $;
+
+theorem rtCSBinder (k z G H A B y: nat):
+ $ rtCSContext k z G H -> ptsScoped (len G) A ->
+   ptsSubstituted k (rtRaw z) A B -> rtLifted 0 z y ->
+   rtCSContext (suc k) y (A : G) (B : H) $;

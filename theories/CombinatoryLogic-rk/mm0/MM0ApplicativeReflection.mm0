@@ -1,0 +1,31 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0ApplicativeCodes.mm0";
+
+def mm0ACNativeResult (G M A: nat): wff =
+ $ mm0Contextual 1 G M A /\ mm0ContextSorted 1 G A $;
+
+def mm0ACResult (G r: nat): wff =
+ $ mm0ACNativeResult G (mm0ACSubject r) (mm0ACClassifier r) $;
+
+def mm0ACSound (G r: nat): wff =
+ $ mm0ContextFormed 1 G -> mm0ACResult G r $;
+
+def mm0ACSoundCodes (.j: nat): set = $ {j | mm0ACSound (fst j) (snd j)} $;
+
+def mm0ACSoundFrame (G r l a b d e f x E1: nat): wff =
+ $ (all mm0ACSoundCodes l /\ mm0ACApplicationBody G r l a b d e f x E1) /\
+   mm0ContextFormed 1 G $;
+
+theorem mm0ApplicativeHilbertReflection (G r: nat):
+ $ mm0ACFormed G r -> mm0ACSound G r $;
+
+theorem mm0ApplicativeHilbertTyping (G r: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G ->
+   mm0Contextual 1 G (mm0ACSubject r) (mm0ACClassifier r) $;
+
+theorem mm0ApplicativeClassifierSorting (G r: nat):
+ $ mm0ACFormed G r -> mm0ContextFormed 1 G -> mm0ContextSorted 1 G (mm0ACClassifier r) $;
+
+theorem mm0ApplicativeClosedHilbert (r: nat):
+ $ mm0ACFormed 0 r -> mm0Hilbert 1 (mm0ACSubject r) (mm0ACClassifier r) $;

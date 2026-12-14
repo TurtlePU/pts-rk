@@ -1,0 +1,62 @@
+-- Product compilation at original domain/family syntax, with forward reduction.
+import "MM0ApplicativeClassifierRepresentation.mm1";
+do ((register-eqd 'ptsPath) 'ptsPatheqd);
+do ((register-eqd 'ptsScoped) 'ptsScopedeqd);
+do ((register-eqd 'ptsLifted) 'ptsLiftedeqd);
+do ((register-eqd 'mm0ContextFormed) 'mm0ContextFormedeqd);
+do ((register-eqd 'mm0ACPInputs) 'mm0ACPInputseqd);
+@_ def ptsFamilyForwardInput (n E A B E1: nat): wff =
+ $ ptsScoped n E /\ (ptsPath E (ptsLam A B) /\ ptsLifted 0 E E1) $;
+theorem familyForwardLambdaScoped (n E A B E1: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsScoped n (ptsLam A B) $ =
+ '(syl anr @ syl ptsEquivalentAtScoped @ sylc ptsPathOriginalEquality anl anrl);
+theorem familyForwardBodyScoped (n E A B E1: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsScoped (suc n) B $ =
+ '(syl (sylbi ptsScopedLamExact anr) familyForwardLambdaScoped);
+theorem familyForwardLifted (n E A B E1 F: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsLifted 0 (ptsLam A B) F ->
+   ptsPath (ptsApp E1 (ptsV 0)) B $ =
+ '(exp @ sylc ptsPathTrans
+   (syl ptsPathAppLeft @ mpd anr @ mpd (syl anrr anl) @
+     mpd anll @ syl ptsForwardPathPreservedByLift (syl anrl anl))
+   (syl mm0RedToPath @ sylc ptsShiftedLambdaBeta (syl familyForwardBodyScoped anl) anr));
+theorem familyForwardLiftResult (n E A B E1 F: nat):
+ $ ptsFamilyForwardInput n E A B E1 -> ptsLiftScopedResult n 0 (ptsLam A B) F ->
+   ptsPath (ptsApp E1 (ptsV 0)) B $ =
+ '(syl5 anr familyForwardLifted);
+pub theorem ptsForwardFamilyOpening (n E A B E1: nat) {.F: nat}:
+ $ ptsFamilyForwardInput n E A B E1 -> ptsPath (ptsApp E1 (ptsV 0)) B $ =
+ '(mpd (syl ptsScopedLiftScopedOutput familyForwardLambdaScoped) @
+   !! eexd F familyForwardLiftResult);
+@_ def mm0ACPOriginalInput (G a b d e A B: nat): wff =
+ $ mm0ContextFormed 1 G /\ (mm0ACPInputs G a b d e /\
+   (ptsPath (mm0ACSubject d) A /\ ptsPath (mm0ACSubject e) (ptsLam A B))) $;
+theorem acProductOriginalFamilyScoped (G a b d e A B: nat):
+ $ mm0ACPOriginalInput G a b d e A B -> ptsScoped (len G) (mm0ACSubject e) $ =
+ '(syl mm0ContextualSubjectScoped @ sylc mm0ApplicativeHilbertTyping (syl anrl anrl) anl);
+theorem acProductOriginalSubject (G a b d e A B E1: nat):
+ $ mm0ACPOriginalInput G a b d e A B -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   ptsPath (mm0ACSubject (mm0ACProduct a b d e)) (ptsPi A B) $ =
+ '(exp @ sylc ptsPathTrans
+   (syl mm0RedToPath @ mpd anr @ sylc mm0ACProductSubjectBeta
+     (syl mm0ACPInputDomainScoped @ syl anrl anl) (syl acProductOriginalFamilyScoped anl))
+   (sylc ptsPathPi (syl anl @ syl anrr anl) @ syl ptsForwardFamilyOpening @
+     iand (syl acProductOriginalFamilyScoped anl) (iand (syl anr @ syl anrr anl) anr)));
+theorem acProductOriginalCompilation (G a b d e A B E1: nat):
+ $ mm0ACPOriginalInput G a b d e A B -> ptsLifted 0 (mm0ACSubject e) E1 ->
+   mm0ACCompilation G (ptsPi A B) (ptsU (max (suc a) b)) (mm0ACProduct a b d e) $ =
+ '(exp @ iand (syl mm0ACProductFormed @ syl anrl anl) @
+   iand (sylc acProductOriginalSubject anl anr) @
+   sylc mm0RedOriginalEquality
+    (syl mm0ContextualClassifierScoped @ sylc mm0ApplicativeHilbertTyping
+      (syl mm0ACProductFormed @ syl anrl anl) anll)
+    (syl mm0ACProductClassifierBeta @ syl anrl anl));
+theorem acProductOriginalLiftResult (G a b d e A B E1: nat):
+ $ mm0ACPOriginalInput G a b d e A B -> ptsLiftScopedResult (len G) 0 (mm0ACSubject e) E1 ->
+   mm0ACCompilation G (ptsPi A B) (ptsU (max (suc a) b)) (mm0ACProduct a b d e) $ =
+ '(syl5 anr acProductOriginalCompilation);
+pub theorem mm0ACProductRepresents (G a b d e A B: nat) {.E1: nat}:
+ $ mm0ACPOriginalInput G a b d e A B ->
+   mm0ACCompilation G (ptsPi A B) (ptsU (max (suc a) b)) (mm0ACProduct a b d e) $ =
+ '(mpd (syl ptsScopedLiftScopedOutput acProductOriginalFamilyScoped) @
+   !! eexd E1 acProductOriginalLiftResult);

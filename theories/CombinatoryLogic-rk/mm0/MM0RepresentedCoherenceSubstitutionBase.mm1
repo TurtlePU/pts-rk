@@ -1,0 +1,80 @@
+-- Coherent-substitution induction predicates and conversion transport.
+import "MM0RepresentedSubstitutionContexts.mm1";
+import "MM0RepresentedSupportAssembly.mm1";
+import "PTSConversionSubstitution.mm1";
+import "PTSSubComposition.mm1";
+do ((register-eqd 'rtRaw) 'rtRaweqd);
+do ((register-eqd 'rtSupportBody) 'rtSupportBodyeqd);
+do ((register-eqd 'rtCoherent) 'rtCoherenteqd);
+do ((register-eqd 'rtSupported) 'rtSupportedeqd);
+do ((register-eqd 'rtCSContext) 'rtCSContexteqd);
+do ((register-eqd 'ptsSubstituted) 'ptsSubstitutedeqd);
+do ((register-eqd 'ptsEquivalentAt) 'ptsEquivalentAteqd);
+@_ def rtCSTAt (k z r s G H T V: nat): wff =
+ $ (rtCoherent G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) -> rtSupported H s V $;
+@_ def rtCST (k z r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCSTAt k z r s G H T V $;
+@_ def rtCSAt (k z r s G H T V: nat): wff =
+ $ (rtSupported G r T /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) -> rtSupported H s V $;
+@_ def rtCS (k z r s .G .H .T .V: nat): wff =
+ $ A. G A. H A. T A. V rtCSAt k z r s G H T V $;
+@_ def rtCSGood (k z r s: nat): wff =
+ $ ptsSubstituted k (rtRaw z) (rtRaw r) (rtRaw s) /\ rtCS k z r s $;
+theorem rtCSTUse (k z r s G H T V: nat) {.a .b .c .d: nat}:
+ $ rtCST k z r s -> rtCSTAt k z r s G H T V $ =
+ '(syl (!! eale d @ rtCSTAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale c @ !! aleqd d @ rtCSTAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale b @ !! aleqd c @ !! aleqd d @ rtCSTAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale a @ !! aleqd b @ !! aleqd c @ !! aleqd d @ rtCSTAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd);
+theorem rtCSUse (k z r s G H T V: nat) {.a .b .c .d: nat}:
+ $ rtCS k z r s -> rtCSAt k z r s G H T V $ =
+ '(syl (!! eale d @ rtCSAteqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) @
+   syl (!! eale c @ !! aleqd d @ rtCSAteqd eqidd eqidd eqidd eqidd eqidd eqidd id eqidd) @
+   syl (!! eale b @ !! aleqd c @ !! aleqd d @ rtCSAteqd eqidd eqidd eqidd eqidd eqidd id eqidd eqidd) @
+   !! eale a @ !! aleqd b @ !! aleqd c @ !! aleqd d @ rtCSAteqd eqidd eqidd eqidd eqidd id eqidd eqidd eqidd);
+theorem rtCSApply (k z r s G H T V: nat) (P: wff)
+ (ih: $ P -> rtCSGood k z r s $) (coh: $ P -> rtSupported G r T $)
+ (ctx: $ P -> rtCSContext k z G H $) (sub: $ P -> ptsSubstituted k (rtRaw z) T V $):
+ $ P -> rtSupported H s V $ =
+ '(mpd (iand coh (iand ctx sub)) @ syl rtCSUse @ syl anr ih);
+theorem rtCSGuard (k z G H A B C D: nat) (P: wff)
+ (ctx: $ P -> rtCSContext k z G H $)
+ (guard: $ P -> ptsEquivalentAt (len G) A B $)
+ (sa: $ P -> ptsSubstituted k (rtRaw z) A C $)
+ (sb: $ P -> ptsSubstituted k (rtRaw z) B D $):
+ $ P -> ptsEquivalentAt (len H) C D $ =
+ '(mpd sb @ mpd sa @ mpd (syl anrl @ syl anrr ctx) @
+   mpd (syl anrl @ syl anr ctx) @ syl ptsScopedConversionPreservedBySubstitution @
+   mpbid (ptsEquivalentAteqd (syl anrl ctx) eqidd eqidd) guard);
+@_ def rtCSConvertFrame (k z r s G H T V C: nat): wff =
+ $ rtCST k z r s /\ (rtSupportBody G r T C /\ (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V)) $;
+theorem rtCSConvertKnown (k z r s G H T V C W: nat) (P: wff)
+ (frame: $ P -> rtCSConvertFrame k z r s G H T V C $)
+ (sub: $ P -> ptsSubstituted k (rtRaw z) C W $):
+ $ P -> rtSupported H s V $ =
+ '(sylc rtSupportConversion
+   (mpd (iand (syl anl @ syl anrl frame) (iand (syl anrl @ syl anr frame) sub)) @ syl rtCSTUse @ syl anl frame)
+   (rtCSGuard (syl anrl @ syl anr frame) (syl anr @ syl anrl frame) sub (syl anrr @ syl anr frame)));
+theorem rtCSConvertResult (k z r s G H T V C W: nat):
+ $ rtCSConvertFrame k z r s G H T V C ->
+   ptsSubScopedResult (len H) k (rtRaw z) C W -> rtSupported H s V $ =
+ '(exp @ rtCSConvertKnown anl anrr);
+theorem rtCSConvertComplete (k z r s G H T V C: nat) {.W: nat}:
+ $ rtCSConvertFrame k z r s G H T V C -> rtSupported H s V $ =
+ '(mpd (mpd (syl anrl @ syl anr @ syl anrl anr) @
+   mpd (syl anrl @ syl anrr @ syl anrl anr) @
+   syl ptsScopedSubScopedOutput @ sylc rtCSInputScope (syl anrl anr)
+     (syl anl @ syl ptsEquivalentAtScoped @ syl anr anrl)) @
+   !! eexd W rtCSConvertResult);
+theorem rtCSConvertBody (k z r s G H T V C: nat):
+ $ rtCST k z r s -> rtSupportBody G r T C ->
+   (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V) -> rtSupported H s V $ =
+ '(exp @ exp @ syl rtCSConvertComplete (iand anll (iand anlr anr)));
+theorem rtCSConvert (k z r s G H T V: nat) {.C: nat}:
+ $ rtCST k z r s -> rtSupported G r T ->
+   (rtCSContext k z G H /\ ptsSubstituted k (rtRaw z) T V) -> rtSupported H s V $ =
+ '(!! eexd C rtCSConvertBody);
+theorem rtCSFromCoherent (k z r s: nat) {.G .H .T .V: nat}:
+ $ rtCST k z r s -> rtCS k z r s $ =
+ '(!! iald G @ !! iald H @ !! iald T @ !! iald V @ exp @
+   mpd anrr @ mpd anrl @ syl rtCSConvert anl);

@@ -1,0 +1,382 @@
+-- Exact seventeen literal catalogue rows, as arithmetic predicates.
+-- Rank/telescope/form evidence is independently defined; no typing premise.
+-- The 52-rule view deletes exactly sortP1, sortK2p and sortK2l.
+import "MM0LiteralForm.mm1";
+
+@_ def mm0AxCoreIBody (M T a: nat): wff =
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) $;
+@_ def mm0AxCoreI0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreIBody M T a $;
+theorem mm0AxCoreIWitness0 (M T a: nat) {.w: nat}:
+ $ mm0AxCoreIBody M T a -> mm0AxCoreI0 M T $ = '(!! iexe w @ mm0AxCoreIBodyeqd eqidd eqidd id);
+@_ def mm0AxCoreKBody (M T a b: nat): wff =
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) $;
+@_ def mm0AxCoreK1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreKBody M T a b $;
+theorem mm0AxCoreKWitness1 (M T a b: nat) {.w: nat}:
+ $ mm0AxCoreKBody M T a b -> mm0AxCoreK1 M T a $ = '(!! iexe w @ mm0AxCoreKBodyeqd eqidd eqidd eqidd id);
+@_ def mm0AxCoreK0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreK1 M T a $;
+theorem mm0AxCoreKWitness0 (M T a b: nat) {.w: nat}:
+ $ mm0AxCoreKBody M T a b -> mm0AxCoreK0 M T $ = '(syl (!! iexe w @ mm0AxCoreK1eqd eqidd eqidd id) mm0AxCoreKWitness1);
+@_ def mm0AxCoreSBody (M T a b c L: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T)) $;
+@_ def mm0AxCoreS3 (M T a b c .L: nat): wff =
+ $ E. L mm0AxCoreSBody M T a b c L $;
+theorem mm0AxCoreSWitness3 (M T a b c L: nat) {.w: nat}:
+ $ mm0AxCoreSBody M T a b c L -> mm0AxCoreS3 M T a b c $ = '(!! iexe w @ mm0AxCoreSBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxCoreS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxCoreS3 M T a b c $;
+theorem mm0AxCoreSWitness2 (M T a b c L: nat) {.w: nat}:
+ $ mm0AxCoreSBody M T a b c L -> mm0AxCoreS2 M T a b $ = '(syl (!! iexe w @ mm0AxCoreS3eqd eqidd eqidd eqidd eqidd id) mm0AxCoreSWitness3);
+@_ def mm0AxCoreS1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreS2 M T a b $;
+theorem mm0AxCoreSWitness1 (M T a b c L: nat) {.w: nat}:
+ $ mm0AxCoreSBody M T a b c L -> mm0AxCoreS1 M T a $ = '(syl (!! iexe w @ mm0AxCoreS2eqd eqidd eqidd eqidd id) mm0AxCoreSWitness2);
+@_ def mm0AxCoreS0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreS1 M T a $;
+theorem mm0AxCoreSWitness0 (M T a b c L: nat) {.w: nat}:
+ $ mm0AxCoreSBody M T a b c L -> mm0AxCoreS0 M T $ = '(syl (!! iexe w @ mm0AxCoreS1eqd eqidd eqidd id) mm0AxCoreSWitness1);
+@_ def mm0AxCorePBody (M T a b r: nat): wff =
+ $ max (suc a) b = r /\ ((mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T)) $;
+@_ def mm0AxCoreP2 (M T a b .r: nat): wff =
+ $ E. r mm0AxCorePBody M T a b r $;
+theorem mm0AxCorePWitness2 (M T a b r: nat) {.w: nat}:
+ $ mm0AxCorePBody M T a b r -> mm0AxCoreP2 M T a b $ = '(!! iexe w @ mm0AxCorePBodyeqd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxCoreP1 (M T a .b: nat): wff =
+ $ E. b mm0AxCoreP2 M T a b $;
+theorem mm0AxCorePWitness1 (M T a b r: nat) {.w: nat}:
+ $ mm0AxCorePBody M T a b r -> mm0AxCoreP1 M T a $ = '(syl (!! iexe w @ mm0AxCoreP2eqd eqidd eqidd eqidd id) mm0AxCorePWitness2);
+@_ def mm0AxCoreP0 (M T .a: nat): wff =
+ $ E. a mm0AxCoreP1 M T a $;
+theorem mm0AxCorePWitness0 (M T a b r: nat) {.w: nat}:
+ $ mm0AxCorePBody M T a b r -> mm0AxCoreP0 M T $ = '(syl (!! iexe w @ mm0AxCoreP1eqd eqidd eqidd id) mm0AxCorePWitness1);
+@_ def mm0AxTypeIBody (M T a e: nat): wff =
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) $;
+@_ def mm0AxTypeI1 (M T a .e: nat): wff =
+ $ E. e mm0AxTypeIBody M T a e $;
+theorem mm0AxTypeIWitness1 (M T a e: nat) {.w: nat}:
+ $ mm0AxTypeIBody M T a e -> mm0AxTypeI1 M T a $ = '(!! iexe w @ mm0AxTypeIBodyeqd eqidd eqidd eqidd id);
+@_ def mm0AxTypeI0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeI1 M T a $;
+theorem mm0AxTypeIWitness0 (M T a e: nat) {.w: nat}:
+ $ mm0AxTypeIBody M T a e -> mm0AxTypeI0 M T $ = '(syl (!! iexe w @ mm0AxTypeI1eqd eqidd eqidd id) mm0AxTypeIWitness1);
+@_ def mm0AxTypeKBody (M T a b e: nat): wff =
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) $;
+@_ def mm0AxTypeK2 (M T a b .e: nat): wff =
+ $ E. e mm0AxTypeKBody M T a b e $;
+theorem mm0AxTypeKWitness2 (M T a b e: nat) {.w: nat}:
+ $ mm0AxTypeKBody M T a b e -> mm0AxTypeK2 M T a b $ = '(!! iexe w @ mm0AxTypeKBodyeqd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxTypeK1 (M T a .b: nat): wff =
+ $ E. b mm0AxTypeK2 M T a b $;
+theorem mm0AxTypeKWitness1 (M T a b e: nat) {.w: nat}:
+ $ mm0AxTypeKBody M T a b e -> mm0AxTypeK1 M T a $ = '(syl (!! iexe w @ mm0AxTypeK2eqd eqidd eqidd eqidd id) mm0AxTypeKWitness2);
+@_ def mm0AxTypeK0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeK1 M T a $;
+theorem mm0AxTypeKWitness0 (M T a b e: nat) {.w: nat}:
+ $ mm0AxTypeKBody M T a b e -> mm0AxTypeK0 M T $ = '(syl (!! iexe w @ mm0AxTypeK1eqd eqidd eqidd id) mm0AxTypeKWitness1);
+@_ def mm0AxTypeSBody (M T a b c e L: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T)) $;
+@_ def mm0AxTypeS4 (M T a b c e .L: nat): wff =
+ $ E. L mm0AxTypeSBody M T a b c e L $;
+theorem mm0AxTypeSWitness4 (M T a b c e L: nat) {.w: nat}:
+ $ mm0AxTypeSBody M T a b c e L -> mm0AxTypeS4 M T a b c e $ = '(!! iexe w @ mm0AxTypeSBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxTypeS3 (M T a b c .e: nat): wff =
+ $ E. e mm0AxTypeS4 M T a b c e $;
+theorem mm0AxTypeSWitness3 (M T a b c e L: nat) {.w: nat}:
+ $ mm0AxTypeSBody M T a b c e L -> mm0AxTypeS3 M T a b c $ = '(syl (!! iexe w @ mm0AxTypeS4eqd eqidd eqidd eqidd eqidd eqidd id) mm0AxTypeSWitness4);
+@_ def mm0AxTypeS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxTypeS3 M T a b c $;
+theorem mm0AxTypeSWitness2 (M T a b c e L: nat) {.w: nat}:
+ $ mm0AxTypeSBody M T a b c e L -> mm0AxTypeS2 M T a b $ = '(syl (!! iexe w @ mm0AxTypeS3eqd eqidd eqidd eqidd eqidd id) mm0AxTypeSWitness3);
+@_ def mm0AxTypeS1 (M T a .b: nat): wff =
+ $ E. b mm0AxTypeS2 M T a b $;
+theorem mm0AxTypeSWitness1 (M T a b c e L: nat) {.w: nat}:
+ $ mm0AxTypeSBody M T a b c e L -> mm0AxTypeS1 M T a $ = '(syl (!! iexe w @ mm0AxTypeS2eqd eqidd eqidd eqidd id) mm0AxTypeSWitness2);
+@_ def mm0AxTypeS0 (M T .a: nat): wff =
+ $ E. a mm0AxTypeS1 M T a $;
+theorem mm0AxTypeSWitness0 (M T a b c e L: nat) {.w: nat}:
+ $ mm0AxTypeSBody M T a b c e L -> mm0AxTypeS0 M T $ = '(syl (!! iexe w @ mm0AxTypeS1eqd eqidd eqidd id) mm0AxTypeSWitness1);
+@_ def mm0AxExposePBody (M T a b: nat): wff =
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) $;
+@_ def mm0AxExposeP1 (M T a .b: nat): wff =
+ $ E. b mm0AxExposePBody M T a b $;
+theorem mm0AxExposePWitness1 (M T a b: nat) {.w: nat}:
+ $ mm0AxExposePBody M T a b -> mm0AxExposeP1 M T a $ = '(!! iexe w @ mm0AxExposePBodyeqd eqidd eqidd eqidd id);
+@_ def mm0AxExposeP0 (M T .a: nat): wff =
+ $ E. a mm0AxExposeP1 M T a $;
+theorem mm0AxExposePWitness0 (M T a b: nat) {.w: nat}:
+ $ mm0AxExposePBody M T a b -> mm0AxExposeP0 M T $ = '(syl (!! iexe w @ mm0AxExposeP1eqd eqidd eqidd id) mm0AxExposePWitness1);
+@_ def mm0AxSortP1Body (M T a d e: nat): wff =
+ $ (mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T) $;
+@_ def mm0AxSortP12 (M T a d .e: nat): wff =
+ $ E. e mm0AxSortP1Body M T a d e $;
+theorem mm0AxSortP1Witness2 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortP1Body M T a d e -> mm0AxSortP12 M T a d $ = '(!! iexe w @ mm0AxSortP1Bodyeqd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortP11 (M T a .d: nat): wff =
+ $ E. d mm0AxSortP12 M T a d $;
+theorem mm0AxSortP1Witness1 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortP1Body M T a d e -> mm0AxSortP11 M T a $ = '(syl (!! iexe w @ mm0AxSortP12eqd eqidd eqidd eqidd id) mm0AxSortP1Witness2);
+@_ def mm0AxSortP10 (M T .a: nat): wff =
+ $ E. a mm0AxSortP11 M T a $;
+theorem mm0AxSortP1Witness0 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortP1Body M T a d e -> mm0AxSortP10 M T $ = '(syl (!! iexe w @ mm0AxSortP11eqd eqidd eqidd id) mm0AxSortP1Witness1);
+@_ def mm0AxSortP2Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) $;
+@_ def mm0AxSortP23 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortP2Body M T a b d e $;
+theorem mm0AxSortP2Witness3 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP2Body M T a b d e -> mm0AxSortP23 M T a b d $ = '(!! iexe w @ mm0AxSortP2Bodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortP22 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortP23 M T a b d $;
+theorem mm0AxSortP2Witness2 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP2Body M T a b d e -> mm0AxSortP22 M T a b $ = '(syl (!! iexe w @ mm0AxSortP23eqd eqidd eqidd eqidd eqidd id) mm0AxSortP2Witness3);
+@_ def mm0AxSortP21 (M T a .b: nat): wff =
+ $ E. b mm0AxSortP22 M T a b $;
+theorem mm0AxSortP2Witness1 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP2Body M T a b d e -> mm0AxSortP21 M T a $ = '(syl (!! iexe w @ mm0AxSortP22eqd eqidd eqidd eqidd id) mm0AxSortP2Witness2);
+@_ def mm0AxSortP20 (M T .a: nat): wff =
+ $ E. a mm0AxSortP21 M T a $;
+theorem mm0AxSortP2Witness0 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP2Body M T a b d e -> mm0AxSortP20 M T $ = '(syl (!! iexe w @ mm0AxSortP21eqd eqidd eqidd id) mm0AxSortP2Witness1);
+@_ def mm0AxSortP3Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) $;
+@_ def mm0AxSortP33 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortP3Body M T a b d e $;
+theorem mm0AxSortP3Witness3 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP3Body M T a b d e -> mm0AxSortP33 M T a b d $ = '(!! iexe w @ mm0AxSortP3Bodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortP32 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortP33 M T a b d $;
+theorem mm0AxSortP3Witness2 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP3Body M T a b d e -> mm0AxSortP32 M T a b $ = '(syl (!! iexe w @ mm0AxSortP33eqd eqidd eqidd eqidd eqidd id) mm0AxSortP3Witness3);
+@_ def mm0AxSortP31 (M T a .b: nat): wff =
+ $ E. b mm0AxSortP32 M T a b $;
+theorem mm0AxSortP3Witness1 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP3Body M T a b d e -> mm0AxSortP31 M T a $ = '(syl (!! iexe w @ mm0AxSortP32eqd eqidd eqidd eqidd id) mm0AxSortP3Witness2);
+@_ def mm0AxSortP30 (M T .a: nat): wff =
+ $ E. a mm0AxSortP31 M T a $;
+theorem mm0AxSortP3Witness0 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortP3Body M T a b d e -> mm0AxSortP30 M T $ = '(syl (!! iexe w @ mm0AxSortP31eqd eqidd eqidd id) mm0AxSortP3Witness1);
+@_ def mm0AxSortIBody (M T a d e: nat): wff =
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) $;
+@_ def mm0AxSortI2 (M T a d .e: nat): wff =
+ $ E. e mm0AxSortIBody M T a d e $;
+theorem mm0AxSortIWitness2 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortIBody M T a d e -> mm0AxSortI2 M T a d $ = '(!! iexe w @ mm0AxSortIBodyeqd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortI1 (M T a .d: nat): wff =
+ $ E. d mm0AxSortI2 M T a d $;
+theorem mm0AxSortIWitness1 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortIBody M T a d e -> mm0AxSortI1 M T a $ = '(syl (!! iexe w @ mm0AxSortI2eqd eqidd eqidd eqidd id) mm0AxSortIWitness2);
+@_ def mm0AxSortI0 (M T .a: nat): wff =
+ $ E. a mm0AxSortI1 M T a $;
+theorem mm0AxSortIWitness0 (M T a d e: nat) {.w: nat}:
+ $ mm0AxSortIBody M T a d e -> mm0AxSortI0 M T $ = '(syl (!! iexe w @ mm0AxSortI1eqd eqidd eqidd id) mm0AxSortIWitness1);
+@_ def mm0AxSortK2pBody (M T a b d L: nat): wff =
+ $ (mm0Prefix 2 (mm0TK a b) L) /\ ((mm0Form 0 L (ptsU d) (ptsU 0) M T)) $;
+@_ def mm0AxSortK2p3 (M T a b d .L: nat): wff =
+ $ E. L mm0AxSortK2pBody M T a b d L $;
+theorem mm0AxSortK2pWitness3 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2pBody M T a b d L -> mm0AxSortK2p3 M T a b d $ = '(!! iexe w @ mm0AxSortK2pBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortK2p2 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK2p3 M T a b d $;
+theorem mm0AxSortK2pWitness2 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2pBody M T a b d L -> mm0AxSortK2p2 M T a b $ = '(syl (!! iexe w @ mm0AxSortK2p3eqd eqidd eqidd eqidd eqidd id) mm0AxSortK2pWitness3);
+@_ def mm0AxSortK2p1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK2p2 M T a b $;
+theorem mm0AxSortK2pWitness1 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2pBody M T a b d L -> mm0AxSortK2p1 M T a $ = '(syl (!! iexe w @ mm0AxSortK2p2eqd eqidd eqidd eqidd id) mm0AxSortK2pWitness2);
+@_ def mm0AxSortK2p0 (M T .a: nat): wff =
+ $ E. a mm0AxSortK2p1 M T a $;
+theorem mm0AxSortK2pWitness0 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2pBody M T a b d L -> mm0AxSortK2p0 M T $ = '(syl (!! iexe w @ mm0AxSortK2p1eqd eqidd eqidd id) mm0AxSortK2pWitness1);
+@_ def mm0AxSortK2lBody (M T a b d L: nat): wff =
+ $ (mm0Prefix 2 (mm0TK a b) L) /\ ((mm0Form 2 L (ptsU d) (ptsU 0) M T)) $;
+@_ def mm0AxSortK2l3 (M T a b d .L: nat): wff =
+ $ E. L mm0AxSortK2lBody M T a b d L $;
+theorem mm0AxSortK2lWitness3 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2lBody M T a b d L -> mm0AxSortK2l3 M T a b d $ = '(!! iexe w @ mm0AxSortK2lBodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortK2l2 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK2l3 M T a b d $;
+theorem mm0AxSortK2lWitness2 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2lBody M T a b d L -> mm0AxSortK2l2 M T a b $ = '(syl (!! iexe w @ mm0AxSortK2l3eqd eqidd eqidd eqidd eqidd id) mm0AxSortK2lWitness3);
+@_ def mm0AxSortK2l1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK2l2 M T a b $;
+theorem mm0AxSortK2lWitness1 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2lBody M T a b d L -> mm0AxSortK2l1 M T a $ = '(syl (!! iexe w @ mm0AxSortK2l2eqd eqidd eqidd eqidd id) mm0AxSortK2lWitness2);
+@_ def mm0AxSortK2l0 (M T .a: nat): wff =
+ $ E. a mm0AxSortK2l1 M T a $;
+theorem mm0AxSortK2lWitness0 (M T a b d L: nat) {.w: nat}:
+ $ mm0AxSortK2lBody M T a b d L -> mm0AxSortK2l0 M T $ = '(syl (!! iexe w @ mm0AxSortK2l1eqd eqidd eqidd id) mm0AxSortK2lWitness1);
+@_ def mm0AxSortK3Body (M T a b d e L: nat): wff =
+ $ (mm0Prefix 3 (mm0TK a b) L) /\ ((mm0Form e L (ptsU d) (ptsU 0) M T)) $;
+@_ def mm0AxSortK34 (M T a b d e .L: nat): wff =
+ $ E. L mm0AxSortK3Body M T a b d e L $;
+theorem mm0AxSortK3Witness4 (M T a b d e L: nat) {.w: nat}:
+ $ mm0AxSortK3Body M T a b d e L -> mm0AxSortK34 M T a b d e $ = '(!! iexe w @ mm0AxSortK3Bodyeqd eqidd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortK33 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortK34 M T a b d e $;
+theorem mm0AxSortK3Witness3 (M T a b d e L: nat) {.w: nat}:
+ $ mm0AxSortK3Body M T a b d e L -> mm0AxSortK33 M T a b d $ = '(syl (!! iexe w @ mm0AxSortK34eqd eqidd eqidd eqidd eqidd eqidd id) mm0AxSortK3Witness4);
+@_ def mm0AxSortK32 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK33 M T a b d $;
+theorem mm0AxSortK3Witness2 (M T a b d e L: nat) {.w: nat}:
+ $ mm0AxSortK3Body M T a b d e L -> mm0AxSortK32 M T a b $ = '(syl (!! iexe w @ mm0AxSortK33eqd eqidd eqidd eqidd eqidd id) mm0AxSortK3Witness3);
+@_ def mm0AxSortK31 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK32 M T a b $;
+theorem mm0AxSortK3Witness1 (M T a b d e L: nat) {.w: nat}:
+ $ mm0AxSortK3Body M T a b d e L -> mm0AxSortK31 M T a $ = '(syl (!! iexe w @ mm0AxSortK32eqd eqidd eqidd eqidd id) mm0AxSortK3Witness2);
+@_ def mm0AxSortK30 (M T .a: nat): wff =
+ $ E. a mm0AxSortK31 M T a $;
+theorem mm0AxSortK3Witness0 (M T a b d e L: nat) {.w: nat}:
+ $ mm0AxSortK3Body M T a b d e L -> mm0AxSortK30 M T $ = '(syl (!! iexe w @ mm0AxSortK31eqd eqidd eqidd id) mm0AxSortK3Witness1);
+@_ def mm0AxSortK4Body (M T a b d e: nat): wff =
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) $;
+@_ def mm0AxSortK43 (M T a b d .e: nat): wff =
+ $ E. e mm0AxSortK4Body M T a b d e $;
+theorem mm0AxSortK4Witness3 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortK4Body M T a b d e -> mm0AxSortK43 M T a b d $ = '(!! iexe w @ mm0AxSortK4Bodyeqd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortK42 (M T a b .d: nat): wff =
+ $ E. d mm0AxSortK43 M T a b d $;
+theorem mm0AxSortK4Witness2 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortK4Body M T a b d e -> mm0AxSortK42 M T a b $ = '(syl (!! iexe w @ mm0AxSortK43eqd eqidd eqidd eqidd eqidd id) mm0AxSortK4Witness3);
+@_ def mm0AxSortK41 (M T a .b: nat): wff =
+ $ E. b mm0AxSortK42 M T a b $;
+theorem mm0AxSortK4Witness1 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortK4Body M T a b d e -> mm0AxSortK41 M T a $ = '(syl (!! iexe w @ mm0AxSortK42eqd eqidd eqidd eqidd id) mm0AxSortK4Witness2);
+@_ def mm0AxSortK40 (M T .a: nat): wff =
+ $ E. a mm0AxSortK41 M T a $;
+theorem mm0AxSortK4Witness0 (M T a b d e: nat) {.w: nat}:
+ $ mm0AxSortK4Body M T a b d e -> mm0AxSortK40 M T $ = '(syl (!! iexe w @ mm0AxSortK41eqd eqidd eqidd id) mm0AxSortK4Witness1);
+@_ def mm0AxSortSBody (M T a b c d e k L R: nat): wff =
+ $ (mm0Stel a b c L) /\ ((mm0Prefix (suc (suc (suc k))) L R) /\ ((mm0Form e R (ptsU d) (ptsU 0) M T))) $;
+@_ def mm0AxSortS7 (M T a b c d e k L .R: nat): wff =
+ $ E. R mm0AxSortSBody M T a b c d e k L R $;
+theorem mm0AxSortSWitness7 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS7 M T a b c d e k L $ = '(!! iexe w @ mm0AxSortSBodyeqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id);
+@_ def mm0AxSortS6 (M T a b c d e k .L: nat): wff =
+ $ E. L mm0AxSortS7 M T a b c d e k L $;
+theorem mm0AxSortSWitness6 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS6 M T a b c d e k $ = '(syl (!! iexe w @ mm0AxSortS7eqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) mm0AxSortSWitness7);
+@_ def mm0AxSortS5 (M T a b c d e .k: nat): wff =
+ $ E. k mm0AxSortS6 M T a b c d e k $;
+theorem mm0AxSortSWitness5 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS5 M T a b c d e $ = '(syl (!! iexe w @ mm0AxSortS6eqd eqidd eqidd eqidd eqidd eqidd eqidd eqidd id) mm0AxSortSWitness6);
+@_ def mm0AxSortS4 (M T a b c d .e: nat): wff =
+ $ E. e mm0AxSortS5 M T a b c d e $;
+theorem mm0AxSortSWitness4 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS4 M T a b c d $ = '(syl (!! iexe w @ mm0AxSortS5eqd eqidd eqidd eqidd eqidd eqidd eqidd id) mm0AxSortSWitness5);
+@_ def mm0AxSortS3 (M T a b c .d: nat): wff =
+ $ E. d mm0AxSortS4 M T a b c d $;
+theorem mm0AxSortSWitness3 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS3 M T a b c $ = '(syl (!! iexe w @ mm0AxSortS4eqd eqidd eqidd eqidd eqidd eqidd id) mm0AxSortSWitness4);
+@_ def mm0AxSortS2 (M T a b .c: nat): wff =
+ $ E. c mm0AxSortS3 M T a b c $;
+theorem mm0AxSortSWitness2 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS2 M T a b $ = '(syl (!! iexe w @ mm0AxSortS3eqd eqidd eqidd eqidd eqidd id) mm0AxSortSWitness3);
+@_ def mm0AxSortS1 (M T a .b: nat): wff =
+ $ E. b mm0AxSortS2 M T a b $;
+theorem mm0AxSortSWitness1 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS1 M T a $ = '(syl (!! iexe w @ mm0AxSortS2eqd eqidd eqidd eqidd id) mm0AxSortSWitness2);
+@_ def mm0AxSortS0 (M T .a: nat): wff =
+ $ E. a mm0AxSortS1 M T a $;
+theorem mm0AxSortSWitness0 (M T a b c d e k L R: nat) {.w: nat}:
+ $ mm0AxSortSBody M T a b c d e k L R -> mm0AxSortS0 M T $ = '(syl (!! iexe w @ mm0AxSortS1eqd eqidd eqidd id) mm0AxSortSWitness1);
+@_ def mm0Ax (M T: nat): wff =
+ $ mm0AxCoreI0 M T \/ (mm0AxCoreK0 M T \/ (mm0AxCoreS0 M T \/ (mm0AxCoreP0 M T \/ (mm0AxTypeI0 M T \/ (mm0AxTypeK0 M T \/ (mm0AxTypeS0 M T \/ (mm0AxExposeP0 M T \/ (mm0AxSortP10 M T \/ (mm0AxSortP20 M T \/ (mm0AxSortP30 M T \/ (mm0AxSortI0 M T \/ (mm0AxSortK2p0 M T \/ (mm0AxSortK2l0 M T \/ (mm0AxSortK30 M T \/ (mm0AxSortK40 M T \/ (mm0AxSortS0 M T)))))))))))))))) $;
+pub theorem mm0AxCoreI (M T a: nat):
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) -> mm0Ax M T $ =
+ '(syl orl @ mm0AxCoreIWitness0);
+pub theorem mm0AxCoreK (M T a b: nat):
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orl @ mm0AxCoreKWitness0);
+pub theorem mm0AxCoreS (M T a b c L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orl @ mm0AxCoreSWitness0);
+pub theorem mm0AxCoreP (M T a b r: nat):
+ $ max (suc a) b = r -> (mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxCorePWitness0);
+pub theorem mm0AxTypeI (M T a e: nat):
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeIWitness0);
+pub theorem mm0AxTypeK (M T a b e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeKWitness0);
+pub theorem mm0AxTypeS (M T a b c e L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeSWitness0);
+pub theorem mm0AxExposeP (M T a b: nat):
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxExposePWitness0);
+pub theorem mm0AxSortP1 (M T a d e: nat):
+ $ (mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortP1Witness0);
+pub theorem mm0AxSortP2 (M T a b d e: nat):
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortP2Witness0);
+pub theorem mm0AxSortP3 (M T a b d e: nat):
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortP3Witness0);
+pub theorem mm0AxSortI (M T a d e: nat):
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortIWitness0);
+pub theorem mm0AxSortK2p (M T a b d L: nat):
+ $ (mm0Prefix 2 (mm0TK a b) L) -> (mm0Form 0 L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK2pWitness0);
+pub theorem mm0AxSortK2l (M T a b d L: nat):
+ $ (mm0Prefix 2 (mm0TK a b) L) -> (mm0Form 2 L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK2lWitness0);
+pub theorem mm0AxSortK3 (M T a b d e L: nat):
+ $ (mm0Prefix 3 (mm0TK a b) L) -> (mm0Form e L (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK3Witness0);
+pub theorem mm0AxSortK4 (M T a b d e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK4Witness0);
+pub theorem mm0AxSortS (M T a b c d e k L R: nat):
+ $ (mm0Stel a b c L) -> (mm0Prefix (suc (suc (suc k))) L R) -> (mm0Form e R (ptsU d) (ptsU 0) M T) -> mm0Ax M T $ =
+ '(expd @ exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ mm0AxSortSWitness0);
+@_ def mm0CompactAx (M T: nat): wff =
+ $ mm0AxCoreI0 M T \/ (mm0AxCoreK0 M T \/ (mm0AxCoreS0 M T \/ (mm0AxCoreP0 M T \/ (mm0AxTypeI0 M T \/ (mm0AxTypeK0 M T \/ (mm0AxTypeS0 M T \/ (mm0AxExposeP0 M T \/ (mm0AxSortP20 M T \/ (mm0AxSortP30 M T \/ (mm0AxSortI0 M T \/ (mm0AxSortK30 M T \/ (mm0AxSortK40 M T \/ (mm0AxSortS0 M T))))))))))))) $;
+pub theorem mm0CompactAxCoreI (M T a: nat):
+ $ (mm0Form 2 (mm0TI a) (ptsV 0) (ptsV 1) M T) -> mm0CompactAx M T $ =
+ '(syl orl @ mm0AxCoreIWitness0);
+pub theorem mm0CompactAxCoreK (M T a b: nat):
+ $ (mm0Form 4 (mm0TK a b) (ptsV 1) (ptsV 3) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orl @ mm0AxCoreKWitness0);
+pub theorem mm0CompactAxCoreS (M T a b c L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form 6 L (ptsApp (ptsApp (ptsV 2) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) M T) -> mm0CompactAx M T $ =
+ '(exp @ syl orr @ syl orr @ syl orl @ mm0AxCoreSWitness0);
+pub theorem mm0CompactAxCoreP (M T a b r: nat):
+ $ max (suc a) b = r -> (mm0Form 2 (mm0TP a b) (ptsPi (ptsV 1) (ptsApp (ptsV 1) (ptsV 0))) (ptsU r) M T) -> mm0CompactAx M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxCorePWitness0);
+pub theorem mm0CompactAxTypeI (M T a e: nat):
+ $ (mm0Form e (mm0TI a) (ptsV 1) (ptsU a) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeIWitness0);
+pub theorem mm0CompactAxTypeK (M T a b e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsV 3) (ptsU a) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeKWitness0);
+pub theorem mm0CompactAxTypeS (M T a b c e L: nat):
+ $ (mm0Stel a b c L) -> (mm0Form e L (ptsApp (ptsApp (ptsV 3) (ptsV 0)) (ptsApp (ptsV 1) (ptsV 0))) (ptsU c) M T) -> mm0CompactAx M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxTypeSWitness0);
+pub theorem mm0CompactAxExposeP (M T a b: nat):
+ $ (mm0Form 3 (mm0TPX a b) (ptsApp (ptsV 1) (ptsV 0)) (ptsU b) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxExposePWitness0);
+pub theorem mm0CompactAxSortP2 (M T a b d e: nat):
+ $ (mm0Form e (mm0TP a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortP2Witness0);
+pub theorem mm0CompactAxSortP3 (M T a b d e: nat):
+ $ (mm0Form e (mm0TPX a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortP3Witness0);
+pub theorem mm0CompactAxSortI (M T a d e: nat):
+ $ (mm0Form e (mm0TI a) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortIWitness0);
+pub theorem mm0CompactAxSortK3 (M T a b d e L: nat):
+ $ (mm0Prefix 3 (mm0TK a b) L) -> (mm0Form e L (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK3Witness0);
+pub theorem mm0CompactAxSortK4 (M T a b d e: nat):
+ $ (mm0Form e (mm0TK a b) (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ mm0AxSortK4Witness0);
+pub theorem mm0CompactAxSortS (M T a b c d e k L R: nat):
+ $ (mm0Stel a b c L) -> (mm0Prefix (suc (suc (suc k))) L R) -> (mm0Form e R (ptsU d) (ptsU 0) M T) -> mm0CompactAx M T $ =
+ '(expd @ exp @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ mm0AxSortSWitness0);
+pub theorem mm0CompactAxIncluded (M T: nat):
+ $ mm0CompactAx M T -> mm0Ax M T $ = '(eor (syl orl @ id) (eor (syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (eor (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orl @ id) (syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ syl orr @ id))))))))))))));

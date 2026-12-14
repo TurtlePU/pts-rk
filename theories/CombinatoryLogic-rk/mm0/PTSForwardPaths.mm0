@@ -1,0 +1,96 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSReductionScope.mm0";
+
+def ptsPathTransCase (M N l .K: nat): wff =
+ $ E. K ((M, K) IN l /\ (K, N) IN l) $;
+
+def ptsPathRule (M N l: nat): wff =
+ $ M = N \/ (ptsReduces M N \/ ptsPathTransCase M N l) $;
+
+def ptsPathSteps (.e: nat): set =
+ $ {e | ptsPathRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def ptsPath (M N: nat): wff =
+ $ proofDerivable ptsPathSteps (M, N) $;
+
+theorem ptsPathReflRule (M l: nat): $ ptsPathRule M M l $;
+
+theorem ptsPathStepRule (M N l: nat):
+ $ ptsReduces M N -> ptsPathRule M N l $;
+
+theorem ptsPathTransRule (M K N l: nat):
+ $ (M, K) IN l /\ (K, N) IN l -> ptsPathRule M N l $;
+
+theorem ptsPathStep (M N l: nat):
+ $ ((M, N), l) e. ptsPathSteps <-> ptsPathRule M N l $;
+
+theorem ptsPathExtend (M N l: nat):
+ $ ptsPathRule M N l -> proofTrace ptsPathSteps l ->
+   proofTrace ptsPathSteps ((M, N) : l) $;
+
+theorem ptsPathAccept (M N l: nat):
+ $ proofTrace ptsPathSteps l -> (M, N) IN l -> ptsPath M N $;
+
+theorem ptsPathRefl (M: nat): $ ptsPath M M $;
+
+theorem ptsPathReduction (M N: nat):
+ $ ptsReduces M N -> ptsPath M N $;
+
+theorem ptsPathBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsPath (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsPathMonotone (M N l r: nat):
+ $ lmems l C_ lmems r -> ptsPathRule M N l -> ptsPathRule M N r $;
+
+theorem ptsPathTraceAppend (l r: nat):
+ $ proofTrace ptsPathSteps l -> proofTrace ptsPathSteps r ->
+   proofTrace ptsPathSteps (l ++ r) $;
+
+theorem ptsPathTrans (M K N: nat):
+ $ ptsPath M K -> ptsPath K N -> ptsPath M N $;
+
+def ptsPathPiLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsPi (fst j) B) (ptsPi (snd j) B) } $;
+
+theorem ptsPathPiLeft (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsPi M B) (ptsPi N B) $;
+
+def ptsPathPiRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsPi B (fst j)) (ptsPi B (snd j)) } $;
+
+theorem ptsPathPiRight (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsPi B M) (ptsPi B N) $;
+
+def ptsPathLamLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsLam (fst j) B) (ptsLam (snd j) B) } $;
+
+theorem ptsPathLamLeft (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsLam M B) (ptsLam N B) $;
+
+def ptsPathLamRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsLam B (fst j)) (ptsLam B (snd j)) } $;
+
+theorem ptsPathLamRight (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsLam B M) (ptsLam B N) $;
+
+def ptsPathAppLeftCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsApp (fst j) B) (ptsApp (snd j) B) } $;
+
+theorem ptsPathAppLeft (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsApp M B) (ptsApp N B) $;
+
+def ptsPathAppRightCodes (B .j: nat): set =
+ $ {j | ptsPath (ptsApp B (fst j)) (ptsApp B (snd j)) } $;
+
+theorem ptsPathAppRight (B M N: nat):
+ $ ptsPath M N -> ptsPath (ptsApp B M) (ptsApp B N) $;
+
+theorem ptsPathPi (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsPi A B) (ptsPi C D) $;
+
+theorem ptsPathLam (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsLam A B) (ptsLam C D) $;
+
+theorem ptsPathApp (A B C D: nat):
+ $ ptsPath A C -> ptsPath B D -> ptsPath (ptsApp A B) (ptsApp C D) $;

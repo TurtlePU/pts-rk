@@ -1,0 +1,17 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalPreservation.mm0";
+
+theorem ptsPreservesTypingReflexive (M: nat): $ ptsPreservesTyping M M $;
+
+theorem ptsPreservesTypingTrans (M K N: nat):
+ $ ptsPreservesTyping M K -> ptsPreservesTyping K N -> ptsPreservesTyping M N $;
+
+theorem ptsOriginalPathPreservationInvariant (M N: nat):
+ $ ptsPath M N -> ptsPreservesTyping M N $;
+
+theorem ptsOriginalPathPreservation (G M N A: nat):
+ $ ptsOriginalTyped G M A -> ptsWellFormed G -> ptsPath M N -> ptsOriginalTyped G N A $;
+
+theorem ptsOriginalClosedPathPreservation (M N A: nat):
+ $ ptsOriginalTyped 0 M A -> ptsPath M N -> ptsOriginalTyped 0 N A $;

@@ -1,0 +1,57 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSReduction.mm0";
+
+def ptsEqTrans (M N l .K: nat): wff =
+ $ E. K ((M, K) IN l /\ (K, N) IN l) $;
+
+def ptsEqRule (M N l: nat): wff =
+ $ M = N \/ (ptsReduces M N \/ ((N, M) IN l \/ ptsEqTrans M N l)) $;
+
+def ptsEqualitySteps (.e: nat): set =
+ $ {e | ptsEqRule (fst (fst e)) (snd (fst e)) (snd e)} $;
+
+def ptsEquivalent (M N: nat): wff =
+ $ proofDerivable ptsEqualitySteps (M, N) $;
+
+theorem ptsEqReflRule (M l: nat): $ ptsEqRule M M l $;
+
+theorem ptsEqStepRule (M N l: nat):
+ $ ptsReduces M N -> ptsEqRule M N l $;
+
+theorem ptsEqSymRule (M N l: nat):
+ $ (N, M) IN l -> ptsEqRule M N l $;
+
+theorem ptsEqTransRule (M K N l: nat):
+ $ (M, K) IN l /\ (K, N) IN l -> ptsEqRule M N l $;
+
+theorem ptsEqualityStep (M N l: nat):
+ $ ((M, N), l) e. ptsEqualitySteps <-> ptsEqRule M N l $;
+
+theorem ptsEqualityExtend (M N l: nat):
+ $ ptsEqRule M N l -> proofTrace ptsEqualitySteps l ->
+   proofTrace ptsEqualitySteps ((M, N) : l) $;
+
+theorem ptsEqualityAccept (M N l: nat):
+ $ proofTrace ptsEqualitySteps l -> (M, N) IN l -> ptsEquivalent M N $;
+
+theorem ptsEqualityRefl (M: nat): $ ptsEquivalent M M $;
+
+theorem ptsEqualityReduction (M N: nat):
+ $ ptsReduces M N -> ptsEquivalent M N $;
+
+theorem ptsEqualitySym (M N: nat):
+ $ ptsEquivalent M N -> ptsEquivalent N M $;
+
+theorem ptsEqualityBeta (A f x N: nat):
+ $ ptsSubstituted 0 x f N -> ptsEquivalent (ptsApp (ptsLam A f) x) N $;
+
+theorem ptsEqualityMonotone (M N l r: nat):
+ $ lmems l C_ lmems r -> ptsEqRule M N l -> ptsEqRule M N r $;
+
+theorem ptsEqualityTraceAppend (l r: nat):
+ $ proofTrace ptsEqualitySteps l -> proofTrace ptsEqualitySteps r ->
+   proofTrace ptsEqualitySteps (l ++ r) $;
+
+theorem ptsEqualityTrans (M K N: nat):
+ $ ptsEquivalent M K -> ptsEquivalent K N -> ptsEquivalent M N $;

@@ -1,0 +1,28 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0CompilationPrerequisites.mm0";
+
+def mm0ACTypeCode (G A r c: nat): wff =
+ $ mm0ACFormed G c /\ (mm0ACSubject c = A /\ mm0ACClassifier c = ptsU r) $;
+
+def mm0ACTypeCodeAt (G A r .c: nat): wff = $ E. c mm0ACTypeCode G A r c $;
+
+def mm0ACTypeCoded (G A .r: nat): wff = $ E. r mm0ACTypeCodeAt G A r $;
+
+theorem mm0ACUniverseTypeCode (G i: nat):
+ $ mm0ACTypeCode G (ptsU i) 0 (mm0ACUniverse i) $;
+
+theorem mm0ACAtomTypeCode (G A r: nat):
+ $ mm0Ax A (ptsU r) -> mm0ACTypeCode G A r (mm0ACAtom A (ptsU r)) $;
+
+theorem mm0ACClassifierLeafCode (G A r: nat):
+ $ mm0ClassifierLeaf A r -> mm0ACTypeCodeAt G A r $;
+
+theorem mm0ACReferenceClassifierCode (G M A: nat):
+ $ mm0Ax M A -> mm0ACTypeCoded G A $;
+
+theorem mm0ACCompactClassifierCode (G M A: nat):
+ $ mm0CompactAx M A -> mm0ACTypeCoded G A $;
+
+theorem mm0ACCompilerClassifierCode (G M A: nat):
+ $ mm0CompilerAx M A -> mm0ACTypeCoded G A $;

@@ -1,0 +1,18 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCompilationCases.mm0";
+
+def rtCompiledCodes (.j: nat): set =
+ $ {j | rtCompiledAt (ptsContextOf j) (ptsSubjectOf j) (ptsTypeOf j)} $;
+
+def rtCompilePiFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohPiBody G r l q) /\ mm0ACContext G $;
+
+def rtCompileLamFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohLamBody G r l q) /\ mm0ACContext G $;
+
+def rtCompileAppFrame (G r l q: nat): wff =
+ $ (all rtCompiledCodes l /\ rtCohAppBody G r l q) /\ mm0ACContext G $;
+
+theorem rtCoherentCompiled (G r T: nat):
+ $ rtCoherent G r T -> mm0ACContext G -> mm0ACCompiled G (rtRaw r) T $;

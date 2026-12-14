@@ -1,0 +1,93 @@
+-- Literal finite code for the domain, family and first P argument.
+import "MM0ApplicativeFiniteFamilies.mm1";
+do ((register-eqd 'mm0OriginalP) 'mm0OriginalPeqd);
+@_ def mm0ACArrowHead (a b: nat): nat = $ ptsLam (ptsU a) (mm0PFamily b) $;
+@_ def mm0ACArrowHeadType (a: nat): nat = $ ptsPi (ptsU a) (ptsU (suc a)) $;
+@_ def mm0ACArrowHeadCode (a b: nat): nat = $ mm0ACAtom (mm0ACArrowHead a b) (mm0ACArrowHeadType a) $;
+@_ def mm0ACArrow (a b d: nat): nat = $ mm0ACUniverseApplication a (suc a) (mm0ACArrowHeadCode a b) d $;
+@_ def mm0ACProductConstant (a b c: nat): nat = $ ptsLam (ptsU a) (ptsLam (mm0PFamily b) (ptsU c)) $;
+@_ def mm0ACProductConstantCode (a b c: nat): nat =
+ $ mm0ACAtom (mm0ACProductConstant a b c) (mm0OriginalPType a b 0) $;
+@_ def mm0ACProductConstantFirst (a b c d: nat): nat =
+ $ mm0ACProductFirstApplication a b 0 (mm0ACProductConstantCode a b c) d $;
+@_ def mm0ACPHeadCode (a b: nat): nat =
+ $ mm0ACAtom (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $;
+@_ def mm0ACPFirst (a b d: nat): nat =
+ $ mm0ACProductFirstApplication a b (max (suc a) b) (mm0ACPHeadCode a b) d $;
+@_ def mm0ACProduct (a b d e: nat): nat =
+ $ mm0ACApplication (suc a) 0 (mm0ACArrow a b d)
+   (mm0ACProductConstantFirst a b (max (suc a) b) d) (mm0ACPFirst a b d) e $;
+pub theorem mm0ACArrowHeadAxiom (a b: nat):
+ $ mm0Ax (mm0ACArrowHead a b) (mm0ACArrowHeadType a) $ =
+ '(mm0AxSortI @ mm0FormLamConstructor @ mm0FormPiConstructor mm0FormEmptyConstructor mm0NumericMAXZ);
+pub theorem mm0ACProductConstantAxiom (a b c: nat):
+ $ mm0Ax (mm0ACProductConstant a b c) (mm0OriginalPType a b 0) $ =
+ '(mm0AxSortP2 @ mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ACPHeadAxiom (a b: nat):
+ $ mm0Ax (mm0OriginalP a b) (mm0OriginalPType a b (max (suc a) b)) $ =
+ '(mm0AxCoreP eqid @ mm0FormLamConstructor @ mm0FormLamConstructor mm0FormEmptyConstructor);
+pub theorem mm0ACArrowHeadFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACArrowHeadCode a b) $ = '(mm0ACAtomConstructor mm0ACArrowHeadAxiom);
+pub theorem mm0ACProductConstantFormed (G a b c: nat):
+ $ mm0ACFormed G (mm0ACProductConstantCode a b c) $ = '(mm0ACAtomConstructor mm0ACProductConstantAxiom);
+pub theorem mm0ACPHeadFormed (G a b: nat):
+ $ mm0ACFormed G (mm0ACPHeadCode a b) $ = '(mm0ACAtomConstructor mm0ACPHeadAxiom);
+pub theorem mm0ACArrowFormed (G a b d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) -> mm0ACFormed G (mm0ACArrow a b d) $ =
+ '(exp @ mpd anr @ mpd (a1i mm0ACAtomClassifier) @ mpd anl
+    (a1i @ mm0ACUniverseApplicationFormed mm0ACArrowHeadFormed));
+pub theorem mm0ACProductConstantFirstFormed (G a b c d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) -> mm0ACFormed G (mm0ACProductConstantFirst a b c d) $ =
+ '(exp @ mpd anr @ mpd (a1i mm0ACAtomClassifier) @ mpd anl
+    (a1i @ mm0ACProductFirstApplicationFormed mm0ACProductConstantFormed));
+pub theorem mm0ACPFirstFormed (G a b d: nat):
+ $ mm0ACFormed G d -> ptsEquivalentAt (len G) (mm0ACClassifier d) (ptsU a) -> mm0ACFormed G (mm0ACPFirst a b d) $ =
+ '(exp @ mpd anr @ mpd (a1i mm0ACAtomClassifier) @ mpd anl
+    (a1i @ mm0ACProductFirstApplicationFormed mm0ACPHeadFormed));
+pub theorem mm0ACArrowSubject (a b d: nat):
+ $ mm0ACSubject (mm0ACArrow a b d) = ptsApp (mm0ACArrowHead a b) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACArrowClassifier (a b d: nat):
+ $ mm0ACClassifier (mm0ACArrow a b d) = ptsApp (mm0ACConstantFamily a (suc a)) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationClassifier (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACProductConstantFirstSubject (a b c d: nat):
+ $ mm0ACSubject (mm0ACProductConstantFirst a b c d) = ptsApp (mm0ACProductConstant a b c) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACProductConstantFirstClassifier (a b c d: nat):
+ $ mm0ACClassifier (mm0ACProductConstantFirst a b c d) = ptsApp (mm0ACProductFamily a b 0) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationClassifier (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACPFirstSubject (a b d: nat):
+ $ mm0ACSubject (mm0ACPFirst a b d) = ptsApp (mm0OriginalP a b) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationSubject (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACPFirstClassifier (a b d: nat):
+ $ mm0ACClassifier (mm0ACPFirst a b d) = ptsApp (mm0ACProductFamily a b (max (suc a) b)) (mm0ACSubject d) $ =
+ '(eqtr mm0ACApplicationClassifier (ptsAppeq mm0ACAtomSubject eqid));
+pub theorem mm0ACArrowSubjectBeta (a b d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 -> mm0Red (mm0ACSubject (mm0ACArrow a b d)) (ptsPi (mm0ACSubject d) (ptsU b)) $ =
+ '(sylibr (mm0Redeq mm0ACArrowSubject eqid) @ syl mm0RedBeta @
+   mpd (a1i ptsSubUniverse) @ syl (ptsSubPiCertified ptsSubZero) id);
+pub theorem mm0ACArrowClassifierBeta (a b d: nat):
+ $ mm0Red (mm0ACClassifier (mm0ACArrow a b d)) (ptsU (suc a)) $ =
+ '(mpbir (mm0Redeq mm0ACArrowClassifier eqid) (mm0RedBeta ptsSubUniverse));
+pub theorem mm0ACProductFamilyAppliedBeta (a b c D D1: nat):
+ $ ptsLifted 0 D D1 -> mm0Red (ptsApp (mm0ACProductFamily a b c) D) (ptsPi (ptsPi D (ptsU b)) (ptsU c)) $ =
+ '(syl mm0RedBeta @ mpd (a1i ptsSubUniverse) @ sylc ptsSubPiCertified
+   (mpd (a1i ptsSubUniverse) @ syl (ptsSubPiCertified ptsSubZero) id) id);
+pub theorem mm0ACProductConstantAppliedBeta (a b c D D1: nat):
+ $ ptsLifted 0 D D1 -> mm0Red (ptsApp (mm0ACProductConstant a b c) D) (ptsLam (ptsPi D (ptsU b)) (ptsU c)) $ =
+ '(syl mm0RedBeta @ mpd (a1i ptsSubUniverse) @ sylc ptsSubLamCertified
+   (mpd (a1i ptsSubUniverse) @ syl (ptsSubPiCertified ptsSubZero) id) id);
+pub theorem mm0ACProductConstantFirstBeta (a b c d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 -> mm0Red (mm0ACSubject (mm0ACProductConstantFirst a b c d)) (ptsLam (ptsPi (mm0ACSubject d) (ptsU b)) (ptsU c)) $ =
+ '(sylibr (mm0Redeq mm0ACProductConstantFirstSubject eqid) mm0ACProductConstantAppliedBeta);
+pub theorem mm0ACProductConstantClassifierBeta (a b c d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 -> mm0Red (mm0ACClassifier (mm0ACProductConstantFirst a b c d)) (ptsPi (ptsPi (mm0ACSubject d) (ptsU b)) (ptsU 0)) $ =
+ '(sylibr (mm0Redeq mm0ACProductConstantFirstClassifier eqid) mm0ACProductFamilyAppliedBeta);
+pub theorem mm0ACPFirstClassifierBeta (a b d D1: nat):
+ $ ptsLifted 0 (mm0ACSubject d) D1 -> mm0Red (mm0ACClassifier (mm0ACPFirst a b d)) (ptsPi (ptsPi (mm0ACSubject d) (ptsU b)) (ptsU (max (suc a) b))) $ =
+ '(sylibr (mm0Redeq mm0ACPFirstClassifier eqid) mm0ACProductFamilyAppliedBeta);
+pub theorem mm0ACArrowHeadScoped (n a b: nat): $ ptsScoped n (mm0ACArrowHead a b) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness @ ptsScopedProduct (ptsScopeVariableWitness mm0NumericLT0) ptsScopeUniverseWitness);
+pub theorem mm0ACProductConstantScoped (n a b c: nat): $ ptsScoped n (mm0ACProductConstant a b c) $ =
+ '(ptsScopedAbstraction ptsScopeUniverseWitness @ ptsScopedAbstraction
+   (ptsScopedProduct (ptsScopeVariableWitness mm0NumericLT0) ptsScopeUniverseWitness) ptsScopeUniverseWitness);

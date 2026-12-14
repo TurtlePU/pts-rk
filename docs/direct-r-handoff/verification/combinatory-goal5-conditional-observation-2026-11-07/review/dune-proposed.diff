@@ -1,0 +1,21 @@
+--- current/theories/self_consistency/dune
++++ proposed/theories/self_consistency/dune
+@@ -105,6 +105,7 @@
+    ResourceFailureState
+    ResourceSubstitutionFailureCoverage
+    ResourceFailureSelected
++   ResourceConditionalObservations
+    FiniteFragmentAudit FiniteDictionaryAudit ComparisonExecutionAudit Audit)
+  (theories Stdlib Equations PTSrk PTSrk.NormalizationComplexity
+    PTSrk.Combinatory Interpretation_of_R))
+@@ -313,3 +314,10 @@
+ (alias
+  (name audit)
+  (deps (alias resource-failure-reentry-audit)))
++(alias
++ (name resource-conditional-observation-audit)
++ (deps ResourceConditionalObservations.vo))
++
++(alias
++ (name audit)
++ (deps (alias resource-conditional-observation-audit)))

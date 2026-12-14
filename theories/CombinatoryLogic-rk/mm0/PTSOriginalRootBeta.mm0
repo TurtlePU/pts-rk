@@ -1,0 +1,24 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "PTSOriginalApplicationGeneration.mm0";
+
+theorem ptsOriginalConvertSorted (G M T A: nat):
+ $ ptsOriginalTyped G M T -> ptsOriginalSorted G A -> ptsEquivalentAt (len G) T A -> ptsOriginalTyped G M A $;
+
+theorem ptsOriginalContextConvertSorted (G D E M A: nat):
+ $ ptsOriginalSorted G D -> ptsEquivalentAt (len G) D E ->
+   ptsOriginalTyped (D : G) M A -> ptsOriginalTyped (E : G) M A $;
+
+theorem ptsOriginalAbstractionBody (G D t E B: nat):
+ $ ptsOriginalTyped G (ptsLam D t) (ptsPi E B) -> ptsWellFormed G -> ptsOriginalTyped (E : G) t B $;
+
+def ptsRootBetaFrame (G t x A N: nat): wff =
+ $ (ptsWellFormed G /\ ptsOriginalSorted G A) /\ ptsSubstituted 0 x t N $;
+
+theorem ptsOriginalRootBetaPreservation (G D t x A N: nat):
+ $ ptsOriginalTyped G (ptsApp (ptsLam D t) x) A -> ptsWellFormed G ->
+   ptsSubstituted 0 x t N -> ptsOriginalTyped G N A $;
+
+theorem ptsOriginalClosedRootBetaPreservation (D t x A N: nat):
+ $ ptsOriginalTyped 0 (ptsApp (ptsLam D t) x) A ->
+   ptsSubstituted 0 x t N -> ptsOriginalTyped 0 N A $;

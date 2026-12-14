@@ -1,0 +1,38 @@
+-- Arithmetic annotated source layer. No added project axioms.
+
+import "MM0RepresentedCoherenceLifting.mm0";
+
+def rtSupportBody (G r T C: nat): wff =
+ $ rtCoherent G r C /\ ptsEquivalentAt (len G) C T $;
+
+def rtSupported (G r T .C: nat): wff = $ E. C rtSupportBody G r T C $;
+
+theorem rtSupportWitness (G r T C: nat):
+ $ rtSupportBody G r T C -> rtSupported G r T $;
+
+theorem rtSupportCoherent (G r T: nat):
+ $ rtCoherent G r T -> ptsScoped (len G) T -> rtSupported G r T $;
+
+theorem rtSupportFormed (G r T: nat):
+ $ rtSupported G r T -> rtFormed (len G) r $;
+
+theorem rtSupportScoped (G r T: nat):
+ $ rtSupported G r T -> ptsScoped (len G) (rtRaw r) $;
+
+theorem rtSupportClassifier (G r T: nat):
+ $ rtSupported G r T -> ptsScoped (len G) T $;
+
+theorem rtSupportConversion (G r T U: nat):
+ $ rtSupported G r T -> ptsEquivalentAt (len G) T U -> rtSupported G r U $;
+
+def rtSupportLiftFrame (G H r s T V C k: nat): wff =
+ $ rtSupportBody G r T C /\ (ptsWeakContext k G H /\ (rtLifted k r s /\ ptsLifted k T V)) $;
+
+theorem rtSupportLift (G H r s T V k: nat):
+ $ rtSupported G r T -> ptsWeakContext k G H -> rtLifted k r s ->
+   ptsLifted k T V -> rtSupported H s V $;
+
+theorem rtSupportUniverse (G i: nat): $ rtSupported G (rtU i) (ptsU 0) $;
+
+theorem rtSupportVariable (G i T: nat):
+ $ ptsContext G -> ptsLookup G i T -> rtSupported G (rtV i) T $;

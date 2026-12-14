@@ -1,0 +1,55 @@
+-- Every accepted instance of the three removed rows has a compact proof.
+-- Literal endpoint reconstruction is combined with the checked universal programs.
+import "MM0FiniteFormEndpoints.mm1";
+
+theorem removedPZeroShape (a d M T: nat):
+ $ mm0Form 0 (mm0T1 a) (ptsU d) (ptsU 0) M T ->
+   M = ptsPi (ptsU a) (ptsU d) /\ T = ptsU 1 $ =
+ '(rsyl mm0FormPiOne @ iand anl
+   (eqtrd anr (a1i @ ptsUeq mm0NumericMAXZ)));
+theorem removedPZero (a d M T: nat):
+ $ mm0Form 0 (mm0T1 a) (ptsU d) (ptsU 0) M T -> mm0Hilbert 1 M T $ =
+ '(rsyl removedPZeroShape @
+   mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0Program_compact_P5));
+theorem removedPSucc (e a d M T: nat):
+ $ mm0Form (suc e) (mm0T1 a) (ptsU d) (ptsU 0) M T -> mm0Hilbert 1 M T $ =
+ '(rsyl mm0FormLamOne @
+   mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0Program_compact_P4));
+theorem removedPZeroCase (e a d M T: nat):
+ $ mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T -> e = 0 -> mm0Hilbert 1 M T $ =
+ '(exp @ syl removedPZero @
+   mpbid (mm0Formeqd anr eqidd eqidd eqidd eqidd eqidd) anl);
+theorem removedPSuccCase (e a d M T: nat):
+ $ mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T -> e = suc (e - 1) -> mm0Hilbert 1 M T $ =
+ '(exp @ syl removedPSucc @
+   mpbid (mm0Formeqd anr eqidd eqidd eqidd eqidd eqidd) anl);
+pub theorem mm0RemovedSortP1 (e a d M T: nat):
+ $ mm0Form e (mm0T1 a) (ptsU d) (ptsU 0) M T -> mm0Hilbert 1 M T $ =
+ '(mpd mm0FormIndexView (eord removedPZeroCase removedPSuccCase));
+
+theorem removedKPrefix (a b L: nat):
+ $ mm0Prefix 2 (mm0TK a b) L ->
+   L = mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0) $ = 'mm0PrefixTwoInverse;
+theorem removedKZeroShape (a b d M T: nat):
+ $ mm0Form 0 (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) (ptsU d) (ptsU 0) M T ->
+   M = ptsPi (ptsU a) (ptsPi (ptsU b) (ptsU d)) /\ T = ptsU 1 $ =
+ '(rsyl mm0FormPiTwo @ iand anl
+   (eqtrd anr (a1i @ ptsUeq @ eqtr (maxeq2 mm0NumericMAXZ) (eqmax1 leid))));
+theorem removedKZero (a b d M T: nat):
+ $ mm0Form 0 (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) (ptsU d) (ptsU 0) M T ->
+   mm0Hilbert 1 M T $ =
+ '(rsyl removedKZeroShape @
+   mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0Program_compact_K12));
+theorem removedKTwo (a b d M T: nat):
+ $ mm0Form 2 (mm0TelCons (ptsU a) 0 (mm0TelCons (ptsU b) 0 0)) (ptsU d) (ptsU 0) M T ->
+   mm0Hilbert 1 M T $ =
+ '(rsyl mm0FormLamTwo @
+   mpbird (mm0Hilberteqd eqidd anl anr) (a1i mm0Program_compact_K14));
+pub theorem mm0RemovedSortK2p (a b d L M T: nat):
+ $ mm0Prefix 2 (mm0TK a b) L -> mm0Form 0 L (ptsU d) (ptsU 0) M T -> mm0Hilbert 1 M T $ =
+ '(exp @ syl removedKZero @ mpbid
+   (mm0Formeqd eqidd (syl removedKPrefix anl) eqidd eqidd eqidd eqidd) anr);
+pub theorem mm0RemovedSortK2l (a b d L M T: nat):
+ $ mm0Prefix 2 (mm0TK a b) L -> mm0Form 2 L (ptsU d) (ptsU 0) M T -> mm0Hilbert 1 M T $ =
+ '(exp @ syl removedKTwo @ mpbid
+   (mm0Formeqd eqidd (syl removedKPrefix anl) eqidd eqidd eqidd eqidd) anr);
