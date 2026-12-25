@@ -6,7 +6,7 @@ Import RadixRAMTrie RadixRAMTrie.I ListNotations.
 Set Implicit Arguments.
 Set Universe Polymorphism.
 Inductive control:Set:=Take|Normal|HoleStart(s:R.small)|HoleReturn(s:R.small)|Select(k:RadixRAMIndex.condition)(s:R.small)
- |Failed(s:R.small)|Compare(k:RadixRAMIndex.condition)(s t:R.small)|Save(s:R.small)|Head(s:R.small)(ok:bool)
+ |Failed(s:R.small)|Compare(s:R.small)(m:RadixRAMToken.relation)|Save(s:R.small)|Head(s:R.small)(ok:bool)
  |Tail|Restore(s:R.small)|Done(b:bool)|Expect|CheckEnd(b:bool)|Verdict(b:bool).
 Inductive label:Set:=Old(s:RadixRAMPrefix.label)|New(c:control).
 Definition cgate s:=Old(RadixRAMPrefix.cgate s).
@@ -17,7 +17,7 @@ Definition row s:=Old(RadixRAMPrefix.row s).
 Definition pre s:=Old(RadixRAMPrefix.New s).
 Definition pos k:=match k with Old s=>RadixRAMPrefix.pos s|New(Head _ _)|New(Done _)|New(Verdict _)=>true|_=>false end.
 Definition aux k:=match k with Old s=>RadixRAMPrefix.aux s|New Expect=>1|New Tail=>2|New Normal|New(HoleReturn _)|New(Restore _)=>3
- |New Take|New(Done _)|New(Verdict _)|New(CheckEnd _)=>4|New(Head _ _)|New(Failed _)=>5|New(HoleStart _)|New(Select _ _)|New(Save _)=>6|New(Compare _ _ _)=>8 end.
+ |New Take|New(Done _)|New(Verdict _)|New(CheckEnd _)=>4|New(Head _ _)|New(Failed _)=>5|New(HoleStart _)|New(Select _ _)|New(Save _)=>6|New(Compare _ _)=>8 end.
 Definition word {A:Set} k:=rename Old(@RadixRAMPrefix.word A k).
 Fixpoint entries {A:Set}(xs:list I.entry):term label A:=match xs with []=>node(cgate RadixRAMCursor.ListEnd)[]|((s,a),d)::ys=>node(cgate(RadixRAMCursor.ListCons s))[word a;word d;entries ys]end.
 Definition run {A:Set} l arg r j(o:term label A):=equation l(node(New Take)[arg;r;j;o]).
@@ -45,8 +45,8 @@ Definition fresh_rules p c:option(graph label nat):=let v:=@var label nat in mat
  |HoleReturn s,Old(RadixRAMPrefix.New(RadixRAMPrefix.Done b))=>Some(head s b (v 3) (v 2) (v 0) (v 1) (v 4) (v 5))
  |Select k s,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.New RadixRAMCursor.ListEnd))))=>Some(equation (v 0)(node(drop RadixRAMChild.Discard)[node(New(Failed s))[(v 1);(v 2);(v 3);(v 4);(v 5)]]))
  |Failed s,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.Old(RadixRAMArithmetic.Old(RadixRAMPaths.Old(RadixRAMLiteral.Old(RadixRAMLocal.Old(RadixRAMChild.New RadixRAMChild.Gone)))))))))=>Some(head s false (v 0) (v 1) (v 3)(node(cgate RadixRAMCursor.ListEnd)[])(v 2) (v 4))
- |Select k s,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.New (RadixRAMCursor.ListCons t)))))=>Some(equation (v 1)(node(drop RadixRAMChild.Discard)[node(New(Compare k s t))[(v 3);(v 0);(v 4);(v 5);(v 6);(v 7);(v 2);(v 8)]]))
- |Compare k s t,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.Old(RadixRAMArithmetic.Old(RadixRAMPaths.Old(RadixRAMLiteral.Old(RadixRAMLocal.Old(RadixRAMChild.New RadixRAMChild.Gone)))))))))=>Some(check (RadixRAMPrefix.policy k s t)(v 0) (v 1)(node(New(Save s))[(v 2);(v 3);(v 5);(v 6);(v 4);(v 7)]))
+ |Select k s,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.New (RadixRAMCursor.ListCons t)))))=>Some(equation (v 1)(node(drop RadixRAMChild.Discard)[node(New(Compare s (RadixRAMPrefix.policy k s t)))[(v 3);(v 0);(v 4);(v 5);(v 6);(v 7);(v 2);(v 8)]]))
+ |Compare s m,Old(RadixRAMPrefix.Old(RadixRAMToken.Old(RadixRAMIndex.Old(RadixRAMCursor.Old(RadixRAMArithmetic.Old(RadixRAMPaths.Old(RadixRAMLiteral.Old(RadixRAMLocal.Old(RadixRAMChild.New RadixRAMChild.Gone)))))))))=>Some(check m(v 0) (v 1)(node(New(Save s))[(v 2);(v 3);(v 5);(v 6);(v 4);(v 7)]))
  |Save s,Old(RadixRAMPrefix.Old(RadixRAMToken.New (RadixRAMToken.Answer b)))=>Some(head s b (v 0) (v 1) (v 2) (v 3) (v 4) (v 5))
  |Tail,New(Head s b)=>Some(resume s b (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
  |Restore s,New(Done b)=>Some(done b(node(cgate(RadixRAMCursor.ListCons s))[(v 4);(v 5);(v 0)])(v 1) (v 2) (v 3) (v 6))
@@ -61,7 +61,7 @@ Definition tested p c:=match fresh_rules p c with None=>true|Some g=>
 Lemma local_rows p c:tested p c=true.
 Proof. destruct c,p;repeat match goal with |x:RadixRAMPrefix.label|-_=>destruct x|x:RadixRAMToken.label|-_=>destruct x|x:RadixRAMIndex.label|-_=>destruct x|x:RadixRAMCursor.label|-_=>destruct x|x:RadixRAMArithmetic.label|-_=>destruct x|x:RadixRAMPaths.label|-_=>destruct x|x:RadixRAMLiteral.label|-_=>destruct x|x:RadixRAMLocal.label|-_=>destruct x|x:RadixRAMChild.label|-_=>destruct x
  |x:RadixRAMPrefix.control|-_=>destruct x|x:RadixRAMCursor.control|-_=>destruct x|x:RadixRAMToken.control|-_=>destruct x|x:RadixRAMChild.control|-_=>destruct x|x:control|-_=>destruct x end;try reflexivity.
- all:try solve[destruct(RadixRAMPrefix.policy k s t)eqn:K;unfold tested,fresh_rules,check;rewrite K;reflexivity].
+ all:try solve[destruct m;reflexivity].
  all:repeat match goal with b:bool|-_=>destruct b|k:RadixRAMIndex.condition|-_=>destruct k end;reflexivity. Qed.
 Theorem signature:rules_well_formed pos aux table 20.
 Proof. intros p n g Q;destruct n as[s|c].
@@ -97,7 +97,7 @@ Proof. intros G R J;pose proof(@RadixRAMPrefix.prefix unit w arg G r j(var tt)R 
 Lemma bridge {A:Set} k s(v a d j arg r o:term label A):W.path pos table(equation(node(tk(RadixRAMToken.Normalized k s))[v;a;d;j])(node(New Normal)[arg;r;o]))1 1(branch k s v a d j arg r o).
 Proof. apply W.one,W.firing;destruct k;reflexivity. Qed.
 Lemma test_bridge {A:Set} k s t(v b a d j arg ys o:term label A):W.path pos table
- (equation(node(drop RadixRAMChild.Gone)[])(node(New(Compare k s t))[v;b;a;d;j;arg;ys;o]))1 1
+ (equation(node(drop RadixRAMChild.Gone)[])(node(New(Compare s (RadixRAMPrefix.policy k s t)))[v;b;a;d;j;arg;ys;o]))1 1
  (check (RadixRAMPrefix.policy k s t)v b(node(New(Save s))[a;d;arg;ys;j;o])).
 Proof. apply W.one,W.firing;change(Some(sub_graph(load(node(drop RadixRAMChild.Gone)[])[v;b;a;d;j;arg;ys;o])
  (check(RadixRAMPrefix.policy k s t)(var 0)(var 1)(node(New(Save s))[var 2;var 3;var 5;var 6;var 4;var 7])))=
@@ -111,8 +111,8 @@ Proof. intros V U Kind Read;assert(Start:branch k s(word v)a d j arg(entries ys)
  - inversion U as[|x l Good All];subst x l;destruct Good as[B H];cbn[fst snd]in B,H.
    destruct(@compare_value A(RadixRAMPrefix.policy k s t)v b(node(New(Save s))[a;d;arg;entries ys;j;o]))as[f[P C]];rewrite (Read t b B)in P.
    cbn[RadixRAMPrefix.strip RadixRAMPrefix.payload RadixRAMCursor.observe fst];destruct(RadixRAMPrefix.same_token u(RadixRAMCursor.content t b))eqn:E;
-   exists(1+((1+length h)+(1+(f+1))));split;[eapply W.link;[apply W.one,W.firing;reflexivity|];eapply W.link;[apply erase|];eapply W.link;[apply test_bridge|];eapply W.link;[exact P|apply W.one,W.firing;reflexivity]|lia| |lia].
-   eapply W.link;[apply W.one,W.firing;reflexivity|];eapply W.link;[apply erase|];eapply W.link;[apply test_bridge|];eapply W.link;[exact P|apply W.one,W.firing;reflexivity].
+   exists(1+((1+length h)+(1+(f+1))));split;[eapply W.link;[apply W.one,W.firing;reflexivity|];eapply W.link;[apply erase|];eapply W.link;[apply (@test_bridge A k s t)|];eapply W.link;[exact P|apply W.one,W.firing;reflexivity]|lia| |lia].
+   eapply W.link;[apply W.one,W.firing;reflexivity|];eapply W.link;[apply erase|];eapply W.link;[apply (@test_bridge A k s t)|];eapply W.link;[exact P|apply W.one,W.firing;reflexivity].
 Qed.
 Definition expanded arg (x:I.entry):=Streaming.expansion(map RadixRAMCursor.observe arg)(RadixRAMCursor.observe x).
 Lemma gap_expansion arg s a d j:RadixRAMToken.meaning RadixRAMIndex.Body(number j)(RadixRAMCursor.content s a,number d)=None->
@@ -130,7 +130,7 @@ Proof. intros A1 D J Arg Y;destruct(@normalized_cell A w s a d j(node(New Normal
  destruct k.
  - cbn[RadixRAMToken.normalized]in Law;rewrite (@single_expansion arg s a d j _ Law).
    pose proof(@literal A w RadixRAMIndex.Number (RadixRAMCursor.content s v)s v(word a)(word d)(word j)(entries arg)ys o Wv Y ltac:(discriminate)
-   ltac:(intros t b B;apply Bool.eq_true_iff_eq;rewrite RadixRAMPrefix.same_spec;unfold RadixRAMPrefix.policy;rewrite RadixRAMToken.compare_exact,!RadixRAMToken.classified;tauto))as Close.
+   ltac:(intros t b B;apply Bool.eq_true_iff_eq;rewrite RadixRAMPrefix.same_spec;unfold RadixRAMPrefix.policy,RadixRAMPrefix.select_mode,RadixRAMPrefix.relation;rewrite RadixRAMToken.compare_exact,!RadixRAMToken.classified;tauto))as Close.
    pose proof(RadixRAMPrefix.strip_size[RadixRAMCursor.content s v]ys)as Len;destruct(RadixRAMPrefix.strip _ _)as[ok z]eqn:At;cbn[snd]in Len;destruct Close as[n[Run Cn]].
    exists ok,z,(f+(1+n));split;[reflexivity|split;[eapply W.link;[exact P|];eapply W.link;[apply bridge|exact Run]|nia]].
  - cbn[RadixRAMToken.normalized]in Law;rewrite(@gap_expansion arg s a d j Law).
@@ -139,7 +139,7 @@ Proof. intros A1 D J Arg Y;destruct(@normalized_cell A w s a d j(node(New Normal
    eapply W.link;[exact P|];eapply W.link;[apply bridge|];eapply W.link;[apply erase|];eapply W.link;[apply W.one,W.firing;reflexivity|];eapply W.link;[exact Run|apply W.one,W.firing;reflexivity].
  - destruct Law as[i[Meaning Too]];rewrite(@single_expansion arg s a d j _ Meaning).
    pose proof(@literal A w RadixRAMIndex.Overflow(index_token i)s v(word a)(word d)(word j)(entries arg)ys o Wv Y ltac:(discriminate)
-    ltac:(intros t b B;apply Bool.eq_true_iff_eq;rewrite RadixRAMPrefix.same_spec;pose proof(@RadixRAMPrefix.too_large w i t b Too B);cbn[RadixRAMPrefix.policy RadixRAMToken.compare];intuition congruence))as Close.
+    ltac:(intros t b B;apply Bool.eq_true_iff_eq;rewrite RadixRAMPrefix.same_spec;pose proof(@RadixRAMPrefix.too_large w i t b Too B);cbn[RadixRAMPrefix.policy RadixRAMPrefix.select_mode RadixRAMToken.compare];intuition congruence))as Close.
    pose proof(RadixRAMPrefix.strip_size[index_token i]ys)as Len;destruct(RadixRAMPrefix.strip _ _)as[ok z]eqn:At;cbn[snd]in Len;destruct Close as[n[Run Cn]].
    exists ok,z,(f+(1+n));split;[reflexivity|split;[eapply W.link;[exact P|];eapply W.link;[apply bridge|exact Run]|nia]].
 Qed.
@@ -195,13 +195,15 @@ Proof. intros X Arg Y J B V T0;destruct(@compare_buffer A w xs arg ys j o X Arg 
  rewrite Proj;split;[apply Intervals.prefix_inj|now intros ->]. Qed.
 Definition controls:=[Take;Normal;Tail;Done false;Done true;Expect;CheckEnd false;CheckEnd true;Verdict false;Verdict true]++
  flat_map(fun s=>[HoleStart s;HoleReturn s;Failed s;Save s;Head s false;Head s true;Restore s]++
- flat_map(fun k=>Select k s::map(fun t=>Compare k s t)R.smalls)[RadixRAMIndex.Number;RadixRAMIndex.Hole;RadixRAMIndex.Overflow])R.smalls.
+ (map(Compare s)RadixRAMPrefix.modes++map(fun k=>Select k s)
+   [RadixRAMIndex.Number;RadixRAMIndex.Hole;RadixRAMIndex.Overflow]))R.smalls.
 Definition labels:=map Old RadixRAMPrefix.labels++map New controls.
 Lemma finite_signature k:In k labels.
 Proof. unfold labels;apply in_or_app;destruct k as[s|c];[left;apply in_map,RadixRAMPrefix.finite_signature|right;apply in_map];unfold controls;
  apply in_or_app;destruct c;try solve[left;try destruct b;cbn;tauto].
  all:right;apply in_flat_map;exists s;split;[apply R.all_small|apply in_or_app];try solve[left;try destruct ok;cbn;tauto].
- all:right;apply in_flat_map;exists k;split;[destruct k;cbn;tauto|cbn[In];first[left;reflexivity|right;apply in_map,R.all_small]]. Qed.
+ all:right;apply in_or_app;first[left;apply in_map,RadixRAMPrefix.all_modes|right;destruct k;cbn;tauto].
+Qed.
 Print Assumptions body.
 Print Assumptions contracted_buffer.
 Print Assumptions signature.

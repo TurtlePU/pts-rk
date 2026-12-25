@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector NetBits RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortGraft RAMPortFusion.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixSortedRead RadixOccurrenceGroups RadixPorts SparseViewNames
@@ -28,24 +29,25 @@ Definition span_bound ts q j:=let k:=length(parents ts j)in let f:=field_for_wor
 Theorem instruction {X:Set} b q ts j ww(r o:term RadixLevelHost.symbol X):
  0<b->operands_size ts<=q->j<RadixCatalog.exponent ts->length ww=NetBits.width b q->
  let f:=field_for_words q in let rw:=field_bits b q in let C:=prep_charge ts q j ww r o in
- exists d w,RAMPortTrace.path L.positive L.table(entry ts j f ww r o)d w
+ exists d w,RadixScatterNextParallel.trail L.positive L.table(entry ts j f ww r o)d w
  (place L.native(equation(RadixLevelDriver.instruction(RadixLevelGather.aw f)rw(RadixStoredLevel.batch ts j f)r)o)) /\
  d<=C+span_bound ts q j /\ w<=C+P.bound ts q j.
 Proof. intros B0 Fit J W f rw C;set(h:=home_width ts j);set(vs:=padded_atlas ts);set(c:=length(catalog_bank ts));set(ps:=Y.level_parents ts j).
  destruct(@P.catalog_instruction X b q ts j r o B0 Fit J)as[input[dir[par[d[w[In[D[Par[Native[Dt Wt]]]]]]]]]];fold f h vs c rw in In,D,Par,Native,Dt,Wt.
  pose proof(@R.catalog_banks X q ts j ww(rename native r)(rename native o)input par dir Fit J In D Par)as Source;fold f h vs c ps in Source.
  set(u:=V.charge j f c vs+R.pack_charge(R.rest ww(rename native r)(rename native o))f h j c vs ps).
- assert(Src:RAMPortTrace.path L.positive L.table(entry ts j f ww r o)u u
+ assert(Src:RadixScatterNextParallel.trail L.positive L.table(entry ts j f ww r o)u u
  (place L.Old(R.reserve f h j c(length ps)ww(R.packet_graph f input)(R.parent_graph par)(R.affine_graph dir)(rename native r)(rename native o)))).
- { apply RadixScatterNextLinearTrace.trace;pose proof(@RadixScatterNextLinearTrace.install _ _ _ _ L.Old B.positive L.positive B.table L.table(fun _=>eq_refl)L.previous (@var L.symbol X)_ _ _ Source)as S0.
+ { apply RadixScatterNextLinearTrace.unary;pose proof(@RadixScatterNextLinearTrace.install _ _ _ _ L.Old B.positive L.positive B.table L.table(fun _=>eq_refl)L.previous (@var L.symbol X)_ _ _ Source)as S0.
  unfold graft in S0;rewrite !graph_id in S0;exact S0. }
  rewrite reservation in Src. destruct(@R.dimensions q ts j Fit J)as[JF _];fold f in JF.
  pose proof(@L.launch_fields X f h(RadixScatterNextSeams.mask(S j)f)(digits f(2^j))(digits h(length ps))(digits f c)ww
  (L.packets f input)(L.slots par)(L.programs dir)(rename L.native r)(rename L.native o)(@mask_len (S j)f ltac:(lia))(digits_length _ _)(digits_length _ _)(digits_length _ _)) as Launch.
  assert(RW:L.T.ranksize(length ww)f=rw)by(unfold rw,f,L.T.ranksize,field_for_words,field_bits;rewrite W;unfold NetBits.width;nia).
- rewrite RW,L.physical_start in Launch;set(v:=length ww+5*f+3*h+12)in *;pose proof(L.core_run Native)as Last;rewrite place_twice in Last.
+ rewrite RW,L.physical_start in Launch;set(v:=length ww+5*f+3*h+12)in *;pose proof(@RadixGuarded.lift _ _ L.core _ L.positive _ L.table
+  (fun _=>eq_refl) L.core_table _ _ _ _ _ Native)as Last;rewrite place_twice in Last.
  exists(u+v+d),(u+v+w);repeat split.
- - eapply RAMPortTrace.link;[eapply RAMPortTrace.link;[exact Src|apply RadixScatterNextLinearTrace.trace,Launch]|exact Last].
+ - eapply RadixScatterNextParallel.append;[eapply RadixScatterNextParallel.append;[exact Src|apply RadixScatterNextLinearTrace.unary,Launch]|exact Last].
  - change(u+v+d<=u+v+span_bound ts q j);apply Nat.add_le_mono_l,Dt.
  - change(u+v+w<=u+v+P.bound ts q j);apply Nat.add_le_mono_l,Wt. Qed.
 Print Assumptions instruction.
@@ -101,7 +103,7 @@ Proof. intros Parse B0 W q ts f n;pose proof(RadixOperands.file_operand_budget l
  { induction k;intro i;[reflexivity|];cbn[map seq fold_right];specialize(IHk(S i));specialize(Each i);nia. }
  assert(Num:RadixCatalog.exponent ts<=Nat.log2_up(n+2))by(unfold RadixCatalog.exponent;apply Nat.log2_up_le_mono;lia).
  split;[eapply Nat.le_trans;[apply Sum|];nia|].
- intros j In;destruct(@instruction X b q ts j ww r o B0 Fit In W)as[d[w[Path[D Work]]]];exists d,w;repeat split;[exact Path| |].
+ intros j In;destruct(@instruction X b q ts j ww r o B0 Fit In W)as[d[w[Path[D Work]]]];exists d,w;repeat split;[apply RadixScatterNextParallel.actual,Path| |].
  - pose proof(@prep_bound_ok X ts q j ww r o Fit In)as Pre;pose proof(@prep_one ts q j(length ww)Fit)as Cost;pose proof(@span_one ts q j Fit)as Dt;fold e in Cost,Dt;nia.
  - unfold level_charge;apply Nat.le_trans with(m:=prep_charge ts q j ww r o+P.bound ts q j);[exact Work|apply Nat.add_le_mono_r,prep_bound_ok;assumption]. Qed.
 Print Assumptions serial_instruction_bounds.

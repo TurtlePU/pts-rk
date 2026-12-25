@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortGraft.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixPorts RadixReplyTraversal RadixOpenPorts.
@@ -46,9 +47,9 @@ Hypotheses (enabled:forall q,snd(advance run q)=1)
  (entered:forall (A:Set) q (o:term S A),let '(u,w):=advance run q in stage ps st(original(Job q)o)w(original u o))
  (left_done:forall(A:Set)k v(r o:term S A),encounter ps st(material(ret v))(agent(first k)[r;o])=Some(equation r(agent(second k v)[o])))
  (joined:forall(A:Set)k p v(o:term S A),encounter ps st(material(ret v))(agent(second k p)[o])=Some(original(Returned(join k p v))o)).
-Theorem installed_active {A:Set}t d w x(o:term T A):finishes run join t d w x->RAMPortTrace.path pt tt(host t o)d w(host(Returned x)o).
+Theorem protected_active {A:Set}t d w x(o:term T A):finishes run join t d w x->RadixScatterNextParallel.trail pt tt(host t o)d w(host(Returned x)o).
 Proof.
- apply RadixReplyTraversal.port_trace.
+ apply RadixGuarded.traversal.
  - intros B q out;pose proof (@entered unit q (var Datatypes.tt)) as E.
    pose proof(@enabled q)as W;destruct(advance run q)as [u k];cbn [snd] in W;subst k.
    pose proof (@unary_stage unit B (fun _=>out) _ _ _ E)as H.
@@ -61,6 +62,8 @@ Proof.
    pose proof (@graft_hit unit B from _ _ _ (@joined unit k p v (var Datatypes.tt)))as E.
    rewrite graft_draw,lit_term,form_term,sub_agent,sub_material in E;exact E.
 Qed.
+Theorem installed_active {A:Set}t d w x(o:term T A):finishes run join t d w x->RAMPortTrace.path pt tt(host t o)d w(host(Returned x)o).
+Proof. intro H;apply RadixScatterNextParallel.actual,protected_active,H. Qed.
 End Open.
 
 Print Assumptions installed_active.

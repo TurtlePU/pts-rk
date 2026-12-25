@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixScatterNextParallel.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixSortedRead RadixPorts RadixRankBits
@@ -24,15 +25,15 @@ Qed.
 Definition mark_job {A:Set} t(o:term sym A):=equation(obj(raw t))(node(cmd Mark)[o]).
 Definition mark_done {A:Set} t(o:term sym A):=equation(obj(marked t))o.
 Lemma marking {A:Set} t d w x(o:term sym A):finishes shape shape_join(Job t)d w x->
- RAMPortTrace.path pos rules(mark_job t o)d w(mark_done x o).
-Proof. intro F;exact(@installed_active _ _ dir RadixGatherDirectoryPorts.positive pos RadixGatherDirectoryPorts.table rules
+ RadixScatterNextParallel.trail pos rules(mark_job t o)d w(mark_done x o).
+Proof. intro F;exact(@protected_active _ _ dir RadixGatherDirectoryPorts.positive pos RadixGatherDirectoryPorts.table rules
  RadixLevelHost.directory_positive RadixLevelHost.directory_hit _ _ _ raw mh marked mf ms shape shape_join
  ltac:(intros [];reflexivity) (@mentered) ltac:(intros ? [] x0;reflexivity) ltac:(intros ? [] l r;reflexivity) A _ _ _ _ o F). Qed.
 Definition zip_job {A:Set} q(o:term sym A):=equation(obj(look q))(agent(RadixOpenPorts.form dir(op q))[o]).
 Definition zip_done {A:Set} v(o:term sym A):=equation(obj(obtained v))o.
 Lemma zipping {A:Set} q d w b(o:term sym A):finishes act dir_join(Job q)d w b->
- RAMPortTrace.path pos rules(zip_job q o)d w(zip_done b o).
-Proof. intro F;exact(@installed_active _ _ dir RadixGatherDirectoryPorts.positive pos RadixGatherDirectoryPorts.table rules
+ RadixScatterNextParallel.trail pos rules(zip_job q o)d w(zip_done b o).
+Proof. intro F;exact(@protected_active _ _ dir RadixGatherDirectoryPorts.positive pos RadixGatherDirectoryPorts.table rules
  RadixLevelHost.directory_positive RadixLevelHost.directory_hit _ _ _ look op obtained df ds act dir_join enabled
  (@entered) ltac:(intros ? [] [a b0];reflexivity) ltac:(intros ? [] [l a] [r b0];reflexivity) A _ _ _ _ o F). Qed.
 
@@ -69,10 +70,9 @@ Definition assembled {A:Set} aw f h b(rest:term sym A):=node(RadixLevelHost.Driv
  [obj(asks(fst b));node(RadixLevelHost.Drive RadixDriveRules.Fields)[RadixLevelDriver.field_head aw f h;obj(sites(snd b));
  rename sort(RadixPorts.counter(2*f));RadixInstalledKeys.counter RadixLevelHost.Adj(2*f);RadixInstalledRank.counter rank f];rest].
 Lemma stitch {A:Set} aw f h b(rest o:term sym A):
- RAMPortTrace.path pos rules(zip_done b(finish aw f h rest o)) 2 2(equation(assembled aw f h b rest)o).
-Proof. destruct b as [qs ss];change 2 with (1+1);eapply RAMPortTrace.step with
- (u:=equation(template aw f h)(node(cmd Stitch)[obj(asks qs);obj(sites ss);rest;o]));
- [apply firing;reflexivity|apply one,firing;reflexivity]. Qed.
+ RadixScatterNextParallel.trail pos rules(zip_done b(finish aw f h rest o)) 2 2(equation(assembled aw f h b rest)o).
+Proof. destruct b as [qs ss];change 2 with (1+1);eapply RadixScatterNextParallel.step_closed with(h:=equation(template aw f h)(node(cmd Stitch)[obj(asks qs);obj(sites ss);rest;o]));
+ [apply RadixScatterNextParallel.firing;reflexivity|apply RadixScatterNextParallel.one,RadixScatterNextParallel.firing;reflexivity]. Qed.
 Lemma original_shape t:RadixRankPorts.height t=RadixPartition.height(original t) /\ RadixRankPorts.leaves t=RadixPartition.leaves(original t).
 Proof. induction t as [|c o a l [L N] r [R M]];[split;reflexivity|cbn [original RadixRankPorts.height RadixRankPorts.leaves RadixPartition.height RadixPartition.leaves];rewrite L,N,R,M;auto]. Qed.
 Lemma tagged_shape t:RadixRankPorts.height(tagged t)=RadixPartition.height t /\ RadixRankPorts.leaves(tagged t)=RadixPartition.leaves t.
@@ -81,7 +81,7 @@ Proof. induction t as [|l [L N] r [R M]];[split;reflexivity|];unfold tagged,blan
 Theorem construct {A:Set} aw f h t(rest o:term sym A):
  Forall(fixed aw)(seq_of t)->
  let H:=RadixPartition.height t in let K:=RadixPartition.leaves t in
- exists d w,RAMPortTrace.path pos rules(start aw f h t rest o)d w
+ exists d w,RadixScatterNextParallel.trail pos rules(start aw f h t rest o)d w
  (equation(assembled aw f h(built(addresses h t))rest)o) /\
  d<=3*H+1+1+(1+h*(6*H+5))+(4*H+h+4*aw+7)+2 /\
  w<=4*K+1+(1+h*(8*K+3))+(h+4*aw+11)*K+2.
@@ -91,19 +91,19 @@ Proof.
  assert (V:valid u). { unfold valid;rewrite O;revert Width;apply Forall_impl;intros x [P [L R]];unfold sound;lia. }
  destruct(shape_exec t)as [dm [wm [Marked [DM WM]]]].
  set(out:=finish aw f h rest o);set(go:=node(cmd Zip)[obj(raw t);out]).
- destruct (@RadixInstalledRank.run sym rank pos rules (fun _=>eq_refl) RadixLevelHost.seed_rank_table h(tagged t) A go)
+ destruct (@RadixInstalledRank.guarded_run sym rank pos rules (fun _=>eq_refl) RadixLevelHost.seed_rank_table h(tagged t) A go)
  as [dr [Rank DR]].
  destruct(@zip_exec u h aw V (addressed_width h t) W)as [dz [wz [Zip [DZ WZ]]]].
  set(wr:=h*(2*(4*RadixRankPorts.leaves(tagged t)-3)+3)+1).
  exists(dm+(1+(dr+(dz+2)))),(wm+(1+(wr+(wz+2))));split.
- - unfold start;rewrite <-source_layout. eapply link;[apply marking,Marked|].
-   eapply RAMPortTrace.step with(u:=RadixInstalledRank.start rank h(tagged t)go).
-   + unfold mark_done;change (round pos rules(equation(node(cmd RadixGatherDirectoryPorts.Marked)[obj(raw t);obj(rankbank(tagged t))])
+ - unfold start;rewrite <-source_layout. eapply RadixScatterNextParallel.append;[apply marking,Marked|].
+   eapply RadixScatterNextParallel.step_closed with(h:=RadixInstalledRank.start rank h(tagged t)go).
+   + unfold mark_done;change (RadixScatterNextParallel.closed_round pos rules(equation(node(cmd RadixGatherDirectoryPorts.Marked)[obj(raw t);obj(rankbank(tagged t))])
      (node(cmd Number)[RadixInstalledRank.counter rank h;out]))1(RadixInstalledRank.start rank h(tagged t)go)).
-     rewrite rank_layout;apply firing;reflexivity.
-   + eapply link;[exact Rank|]. eapply link with(h:=zip_done(built u)out);[|apply stitch].
+     rewrite rank_layout;apply RadixScatterNextParallel.firing;reflexivity.
+   + eapply RadixScatterNextParallel.append;[exact Rank|]. eapply RadixScatterNextParallel.append with(h:=zip_done(built u)out);[|apply stitch].
      pose proof (@zipping A (RadixGatherDirectory.Zip u V) dz wz _ out Zip)as Z.
-     unfold zip_job in Z;change (RAMPortTrace.path pos rules
+     unfold zip_job in Z;change (RadixScatterNextParallel.trail pos rules
         (equation(obj(rankbank(erase u)))(node(cmd RadixGatherDirectoryPorts.Zip)[obj(raw(original u));out]))dz wz(zip_done(built u)out))in Z.
      rewrite O,E,rank_layout in Z;exact Z.
  - destruct(tagged_shape t)as [HT KT],(original_shape u)as [HU KU];rewrite O in HU,KU.
@@ -113,10 +113,10 @@ Proof.
    rewrite HT in DR;rewrite HU in DZ;rewrite KU in WZ;unfold wr;rewrite KT;fold H in DM,DR,DZ;fold K in WM,WZ|-*.
    assert (B:h*(2*(4*K-3)+3)<=h*(8*K+3))by(apply Nat.mul_le_mono_l;lia);split;lia.
 Qed.
-Theorem instruction {A:Set} aw f h t(rest o:term sym A):Some t=RadixOccurrenceGroups.pack_rows h(seq_of t)->
+Theorem guarded_instruction {A:Set} aw f h t(rest o:term sym A):Some t=RadixOccurrenceGroups.pack_rows h(seq_of t)->
  length(seq_of t)<=2^h ->length(seq_of t)<=2^f->Forall(fixed aw)(seq_of t)->
  let b:=RadixGatherDirectoryBatch.batch h t in let H:=RadixPartition.height t in let K:=RadixPartition.leaves t in
- RadixLevelDriver.good aw f b /\ exists d w,RAMPortTrace.path pos rules(start aw f h t rest o)d w
+ RadixLevelDriver.good aw f b /\ exists d w,RadixScatterNextParallel.trail pos rules(start aw f h t rest o)d w
  (equation(RadixLevelDriver.instruction aw f b rest)o) /\
  d<=3*H+1+1+(1+h*(6*H+5))+(4*H+h+4*aw+7)+2 /\
  w<=4*K+1+(1+h*(8*K+3))+(h+4*aw+11)*K+2.
@@ -127,5 +127,15 @@ Proof.
  rewrite(@RadixGatherDirectoryBatch.aligned_sites h t Packed C);unfold RadixLevelDriver.field_tail.
  unfold assembled in Run;rewrite asks_layout,sites_layout in Run;exact Run.
 Qed.
+Theorem instruction {A:Set} aw f h t(rest o:term sym A):Some t=RadixOccurrenceGroups.pack_rows h(seq_of t)->
+ length(seq_of t)<=2^h ->length(seq_of t)<=2^f->Forall(fixed aw)(seq_of t)->
+ let b:=RadixGatherDirectoryBatch.batch h t in let H:=RadixPartition.height t in let K:=RadixPartition.leaves t in
+ RadixLevelDriver.good aw f b /\ exists d w,RAMPortTrace.path pos rules(start aw f h t rest o)d w
+ (equation(RadixLevelDriver.instruction aw f b rest)o) /\
+ d<=3*H+1+1+(1+h*(6*H+5))+(4*H+h+4*aw+7)+2 /\
+ w<=4*K+1+(1+h*(8*K+3))+(h+4*aw+11)*K+2.
+Proof. intros H1 H2 H3 H4;destruct (@guarded_instruction A aw f h t rest o H1 H2 H3 H4) as [Good[d[w[R B]]]].
+ split;[exact Good|exists d,w;split;[apply RadixScatterNextParallel.actual,R|exact B]]. Qed.
+
 Print Assumptions construct.
 Print Assumptions instruction.

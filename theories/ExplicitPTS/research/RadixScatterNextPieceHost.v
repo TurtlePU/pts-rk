@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixScatterNextParallel.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortRuleIntegrity.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixPorts RadixSortedRead
@@ -102,18 +103,25 @@ Proof. pose proof(@word_sort A)as E;unfold obj in E;induction t;unfold obj in *;
  cbn [RadixScatterNextAffinePorts.restored rmap idle RadixPorts.tree RadixPorts.fork_term lit material map rename];rewrite ?E,?IHt1,?IHt2;reflexivity. Qed.
 Definition resume {A:Set} t(o:term symbol A):=node(Piece RadixScatterNextAffinePorts.Begin)[obj(RadixScatterNextAffinePorts.directory t);o].
 Definition resolved {A:Set} t(o:term symbol A):=equation(node(Piece RadixScatterNextAffinePorts.Done)[rename sort(RadixPorts.tree(rmap idle t))])o.
-Theorem resolve_bank {A:Set} f t(o:term symbol A):Forall(RadixScatterNextAffinePorts.fits f)(seq_of t)->
- exists d w,RAMPortTrace.path positive table
+Theorem guarded_resolve_bank {A:Set} f t(o:term symbol A):Forall(RadixScatterNextAffinePorts.fits f)(seq_of t)->
+ exists d w,RadixScatterNextParallel.trail positive table
   (scatter_end sort (Some(rmap(fun x=>idle(RadixScatterNextAffinePorts.payload x))t))(resume t o))d w
   (resolved(RadixScatterNextAffinePorts.mapped t)o)/\ d<=4*height t+7*f+8 /\ w+4<=(7*f+12)*leaves t.
 Proof. intro Fit;destruct(@RadixScatterNextAffinePorts.execute f t Fit)as[d[w[F Bounds]]].
- pose proof(@installed _ _ alu RadixScatterNextAffinePorts.positive positive RadixScatterNextAffinePorts.table table alu_pol alu_table
+ pose proof(@protected_run _ _ alu RadixScatterNextAffinePorts.positive positive RadixScatterNextAffinePorts.table table alu_pol alu_table
  _ _ _ RadixScatterNextAffinePorts.look RadixScatterNextAffinePorts.handle RadixScatterNextAffinePorts.reply
  RadixScatterNextAffinePorts.first RadixScatterNextAffinePorts.second RadixScatterNextAffinePorts.act RadixScatterNextAffinePorts.merge
  (@RadixScatterNextAffinePorts.entered)ltac:(intros ? [] x;reflexivity)ltac:(intros ? [] l r;reflexivity)
  A _ _ _ _ o F)as Run.
- change (RAMPortTrace.path positive table(equation(obj(RadixScatterNextAffinePorts.raw t))(resume t o))d w
+ change (RadixScatterNextParallel.trail positive table(equation(obj(RadixScatterNextAffinePorts.raw t))(resume t o))d w
  (equation(node(Piece RadixScatterNextAffinePorts.Done)[obj(RadixScatterNextAffinePorts.restored(RadixScatterNextAffinePorts.mapped t))])o))in Run.
  rewrite raw_sort,restored_sort in Run;exists d,w;auto.
 Qed.
+Theorem resolve_bank {A:Set} f t(o:term symbol A):Forall(RadixScatterNextAffinePorts.fits f)(seq_of t)->
+ exists d w,RAMPortTrace.path positive table
+  (scatter_end sort (Some(rmap(fun x=>idle(RadixScatterNextAffinePorts.payload x))t))(resume t o))d w
+  (resolved(RadixScatterNextAffinePorts.mapped t)o)/\ d<=4*height t+7*f+8 /\ w+4<=(7*f+12)*leaves t.
+Proof. intro Fit;destruct (@guarded_resolve_bank A f t o Fit) as [d[w[R B]]].
+ exists d,w;split;[apply RadixScatterNextParallel.actual,R|exact B]. Qed.
+
 Print Assumptions resolve_bank.

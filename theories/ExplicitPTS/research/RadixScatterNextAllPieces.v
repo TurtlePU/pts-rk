@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixScatterNextParallel.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector RAMPortGraph RAMPortTrace.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixPorts RadixSortedRead
@@ -35,7 +36,7 @@ Theorem resolve_all {A:Set} f h bank vs w ss(o:term symbol A):
  ss<>[]->length ss<=2^h->length bank<2^f->limit f(all_views f vs)->0<w->Forall(valid_site f w vs)ss->
  let k:=length ss in let n:=1+SparseViewNames.piece_count vs+k in let kw:=S(keywidth f)in let p:=S f+3*f in let g:=Nat.log2_up(S n)+kw in
  exists input dir answer d work,input_bank f h bank vs w ss=Some input /\ static_bank f h(length bank)w ss=Some dir /\
- result f h bank vs w ss=Some answer /\ RAMPortTrace.path positive table
+ result f h bank vs w ss=Some answer /\ RadixScatterNextParallel.trail positive table
  (RadixGatherPairHost.start gather (keywidth f) f(3*f)h(group_cmp f)(tag_field(keywidth f))(column_value f)input(resume dir o))d work(resolved answer o) /\
  d<=query_time g kw p h+(4*h+7*f+8) /\work<=query_cost n kw p h k+(7*f+12)*k.
 Proof.
@@ -71,19 +72,19 @@ Proof.
  assert(Sizes:Forall(size_ok f(3*f)(group_cmp f)(column_value f))(seq_of t))by(apply Forall_forall;intros;apply sized).
  assert(Homes:map(tag_field(keywidth f))(filter ask(seq_of t))=map(digits h)(seq 0(length(filter ask(seq_of t)))))by(rewrite Queries,probes_count;apply probe_homes).
  set(cont:=resume z o).
- destruct(@RadixGatherPairHost.prefix symbol gather positive table gather_pol gather_table A (keywidth f)f(3*f)h(group_cmp f)(tag_field(keywidth f))(column_value f)t cont Sizes Homes)
+ destruct(@RadixGatherPairHost.guarded_prefix symbol gather positive table gather_pol gather_table A (keywidth f)f(3*f)h(group_cmp f)(tag_field(keywidth f))(column_value f)t cont Sizes Homes)
  as [mid[d[w0[Start[Perm[Hm[D Work]]]]]]].
  assert(Vals:RadixGatherPorts.values(keywidth f)(3*f)(group_cmp f)(column_value f)(seq_of t)=map RadixScatterNextAffinePorts.payload jobs).
  { unfold RadixGatherPorts.values;rewrite Queries,C;unfold jobs;rewrite received;reflexivity. }
  rewrite Vals in Perm.
- destruct(@scatter_run _ sort positive table sort_pol sort_table A h mid cont)as [e[u[Back[E U]]]].
+ destruct(@guarded_scatter _ sort positive table sort_pol sort_table A h mid cont)as [e[u[Back[E U]]]].
  assert(QCap:length(map RadixScatterNextAffinePorts.payload jobs)<=2^h)by(rewrite length_map;assumption).
  pose proof(@dense_return h mid _ QCap Perm)as Shape;rewrite pack_map,Jr in Shape by assumption;cbn [option_map]in Shape;rewrite map_twice in Shape;rewrite Shape in Back.
  assert(Fit:Forall(RadixScatterNextAffinePorts.fits f)(seq_of j))by(rewrite CJ;apply uniform).
- destruct(@resolve_bank A f j o Fit)as [i[y[Apply[I Y]]]].
+ destruct(@guarded_resolve_bank A f j o Fit)as [i[y[Apply[I Y]]]].
  exists t,z,(RadixScatterNextAffinePorts.mapped j),(d+e+i),(w0+u+y).
  split;[exact T|];split;[reflexivity|];split;[exact MapResult|];split.
- - eapply link;[eapply link;[exact Start|exact Back]|]. unfold cont,resume;rewrite <-Dirs;exact Apply.
+ - eapply RadixScatterNextParallel.append;[eapply RadixScatterNextParallel.append;[exact Start|exact Back]|]. unfold cont,resume;rewrite <-Dirs;exact Apply.
  - rewrite KT in Work;rewrite KJ in Y.
    pose proof(addressed_count h mid _ Perm)as M;rewrite length_map,J in M;rewrite M in U.
    assert(P0:opt_height mid<=g)by(unfold kw in GT;lia).

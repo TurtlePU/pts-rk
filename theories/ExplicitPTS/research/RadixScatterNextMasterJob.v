@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetBits NetVector RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortGraft RAMPortFusion NetPortDiscipline.
 From PTSrk.ExplicitPTS.research Require Import RadixScatterNextMaster RadixReplyTraversal RadixOpenPorts RadixScatterNextAtlasStream.
@@ -79,23 +80,26 @@ Proof. unfold cell,more;cbn [sub_term map];now rewrite sub_asks,sub_fields. Qed.
 Lemma names_cell {X:Set}aw rw b:names(@cell X aw rw b)=[].
 Proof. set(k:=fun v:Empty_set=>match v return term symbol X with end).
  rewrite <-(@sub_cell Empty_set X k aw rw b),wires_sub;destruct(names(@cell Empty_set aw rw b));[reflexivity|destruct e]. Qed.
-Lemma lift_old {X:Set}(g z:graph L.symbol X)d w:path L.positive L.table g d w z->path positive table(place oldL g)d w(place oldL z).
-Proof. assert(E:forall p n,table(oldL p)(oldL n)=option_map(place oldL)(L.table p n)).
- { intros p n;change(option_map(place Old)(option_map(place D.Old)(L.table p n))=option_map(place oldL)(L.table p n));destruct(L.table p n);[cbn;rewrite place_twice;reflexivity|reflexivity]. }
- intros Run;induction Run.
- - apply RAMPortTrace.idle.
- - eapply RAMPortTrace.step;[apply(@disjoint_round _ _ oldL L.positive positive L.table table (fun _=>eq_refl) E);eassumption|assumption]. Qed.
+(** Bound a job independently of the other jobs. No synchronization
+    clock is needed to obtain the span bound. *)
+Definition span q w := (280*100)*((q+1)*NetBits.exponent q)+w+5.
+Lemma lift_old {X:Set}(g z:graph L.symbol X)d w:
+ RadixScatterNextParallel.trail L.positive L.table g d w z->
+ RadixScatterNextParallel.trail positive table(place oldL g)d w(place oldL z).
+Proof. apply (@RadixGuarded.lift _ _ oldL L.positive positive L.table table (fun _=>eq_refl)).
+ intros p n;change(option_map(place Old)(option_map(place D.Old)(L.table p n))=option_map(place oldL)(L.table p n)).
+ destruct(L.table p n);[cbn;rewrite place_twice;reflexivity|reflexivity]. Qed.
 Theorem run_job {X:Set} b q ts j ww:0<b->RadixCatalog.operands_size ts<=q->j<RadixCatalog.exponent ts->length ww=NetBits.width b q->
  let f:=RadixScatterNextInputs.field_for_words q in let rw:=RadixCatalogCost.field_bits b q in let aw:=RadixLevelGather.aw f in let n:=length(RadixCatalog.catalog_bank ts) in let vs:=RadixCatalog.padded_atlas ts in
- exists d w,path positive table(equation(@row (option X) f n vs ww j)(c Leaf1[var None]))d w(equation(cell aw rw(RadixStoredLevel.batch ts j f))(var None)) /\ d<=H.duration q(length ww) /\ w<=3+I.level_charge ts q j(length ww).
+ exists d w,RadixScatterNextParallel.trail positive table(equation(@row (option X) f n vs ww j)(c Leaf1[var None]))d w(equation(cell aw rw(RadixStoredLevel.batch ts j f))(var None)) /\ d<=span q(length ww) /\ w<=3+I.level_charge ts q j(length ww).
 Proof. intros B0 Fit J WW f rw aw n vs.
  destruct(@I.instruction (option X) b q ts j ww stopper(var None) B0 Fit J WW)as[d[w[Run[Dt Wt]]]].
  pose proof(lift_old Run)as R0;rewrite seed_raw in R0;rewrite place_twice in R0.
- change(path positive table(seed(raw f vs)(word(D.mask(S j)f))(word(digits f n))(word ww)(var (@None X)))d w(equation(cell aw rw(RadixStoredLevel.batch ts j f))(var (@None X))))in R0.
+ change(RadixScatterNextParallel.trail positive table(seed(raw f vs)(word(D.mask(S j)f))(word(digits f n))(word ww)(var (@None X)))d w(equation(cell aw rw(RadixStoredLevel.batch ts j f))(var (@None X))))in R0.
  exists(1+(1+(1+d))),(1+(1+(1+w)));split.
- - eapply step with(v:=1)(u:=equation(source f n vs ww)(c Leaf2[word(D.mask(S j)f);var None]));[apply firing;reflexivity|].
-   eapply step with(v:=1)(u:=equation(pair(word(digits f n))(word ww))(c Leaf3[raw f vs;word(D.mask(S j)f);var None]));[apply firing;reflexivity|].
-   eapply step with(v:=1);[apply firing;reflexivity|exact R0].
+ - eapply RadixScatterNextParallel.step_closed with(w:=1)(h:=equation(source f n vs ww)(c Leaf2[word(D.mask(S j)f);var None]));[apply RadixScatterNextParallel.firing;reflexivity|].
+   eapply RadixScatterNextParallel.step_closed with(w:=1)(h:=equation(pair(word(digits f n))(word ww))(c Leaf3[raw f vs;word(D.mask(S j)f);var None]));[apply RadixScatterNextParallel.firing;reflexivity|].
+   eapply RadixScatterNextParallel.step_closed with(w:=1);[apply RadixScatterNextParallel.firing;reflexivity|exact R0].
  - pose proof(@I.prep_bound_ok (option X) ts q j ww stopper(var None)Fit J)as Pre;pose proof(@I.prep_one ts q j(length ww)Fit)as Cost;pose proof(@I.span_one ts q j Fit)as Span.
-   split;[rewrite WW in *;eapply Nat.le_trans;[|apply H.enough,B0];lia|unfold I.level_charge;lia]. Qed.
+   split;[unfold span;lia|unfold I.level_charge;lia]. Qed.
 Print Assumptions run_job.

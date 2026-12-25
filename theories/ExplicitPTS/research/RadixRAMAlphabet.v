@@ -76,6 +76,9 @@ Proof. finite_catalog. Defined.
 #[export] Instance inv_RadixRAMToken_label:alphabet RadixRAMToken.label.
 Proof. finite_catalog. Defined.
 
+#[export] Instance inv_RadixRAMToken_relation:alphabet RadixRAMToken.relation.
+Proof. finite_catalog. Defined.
+
 #[export] Instance inv_RadixRAMPrefix_control:alphabet RadixRAMPrefix.control.
 Proof. finite_catalog. Defined.
 

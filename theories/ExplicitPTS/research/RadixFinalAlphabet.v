@@ -106,9 +106,6 @@ Proof. finite_catalog. Defined.
 #[export] Instance inv_RadixScatterNextDistribute_symbol:alphabet RadixScatterNextDistribute.symbol.
 Proof. finite_catalog. Defined.
 
-#[export] Instance inv_RadixScatterNextClock_cmd:alphabet RadixScatterNextClock.cmd.
-Proof. finite_catalog. Defined.
-
 #[export] Instance inv_RadixScatterNextMaster_cmd:alphabet RadixScatterNextMaster.cmd.
 Proof. finite_catalog. Defined.
 

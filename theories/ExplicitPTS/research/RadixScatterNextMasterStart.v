@@ -38,7 +38,7 @@ Proof. induction n as[|n IH];intros j acc o F pkg.
    replace(S n*(C.fee t+2*f+4)+1)with(1+(C.fee t+(1+(2*f+1+(1+(n*(C.fee t+2*f+4)+1))))))by lia.
    eapply P.append with(d:=1)(w:=1)(h:=equation pkg(node(Old(D.Cop C.Copy))[rest]));[apply P.one_closed;reflexivity|].
    eapply P.append;[exact Dup|]. eapply P.append with(d:=1)(w:=1)(h:=equation(word(D.mask j f))(ctl(D.Bump true)[next]));[apply P.one_closed;reflexivity|].
-   eapply P.append;[apply P.unary,bump_mask;lia|]. eapply P.append with(d:=1)(w:=1)(h:=loop f(S j)n pkg put o);[apply P.one_closed;reflexivity|].
+   eapply P.append;[apply U.unary,bump_mask;lia|]. eapply P.append with(d:=1)(w:=1)(h:=loop f(S j)n pkg put o);[apply P.one_closed;reflexivity|].
    unfold complete;cbn [pending];replace(j+S n)with(S j+n)by lia;exact Run. Qed.
 Theorem guard_distribute {X:Set}f n vs ww(o:term symbol X):0<n<2^f->
  let t:=C.package f n vs ww in let k:=Nat.log2_up n in exists d,
@@ -47,7 +47,7 @@ Proof. intros F t k;assert(K:k<=f)by(unfold k;apply Nat.log2_up_le_pow2;lia).
  destruct(@guard_schedule X t f k 0 z o K)as[d[Run D0]];unfold t in Run;rewrite source_shape in Run;exists(2*f+4+d);split;[|lia].
  replace(2*f+4+d)with(1+(1+(2*f+1+(1+d))))by lia;replace(2*f+4+(k*(C.fee t+2*f+4)+1))with(1+(1+(2*f+1+(1+(k*(C.fee t+2*f+4)+1)))))by lia.
  eapply P.append with(d:=1)(w:=1);[apply P.one_closed;reflexivity|];eapply P.append with(d:=1)(w:=1);[apply P.one_closed;reflexivity|].
- eapply P.append;[apply P.unary,cap_run;assumption|];eapply P.append with(d:=1)(w:=1);[apply P.one_closed;reflexivity|exact Run]. Qed.
+ eapply P.append;[apply U.unary,cap_run;assumption|];eapply P.append with(d:=1)(w:=1);[apply P.one_closed;reflexivity|exact Run]. Qed.
 Theorem guard_serial {X:Set} ts q b ww(o:term symbol X):RadixCatalog.operands_size ts<=q->0<b->length ww=NetBits.width b q->
  let f:=RadixScatterNextInputs.field_for_words q in let n:=Serial.bits b q in let vs:=RadixCatalog.padded_atlas ts in let cap:=length(RadixCatalog.catalog_bank ts) in let J:=RadixCatalog.exponent ts in
  exists d w,trail(equation(J.source f cap vs ww)(ctl D.Begin[o]))d w(complete f 0 J(J.source f cap vs ww)z o) /\ d<=(600+8*b)*(n+1) /\w<=(800+8*b)*(n+1)*Nat.log2_up(n+2).

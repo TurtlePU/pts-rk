@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixScatterNextParallel.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixPorts RadixSortedRead
@@ -41,23 +42,30 @@ Proof. pose proof(@word_sort A)as E;unfold obj in E;induction t as [[k x]|l L r 
  cbn [RadixScatterNextPiecePairs.packed RadixPorts.tree RadixPorts.fork_term lit material map rename];rewrite ?E,?L,?R;reflexivity. Qed.
 Definition pack_cont {A:Set}(sites:rope bytes)(o:term symbol A):=node ToBundle[obj(RadixScatterNextPiecePairs.directory sites);node OpenOutput[o]].
 Definition built {A:Set} t (o:term symbol A):=equation(rename sort(RadixPorts.tree(source_graph t)))o.
-Theorem collect {A:Set} f t(o:term symbol A):Forall(fun x=>length(left_addr x)<=f)(seq_of t)->
- exists d w,RAMPortTrace.path positive table
+Theorem guarded_collect {A:Set} f t(o:term symbol A):Forall(fun x=>length(left_addr x)<=f)(seq_of t)->
+ exists d w,RadixScatterNextParallel.trail positive table
  (resolved(expand left_addr right_addr t)(pack_cont(rmap parent t)o)) d w (built t o) /\
  d<=4*height t+2*f+10 /\ w+2<=(2*f+12)*leaves t.
 Proof. intro Fit;destruct(@RadixScatterNextPiecePairs.execute f t Fit)as [d [w [F [D W]]]].
  set (last:=node OpenOutput[o]);
- pose proof(@installed _ _ bundle RadixScatterNextPiecePairs.positive positive RadixScatterNextPiecePairs.table table bundle_pol bundle_table
+ pose proof(@protected_run _ _ bundle RadixScatterNextPiecePairs.positive positive RadixScatterNextPiecePairs.table table bundle_pol bundle_table
  _ _ _ RadixScatterNextPiecePairs.look RadixScatterNextPiecePairs.handle RadixScatterNextPiecePairs.reply
  RadixScatterNextPiecePairs.first RadixScatterNextPiecePairs.second RadixScatterNextPiecePairs.act RadixScatterNextPiecePairs.join
  (@RadixScatterNextPiecePairs.entered)ltac:(intros ? [] x;reflexivity)ltac:(intros ? [] l r;reflexivity)
  A _ _ _ _ last F)as Run.
- change(RAMPortTrace.path positive table(equation(obj(RadixScatterNextPiecePairs.raw t))(node(Bundle RadixScatterNextPiecePairs.Begin)[obj(RadixScatterNextPiecePairs.directory(rmap parent t));last]))d w
+ change(RadixScatterNextParallel.trail positive table(equation(obj(RadixScatterNextPiecePairs.raw t))(node(Bundle RadixScatterNextPiecePairs.Begin)[obj(RadixScatterNextPiecePairs.directory(rmap parent t));last]))d w
  (equation(node(Bundle RadixScatterNextPiecePairs.Done)[obj(RadixScatterNextPiecePairs.packed(source_graph t))])last))in Run.
  rewrite raw_sort,packed_sort in Run;exists(1+(d+1)),(1+(w+1));split;[|lia].
- apply RAMPortTrace.link with(h:=equation(rename sort(RadixPorts.tree(rmap idle(expand left_addr right_addr t))))(node(Bundle RadixScatterNextPiecePairs.Begin)[obj(RadixScatterNextPiecePairs.directory(rmap parent t));last]));[apply one,firing;reflexivity|].
- eapply link;[exact Run|apply one,firing;reflexivity].
+ apply RadixScatterNextParallel.append with(h:=equation(rename sort(RadixPorts.tree(rmap idle(expand left_addr right_addr t))))(node(Bundle RadixScatterNextPiecePairs.Begin)[obj(RadixScatterNextPiecePairs.directory(rmap parent t));last]));[apply RadixScatterNextParallel.one,RadixScatterNextParallel.firing;reflexivity|].
+ eapply RadixScatterNextParallel.append;[exact Run|apply RadixScatterNextParallel.one,RadixScatterNextParallel.firing;reflexivity].
 Qed.
+Theorem collect {A:Set} f t(o:term symbol A):Forall(fun x=>length(left_addr x)<=f)(seq_of t)->
+ exists d w,RAMPortTrace.path positive table
+ (resolved(expand left_addr right_addr t)(pack_cont(rmap parent t)o)) d w (built t o) /\
+ d<=4*height t+2*f+10 /\ w+2<=(2*f+12)*leaves t.
+Proof. intro Fit;destruct (@guarded_collect A f t o Fit) as [d[w[R B]]].
+ exists d,w;split;[apply RadixScatterNextParallel.actual,R|exact B]. Qed.
+
 Definition block_children xs:=paired(fun b=>2*b)(fun b=>S(2*b))xs.
 Definition description f cap id w v b:=Descriptor(RadixLevelGather.bits f(Window id b))
  (target f cap id w v(2*b))(target f cap id w v(S(2*b))).

@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixScatterNextParallel.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetVector RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixOrder RadixPorts
@@ -28,8 +29,8 @@ Definition job {A:Set} q(x:term S A):=equation(obj(RadixReplyPorts.target q))
  (agent(RadixOpenPorts.form i(RadixReplyPorts.op q))[x]).
 Definition done_ {A:Set} v(x:term S A):=equation(obj(RadixReplyPorts.response v))x.
 Lemma visit_path {A:Set} q d w v (x:term S A):finishes run join (Job q)d w v ->
- RAMPortTrace.path pos rules (job q x)d w(done_ v x).
-Proof. intro F;exact(@installed _ _ i positive pos table rules polar table_in
+ RadixScatterNextParallel.trail pos rules (job q x)d w(done_ v x).
+Proof. intro F;exact(@protected_run _ _ i positive pos table rules polar table_in
  _ _ _ RadixReplyPorts.target RadixReplyPorts.op RadixReplyPorts.response RadixReplyPorts.first RadixReplyPorts.second
  run join (@RadixReplyPorts.entered) ltac:(intros ? [] [s t];reflexivity) ltac:(intros ? [] [s t] [u r];reflexivity)
  A _ _ _ _ x F). Qed.
@@ -37,38 +38,38 @@ Definition cleanjob {A:Set} q(x:term S A):=equation(obj(RadixReplyCollect.focus 
  (agent(RadixOpenPorts.form i(RadixReplyCollect.handler q))[x]).
 Definition cleaned {A:Set} v(x:term S A):=equation(obj(RadixReplyCollect.reply_lit v))x.
 Lemma clean_path {A:Set} q d w v (x:term S A):finishes act merge (Job q)d w v ->
- RAMPortTrace.path pos rules (cleanjob q x)d w(cleaned v x).
-Proof. intro F;exact(@installed _ _ i positive pos table rules polar table_in
+ RadixScatterNextParallel.trail pos rules (cleanjob q x)d w(cleaned v x).
+Proof. intro F;exact(@protected_run _ _ i positive pos table rules polar table_in
  _ _ _ RadixReplyCollect.focus RadixReplyCollect.handler RadixReplyCollect.reply_lit RadixReplyCollect.first RadixReplyCollect.second
  act merge (@RadixReplyCollect.entered) ltac:(intros ? [] [s|];reflexivity) ltac:(intros ? [] [s|] [t|];reflexivity)
  A _ _ _ _ x F). Qed.
 Definition computing {A:Set} ps t(o:term S A):=equation(obj(commands ps))(node(cmd Loop)[obj(RadixReplyPorts.bank t);o]).
-Local Ltac fire := apply firing;unfold computing,job,done_ in * |-;cbn [computing commands done_ job cleanjob cleaned cmd sort obj RadixOpenPorts.lit RadixOpenPorts.form
+Local Ltac fire := apply RadixScatterNextParallel.firing;unfold computing,job,done_ in * |-;cbn [computing commands done_ job cleanjob cleaned cmd sort obj RadixOpenPorts.lit RadixOpenPorts.form
  RadixReplyPorts.target RadixReplyPorts.op RadixReplyPorts.response RadixReplyCollect.focus RadixReplyCollect.handler RadixReplyCollect.reply_lit
  RadixReplyTraversal.agent RadixReplyTraversal.kind RadixReplyTraversal.stored material encounter map fst snd List.app];
  unfold cmd,sort;rewrite ?polar,?table_in;cbn [RadixReplyPorts.positive RadixReplyPorts.table option_map];
  rewrite ?table_in;reflexivity.
 
 Lemma one_field {A:Set} p ps t(o:term S A):exists d w,
- RAMPortTrace.path pos rules (computing(p::ps)t o) d w (computing ps(sweep p t)o) /\ d<=6*high t+7 /\ w<=10*count t.
+ RadixScatterNextParallel.trail pos rules (computing(p::ps)t o) d w (computing ps(sweep p t)o) /\ d<=6*high t+7 /\ w<=10*count t.
 Proof.
  destruct (visit_exec t (Up p)) as [d [v [Go [D V]]]].
  set (a:=visit(Up p)t). destruct (visit_exec (snd a) (Down p None))as [e [u [Finish [E U]]]].
  exists(1+(d+(1+(e+(1+0))))),(1+(v+(1+(u+(1+0)))));split.
- - eapply step with (u:=job (RadixReplyMachine.Walk (Up p)t)(node(cmd(NextDown p))[obj(commands ps);o]));[fire|].
-   eapply link;[exact (visit_path (node(cmd(NextDown p))[obj(commands ps);o]) Go)|].
-   eapply step with (u:=job (RadixReplyMachine.Walk (Down p None)(snd a))(node(cmd Next)[obj(commands ps);o]));[fire|].
-   eapply link;[exact (visit_path (node(cmd Next)[obj(commands ps);o]) Finish)|].
-   eapply step with (u:=computing ps(sweep p t)o);[fire|constructor].
+ - eapply RadixScatterNextParallel.step_closed with(h:=job (RadixReplyMachine.Walk (Up p)t)(node(cmd(NextDown p))[obj(commands ps);o]));[fire|].
+   eapply RadixScatterNextParallel.append;[exact (visit_path (node(cmd(NextDown p))[obj(commands ps);o]) Go)|].
+   eapply RadixScatterNextParallel.step_closed with(h:=job (RadixReplyMachine.Walk (Down p None)(snd a))(node(cmd Next)[obj(commands ps);o]));[fire|].
+   eapply RadixScatterNextParallel.append;[exact (visit_path (node(cmd Next)[obj(commands ps);o]) Finish)|].
+   eapply RadixScatterNextParallel.step_closed with(h:=computing ps(sweep p t)o);[fire|constructor].
  - destruct (visit_shape t (Up p)) as [H C];fold a in H,C;rewrite H in E;rewrite C in U;lia.
 Qed.
 Lemma many {A:Set} ps t (o:term S A) : exists d w,
- RAMPortTrace.path pos rules (computing ps t o) d w (computing [] (final ps t) o) /\
+ RadixScatterNextParallel.trail pos rules (computing ps t o) d w (computing [] (final ps t) o) /\
  d<=length ps*(6*high t+7) /\ w<=length ps*(10*count t).
 Proof.
  revert t;induction ps as [|p ps IH];intro t;[exists 0,0;split;[constructor|cbn;lia]|].
  destruct (one_field p ps t o) as [d [w [X [D W]]]],(IH(sweep p t))as [e [v [Y [E V]]]].
- exists(d+e),(w+v);split;[apply link with(h:=computing ps(sweep p t)o);assumption|].
+ exists(d+e),(w+v);split;[apply RadixScatterNextParallel.append with(h:=computing ps(sweep p t)o);assumption|].
  destruct(sweep_shape p t) as [H C];rewrite H in E;rewrite C in V;cbn [length Nat.mul];lia.
 Qed.
 
@@ -78,7 +79,7 @@ Definition proceed {A:Set} ps h(o:term S A):=node(cmd Open)[node(cmd Next)[obj(c
 Definition begin {A:Set} ps t h(o:term S A):=equation(obj(rawtree t))(proceed ps h o).
 Theorem controller {A:Set} ps t h limit (o:term S A):
  let u:=final ps (initial t) in Forall (spent limit)(items u) ->
- exists d w, RAMPortTrace.path pos rules (begin ps t h o)d w (scatter_start sort h(collect u)o) /\
+ exists d w, RadixScatterNextParallel.trail pos rules (begin ps t h o)d w (scatter_start sort h(collect u)o) /\
  d<=6*height t+limit+9+length ps*(6*height t+7) /\
  w<=leaves t*(limit+12)+length ps*(10*leaves t)+3.
 Proof.
@@ -86,19 +87,19 @@ Proof.
  destruct(many ps (initial t)(destination h o)) as [e [v [Run [E V]]]].
  destruct(collect_exec u Sp) as [dc [wc [Clean [Dc Wc]]]].
  exists(d+(1+(e+(1+(dc+(1+0)))))),(w+(1+(v+(1+(wc+(1+0))))));split.
- - eapply link;[exact (visit_path (node(cmd Next)[obj(commands ps);destination h o]) Load)|].
-   eapply step with (u:=computing ps(initial t)(destination h o));[fire|].
-   eapply link;[exact Run|].
-   eapply step with (u:=cleanjob(RadixReplyCollect.Start u)(destination h o));[fire|].
-   eapply link;[exact (clean_path (destination h o) Clean)|].
-   eapply step with (u:=scatter_start sort h(collect u)o);[|constructor].
+ - eapply RadixScatterNextParallel.append;[exact (visit_path (node(cmd Next)[obj(commands ps);destination h o]) Load)|].
+   eapply RadixScatterNextParallel.step_closed with(h:=computing ps(initial t)(destination h o));[fire|].
+   eapply RadixScatterNextParallel.append;[exact Run|].
+   eapply RadixScatterNextParallel.step_closed with(h:=cleanjob(RadixReplyCollect.Start u)(destination h o));[fire|].
+   eapply RadixScatterNextParallel.append;[exact (clean_path (destination h o) Clean)|].
+   eapply RadixScatterNextParallel.step_closed with(h:=scatter_start sort h(collect u)o);[|constructor].
    destruct(collect u)as [z|];unfold cleaned,destination,scatter_start.
-   + apply firing. change (encounter pos rules (node(i(Cmd(Collected true)))[obj(output_tree z)])
+   + apply RadixScatterNextParallel.firing. change (encounter pos rules (node(i(Cmd(Collected true)))[obj(output_tree z)])
        (node(i(Cmd ToSort))[rename sort(RadixPorts.counter h);o])=Some(equation(rename sort(RadixPorts.counter h))
        (node(sort RadixPorts.Iterate)[rename sort(RadixPorts.tree z);o]))).
      cbn [encounter];rewrite !polar,table_in;cbn [positive table option_map];
      rewrite obj_eq,tree_sort,sort_twice;reflexivity.
-   + apply firing. change (encounter pos rules (node(i(Cmd(Collected false)))[])
+   + apply RadixScatterNextParallel.firing. change (encounter pos rules (node(i(Cmd(Collected false)))[])
        (node(i(Cmd ToSort))[rename sort(RadixPorts.counter h);o])=Some(equation(rename sort(RadixPorts.counter h))
        (node(sort RadixPorts.Iterate)[node(sort RadixPorts.EmptyTree)[];o]))).
      cbn [encounter];rewrite !polar,table_in;reflexivity.
@@ -110,12 +111,12 @@ Definition start {A:Set} aw cw vw h cmp home val t(o:term S A):graph@{Set Set Se
 Lemma first_sort {A:Set} aw cw vw h cmp home val t (o:term S A):
  let kw:=Datatypes.S aw in let K:=leaves t in let G:=height t+kw in
  exists rt d w,
-   RAMPortTrace.path pos rules (start aw cw vw h cmp home val t o) d w (begin (phases cw vw) rt h o) /\
+   RadixScatterNextParallel.trail pos rules (start aw cw vw h cmp home val t o) d w (begin (phases cw vw) rt h o) /\
    seq_of rt=map (encoded cmp home val)(sorted aw(seq_of t)) /\
    leaves rt=K /\ height rt<=G /\ d<=1+kw*(3*G+4) /\ w<=1+kw*(5*K+3).
 Proof.
  intros kw K G. set (o':=proceed (phases cw vw) h o).
- destruct (@scatter_run _ sort pos rules sort_polar sort_table A kw(input aw cmp home val t)o') as [d [w [Run [D W]]]].
+ destruct (@guarded_scatter _ sort pos rules sort_polar sort_table A kw(input aw cmp home val t)o') as [d [w [Run [D W]]]].
  pose proof (iter_shape kw(input aw cmp home val t)) as [L H].
  pose proof (private_sort_contents kw(input aw cmp home val t)) as Result.
  fold (RadixScatter.returned kw(input aw cmp home val t)) in L,H,Result.
@@ -251,11 +252,11 @@ Proof.
  rewrite He in E;rewrite Kc in F;rewrite Size in W;split;nia.
 Qed.
 
-Lemma prefix {A:Set} aw cw vw h cmp home val t (o:term S A):
+Lemma guarded_prefix {A:Set} aw cw vw h cmp home val t (o:term S A):
  let xs:=seq_of t in let kw:=Datatypes.S aw in let G:=height t+kw in let K:=leaves t in let p:=Datatypes.S cw+vw in
  Forall (size_ok cw vw cmp val) xs ->
  map home(filter ask xs)=map(digits h)(seq 0(length(filter ask xs))) ->
- exists out d w,RAMPortTrace.path pos rules(start aw cw vw h cmp home val t o)d w (scatter_start sort h out o) /\
+ exists out d w,RadixScatterNextParallel.trail pos rules(start aw cw vw h cmp home val t o)d w (scatter_start sort h out o) /\
  Permutation(opt_contents out)(addressed h 0(RadixGatherPorts.values aw vw cmp val xs)) /\ opt_height out<=G /\
  d<=1+kw*(3*G+4)+(6*G+9+p*(6*G+7)) /\ w<=1+kw*(5*K+3)+(12*K+p*(10*K)+3).
 Proof.
@@ -264,7 +265,7 @@ Proof.
  fold kw G K xs in Order,Count,Height,D,W. set (ps:=phases cw vw). set (u:=final ps(initial rt)).
  destruct (@collected_answers aw cw vw cmp home val xs rt Order Size) as [Spent Correct];fold ps u in Spent,Correct.
  destruct (@controller A ps rt h 0 o Spent) as [dc [wc [Middle [Dc Wc]]]];fold u in Middle.
- exists(collect u),(d+dc),(w+wc);split;[eapply link;[exact First|exact Middle]|]. split.
+ exists(collect u),(d+dc),(w+wc);split;[eapply RadixScatterNextParallel.append;[exact First|exact Middle]|]. split.
  - pose proof (@assign h home (response aw vw cmp val xs)(filter ask xs) 0 Homes) as E.
    change (map(fun q=>(home q,response aw vw cmp val xs q))(filter ask xs)=addressed h 0 (RadixGatherPorts.values aw vw cmp val xs)) in E.
    rewrite <-E;exact Correct.
@@ -277,6 +278,16 @@ Proof.
        apply Nat.mul_le_mono_l,Nat.add_le_mono_r,Nat.mul_le_mono_l,Height.
      * rewrite(Nat.mul_comm 12 K);exact Wc.
 Qed.
+Lemma prefix {A:Set} aw cw vw h cmp home val t (o:term S A):
+ let xs:=seq_of t in let kw:=Datatypes.S aw in let G:=height t+kw in let K:=leaves t in let p:=Datatypes.S cw+vw in
+ Forall (size_ok cw vw cmp val) xs ->
+ map home(filter ask xs)=map(digits h)(seq 0(length(filter ask xs))) ->
+ exists out d w,RAMPortTrace.path pos rules(start aw cw vw h cmp home val t o)d w (scatter_start sort h out o) /\
+ Permutation(opt_contents out)(addressed h 0(RadixGatherPorts.values aw vw cmp val xs)) /\ opt_height out<=G /\
+ d<=1+kw*(3*G+4)+(6*G+9+p*(6*G+7)) /\ w<=1+kw*(5*K+3)+(12*K+p*(10*K)+3).
+Proof. intros xs kw G K p Size Homes;destruct (@guarded_prefix A aw cw vw h cmp home val t o Size Homes) as [out[d[w[R B]]]].
+ exists out,d,w;split;[apply RadixScatterNextParallel.actual,R|exact B]. Qed.
+
 
 Theorem verified_gather_pair {A:Set} aw cw f h cmp home val t (rs:list requests)(o:term S A):
  let xs:=seq_of t in let kw:=Datatypes.S aw in let G:=height t+kw in let K:=leaves t in let p:=Datatypes.S cw+f in

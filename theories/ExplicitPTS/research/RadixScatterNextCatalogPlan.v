@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector NetBits RAMPortGraph RAMPortTrace RAMPortInjection.
 From PTSrk.ExplicitPTS.research Require Import RadixPartition RadixInteraction RadixPorts RadixSortedRead RadixOccurrenceGroups
@@ -61,7 +62,7 @@ Theorem catalog_instruction {A:Set} b q ts j(rest o:term RadixLevelHost.symbol A
  let f:=coord q in let h:=home_width ts j in let rw:=field_bits b q in let vs:=padded_atlas ts in let bank:=catalog_bank ts in let ws:=2^j in let ss:=nominations ts j in
  let k:=length(parents ts j)in let n:=1+SparseViewNames.piece_count vs+2*k in let kw:=S(keywidth f)in let p:=S f+3*f in let g:=Nat.log2_up(S n)+kw in let aw:=RadixLevelGather.aw f in
  exists input dir par d work,input_bank f(S h)bank vs ws ss=Some input /\ static_bank f(S h)(length bank)ws ss=Some dir /\ parent_bank ts j q=Some par /\
- RAMPortTrace.path positive table
+ RadixScatterNextParallel.trail positive table
  (RadixGatherPairHost.start gather (keywidth f) f(3*f)(S h)(group_cmp f)(tag_field(keywidth f))(column_value f)input
  (resume dir(pack_cont par(rename Core(to_directory aw rw h rest o))))) d work
  (place Core(equation(RadixLevelDriver.instruction aw rw(RadixStoredLevel.batch ts j f)rest)o)) /\
@@ -84,12 +85,13 @@ Proof.
  destruct(@RadixCatalogDescriptors.descriptor_good b q ts j B Fit)as [Pk[Rk[Sk Fixed]]].
  change (Forall(fixed aw)(seq_of t))in Fixed.
  assert(L:Forall(fun x=>length(left_addr x)<=aw)(seq_of t))by(eapply Forall_impl;[|exact Fixed];intros x [_ [Le _]];lia).
- destruct(@collect A aw t cont L)as [e [u [Pair [E U]]]].
+ destruct(@guarded_collect A aw t cont L)as [e [u [Pair [E U]]]].
  change(length(seq_of t)<=2^rw)in Sk.
- destruct(@RadixGatherDirectoryHost.instruction A aw rw h t rest o Pack ltac:(rewrite Len;exact Cap) Sk Fixed)as [_ [a [v [Dir [Da Va]]]]].
+ destruct(@RadixGatherDirectoryHost.guarded_instruction A aw rw h t rest o Pack ltac:(rewrite Len;exact Cap) Sk Fixed)as [_ [a [v [Dir [Da Va]]]]].
  exists input,dir,(rmap parent t),(d+e+a),(work+u+v);split;[exact Src|];split;[exact Prog|];split;[exact Parents|];split.
- - eapply link;[eapply link;[exact Run|exact Pair]|]. unfold cont;rewrite backwards_start.
-   pose proof(core_trace Dir)as Last;pose proof(RadixCatalogDescriptors.instruction_agrees ts j f)as Eq.
+ - eapply RadixScatterNextParallel.append;[eapply RadixScatterNextParallel.append;[exact Run|exact Pair]|]. unfold cont;rewrite backwards_start.
+   pose proof(@RadixGuarded.lift _ _ Core RadixLevelHost.positive positive RadixLevelHost.table table
+      (fun _=>eq_refl)(fun _ _=>eq_refl) A _ _ _ _ Dir)as Last;pose proof(RadixCatalogDescriptors.instruction_agrees ts j f)as Eq.
    change(RadixGatherDirectoryBatch.batch h t=RadixStoredLevel.batch ts j f)in Eq;now rewrite <-Eq.
  - assert(K:leaves t=k)by(rewrite <-seq_length;exact Len);rewrite K in Va,U;rewrite Size in D,Work;fold n kw p g in D,Work;fold aw in E,U.
    unfold level_time,level_work;split;apply Nat.add_le_mono;try assumption.

@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Lia.
 From PTSrk.ExplicitPTS Require Import RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortExposure.
 From PTSrk.ExplicitPTS.research Require Import RadixReplyTraversal.
@@ -56,4 +57,13 @@ Qed.
 Theorem installed {A:Set} t d w x (o:term T A):finishes run join t d w x ->
  RAMPortTrace.path pt tt (host t o) d w (host(Returned x)o).
 Proof. induction 1;[constructor|]. eapply RAMPortTrace.step;[eapply installed_tick;eassumption|assumption]. Qed.
+Theorem protected_run {A:Set} t d w x (o:term T A):finishes run join t d w x ->
+ RadixScatterNextParallel.trail pt tt (host t o) d w (host(Returned x)o).
+Proof.
+ intro R.
+ pose proof (@RadixGuarded.traversal _ _ _ _ ps st data handle ret first second run join
+   entered left_done joined unit t d w x (var Datatypes.tt) R) as H.
+ pose proof (@RadixGuarded.install _ _ i ps pt st tt polar rules unit A (fun _=>o) _ _ _ _ H) as G.
+ unfold RAMPortGraft.graft in G;rewrite !drawing,!sub_draw in G;exact G.
+Qed.
 End Host.

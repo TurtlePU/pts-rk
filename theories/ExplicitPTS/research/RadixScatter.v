@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Sorting.Permutation Sorting.Sorted Lia.
 From PTSrk.ExplicitPTS Require Import NetAdd NetALU NetVector PRAMRadix GroupMachine RAMPortGraph
  RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortExposure.
@@ -191,19 +192,43 @@ Definition returned h (input:bank bytes) := Nat.iter h (pass_map (@pop_bit bytes
 
 (** The operation and its physical endpoint do not depend on a logical
     numbering invariant. That invariant supplies the home-order result below. *)
+Theorem guarded_scatter {A:Set} h input (o:term S A) :
+ exists d w,
+   RadixScatterNextParallel.trail pos rules (scatter_start h input o) d w (scatter_end (returned h input) o) /\
+   d<=1+h*(3*(opt_height input+h)+4) /\
+   h*opt_leaves input+1<=w<=1+h*(5*opt_leaves input+3).
+Proof.
+ destruct (sort_execution h input) as [e [w [Run [D W]]]].
+ assert (Guard:forall m d w out, RadixInteraction.path m d w out ->
+  exists k,k<=d /\ RadixScatterNextParallel.trail RadixPorts.positive RadixPorts.table
+    (RadixPorts.diagram m (@var RadixPorts.symbol (option A) None)) k w
+    (RadixPorts.diagram out (var None))).
+ { intros m d v out H;induction H as [m|m u d residual k v T _ [l [L End]]];[exists 0;split;constructor|].
+   assert (Status:(exists b,m=Answer b) \/ (forall b,m<>Answer b)) by (destruct m;[right|right|left];eauto;discriminate).
+   destruct Status as [[b B]|Act].
+   - subst m;cbn [pulse] in T;inversion T;subst;exists l;split;[lia|exact End].
+   - destruct (@interior m u k Act T A) as [g [M E]].
+     exists (Datatypes.S l);split;[lia|].
+     eapply RadixScatterNextParallel.step_closed;[|exact End].
+     eapply RadixScatterNextParallel.invisible;[constructor| | |exact M|exact E].
+     + destruct m;cbn [RadixPorts.diagram exposed];auto using RadixPorts.visible.
+     + destruct m as [n b|n t|b];[destruct n;reflexivity| |exfalso;eapply Act;reflexivity].
+       cbn [RadixPorts.diagram];rewrite RadixPorts.interface;apply RadixPorts.outlet_node. }
+ destruct (Guard _ _ _ _ Run) as [d [Time Path]].
+ pose proof (@RadixGuarded.install _ _ sort _ pos _ rules polar table_in (option A) A
+   (lower o) _ _ _ _ Path) as G.
+ unfold RAMPortGraft.graft in G;cbn [RadixPorts.diagram place rename sub_graph sub_term map lower] in G.
+ rewrite lower_counter,!lower_bucket in G.
+ exists d,w;split;[exact G|split;[lia|exact W]].
+Qed.
+
 Theorem scatter_run {A:Set} h input (o:term S A) :
  exists d w,
    RAMPortTrace.path pos rules (scatter_start h input o) d w (scatter_end (returned h input) o) /\
    d<=1+h*(3*(opt_height input+h)+4) /\
    h*opt_leaves input+1<=w<=1+h*(5*opt_leaves input+3).
-Proof.
- destruct (sort_execution h input) as [e [w [Run [D W]]]].
- destruct (bridge_path o Run) as [d [Time Path]].
- assert (Positive:0<d) by (destruct d;[inversion Path;lia|lia]).
- exists d,w;split.
- - eapply change_endpoints;[exact Positive|exact Path|apply back,starting|apply ending].
- - split;[lia|exact W].
-Qed.
+Proof. destruct(guarded_scatter h input o)as[d[w[R C]]].
+ exists d,w;split;[apply RadixScatterNextParallel.actual,R|exact C]. Qed.
 
 Lemma addressed_count h input expected :
  Permutation (opt_contents input) (addressed h 0 expected) -> opt_leaves input=length expected.

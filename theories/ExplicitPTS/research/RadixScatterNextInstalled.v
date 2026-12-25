@@ -1,3 +1,4 @@
+From PTSrk.ExplicitPTS.research Require RadixGuarded.
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool Lia.
 From PTSrk.ExplicitPTS Require Import NetBits RAMPortGraph RAMPortAlgebra RAMPortTrace RAMPortInjection RAMPortGraft RAMPortFusion Serial RecordCodec CompactRecords RAMPreparedFile.
 From PTSrk.ExplicitPTS.research Require Import RadixScatterNextMaster.
@@ -24,7 +25,7 @@ Theorem level_trail {X:Set} b q ts ww(o:term T X):0<b->RadixCatalog.operands_siz
  exists d w,P.trail p t(entry f cap vs ww o)d w(result(RadixLevelGather.aw f)(RadixCatalogCost.field_bits b q)(F.batch_list ts f)f cap vs ww o) /\
  d<=(70*100*100)*(b+5)*(n+1) /\w<=(70*100*100)*(b+5)*(n+1)*Nat.log2_up(n+2).
 Proof. intros B0 Fit WW f n cap vs;destruct(@F.guarded_levels b q ts ww unit(var tt)B0 Fit WW)as[d[w[Run Cost]]].
- pose proof(@G.install _ _ i positive p table t polar including unit X (fun _=>o)_ _ _ _ Run)as R0.
+ pose proof(@RadixGuarded.install _ _ i positive p table t polar including unit X (fun _=>o)_ _ _ _ Run)as R0.
  unfold F.entry,F.result,graft,S.pkg,c in R0;cbn[place rename sub_graph sub_term map]in R0.
  set(g:=fun _:unit=>o)in R0;fold f n cap vs in R0.
  rewrite (@closed_object _ _ _ _ i (fun A:Set=>@J.source A f cap vs ww)(fun A B k=>@J.sub_source A B k f cap vs ww)g)in R0.
