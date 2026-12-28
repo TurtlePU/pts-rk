@@ -1,42 +1,25 @@
+mod fixtures;
+
+use fixtures::{cast_file, rocq_example, xpr_file};
 use pts_rk_runtime::xpr7::to_bits;
-use serde::Deserialize;
-
-fn file(body: &[u8]) -> Vec<u8> {
-    [b"Explicit PTSrk Proof Certificate v7\n", body].concat()
-}
-
-fn rocq(name: &str) -> Vec<bool> {
-    #[derive(Deserialize)]
-    struct Fixture {
-        name: String,
-        bits: String,
-    }
-    let fixtures: Vec<Fixture> =
-        serde_json::from_str(include_str!("../../inet/compact-examples.json")).unwrap();
-    fixtures
-        .into_iter()
-        .find(|f| f.name == name)
-        .unwrap()
-        .bits
-        .bytes()
-        .map(|b| b == b'1')
-        .collect()
-}
 
 #[test]
 fn matches_rocq_serial_streams() {
-    let empty = to_bits(&file(&[0])).unwrap();
-    assert_eq!(empty, rocq("empty_file"));
-    assert_eq!([empty, vec![false]].concat(), rocq("trailing_bit"));
+    let empty_bits = to_bits(&xpr_file(&[0])).unwrap();
+    assert_eq!(empty_bits, rocq_example("empty_file").0);
+    assert_eq!(
+        [empty_bits, vec![false]].concat(),
+        rocq_example("trailing_bit").0
+    );
     for (rank, name) in [(0, "nested_use"), (1, "changed_rank")] {
         #[rustfmt::skip]
-        let nested = file(&[
+        let nested_file = xpr_file(&[
             3,
             0,0, 1,0, 1,0, 3,1,1, 3,4,1,0,1,1, 8, 4,0,0,4,1,0,1,1,
             0,0, 0,0, 4, 1,0, 3,4,0,0,0,0, 8, 4,4,0,0,0,0,4,0,0,0,0,
             0,0, 7,0, 7,1, 8, 4,0,0,0,rank,
         ]);
-        assert_eq!(to_bits(&nested).unwrap(), rocq(name));
+        assert_eq!(to_bits(&nested_file).unwrap(), rocq_example(name).0);
     }
 }
 
@@ -57,15 +40,8 @@ fn records(bits: &[bool], width: usize) -> Vec<[u64; 4]> {
 #[test]
 fn preserves_cast_paths_and_marks() {
     for mark in [0, 1] {
-        #[rustfmt::skip]
-        let cast = file(&[
-            1, 0,0, 0,0, 1,0, 3,0,0, 0,0, 2,0,0,0,0, 6,
-            0,0, 0,
-            2,3,0,0,1,0,0,0, 1,mark,0,0, 0,
-            8, 2,3,0,0,1,0,0,0,
-        ]);
-        let rows = records(&to_bits(&cast).unwrap(), 14);
-        let expected = [
+        let rows = records(&to_bits(&cast_file(mark)).unwrap(), 14);
+        let expected_rows = [
             (57, 29),
             (56, 2),
             (22, 24),
@@ -96,8 +72,8 @@ fn preserves_cast_paths_and_marks() {
             (9, 28),
             (8, 29),
         ];
-        assert_eq!(rows.len(), expected.len());
-        for (row, (op, end)) in rows.iter().zip(expected) {
+        assert_eq!(rows.len(), expected_rows.len());
+        for (row, (op, end)) in rows.iter().zip(expected_rows) {
             let payload = if op == 33 { mark as u64 } else { 0 };
             assert_eq!(*row, [op, payload, end, 0]);
         }
@@ -106,7 +82,7 @@ fn preserves_cast_paths_and_marks() {
 
 #[test]
 fn globals_and_multibyte_payloads() {
-    let bits = to_bits(&file(&[1, 5, 0x81, 0, 8, 5, 0x81, 1])).unwrap();
+    let bits = to_bits(&xpr_file(&[1, 5, 0x81, 0, 8, 5, 0x81, 1])).unwrap();
     assert_eq!(
         records(&bits, 10),
         [
@@ -117,7 +93,7 @@ fn globals_and_multibyte_payloads() {
         ]
     );
     let crlf = b"Explicit PTSrk Proof Certificate v7\r\n\x00";
-    assert_eq!(to_bits(crlf).unwrap(), rocq("empty_file"));
+    assert_eq!(to_bits(crlf).unwrap(), rocq_example("empty_file").0);
 }
 
 #[test]
@@ -138,15 +114,15 @@ fn rejects_malformed_input_and_never_truncates_payloads() {
         &[1, 0, 0, 0, 0, 6, 0, 0, 1],
         &[1, 0, 0, 8, 0, 0, 0],
     ] {
-        assert!(to_bits(&file(body)).is_err(), "accepted {body:?}");
+        assert!(to_bits(&xpr_file(body)).is_err(), "accepted {body:?}");
     }
-    let err = to_bits(&file(&[1, 0, 0x88, 0, 8, 0, 0])).unwrap_err();
+    let err = to_bits(&xpr_file(&[1, 0, 0x88, 0, 8, 0, 0])).unwrap_err();
     assert!(err.to_string().contains("10-bit"));
 }
 
 #[test]
 fn deep_prefix_terms_do_not_use_the_call_stack() {
-    let mut bytes = file(&[1, 0, 0, 8]);
+    let mut bytes = xpr_file(&[1, 0, 0, 8]);
     bytes.extend(std::iter::repeat_n(2, 20_000));
     bytes.extend(std::iter::repeat_n(0, 40_002));
     assert_eq!(to_bits(&bytes).unwrap().len(), 40_004 * 4 * 36);

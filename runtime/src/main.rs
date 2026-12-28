@@ -9,9 +9,6 @@ use std::{
     time::Instant,
 };
 
-const COMPACT: &[u8] = include_bytes!("../../inet/compact.polarized.json.gz");
-const TREE: &[u8] = include_bytes!("../../inet/tree.polarized.json.gz");
-
 /// Check and convert Explicit PTS-rk certificates.
 #[derive(Parser)]
 #[command(
@@ -61,10 +58,13 @@ impl Input {
 }
 
 fn run(command: Cli) -> Result<ExitCode> {
-    let (bits, table) = match command {
-        Cli::Check(input) => (xpr7::to_bits(&input.read()?)?, COMPACT),
-        Cli::CheckBits(input) => (input.bits()?, COMPACT),
-        Cli::CheckTreeBits(input) => (input.bits()?, TREE),
+    let (bits, machine) = match command {
+        Cli::Check(input) => (
+            xpr7::to_bits(&input.read()?)?,
+            SerialMachine::from_compact_table()?,
+        ),
+        Cli::CheckBits(input) => (input.bits()?, SerialMachine::from_compact_table()?),
+        Cli::CheckTreeBits(input) => (input.bits()?, SerialMachine::from_tree_table()?),
         Cli::Convert(input) => {
             let bits = xpr7::to_bits(&input.read()?)?;
             let mut line: Vec<_> = bits.into_iter().map(|b| b'0' + u8::from(b)).collect();
@@ -73,7 +73,6 @@ fn run(command: Cli) -> Result<ExitCode> {
             return Ok(ExitCode::SUCCESS);
         }
     };
-    let machine = SerialMachine::from_gzip(table)?;
     let start = Instant::now();
     let (accept, stats) = machine.check(&bits)?;
     eprintln!(

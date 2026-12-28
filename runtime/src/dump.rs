@@ -32,20 +32,22 @@ impl InteractionNet<'_> {
         for (i, agent) in self.agents.values().enumerate() {
             order.push((agent.principal_port, (i as isize, 0)));
         }
-        let mut remaining: HashMap<_, _> = order.iter().copied().collect();
+        let mut remaining_endpoints: HashMap<_, _> = order.iter().copied().collect();
         let mut slot = self.roots.len();
         let mut wires = Vec::new();
         for (id, endpoint) in order {
-            if remaining.remove(&id).is_none() {
+            if remaining_endpoints.remove(&id).is_none() {
                 continue;
             }
-            let other = if let Some(peer) = self.chase(id) {
-                remaining.remove(&peer).expect("Missing wire endpoint")
+            let other_endpoint = if let Some(peer) = self.chase(id) {
+                remaining_endpoints
+                    .remove(&peer)
+                    .expect("Missing wire endpoint")
             } else {
                 slot += 1;
                 (-1, slot - 1)
             };
-            wires.push([endpoint, other]);
+            wires.push([endpoint, other_endpoint]);
         }
 
         let net = NetDump { agents, wires };

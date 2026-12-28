@@ -62,23 +62,23 @@ impl InteractionSystem {
 
     pub fn add_rule(
         &mut self,
-        left: SymbolId,
-        right: SymbolId,
+        left_symbol: SymbolId,
+        right_symbol: SymbolId,
         mut replacement: GraphTemplate,
     ) -> Result<(), &'static str> {
-        let a = self.arity(left)?;
-        let b = self.arity(right)?;
+        let a = self.arity(left_symbol)?;
+        let b = self.arity(right_symbol)?;
         self.validate_graph(&replacement, a.checked_add(b).ok_or("Rule arity overflow")?)?;
 
-        let key = if left > right {
+        let key = if left_symbol > right_symbol {
             for port in replacement.wires.iter_mut().flatten() {
                 if let TemplatePort::BoundarySlot(slot) = port {
                     *slot = if *slot < a { b + *slot } else { *slot - a };
                 }
             }
-            (right, left)
+            (right_symbol, left_symbol)
         } else {
-            (left, right)
+            (left_symbol, right_symbol)
         };
         let Entry::Vacant(entry) = self.rules.entry(key) else {
             return Err("A rule already exists for this pair of symbols");
@@ -90,24 +90,24 @@ impl InteractionSystem {
     fn validate_graph(&self, graph: &GraphTemplate, boundary: usize) -> Result<(), &'static str> {
         use TemplatePort::{AuxiliaryPort, BoundarySlot, PrincipalPort};
 
-        let mut required = boundary;
+        let mut port_count = boundary;
         for &symbol in &graph.agents {
-            required = required
+            port_count = port_count
                 .checked_add(self.arity(symbol)?)
                 .and_then(|n| n.checked_add(1))
                 .ok_or("Graph arity overflow")?;
         }
-        if required != graph.wires.len() * 2 {
+        if port_count != graph.wires.len() * 2 {
             return Err("The graph must connect every port exactly once");
         }
-        let mut seen = HashSet::with_capacity(required);
+        let mut seen_ports = HashSet::with_capacity(port_count);
         for &port in graph.wires.iter().flatten() {
-            let valid = match port {
+            let is_valid_port = match port {
                 PrincipalPort(i) => i < graph.agents.len(),
                 AuxiliaryPort(i, j) => graph.agents.get(i).is_some_and(|id| j < self.arities[id.0]),
                 BoundarySlot(i) => i < boundary,
             };
-            if !valid || !seen.insert(port) {
+            if !is_valid_port || !seen_ports.insert(port) {
                 return Err("An endpoint is invalid or duplicated");
             }
         }
@@ -123,14 +123,14 @@ pub struct Stats {
 
 #[derive(Clone, Copy)]
 struct ActivePair<'system> {
-    left: AgentId,
-    right: AgentId,
+    left_agent: AgentId,
+    right_agent: AgentId,
     rule: &'system GraphTemplate,
 }
 
 pub struct InteractionNet<'system> {
-    current: Vec<ActivePair<'system>>,
-    next: Vec<ActivePair<'system>>,
+    current_pairs: Vec<ActivePair<'system>>,
+    next_pairs: Vec<ActivePair<'system>>,
     system: &'system InteractionSystem,
     roots: Vec<PortId>,
     pub agents: SlotMap<AgentId, Agent>,
@@ -141,8 +141,8 @@ impl<'system> InteractionNet<'system> {
     pub fn for_system(system: &'system InteractionSystem) -> Self {
         Self {
             system,
-            current: Vec::new(),
-            next: Vec::new(),
+            current_pairs: Vec::new(),
+            next_pairs: Vec::new(),
             roots: Vec::new(),
             agents: SlotMap::with_key(),
             ports: SlotMap::with_key(),
@@ -200,13 +200,17 @@ impl<'system> InteractionNet<'system> {
             return;
         }
 
-        let (left, right, key) = if (x.symbol, i) <= (y.symbol, j) {
+        let (left_agent, right_agent, key) = if (x.symbol, i) <= (y.symbol, j) {
             (i, j, (x.symbol, y.symbol))
         } else {
             (j, i, (y.symbol, x.symbol))
         };
         if let Some(rule) = self.system.rules.get(&key) {
-            self.next.push(ActivePair { left, right, rule });
+            self.next_pairs.push(ActivePair {
+                left_agent,
+                right_agent,
+                rule,
+            });
         }
     }
 
@@ -223,12 +227,12 @@ impl<'system> InteractionNet<'system> {
     }
 
     pub fn reduce_round(&mut self) -> usize {
-        std::mem::swap(&mut self.current, &mut self.next);
-        let count = self.current.len();
+        std::mem::swap(&mut self.current_pairs, &mut self.next_pairs);
+        let count = self.current_pairs.len();
         for i in 0..count {
-            self.contract(self.current[i]);
+            self.contract(self.current_pairs[i]);
         }
-        self.current.clear();
+        self.current_pairs.clear();
         count
     }
 
@@ -253,20 +257,24 @@ impl<'system> InteractionNet<'system> {
     }
 
     fn contract(&mut self, pair: ActivePair<'system>) {
-        let ActivePair { left, right, rule } = pair;
-        let split = self.agents[left].auxiliary_ports.len();
+        let ActivePair {
+            left_agent,
+            right_agent,
+            rule,
+        } = pair;
+        let left_arity = self.agents[left_agent].auxiliary_ports.len();
         self.instantiate(rule, |net, slot| {
-            let old = if slot < split {
-                net.agents[left].auxiliary_ports[slot]
+            let auxiliary_port = if slot < left_arity {
+                net.agents[left_agent].auxiliary_ports[slot]
             } else {
-                net.agents[right].auxiliary_ports[slot - split]
+                net.agents[right_agent].auxiliary_ports[slot - left_arity]
             };
-            let peer = net.ports[old].peer.take()?;
+            let peer = net.ports[auxiliary_port].peer.take()?;
             net.ports[peer].peer = None;
             Some(peer)
         });
 
-        for id in [left, right] {
+        for id in [left_agent, right_agent] {
             let agent = self
                 .agents
                 .remove(id)

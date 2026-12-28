@@ -2,12 +2,12 @@ use anyhow::{Context, Result, bail, ensure};
 
 const TITLE: &[u8] = b"Explicit PTSrk Proof Certificate v7";
 
-const RAW: [u8; 6] = [8, 9, 13, 12, 11, 10];
-const PROOF: [u8; 8] = [16, 17, 21, 20, 19, 18, 22, 23];
+const TERM_OPCODES: [u8; 6] = [8, 9, 13, 12, 11, 10];
+const PROOF_OPCODES: [u8; 8] = [16, 17, 21, 20, 19, 18, 22, 23];
 const PATH: u8 = 24;
-const DONE: u8 = 32;
+const PATH_END: u8 = 32;
 const STEP: u8 = 33;
-const EMPTY: u8 = 56;
+const EMPTY_LIBRARY: u8 = 56;
 const ENTRY: u8 = 57;
 
 type Id = usize;
@@ -32,7 +32,7 @@ impl Parser<'_> {
 
     fn nat(&mut self) -> Result<u64> {
         let mut value = 0u128;
-        let mut minimum = 0;
+        let mut minimum_value = 0;
         let mut bits = 0;
         for position in 1usize..=16 {
             let b = self.byte()?;
@@ -42,11 +42,11 @@ impl Parser<'_> {
             bits += width;
             if boundary {
                 if b < 128 {
-                    ensure!(value >= minimum, "noncanonical XPR7 integer");
+                    ensure!(value >= minimum_value, "noncanonical XPR7 integer");
                     ensure!(value <= i64::MAX as u128, "XPR7 integer overflow");
                     return Ok(value as u64);
                 }
-                minimum = 1u128 << bits;
+                minimum_value = 1u128 << bits;
             }
         }
         bail!("XPR7 integer overflow")
@@ -64,11 +64,13 @@ impl Parser<'_> {
         id
     }
 
-    fn raw(&mut self) -> Result<Id> {
+    fn raw_term(&mut self) -> Result<Id> {
         let mut parents = Vec::new();
         loop {
             let tag = self.byte()?;
-            let &opcode = RAW.get(tag as usize).context("unknown XPR7 term tag")?;
+            let &opcode = TERM_OPCODES
+                .get(tag as usize)
+                .context("unknown XPR7 term tag")?;
             if matches!(tag, 2..=4) {
                 parents.push((opcode, None));
                 continue;
@@ -82,19 +84,19 @@ impl Parser<'_> {
                         parents.push((op, Some(term)));
                         break;
                     }
-                    Some((op, Some(left))) => term = self.node(op, 0, &[left, term]),
+                    Some((op, Some(left_term))) => term = self.node(op, 0, &[left_term, term]),
                 }
             }
         }
     }
 
     fn path(&mut self) -> Result<Id> {
-        let start = self.raw()?;
+        let start = self.raw_term()?;
         let mut steps = Vec::new();
         while self.byte()? != 0 {
-            steps.push((self.nat()?, self.raw()?));
+            steps.push((self.nat()?, self.raw_term()?));
         }
-        let mut tail = self.node(DONE, 0, &[]);
+        let mut tail = self.node(PATH_END, 0, &[]);
         for (mark, result) in steps.into_iter().rev() {
             tail = self.node(STEP, mark, &[result, tail]);
         }
@@ -109,7 +111,9 @@ impl Parser<'_> {
                 ensure!(stack.len() == 1, "expected exactly one completed proof");
                 return Ok(stack[0]);
             }
-            let &op = PROOF.get(tag as usize).context("unknown XPR7 proof tag")?;
+            let &op = PROOF_OPCODES
+                .get(tag as usize)
+                .context("unknown XPR7 proof tag")?;
             let mut pop = || stack.pop().context("missing XPR7 proof operand");
             let proof = match tag {
                 0 | 1 | 5 => {
@@ -121,13 +125,13 @@ impl Parser<'_> {
                     self.node(op, index, &[pop()?])
                 }
                 _ => {
-                    let right = pop()?;
-                    let left = pop()?;
+                    let right_proof = pop()?;
+                    let left_proof = pop()?;
                     let fields = match tag {
-                        2 => vec![self.raw()?, self.raw()?, left, right],
-                        3 => vec![left, self.raw()?, right],
-                        4 => vec![left, right],
-                        6 => vec![left, right, self.path()?, self.path()?],
+                        2 => vec![self.raw_term()?, self.raw_term()?, left_proof, right_proof],
+                        3 => vec![left_proof, self.raw_term()?, right_proof],
+                        4 => vec![left_proof, right_proof],
+                        6 => vec![left_proof, right_proof, self.path()?, self.path()?],
                         _ => unreachable!(),
                     };
                     self.node(op, 0, &fields)
@@ -139,13 +143,13 @@ impl Parser<'_> {
 
     fn file(&mut self) -> Result<Id> {
         let count = self.nat()?;
-        let mut library = self.node(EMPTY, 0, &[]);
+        let mut library = self.node(EMPTY_LIBRARY, 0, &[]);
         for entry in 0..count {
             let proof = self
                 .proof()
                 .with_context(|| format!("entry {entry} proof"))?;
             let ty = self
-                .raw()
+                .raw_term()
                 .with_context(|| format!("entry {entry} classifier"))?;
             library = self.node(ENTRY, 0, &[library, proof, ty]);
         }
@@ -162,9 +166,9 @@ impl Parser<'_> {
                 .checked_mul(width as usize)
                 .context("stream too large")?,
         )?;
-        let mut pending = vec![root];
+        let mut pending_nodes = vec![root];
         let mut position = 0;
-        while let Some(id) = pending.pop() {
+        while let Some(id) = pending_nodes.pop() {
             let node = &self.nodes[id];
             let end = position + node.size;
             let record = [u64::from(node.opcode), node.payload, end as u64, 0];
@@ -176,7 +180,7 @@ impl Parser<'_> {
                 bits.extend((0..width).map(|bit| bit < 64 && word & (1u64 << bit) != 0));
             }
             position += 1;
-            pending.extend(node.children.iter().rev());
+            pending_nodes.extend(node.children.iter().rev());
         }
         Ok(bits)
     }
@@ -220,12 +224,12 @@ mod tests {
             read(&[0x80, 0x80, 0, 0x80, 0x40, 0, 0, 0]).unwrap(),
             1 << 29
         );
-        let mut max = [
+        let mut max_encoding = [
             0x80, 0x80, 0, 0x80, 0, 0, 0, 0x80, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f,
         ];
-        assert_eq!(read(&max).unwrap(), i64::MAX as u64);
-        max[7] = 0x81;
-        assert!(read(&max).is_err());
+        assert_eq!(read(&max_encoding).unwrap(), i64::MAX as u64);
+        max_encoding[7] = 0x81;
+        assert!(read(&max_encoding).is_err());
         assert!(read(&[0x80; 16]).is_err());
         assert!(read(&[0x80, 0x80, 0x7f, 0x7f]).is_err());
     }

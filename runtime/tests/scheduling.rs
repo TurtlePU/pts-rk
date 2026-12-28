@@ -4,9 +4,13 @@ use pts_rk_runtime::{
     TemplateWire,
 };
 
-fn pair(net: &mut InteractionNet, left: SymbolId, right: SymbolId) -> (PortId, PortId) {
-    let a = net.add_agent(left);
-    let b = net.add_agent(right);
+fn pair(
+    net: &mut InteractionNet,
+    left_symbol: SymbolId,
+    right_symbol: SymbolId,
+) -> (PortId, PortId) {
+    let a = net.add_agent(left_symbol);
+    let b = net.add_agent(right_symbol);
     (net.agents[a].principal_port, net.agents[b].principal_port)
 }
 
@@ -19,15 +23,15 @@ fn adjacent_splices_activate_existing_principals_only_in_the_next_round() {
     let mut system = InteractionSystem::default();
     let source = system.add_symbol(0);
     let sink = system.add_symbol(0);
-    let left = system.add_symbol(1);
-    let right = system.add_symbol(1);
+    let left_symbol = system.add_symbol(1);
+    let right_symbol = system.add_symbol(1);
     system
         .add_rule(source, sink, GraphTemplate::default())
         .unwrap();
     system
         .add_rule(
-            left,
-            right,
+            left_symbol,
+            right_symbol,
             GraphTemplate {
                 agents: vec![],
                 wires: vec![splice(0, 1)],
@@ -35,20 +39,23 @@ fn adjacent_splices_activate_existing_principals_only_in_the_next_round() {
         )
         .unwrap();
 
-    for reverse in [false, true] {
+    for reverse_order in [false, true] {
         let mut net = InteractionNet::for_system(&system);
         let (source_port, sink_port) = pair(&mut net, source, sink);
         let mut tail = source_port;
-        let mut pairs = [pair(&mut net, left, right), pair(&mut net, left, right)];
+        let mut pairs = [
+            pair(&mut net, left_symbol, right_symbol),
+            pair(&mut net, left_symbol, right_symbol),
+        ];
         for (a, b) in pairs {
-            let before = net.agents[net.ports[a].owner.unwrap()].auxiliary_ports[0];
-            let after = net.agents[net.ports[b].owner.unwrap()].auxiliary_ports[0];
-            net.connect(before, tail);
-            tail = after;
+            let input_port = net.agents[net.ports[a].owner.unwrap()].auxiliary_ports[0];
+            let output_port = net.agents[net.ports[b].owner.unwrap()].auxiliary_ports[0];
+            net.connect(input_port, tail);
+            tail = output_port;
         }
         net.connect(sink_port, tail);
         assert_eq!(net.reduce_round(), 0);
-        if reverse {
+        if reverse_order {
             pairs.reverse();
         }
         for (a, b) in pairs {
@@ -67,13 +74,13 @@ fn adjacent_splices_activate_existing_principals_only_in_the_next_round() {
 #[test]
 fn internal_wires_can_form_closed_loops_or_connect_two_splices() {
     let mut system = InteractionSystem::default();
-    let left = system.add_symbol(2);
-    let right = system.add_symbol(2);
+    let left_symbol = system.add_symbol(2);
+    let right_symbol = system.add_symbol(2);
     let source = system.add_symbol(0);
     system
         .add_rule(
-            left,
-            right,
+            left_symbol,
+            right_symbol,
             GraphTemplate {
                 agents: vec![],
                 wires: vec![splice(0, 2), splice(1, 3)],
@@ -81,9 +88,9 @@ fn internal_wires_can_form_closed_loops_or_connect_two_splices() {
         )
         .unwrap();
 
-    for closed in [true, false] {
+    for close_loop in [true, false] {
         let mut net = InteractionNet::for_system(&system);
-        let (p, q) = pair(&mut net, left, right);
+        let (p, q) = pair(&mut net, left_symbol, right_symbol);
         let [a, b] = net.agents[net.ports[p].owner.unwrap()].auxiliary_ports[..] else {
             unreachable!()
         };
@@ -92,7 +99,7 @@ fn internal_wires_can_form_closed_loops_or_connect_two_splices() {
         };
         net.connect(p, q);
         net.connect(b, x);
-        if closed {
+        if close_loop {
             net.connect(a, y);
             assert_eq!(net.normalize().interactions_per_round, [1]);
             assert!(net.agents.is_empty());
@@ -114,8 +121,8 @@ fn internal_wires_can_form_closed_loops_or_connect_two_splices() {
 #[test]
 fn reversing_a_pair_preserves_each_boundary_slot() {
     let mut system = InteractionSystem::default();
-    let short = system.add_symbol(1);
-    let long = system.add_symbol(2);
+    let unary_symbol = system.add_symbol(1);
+    let binary_symbol = system.add_symbol(2);
     let outputs = [
         system.add_symbol(0),
         system.add_symbol(0),
@@ -127,29 +134,35 @@ fn reversing_a_pair_preserves_each_boundary_slot() {
             .map(|i| [PrincipalPort(i), BoundarySlot(i)])
             .collect(),
     };
-    system.add_rule(long, short, rule()).unwrap();
-    assert!(system.add_rule(short, long, rule()).is_err());
+    system
+        .add_rule(binary_symbol, unary_symbol, rule())
+        .unwrap();
+    assert!(
+        system
+            .add_rule(unary_symbol, binary_symbol, rule())
+            .is_err()
+    );
 
-    for reverse in [false, true] {
+    for reverse_order in [false, true] {
         let mut net = InteractionNet::for_system(&system);
-        let (p, q) = pair(&mut net, long, short);
-        let left = net.ports[p].owner.unwrap();
-        let right = net.ports[q].owner.unwrap();
+        let (p, q) = pair(&mut net, binary_symbol, unary_symbol);
+        let left_agent = net.ports[p].owner.unwrap();
+        let right_agent = net.ports[q].owner.unwrap();
         let roots = [net.add_root(), net.add_root(), net.add_root()];
-        net.connect(roots[0], net.agents[left].auxiliary_ports[0]);
-        net.connect(net.agents[left].auxiliary_ports[1], roots[1]);
-        net.connect(roots[2], net.agents[right].auxiliary_ports[0]);
-        if reverse {
+        net.connect(roots[0], net.agents[left_agent].auxiliary_ports[0]);
+        net.connect(net.agents[left_agent].auxiliary_ports[1], roots[1]);
+        net.connect(roots[2], net.agents[right_agent].auxiliary_ports[0]);
+        if reverse_order {
             net.connect(q, p)
         } else {
             net.connect(p, q)
         }
         assert_eq!(net.normalize().interactions_per_round, [1]);
-        for (root, expected) in roots.into_iter().zip(outputs) {
+        for (root, expected_symbol) in roots.into_iter().zip(outputs) {
             let result = net.chase(root).unwrap();
             assert_eq!(
                 net.agents[net.ports[result].owner.unwrap()].symbol,
-                expected
+                expected_symbol
             );
         }
     }
@@ -175,16 +188,16 @@ fn same_symbol_rule_can_create_another_same_symbol_pair() {
     let (p, q) = pair(&mut net, a, a);
     let x = net.ports[p].owner.unwrap();
     let y = net.ports[q].owner.unwrap();
-    let left = net.add_root();
-    let right = net.add_root();
-    net.connect(left, net.agents[x].auxiliary_ports[0]);
-    net.connect(right, net.agents[y].auxiliary_ports[0]);
+    let left_root = net.add_root();
+    let right_root = net.add_root();
+    net.connect(left_root, net.agents[x].auxiliary_ports[0]);
+    net.connect(right_root, net.agents[y].auxiliary_ports[0]);
     net.connect(q, p);
     assert_eq!(net.normalize().interactions_per_round, [1, 1]);
     assert!(net.agents.is_empty());
     assert_eq!(net.ports.len(), 2);
-    assert_eq!(net.chase(left), Some(right));
-    assert_eq!(net.chase(right), Some(left));
+    assert_eq!(net.chase(left_root), Some(right_root));
+    assert_eq!(net.chase(right_root), Some(left_root));
 }
 
 #[test]
@@ -213,14 +226,14 @@ fn cannot_connect_a_port_to_itself() {
 fn equal_symbols_use_the_same_boundary_order_from_both_directions() {
     let mut system = InteractionSystem::default();
     let a = system.add_symbol(1);
-    let left = system.add_symbol(0);
-    let right = system.add_symbol(0);
+    let left_symbol = system.add_symbol(0);
+    let right_symbol = system.add_symbol(0);
     system
         .add_rule(
             a,
             a,
             GraphTemplate {
-                agents: vec![left, right],
+                agents: vec![left_symbol, right_symbol],
                 wires: vec![
                     [BoundarySlot(0), PrincipalPort(0)],
                     [BoundarySlot(1), PrincipalPort(1)],
@@ -228,7 +241,7 @@ fn equal_symbols_use_the_same_boundary_order_from_both_directions() {
             },
         )
         .unwrap();
-    for reverse in [false, true] {
+    for reverse_order in [false, true] {
         let mut net = InteractionNet::for_system(&system);
         let (a, b) = pair(&mut net, a, a);
         let i = net.ports[a].owner.unwrap();
@@ -237,15 +250,15 @@ fn equal_symbols_use_the_same_boundary_order_from_both_directions() {
         let y = net.add_root();
         net.connect(x, net.agents[i].auxiliary_ports[0]);
         net.connect(y, net.agents[j].auxiliary_ports[0]);
-        if reverse {
+        if reverse_order {
             net.connect(b, a)
         } else {
             net.connect(a, b)
         }
         assert_eq!(net.reduce_round(), 1);
         let result = |r| net.agents[net.ports[net.chase(r).unwrap()].owner.unwrap()].symbol;
-        assert_eq!(result(x), if i < j { left } else { right });
-        assert_eq!(result(y), if i < j { right } else { left });
+        assert_eq!(result(x), if i < j { left_symbol } else { right_symbol });
+        assert_eq!(result(y), if i < j { right_symbol } else { left_symbol });
     }
 }
 

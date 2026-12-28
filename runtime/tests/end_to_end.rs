@@ -19,10 +19,12 @@ struct InputNet {
 fn check_numeral(net: &InteractionNet, root: PortId, expected_value: usize) {
     assert_eq!(net.agents.len(), expected_value + 1);
     assert_eq!(net.ports.len(), 2 * (expected_value + 1));
-    let mut previous = root;
+    let mut previous_port = root;
     for value in (0..=expected_value).rev() {
-        let port = net.chase(previous).expect("The numeral must be connected");
-        assert_eq!(net.chase(port), Some(previous));
+        let port = net
+            .chase(previous_port)
+            .expect("The numeral must be connected");
+        assert_eq!(net.chase(port), Some(previous_port));
         let agent = &net.agents[net.ports[port].owner.unwrap()];
         assert_eq!(agent.principal_port, port);
         if value == 0 {
@@ -33,7 +35,7 @@ fn check_numeral(net: &InteractionNet, root: PortId, expected_value: usize) {
         let [input] = agent.auxiliary_ports[..] else {
             panic!("A successor must have one input");
         };
-        previous = input;
+        previous_port = input;
     }
 }
 
@@ -118,15 +120,15 @@ fn dump_emits_each_undirected_wire_once_and_includes_free_ports() {
     let mut system = InteractionSystem::default();
     let symbol = system.add_symbol(2);
     let mut net = InteractionNet::for_system(&system);
-    let first = net.add_agent(symbol);
-    let second = net.add_agent(symbol);
+    let first_agent = net.add_agent(symbol);
+    let second_agent = net.add_agent(symbol);
     net.connect(
-        net.agents[second].principal_port,
-        net.agents[first].principal_port,
+        net.agents[second_agent].principal_port,
+        net.agents[first_agent].principal_port,
     );
     net.connect(
-        net.agents[first].auxiliary_ports[0],
-        net.agents[second].auxiliary_ports[1],
+        net.agents[first_agent].auxiliary_ports[0],
+        net.agents[second_agent].auxiliary_ports[1],
     );
     let a = net.add_root();
     let b = net.add_root();

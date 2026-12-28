@@ -43,7 +43,6 @@ fn serial_rejection_has_a_distinct_exit_status() {
 }
 
 #[test]
-#[ignore = "nonempty compact reduction, run in release mode"]
 fn check_universe_judgment() {
     let out = run(
         &["check"],
@@ -54,7 +53,6 @@ fn check_universe_judgment() {
 }
 
 #[test]
-#[ignore = "nonempty compact reduction, run in release mode"]
 fn reject_changed_universe_classifier() {
     let out = run(
         &["check"],

@@ -19,6 +19,14 @@ pub struct SerialMachine {
 }
 
 impl SerialMachine {
+    pub fn from_compact_table() -> Result<Self> {
+        Self::from_gzip(&include_bytes!("../../inet/generated/compact_machine.json.gz")[..])
+    }
+
+    pub fn from_tree_table() -> Result<Self> {
+        Self::from_gzip(&include_bytes!("../../inet/generated/tree_machine.json.gz")[..])
+    }
+
     pub fn from_gzip(reader: impl Read) -> Result<Self> {
         let mut json = Vec::new();
         GzDecoder::new(reader).read_to_end(&mut json)?;
