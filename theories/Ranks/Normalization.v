@@ -197,7 +197,7 @@ Proof.
   - apply SN_SNx. eauto using SNx, wf.
   - eauto using SN_λ, wf.
   - pose proof H. apply type_is_correct in H; auto.
-    destruct H. pose proof (AL_holds x) as H2.
+    destruct H as [ℓ]. pose proof (AL_holds ℓ) as H2.
     unfold AL in H2.
     apply H2 with (Γ := Γ) (T := U) (U := T); auto.
 Qed.

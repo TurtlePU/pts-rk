@@ -2,7 +2,7 @@ From Equations Require Import Equations.
 Require Import Stdlib.Relations.Relations.
 From PTSrk.PTS Require Export Typing Inversions.
 
-Inductive wf {L} {sig: Sort_sig L}:
+Inductive wf {L} `{Sort_sig L}:
   forall {n}, Ctx L n -> Type :=
 | wf_empty: wf ε
 | wf_cons {n} {Γ : Ctx L n} {T} ℓ:
@@ -10,14 +10,14 @@ Inductive wf {L} {sig: Sort_sig L}:
 (* ---------------------- *)
         wf (Γ & T).
 
-Lemma wf_subst_at {L m n} (Γ: Ctx L (S m + n))
-  (sig: Sort_sig L) u:
+Lemma wf_subst_at {L} `{Sort_sig L} {m n}
+  (Γ: Ctx L (S m + n)) u:
    wf Γ -> shrink Γ ⊢ u ⇐ squeeze Γ ->
 (* ----------------------------------- *)
              wf (Γ ◁ⁱ u).
 Proof.
-  generalize dependent n. induction m; intros n Γ u X H;
-  dependent elimination X; auto.
+  generalize dependent n. induction m;
+  intros n Γ u X H'; dependent elimination X; auto.
   apply wf_cons with (ℓ := ℓ); auto.
   change (Γ0 ◁ⁱ u ⊢ T ◁ᵢ u ⇐ 𝓤 ℓ).
   apply substitution_lemma_strong with (T := 𝓤 ℓ); auto.
@@ -36,8 +36,8 @@ Inductive ctx_beta {L}:
    Γ & T →ˠ Δ & T
 where "Γ →ˠ Δ" := (ctx_beta Γ Δ).
 
-Lemma context_reduction_strong {L n Δ} Γ
-  (sig: Sort_sig L) (t T: Term L n):
+Lemma context_reduction_strong {L} `{sig: Sort_sig L}
+  {n Δ} Γ (t T: Term L n):
    Γ ⊢ t ⇐ T -> wf Γ -> Γ →ˠ Δ ->
 (* ------------------------------ *)
              Δ ⊢ t ⇐ T.
@@ -57,7 +57,7 @@ Proof.
   - apply weakening with (t := var i), IHi; auto.
 Qed.
 
-Lemma context_reduction {L n Γ} ℓ (sig: Sort_sig L)
+Lemma context_reduction {L} `{Sort_sig L} {n Γ} ℓ
   (U U': Term L n) (t T: Term L (S n)):
    Γ & U ⊢ t ⇐ T -> wf Γ -> Γ ⊢ U ⇐ 𝓤 ℓ -> U →ᵝ U' ->
 (* -------------------------------------------------- *)
@@ -68,7 +68,7 @@ Proof.
   eauto using wf, ctx_beta.
 Qed.
 
-Theorem type_is_correct {L n Γ} `{Sort_total_sig L}
+Theorem type_is_correct {L} `{Sort_total_sig L} {n Γ}
   (t T: Term L n):
     Γ ⊢ t ⇐ T -> wf Γ ->
 (* ---------------------- *)
@@ -82,11 +82,11 @@ Proof. intros H1 X. depind H1.
     exists ℓ'. apply weakening with (T := 𝓤 _). auto.
 - assert (H3: wf (Γ & U)). { eauto using wf. }
   apply IHtyp2 in H3. destruct H3 as [ℓ' H3].
-  destruct (rule_t ℓ ℓ'). eauto using typ.
+  destruct (rule_t ℓ ℓ'). all: eauto using typ.
 - apply IHtyp1 in X. destruct X as [ℓ H1].
   typ_inversion H1. exists ℓᵤ.
-  apply substitution_lemma with (U := U) (T := 𝓤 _);
-  auto.
+  apply substitution_lemma with (U := U) (T := 𝓤 _).
+  all: auto.
 - exists ℓ. auto.
 Qed.
 
@@ -96,7 +96,7 @@ Proof. symmetry. auto. Qed.
 (* TODO: improve situation with names in typ_inversion
 *)
 
-Theorem subject_reduction {L n Γ} `{Sort_total_sig L}
+Theorem subject_reduction {L} `{Sort_total_sig L} {n Γ}
   (t t' T: Term L n):
    Γ ⊢ t ⇐ T -> wf Γ -> t →ᵝ t' ->
 (* ------------------------------- *)
@@ -127,16 +127,16 @@ destruct H' as [ℓ H']; typ_inversion H1.
   rewrite H4. apply replace_equiv. symmetry. auto.
 Qed.
 
-Corollary subject_reduction' {L n Γ} `{Sort_total_sig L}
-  (t t' T: Term L n):
+Corollary subject_reduction' {L} `{Sort_total_sig L}
+  {n Γ} (t t' T: Term L n):
    Γ ⊢ t ⇐ T -> wf Γ -> t ↠ᵝ t' ->
 (* ------------------------------- *)
             Γ ⊢ t' ⇐ T.
 Proof. induction 3; eauto using subject_reduction. Qed.
 
-Theorem type_stability {L n} `{sig: Sort_sig L}
+Theorem type_stability {L} `{sig: Sort_sig L}
   `{@Sort_total_sig L sig}
-  `{@Sort_functional_sig L sig} Γ
+  `{@Sort_functional_sig L sig} {n} Γ
   (t t' T T': Term L n):
    Γ ⊢ t ⇐ T -> Γ ⊢ t' ⇐ T' -> wf Γ -> t =ᵝ t' ->
 (* ---------------------------------------------- *)
@@ -147,4 +147,26 @@ Proof.
       apply def_equiv_prop in H; unpack H
   end.
   eauto using uniqueness_of_typing, subject_reduction'.
+Qed.
+
+Corollary context_backwards_reduction {L}
+  `{Sort_total_sig L} {n Δ} Γ (t T: Term L n):
+   Γ ⊢ t ⇐ T -> wf Δ -> Δ →ˠ Γ ->
+(* ------------------------------ *)
+             Δ ⊢ t ⇐ T.
+Proof.
+  induction 1; intros X H'; lazymatch goal with
+  | [ |- typ _ (var _) _ ] => idtac
+  | _ => simp_typ
+  end; try apply IHtyp1; try apply IHtyp2;
+  eauto using wf, ctx_beta.
+  induction i; dependent elimination H';
+  dependent elimination X; try (simpl; constructor).
+  - apply typ_conv with (T := shift T0) (ℓ := ℓ).
+    + constructor.
+    + simpl. apply weakening with (T := 𝓤 ℓ).
+      eauto using subject_reduction.
+    + simpl. unfold shift. apply rename_equiv, eq_in.
+      auto.
+  - apply weakening with (t := var i). eauto.
 Qed.

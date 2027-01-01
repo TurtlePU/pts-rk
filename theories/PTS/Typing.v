@@ -19,28 +19,28 @@ Class Sort_total_sig L `{Sort_sig L} :=
   }.
 
 Reserved Notation "Γ ⊢ t ⇐ T" (at level 60).
-Inductive typ {L} {sig: Sort_sig L}:
-  forall {n}, Ctx L n -> Term L n -> Term L n -> Prop :=
-| typ_𝓤 {n} {Γ : Ctx L n} ℓ ℓ':
+Inductive typ {L} `{Sort_sig L} {n} (Γ: Ctx L n):
+  Term L n -> Term L n -> Prop :=
+| typ_𝓤 ℓ ℓ':
     axiom ℓ ℓ' ->
 (* -------------- *)
    Γ ⊢ 𝓤 ℓ ⇐ 𝓤 ℓ'
-| typ_Π {n} {Γ : Ctx L n} {T U} ℓₜ ℓᵤ ℓ:
+| typ_Π {T U} ℓₜ ℓᵤ ℓ:
    Γ ⊢ T ⇐ 𝓤 ℓₜ -> Γ & T ⊢ U ⇐ 𝓤 ℓᵤ -> rule ℓₜ ℓᵤ ℓ ->
 (* -------------------------------------------------- *)
                    Γ ⊢ Π T U ⇐ 𝓤 ℓ
-| typ_var {n} {Γ : Ctx L n} i:
+| typ_var i:
 (* ------------------ *)
    Γ ⊢ var i ⇐ Γ !! i
-| typ_λ {n} {Γ : Ctx L n} {U t T} ℓ:
+| typ_λ {U t T} ℓ:
    Γ ⊢ U ⇐ 𝓤 ℓ -> Γ & U ⊢ t ⇐ T ->
 (* ------------------------------- *)
          Γ ⊢ [U] t ⇐ Π U T
-| typ_app {n} {Γ : Ctx L n} {t T u} U:
+| typ_app {t T u} U:
    Γ ⊢ t ⇐ Π U T -> Γ ⊢ u ⇐ U ->
 (* ----------------------------- *)
          Γ ⊢ t $ u ⇐ T ◁ u
-| typ_conv {n} {Γ: Ctx L n} {t T'} T ℓ:
+| typ_conv {t T'} T ℓ:
    Γ ⊢ t ⇐ T -> Γ ⊢ T' ⇐ 𝓤 ℓ -> T =ᵝ T' ->
 (* --------------------------------------- *)
                 Γ ⊢ t ⇐ T'
@@ -80,7 +80,7 @@ Ltac simp_typ := lazymatch goal with
   | [ |- typ _ _ _ ] => eapply typ_conv
 end.
 
-Lemma weakening_strong m {L n Γ} (sig: Sort_sig L)
+Lemma weakening_strong {L} `{sig: Sort_sig L} m {n Γ}
   (t T : Term L (m + n)) (U: Term L n):
                   Γ ⊢ t ⇐ T ->
 (* --------------------------------------- *)
@@ -88,24 +88,24 @@ Lemma weakening_strong m {L n Γ} (sig: Sort_sig L)
 Proof.
   intros H. depind H; simpl; simp_typ;
   try apply IHtyp1; try apply IHtyp2.
-  - apply IHtyp2 with (m := S m) (Γ := Γ & T)
+  - apply IHtyp2 with (m := S _) (Γ := _ & _)
                       (T := 𝓤 ℓᵤ); auto.
   - auto.
   - apply insert_index.
-  - apply IHtyp2 with (m := S m) (Γ := Γ & U); auto.
+  - apply IHtyp2 with (m := S _) (Γ := _ & _); auto.
   - symmetry. apply rename_subst.
   - apply rename_equiv. auto.
 Qed.
 
-Corollary weakening {L n Γ}
-  (sig: Sort_sig L) (t T U: Term L n):
+Corollary weakening {L} `{Sort_sig L} {n Γ}
+  (t T U: Term L n):
           Γ ⊢ t ⇐ T ->
 (* -------------------------- *)
    Γ & U ⊢ shift t ⇐ shift T.
 Proof. apply weakening_strong with (m := 0). Qed.
 
 Lemma substitution_lemma_strong m
-  {L n Γ} (sig: Sort_sig L)
+  {L} `{sig: Sort_sig L} {n Γ}
   (t T: Term L (S m + n)) (u: Term L n):
   Γ ⊢ t ⇐ T -> shrink Γ ⊢ u ⇐ squeeze Γ ->
   Γ ◁ⁱ u ⊢ t ◁ᵢ u ⇐ T ◁ᵢ u.
@@ -115,7 +115,7 @@ Proof.
   | [ |- typ _ (push _ _) _ ] => idtac
   | _ => simp_typ
   end; try apply IHtyp1; try apply IHtyp2; auto.
-  - apply IHtyp2 with (m := S m) (n := n0) (Γ := Γ & _)
+  - apply IHtyp2 with (m := S _) (Γ := _ & _)
                       (T := 𝓤 ℓᵤ); auto.
   - auto.
   - induction m.
@@ -126,12 +126,12 @@ Proof.
       * apply eq_rect with
         (shift ((ctx_pred Γ !! i) ◁ᵢ u));
         auto using weakening, IHm with syntax.
-  - apply IHtyp2 with (m := S m) (Γ := Γ & _); auto.
+  - apply IHtyp2 with (m := S _) (Γ := _ & _); auto.
   - symmetry. apply replace_subst.
   - apply replace_equiv. assumption.
 Qed.
 
-Corollary substitution_lemma {L n Γ} (sig: Sort_sig L)
+Corollary substitution_lemma {L} `{Sort_sig L} {n Γ}
   (u U: Term L n) (t T: Term L (S n)):
    Γ & U ⊢ t ⇐ T -> Γ ⊢ u ⇐ U ->
 (* ----------------------------- *)
@@ -139,7 +139,7 @@ Corollary substitution_lemma {L n Γ} (sig: Sort_sig L)
 Proof. apply substitution_lemma_strong with (m := 0).
 Qed.
 
-Lemma unshrink_lemma {L m n} (sig: Sort_sig L)
+Lemma unshrink_lemma {L} `{Sort_sig L} {m n}
   (Γ: Ctx L (S m + n)) (t T: Term L n):
         shrink Γ ⊢ t ⇐ T ->
 (* ------------------------------ *)

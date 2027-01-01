@@ -106,8 +106,13 @@ Hint Resolve sym_map : ar.
 
 Lemma eq_in {A} (R: relation A):
   forall x y, R x y -> EquivClosure R x y.
-Proof. unfold EquivClosure. auto with ar. Qed.
+Proof. auto with ar. Qed.
 Hint Resolve eq_in : ar.
+
+Lemma rtc_eq {A} (R: relation A):
+  forall x y, RTC R x y -> EquivClosure R x y.
+Proof. induction 1; eauto with ar. Qed.
+Hint Resolve rtc_eq : ar.
 
 Lemma eq_unmap {A B} (f: A -> B) R:
   forall x y, EquivClosure (R @ f) x y ->

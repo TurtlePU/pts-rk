@@ -18,7 +18,7 @@ Arguments lam [_] [_] _ _.
 Arguments app [_] [_] _ _.
 Notation "[ T ] t" := (lam T t) (at level 30).
 Infix "$" := app (at level 40, left associativity).
-Derive NoConfusion NoConfusionHom for Term.
+Derive NoConfusion NoConfusionHom Signature for Term.
 
 Definition fin_match {A: Type} {n} (z: A)
   (s: Fin n -> A) (x: Fin (S n)) : A :=

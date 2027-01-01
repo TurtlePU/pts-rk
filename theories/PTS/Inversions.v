@@ -57,6 +57,9 @@ Proof. simple_inversion. Qed.
 
 Ltac unpack H :=
   lazymatch type of H with
+  | _ \/ _ =>
+      let h := fresh "H" in destruct H as [h | h];
+      unpack h
   | _ /\ _ =>
       let hl := fresh "H" in let hr := fresh "H" in
       destruct H as [hl hr]; unpack hl; unpack hr

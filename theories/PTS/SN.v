@@ -67,6 +67,13 @@ Inductive Atomic {L n}: Term L n -> Prop :=
 | var_atomic i: Atomic (var i)
 | app_atomic t u: Atomic t -> Atomic (t $ u).
 
+Lemma rename_atomic {L m n} (f: Fin m -> Fin n)
+  (t: Term L m): Atomic t -> Atomic (rename f t).
+Proof.
+  intro H. generalize dependent n.
+  induction H; simpl; auto using Atomic.
+Qed.
+
 Lemma atomic_preservation {L n} (t t': Term L n):
   t →ᵝ t' -> Atomic t -> Atomic t'.
 Proof.
